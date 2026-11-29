@@ -1697,7 +1697,7 @@ function construireNotreDame(A, L, scene) {
             const ti = new THREE.Mesh(new THREE.CylinderGeometry(.005, .006, .5, 5), mat({ color: 0x2a5a2a })); ti.position.y = -.25; g.add(ti); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry(.025, 8, 6), mat({ color: 0x3a7a3a })); f.scale.set(1.8, .25, .9); f.position.set(s * .03, -.12 + s * .04, 0); f.rotation.z = s * .5; g.add(f); } return { g, P, col }; };
           const cueillir = () => { const p = M && M.moiNum && M.gens.get(M.moiNum); if (!p || enCours || M.cine) return; enCours = true;
             const bulle = (t2, ms = 4000) => sousTitre("La fleuriste", t2, ms);
-            bulle("« Approchez, approchez… Sentez-moi ces roses, elles sont arrivées ce matin ! »", 4200);
+            (()=>{ try { new Audio("sons/voix/divers/fleur-01.mp3").play().catch(() => {}); } catch (e) {} })(); bulle("« Approchez, approchez… Sentez-moi ces roses, elles sont arrivées ce matin ! »", 6000);
             const G = new THREE.Group(); scene.add(G); const RO = []; for (let i = 0; i < 9; i++) { const r = rose([0xc8102a, 0xe84a7a, 0xd81a40, 0xf27a9a, 0xb80e28][i % 5]); r.g.position.set(SX + (i % 3 - 1) * .1 + (Math.random() - .5) * .03, .78 + Math.floor(i / 3) * .04 + (Math.random() - .5) * .03, SZ + (Math.floor(i / 3) - 1) * .08); r.g.rotation.set(-.3 + Math.random() * .2, Math.random() * 6, (Math.random() - .5) * .3); G.add(r.g); RO.push(r); }
             const PAP = [], N = (MOBILE || GPU_MODESTE) ? 26 : 44, sw = new THREE.Vector3(); const halo = new THREE.SpriteMaterial({ map: lueur, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
             const E0 = new THREE.Vector3(RX, 1.62, RZ), E1 = new THREE.Vector3(SX, 1.02, SZ + .55), LK = new THREE.Vector3(SX, .78, SZ), cam0 = M.camera.position.clone(), t0 = performance.now(), DUR = 26000, fov0 = M.camera.fov; let fin = false, d2 = false, pret = false; p.g.visible = false;
@@ -1707,7 +1707,7 @@ function construireNotreDame(A, L, scene) {
                 // les pétales se détachent, deviennent papillons
                 if (t > 5.6 && !pret) { pret = true; for (let i = 0; i < N; i++) { const r = RO[i % RO.length], pe = r.P[(i * 3) % r.P.length], w = new THREE.Vector3(); pe.getWorldPosition(w); pe.visible = false; const g = new THREE.Group(), m2 = AIL[i % 5 === 4 ? 4 : i % 4 === 3 ? 3 : i % 3 === 2 ? 2 : i % 2], a1 = new THREE.Mesh(new THREE.PlaneGeometry(.06, .06), m2), a2 = a1.clone(); a1.position.x = -.03; a2.position.x = .03; a2.scale.x = -1; g.add(a1, a2); const h = new THREE.Sprite(halo); h.scale.setScalar(.22); g.add(h); g.position.copy(w); G.add(g);
                     PAP.push({ g, a1, a2, w0: w, t0: t + i * .06, ph: Math.random() * 6.28, r: .5 + Math.random() * 1.4, hm: 1 + Math.random() * 1.8, vu: .5 + Math.random() * .6, s: .8 + Math.random() * .7 }); } }
-                if (t > 6.2 && !d2) { d2 = true; bulle("« Oh !… Elles vous ont choisi, on dirait. »", 3500); }
+                if (t > 6.2 && !d2) { d2 = true; (()=>{ try { new Audio("sons/voix/divers/fleur-02.mp3").play().catch(() => {}); } catch (e) {} })(); bulle("« Oh !… Elles vous ont choisi, on dirait. »", 4300); }
                 // le tourbillon autour de nous, puis l'envol au-dessus de la place
                 sw.set(RX, 0, RZ - .6);
                 for (const P of PAP) { const u = t - P.t0; if (u < 0) continue; const k1 = Math.min(1, u / 2.5), k2 = Math.max(0, (u - 7) / 9), an = P.ph + u * (1.3 + P.r * .3) * (P.ph > 3 ? 1 : -1);
