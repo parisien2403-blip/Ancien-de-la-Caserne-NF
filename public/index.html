@@ -1657,6 +1657,7 @@
         <div class="bh-titre" id="bhTeteTitre">Ma tête</div>
         <div class="bh-actions"><button type="button" class="btn small" id="bhPhotoProfil">📷 Ma photo de profil</button>
           <label class="btn small alt">🖼️ Une autre photo<input type="file" accept="image/*" id="bhFichier" hidden></label>
+          <label class="btn small alt">✂️ Découper moi-même<input type="file" accept="image/*" id="bhDecoupe" hidden></label>
           <button type="button" class="link" id="bhSansTete" style="margin:0">Sans photo</button></div>
         <div class="bh-cadrage bh-corps">
           <div class="bh-titre">La silhouette <small>(pour tout le monde dans la Matrice)</small></div>
@@ -2994,6 +2995,32 @@
     ["bhPhotoProfil", "bhEnregistrer"].forEach(id => $(id).disabled = false);
   }
   $("bhPhotoProfil").onclick = () => { const u = photoUrl(moi); if (!u) { $("bhEtat").textContent = "Tu n'as pas encore de photo de profil : choisis « Une autre photo »."; return; } detourerDepuis(u); };
+  /* (10.288) découper la tête soi-même : on fait le tour de la tête au doigt ou à la souris ; seul l'intérieur est gardé, le reste devient transparent */
+  function decoupeMain(src) {
+    const img = new Image(); img.onload = () => {
+      const fond = document.createElement("div"); fond.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(10,12,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;touch-action:none";
+      const aide = document.createElement("div"); aide.style.cssText = "color:#fff;font:600 15px Lato,Arial,sans-serif;text-align:center"; aide.textContent = "✂️ Fais le tour de la tête avec ton doigt (ou la souris), sans lever, puis « Valider »";
+      const W = Math.min(innerWidth - 24, 720), H = Math.min(innerHeight - 150, 720), k = Math.min(W / img.width, H / img.height), cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.style.cssText = "border-radius:8px;background:repeating-conic-gradient(#888 0 25%,#bbb 0 50%) 0 0/20px 20px;touch-action:none;cursor:crosshair;max-width:100%";
+      const x = cv.getContext("2d"); let pts = [], trace = false;
+      const dessiner = () => { x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); if (pts.length > 1) { if (!trace) { x.save(); x.fillStyle = "rgba(0,0,0,.55)"; x.beginPath(); x.rect(0, 0, cv.width, cv.height); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts) x.lineTo(p[0], p[1]); x.closePath(); x.fill("evenodd"); x.restore(); }
+          x.strokeStyle = "#ffd23a"; x.lineWidth = 3; x.setLineDash([8, 5]); x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts) x.lineTo(p[0], p[1]); if (!trace) x.closePath(); x.stroke(); x.setLineDash([]); } };
+      const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+      cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pts = [pos(e)]; trace = true; dessiner(); };
+      cv.onpointermove = (e) => { if (!trace) return; const p = pos(e), q = pts[pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) { pts.push(p); dessiner(); } };
+      cv.onpointerup = () => { trace = false; dessiner(); };
+      const barre = document.createElement("div"); barre.style.cssText = "display:flex;gap:10px";
+      const bouton = (t, bg, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = `padding:10px 18px;border:0;border-radius:20px;background:${bg};color:#fff;font:600 15px Lato,Arial,sans-serif;cursor:pointer`; b.onclick = f; barre.appendChild(b); return b; };
+      bouton("↺ Recommencer", "#555", () => { pts = []; dessiner(); });
+      bouton("Annuler", "#333", () => fond.remove());
+      bouton("✓ Valider", "#2a8a4a", async () => { if (pts.length < 8) { aide.textContent = "Fais tout le tour de la tête d'abord 🙂"; return; }
+        const P = pts.map(([a, b]) => [a / k, b / k]), xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs))), y0 = Math.max(0, Math.floor(Math.min(...ys))), x1 = Math.min(img.width, Math.ceil(Math.max(...xs))), y1 = Math.min(img.height, Math.ceil(Math.max(...ys)));
+        const s2 = Math.min(1, 512 / Math.max(x1 - x0, y1 - y0)), o = document.createElement("canvas"); o.width = Math.max(1, Math.round((x1 - x0) * s2)); o.height = Math.max(1, Math.round((y1 - y0) * s2)); const ox = o.getContext("2d");
+        ox.scale(s2, s2); ox.translate(-x0, -y0); ox.beginPath(); ox.moveTo(P[0][0], P[0][1]); for (const p of P) ox.lineTo(p[0], p[1]); ox.closePath(); ox.clip(); ox.drawImage(img, 0, 0);
+        const png = o.toDataURL("image/png"); fond.remove();
+        bh.tete = png; bh.img = new Image(); bh.img.src = png; await bh.img.decode(); bh.reglage = { ...bh.reglage, k: 1, dx: 0, dy: 0, r: 0 }; majCurseurs(); $("bhEtat").textContent = "✓ Tête découpée à la main. Ajuste-la avec les curseurs, puis enregistre."; apercuBonhomme(); });
+      fond.append(aide, cv, barre); document.body.appendChild(fond); dessiner(); };
+    img.src = src; }
+  $("bhDecoupe").onchange = e => { const f = e.target.files[0]; if (!f) return; decoupeMain(URL.createObjectURL(f)); e.target.value = ""; };
   $("bhFichier").onchange = e => { const f = e.target.files[0]; if (!f) return; detourerDepuis(URL.createObjectURL(f)); e.target.value = ""; };
   $("bhSansTete").onclick = () => { bh.tete = null; bh.img = null; $("bhCadrage").hidden = true; $("bhEtat").textContent = "Sans photo : une tête dessinée avec tes initiales."; apercuBonhomme(); };
   $("bonhommeForm").onsubmit = async e => {
