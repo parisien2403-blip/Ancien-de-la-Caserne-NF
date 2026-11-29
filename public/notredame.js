@@ -3342,18 +3342,18 @@ function construireNotreDame(A, L, scene) {
                 const kp = Math.max(0, (t - 8) / 3), ep = kp * kp * (3 - 2 * kp); p.g.position.set(x0 + (B.x + .4 - x0) * ep, .04, z0 + (B.z - z0) * ep);
                 c.position.lerp(P3(B.x + 6, 3.4, B.z + 6), .03); c.lookAt(tete); if (dits < 1 && t > 5) { dits = 1; voixLune("n2"), sousTitre("", "Une poussière de lumière descend de la lune… jusqu'à toi.", 4200); } }
               else if (t < 13) { const k = (t - 11) / 2; f.visible = true; fm.opacity = k * .85; auraF.material.opacity = k * .7; f.position.set(B.x - .4, B.y, B.z); f.rotation.y = Math.PI / 2; E.sem(P3(B.x - .4, 1, B.z), ts, 6, 1.2); c.position.lerp(P3(B.x + 3.6, 1.9, B.z + 3.6), .05); c.lookAt(B.x, 1, B.z); orbite = false;
-                if (dits < 2) { dits = 2; sousTitre("La Lune", "M'accorderais-tu cette valse ?", 3800); musOn = true; musique.play().catch(() => {}); } }
-              else if (t < 20) { valse(B.x, B.y, B.z, t - 13); ctr = P3(B.x, B.y, B.z); if (dits < 3 && t > 15) { dits = 3; sousTitre("La Lune", "Tu vois ? Même la nuit, tu n'es jamais tout à fait seul…", 4500); } }
+                if (dits < 2) { dits = 2; voixLune("01"), sousTitre("La Lune", "M'accorderais-tu cette valse ?", 3800); musOn = true; musique.play().catch(() => {}); } }
+              else if (t < 20) { valse(B.x, B.y, B.z, t - 13); ctr = P3(B.x, B.y, B.z); if (dits < 3 && t > 15) { dits = 3; voixLune("02"), sousTitre("La Lune", "Tu vois ? Même la nuit, tu n'es jamais tout à fait seul…", 4500); } }
               else if (t < 48) { const k = (t - 20) / 28, e = k * k * (3 - 2 * k), q = TOUR.getPointAt(e), tg = TOUR.getTangentAt(Math.min(.999, e + .002)); valse(q.x, q.y, q.z, t - 13); E.sem(P3(q.x, q.y + .6, q.z), ts, 8, 2); E2.sem(P3(q.x, q.y + 1, q.z), ts, 3, 1.5); orbite = false;
                 const ar = q.clone().addScaledVector(tg, -5.5).add(P3(0, 1.6, 0)); c.position.lerp(ar, .08); c.lookAt(q.x + tg.x * 3, q.y + .9, q.z + tg.z * 3);   /* (la caméra suit, derrière vous) */
-                if (dits < 7 && t > 31) { dits = 7; sousTitre("La Lune", "Regarde… les tours de Notre-Dame, rien que pour nous.", 4200); } if (dits < 8 && t > 41) { dits = 8; sousTitre("La Lune", "Et maintenant… au ras de l'eau !", 3500); }   // (le grand tour dans les airs)
+                if (dits < 7 && t > 31) { dits = 7; voixLune("03"), sousTitre("La Lune", "Regarde… les tours de Notre-Dame, rien que pour nous.", 4200); } if (dits < 8 && t > 41) { dits = 8; voixLune("04"), sousTitre("La Lune", "Et maintenant… au ras de l'eau !", 3500); }   // (le grand tour dans les airs)
                 if (dits < 4 && t > 21) { dits = 4; voixLune("n3"), sousTitre("", "Vous vous envolez, en valsant au-dessus de Paris…", 4500); } }
               else if (t < 56) { valse(D2.x, D2.y, D2.z, t - 13); ctr = P3(D2.x, D2.y, D2.z);   // (la valse sur la Seine)
                 if (ts - derR > .12) { derR = ts; for (const q of [p.g.position, f.position]) { const R = RI[iR++ % RI.length]; R.t = ts; R.o.position.set(q.x, YE + .07, q.z); R.o.visible = true; } }
-                if (dits < 5 && t > 49) { dits = 5; sousTitre("La Lune", "Viens… montons ensemble, là-haut.", 4000); } }
+                if (dits < 5 && t > 49) { dits = 5; voixLune("05"), sousTitre("La Lune", "Viens… montons ensemble, là-haut.", 4000); } }
               else if (t < 64) { const k = (t - 56) / 8, e = k * k * (3 - 2 * k), q = P3(D2.x, D2.y, D2.z).lerp(LUNE, e * .55); valse(q.x, q.y, q.z, t - 13); ctr = null; orbite = false; E.sem(P3(q.x, q.y + .6, q.z), ts, 6, 1.6);   // (ensemble, vers la lune)
                 c.position.lerp(P3(D2.x + 6, YE + 4 + e * 20, D2.z - 10), .04); c.lookAt(q.x, q.y + 1, q.z); palir(1 - Math.min(1, k * 1.5));
-                if (dits < 6 && t > 57) { dits = 6; sousTitre("La Lune", "Quand tu lèveras les yeux vers moi… je serai là. Toujours.", 4800); }
+                if (dits < 6 && t > 57) { dits = 6; voixLune("06"), sousTitre("La Lune", "Quand tu lèveras les yeux vers moi… je serai là. Toujours.", 4800); }
                 if (k > .75) { fm.opacity = .85 * (1 - (k - .75) * 4); auraF.material.opacity = fm.opacity * .8; } }
               else { // la main de lumière nous redescend sur le pont
                 if (f.visible) { f.visible = false; p.info.slow = null; p.info.slowPNJ = null; palir(0); musOn = false;
