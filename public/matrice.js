@@ -12924,7 +12924,7 @@ const DUR_BARSS = {1: 7.0, 2: 8.02, 3: 9.17, 4: 7.81, 5: 7.44, 6: 7.78, 7: 6.24,
 let barssDernier = -1, barssFin = 0;
 /* (10.289) il salue chacun par son prénom (laissez-passer 1, 2, 3, 4, 11) : une fois par visite, avant ses répliques habituelles */
 const SALUT_BARSS = { 1: ["Germain", "Ah, Germain ! Mon client préféré ! Je te sers comme d'habitude, ou tu veux me surprendre ?"], 2: ["Olivier", "Tiens, Olivier ! Assieds-toi, la mousse est déjà prête. Enfin, presque."], 3: ["Mélanie", "Mélanie ! Quelle bonne surprise ! Pour toi, je sors même les cacahuètes de luxe."],
-  4: ["Marie", "Bonjour Marie ! Toujours le sourire, hein ? Ça fait plaisir, derrière un comptoir."], 11: ["Marie-Noëlle", "Marie-Noëlle ! Ma cliente préférée… chut, ne le dis pas aux autres !"] }, DUR_SALUT = {};
+  4: ["Marie", "Bonjour Marie ! Toujours le sourire, hein ? Ça fait plaisir, derrière un comptoir."], 11: ["Marie-Noëlle", "Madame Bouké ! Ma cliente préférée… chut, ne le dis pas aux autres !"] }, DUR_SALUT = { 1: 7.0, 2: 5.8, 3: 6.48, 4: 6.24, 11: 10.68 };
 let barssSalue = new Set();
 function parlerBarSS(repli) { const moi = M && M.gens && M.gens.get(M.moiNum), num = moi && moi.info ? Number(moi.info.numero) : NaN;
   if (SALUT_BARSS[num] && !barssSalue.has(num) && performance.now() >= barssFin) { barssSalue.add(num); const dv = DUR_SALUT[num] || 0; barssFin = performance.now() + (dv || 5) * 1000 + 600; if (dv) try { new Audio("sons/voix/barss/salut-" + String(num).padStart(4, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", SALUT_BARSS[num][1], (dv || 5) * 1000 + 300); return; }
