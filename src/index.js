@@ -848,6 +848,10 @@ export class Compteur extends DurableObject {
     const propre = {}; for (const [k, n] of Object.entries(v)) { if (!/^[a-zA-Z]{1,12}$/.test(k) || typeof n !== "number" || !isFinite(n) || Math.abs(n) > 10) continue; propre[k] = Math.round(n * 1000) / 1000; }
     this.sql.exec("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, ?)", "perso_" + cle, JSON.stringify(propre)); return { ok: true, valeur: propre }; }
 
+  /* ----- (10.273) la boussole de Jules Verne : chaque joueur la reçoit une fois, à son premier voyage en ballon ----- */
+  async boussole(token) { const m = this.moi(token); return { a: this.reglage("boussole_" + Number(m.numero)) === "1" }; }
+  async donnerBoussole(token) { const m = this.moi(token); this.sql.exec("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, '1')", "boussole_" + Number(m.numero)); return { ok: true }; }
+
   /* ----- La borne de jeux : l'administrateur seul ajoute ou retire ----- */
   // (10.238) la galerie du peintre : les croquis accrochés (les plus récents d'abord) ; on accroche le sien (il remplace le précédent)
   async portraits(token) { await this.verifierAcces(token); return { portraits: this.sql.exec("SELECT numero, nom, img, cree FROM portraits ORDER BY cree DESC LIMIT 24").toArray() }; }
@@ -1567,6 +1571,8 @@ export default {
       else if (route === "GET /api/jeux") r = await registre.jeux(token);
       else if (route === "GET /api/musiques") r = await registre.musiques(token);
       else if (route === "GET /api/tele") r = await registre.teleListe(token);
+      else if (route === "GET /api/boussole") r = await registre.boussole(token);
+      else if (route === "POST /api/boussole") r = await registre.donnerBoussole(token);
       else if (route === "GET /api/clopin") r = await registre.reglagePerso(token, "clopin");
       else if (route === "POST /api/clopin") r = await registre.majReglagePerso(token, "clopin", await corps());
       else if (route === "GET /api/appart") r = await registre.appart(token);
