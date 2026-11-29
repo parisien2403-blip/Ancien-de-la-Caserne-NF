@@ -15681,7 +15681,7 @@ function clochard(L, scene, x, z, surBanc) {   // contre le mur (z : le pied du 
 
     const moi = M.moiNum && M.gens.get(M.moiNum), pres = moi && Math.hypot(moi.g.position.x - x, moi.g.position.z - z) < 4;
     poser(tm, pres);
-    if (pres && tm > vu0) { const k = Math.floor(Math.random() * PHRASES_CLOCH.length), dv = DUR_CLOCH[k + 1]; vu0 = tm + 9000; if (dv) { vu0 = tm + dv * 1000 + 12000; try { new Audio("sons/voix/clo/clo-" + String(k + 1).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} sousTitreNom("Le clochard", PHRASES_CLOCH[k], dv * 1000 + 300); } }   /* (10.282 : plus de bulle au-dessus de sa tête) */
+    if (pres && tm > vu0) { const k = Math.floor(Math.random() * PHRASES_CLOCH.length), dv = DUR_CLOCH[k + 1]; vu0 = tm + 9000; if (dv) { vu0 = tm + dv * 1000 + 2500;   /* (10.286 : il enchaîne ses histoires, sans longs silences) */ try { new Audio("sons/voix/clo/clo-" + String(k + 1).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} sousTitreNom("Le clochard", PHRASES_CLOCH[k], dv * 1000 + 300); } }   /* (10.282 : plus de bulle au-dessus de sa tête) */
     if (bs.visible && tm > fin) bs.visible = false; };
   L.clochard = m; }
 /* le bruit de la ville (Paris, la circulation, les passants), en boucle : dès qu'on est dehors — rue du Faubourg, rue des Messageries, rue d'Hauteville ; il s'efface quand on rentre dans la caserne. L'administrateur règle son volume pour tout le monde */
@@ -16651,7 +16651,7 @@ function chercherAction(t) {
       else if (C3.sousSol && C3.sousSol.tablePP && M.lieu === "grande" && moi.g.position.y < -2 && Math.abs(x - C3.sousSol.tablePP[0]) < 1.5 && Math.abs(z - C3.sousSol.tablePP[1]) < 2.2) a = { type: "pingpong", label: "🏓 Jouer au ping-pong" };
       else if (C3.hifi && M.lieu === "grande" && Math.abs(moi.g.position.y - C3.FL) < .6 && Math.hypot(x - C3.hifi[0], z - C3.hifi[1]) < 1.4) a = { type: "hifi", label: M.hifiOn ? "⏹ Arrêter la musique" : "▶️ Mettre la musique" };
       else if (M.L.flipper && Math.hypot(x - M.L.flipper[0], z - M.L.flipper[1]) < 2) a = { type: "flipper", label: "🎰 Jouer au flipper" };
-      else if (i >= 0) a = { type: "asseoir", i, label: M.lieu === "corbier" || M.lieu === "tertre" || M.lieu === "rue" || M.lieu === "vosges" ? "🪑 S'asseoir" : "🪑 S'asseoir au bar" };
+      else if (i >= 0) a = { type: "asseoir", i, label: M.lieu === "corbier" || M.lieu === "tertre" || M.lieu === "rue" || M.lieu === "vosges" || (M.L && M.L.tabourets && M.L.tabourets[i] && M.L.tabourets[i][3] < .6) ? "🪑 S'asseoir" : "🪑 S'asseoir au bar" };   /* (10.286 : un banc, ce n'est pas un bar) */
       else if (M.L.appart && moi.installe) a = { type: "leverAppart", label: "🧍 Se lever" };
       else if (M.L.appart && !M.amen && siegeAppart(x, z)) a = siegeAppart(x, z);   /* (l'appartement : s'asseoir, s'allonger) */
       else if (M.L.apo) {}
