@@ -13354,11 +13354,36 @@ function fabBallonVapeur() { const M3 = (o) => new THREE.MeshStandardMaterial({ 
     if ((t * 30 | 0) % 2 === 0) RUB.forEach(o => { const k = o.userData.k, pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector3(3.3 + u * 7, EY - 4 - k * 1.2 + Math.sin(u * 9 + k - t * 3) * .6 - u * 2, -1 + k * .8 + Math.cos(u * 7 - t * 2) * .8)); } o.geometry.dispose(); const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .12, 4); g.scale(1, 1, .3); o.geometry = g; }); };
   return { B, N, pont: N.position.y - .02, anime, LAMP }; }
 /* Jules Verne : cheveux blancs en bataille, grande barbe blanche, redingote brune, nœud papillon ; sa main qui montre le ciel */
-function fabJulesVerne() { const JV = personne3D({ taille: 1.74, peau: "#ecc8a8", ch: "#e8e4dc", coif: "court", haut: "#5a4232", bas: "#3a3028", chaussures: "#1a1410", pantalon: true }), P = JV.userData.parts, M3 = (o) => new THREE.MeshStandardMaterial({ roughness: 1, ...o }); JV.userData.anime = true;
-  const bl = M3({ color: 0xe8e4dc }), ba = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), bl); ba.scale.set(1.05, 1.35, .75); ba.position.set(0, -.1, .06); P.tete.add(ba); const mo = new THREE.Mesh(new THREE.CapsuleGeometry(.02, .08, 4, 8), bl); mo.rotation.z = Math.PI / 2; mo.position.set(0, -.04, .1); P.tete.add(mo);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, tf = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), bl); tf.position.set(Math.cos(a) * .085, .06 + Math.sin(k * 1.7) * .015, Math.sin(a) * .08 - .01); P.tete.add(tf); }
-  for (const sx of [-1, 1]) { const nd = new THREE.Mesh(new THREE.ConeGeometry(.03, .05, 6), M3({ color: 0x141414 })); nd.rotation.z = -sx * Math.PI / 2; nd.position.set(sx * .025, .42, .11); P.buste.add(nd); }
-  const red = new THREE.Mesh(new THREE.BoxGeometry(.38, .5, .04), M3({ color: 0x4a3426 })); red.position.set(0, .06, -.12); P.buste.add(red); return JV; }
+/* (10.283) Jules Verne, refait d'après ses portraits : la grande barbe blanche taillée, la moustache, les cheveux blancs coiffés en arrière, les sourcils broussailleux ;
+   la redingote bleu nuit à longues basques et revers de satin, le gilet bordeaux boutonné et sa chaîne de montre en or, le col cassé blanc et la lavallière noire,
+   la rosette rouge de la Légion d'honneur à la boutonnière, le pantalon gris rayé, les bottines vernies */
+function fabJulesVerne() {
+  const T = 1.74, JV = personne3D({ taille: T, peau: "#ecc6a6", ch: "#e6e2da", coif: "court", haut: "#1e2330", bas: "#55565e", chaussures: "#0e0c0c", pantalon: true }), P = JV.userData.parts; JV.userData.anime = true;
+  const r = T * .062, tr = T * .3, M3 = (o) => new THREE.MeshStandardMaterial({ roughness: .8, ...o });
+  const poilT = toileB(128, 128, (c, w, h) => { c.fillStyle = "#e9e5dd"; c.fillRect(0, 0, w, h); for (let k = 0; k < 260; k++) { const x = Math.random() * w, y = Math.random() * h, v = 200 + Math.random() * 50 | 0; c.strokeStyle = `rgba(${v},${v - 4},${v - 10},.7)`; c.lineWidth = 1 + Math.random(); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + (Math.random() - .5) * 8, y + 10, x + (Math.random() - .5) * 6, y + 22); c.stroke(); } c.fillStyle = "rgba(150,145,135,.18)"; for (let k = 0; k < 40; k++) c.fillRect(Math.random() * w, Math.random() * h, 2, 14); });
+  const poil = M3({ map: poilT, color: 0xf2efe8, roughness: 1 }), O = (geo, m, par, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.castShadow = true; par.add(o); return o; };
+  const sph = (rr, a = 0, b = Math.PI) => new THREE.SphereGeometry(rr, 20, 14, 0, Math.PI * 2, a, b), H = P.tete;
+  // les cheveux : blancs, épais sur les côtés et derrière, coiffés en arrière (le front haut et dégagé)
+  O(sph(r * .98), poil, H, 0, r * .1, -r * .5, -.2, 0, 0, 1.06, .96, .8); H.children.forEach(o => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === new THREE.Color("#e6e2da").getHex()) o.material = poil; });   /* (le dessus de la tête : de vrais cheveux blancs, pas un crâne) */ for (const sx of [-1, 1]) { O(sph(r * .42), poil, H, sx * r * .86, -r * .02, -r * .12, 0, 0, 0, .62, 1.05, 1.1); O(sph(r * .32), poil, H, sx * r * .78, r * .38, -r * .3, 0, 0, 0, .7, .8, 1); }
+  // la barbe : pleine, arrondie, qui rejoint les favoris ; la moustache tombante ; les sourcils
+  O(sph(r * 1.04, Math.PI * .56, Math.PI * .44), poil, H, 0, -r * .06, r * .08, 0, 0, 0, 1.04, 1.12, 1.0); O(sph(r * .62), poil, H, 0, -r * .98, r * .42, .3, 0, 0, 1.18, 1.05, .82); O(sph(r * .4), poil, H, 0, -r * 1.32, r * .5, 0, 0, 0, .95, .8, .7);
+  for (const sx of [-1, 1]) { O(new THREE.CapsuleGeometry(r * .11, r * .42, 4, 8), poil, H, sx * r * .24, -r * .3, r * 1.0, 0, 0, sx * 1.15); O(new THREE.CapsuleGeometry(r * .065, r * .3, 4, 6), poil, H, sx * r * .38, r * .34, r * .88, 0, 0, sx * -1.35); }
+  // la redingote : le torse un peu enveloppé, les revers de satin, le gilet bordeaux, le col cassé, la lavallière, la rosette, la chaîne de montre
+  P.buste.children[0].scale.set(1.12, 1, .78);
+  const satin = M3({ color: 0x14161e, roughness: .35, metalness: .15 }), gilet = M3({ color: 0x5a1f26, roughness: .7 }), blanc = M3({ color: 0xf6f3ec, roughness: .6 }), noir = M3({ color: 0x0c0c10, roughness: .4 }), or = M3({ color: 0xd8b048, metalness: .9, roughness: .3 });
+  O(new THREE.BoxGeometry(T * .085, tr * .5, T * .02), gilet, P.buste, 0, tr * .52, T * .056); O(new THREE.BoxGeometry(T * .026, tr * .13, T * .01), blanc, P.buste, 0, tr * .86, T * .064, 0, 0, 0);
+  for (let k = 0; k < 4; k++) O(new THREE.SphereGeometry(T * .006, 6, 5), or, P.buste, 0, tr * (.38 + k * .1), T * .068);
+  for (const sx of [-1, 1]) { O(new THREE.BoxGeometry(T * .034, tr * .62, T * .012), satin, P.buste, sx * T * .055, tr * .56, T * .062, 0, 0, sx * -.32); O(new THREE.BoxGeometry(T * .05, tr * .5, T * .1), JV.userData.parts.buste.children[0].material, P.buste, sx * T * .072, tr * .42, T * .02, 0, 0, sx * .06); }
+  const col = O(new THREE.CylinderGeometry(T * .028, T * .03, T * .03, 12, 1, true), blanc, P.buste, 0, tr + T * .01, 0); col.material.side = THREE.DoubleSide; for (const sx of [-1, 1]) O(new THREE.BoxGeometry(T * .022, T * .014, T * .004), blanc, P.buste, sx * T * .014, tr - T * .004, T * .03, 0, 0, sx * .5);
+  for (const sx of [-1, 1]) O(new THREE.ConeGeometry(T * .014, T * .034, 6), noir, P.buste, sx * T * .016, tr - T * .016, T * .036, 0, 0, sx * Math.PI / 2); O(new THREE.SphereGeometry(T * .008, 6, 5), noir, P.buste, 0, tr - T * .016, T * .038);
+  O(new THREE.SphereGeometry(T * .008, 8, 6), M3({ color: 0xc81e24, roughness: .5 }), P.buste, -T * .062, tr * .78, T * .07);   // (la rosette de la Légion d'honneur)
+  O(new THREE.TorusGeometry(T * .022, T * .0018, 4, 14, Math.PI), or, P.buste, T * .02, tr * .44, T * .07, 0, 0, Math.PI); O(new THREE.CylinderGeometry(T * .009, T * .009, T * .004, 10), or, P.buste, T * .043, tr * .42, T * .071, Math.PI / 2);   // (la chaîne et la montre de gousset)
+  // les longues basques de la redingote, ouvertes devant, jusqu'aux genoux ; un mouchoir blanc à la poche
+  const bq = O(new THREE.CylinderGeometry(T * .088, T * .118, T * .25, 22, 1, true, .55, Math.PI * 2 - 1.1), JV.userData.parts.buste.children[0].material, P.buste, 0, -T * .1, 0, 0, 0, 0, 1.05, 1, .82); bq.material = bq.material.clone(); bq.material.side = THREE.DoubleSide;
+  O(new THREE.BoxGeometry(T * .02, T * .012, T * .006), blanc, P.buste, -T * .07, tr * .7, T * .068, 0, 0, .3);
+  // les manchettes blanches, aux poignets
+  for (const A of P.bras) O(new THREE.CylinderGeometry(T * .023, T * .023, T * .016, 10), blanc, A.c, 0, -T * .145, 0);
+  return JV; }
 /* le ciel : construit autour du ballon, très haut ; le coucher de soleil, puis la nuit tombe et les constellations des lieux s'allument */
 function cielBallon(scene, centre) { const CI = new THREE.Group(); CI.position.copy(centre); scene.add(CI);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true, fog: false, depthWrite: false })); dome.renderOrder = -20; CI.add(dome);
