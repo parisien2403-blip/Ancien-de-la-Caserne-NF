@@ -12922,7 +12922,14 @@ const REPL_BARSS = ["Une bière ? Excellent choix. Moi aussi, j'en prendrais bie
   "Quand je serai grand, je serai… ah non, attends, je suis déjà grand. Bon, barman alors.", "Tu sais quoi ? Ce petit bar, ses habitués, la borne qui clignote… je ne l'échangerais pour rien au monde. Sauf pour un beignet."];
 const DUR_BARSS = {1: 7.0, 2: 8.02, 3: 9.17, 4: 7.81, 5: 7.44, 6: 7.78, 7: 6.24, 8: 6.3, 9: 7.16, 10: 4.57, 11: 7.89, 12: 7.31, 13: 7.24, 14: 7.29, 15: 6.69, 16: 8.07, 17: 6.9, 18: 5.83, 19: 6.77, 20: 10.45};
 let barssDernier = -1, barssFin = 0;
-function parlerBarSS(repli) { const ok = Object.keys(DUR_BARSS).map(Number); if (!ok.length) { direPNJ(BARMAN_SS, repli); return; } if (performance.now() < barssFin) return; let k; do { k = ok[Math.floor(Math.random() * ok.length)]; } while (k === barssDernier && ok.length > 1); barssDernier = k;
+/* (10.289) il salue chacun par son prénom (laissez-passer 1, 2, 3, 4, 11) : une fois par visite, avant ses répliques habituelles */
+const SALUT_BARSS = { 1: ["Germain", "Ah, Germain ! Mon client préféré ! Je te sers comme d'habitude, ou tu veux me surprendre ?"], 2: ["Olivier", "Tiens, Olivier ! Assieds-toi, la mousse est déjà prête. Enfin, presque."], 3: ["Mélanie", "Mélanie ! Quelle bonne surprise ! Pour toi, je sors même les cacahuètes de luxe."],
+  4: ["Marie", "Bonjour Marie ! Toujours le sourire, hein ? Ça fait plaisir, derrière un comptoir."], 11: ["Marie-Noëlle", "Marie-Noëlle ! Ma cliente préférée… chut, ne le dis pas aux autres !"] }, DUR_SALUT = {};
+let barssSalue = new Set();
+function parlerBarSS(repli) { const moi = M && M.gens && M.gens.get(M.moiNum), num = moi && moi.info ? Number(moi.info.numero) : NaN;
+  if (SALUT_BARSS[num] && !barssSalue.has(num) && performance.now() >= barssFin) { barssSalue.add(num); const dv = DUR_SALUT[num] || 0; barssFin = performance.now() + (dv || 5) * 1000 + 600; if (dv) try { new Audio("sons/voix/barss/salut-" + String(num).padStart(4, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", SALUT_BARSS[num][1], (dv || 5) * 1000 + 300); return; }
+  parlerBarSS2(repli); }
+function parlerBarSS2(repli) { const ok = Object.keys(DUR_BARSS).map(Number); if (!ok.length) { direPNJ(BARMAN_SS, repli); return; } if (performance.now() < barssFin) return; let k; do { k = ok[Math.floor(Math.random() * ok.length)]; } while (k === barssDernier && ok.length > 1); barssDernier = k;
   const dv = DUR_BARSS[k]; barssFin = performance.now() + dv * 1000 + 600; try { new Audio("sons/voix/barss/barss-" + String(k).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", REPL_BARSS[k - 1], dv * 1000 + 300); }
 function ajouterBarmanSS() {
   if (!M || !M.L || !M.L.posBarSS || M.gens.has(BARMAN_SS) || M.L.apo || M.L.sh) return;
