@@ -8985,7 +8985,7 @@ export async function ouvrir(ctx) {
     // (toucher son propre bonhomme ne fait plus rien : on vise le sol où l'on veut aller ; les danses sont dans les boutons)
     const corps = [...M.gens.values()].filter(p => !p.moi && p.corps).map(p => p.corps);
     const h = ray.intersectObjects(corps).find(q => !q.uv || (Math.abs(q.uv.x - .5) < .16 && q.uv.y > .08 && q.uv.y < .78));   // le corps seul, pas les marges
-    if (h) { const p = [...M.gens.values()].find(q => q.corps === h.object); if (p && p.info.barmanSS) { direPNJ(BARMAN_SS, PHRASES_BAR_SS[Math.floor(Math.random() * PHRASES_BAR_SS.length)]); return; } if (p && p.info.barman) { direPNJ(BARMAN, PHRASES_BAR[Math.floor(Math.random() * PHRASES_BAR.length)]); return; } if (p && p.info.dj) { direPNJ(DJ, PHRASES_DJ[Math.floor(Math.random() * PHRASES_DJ.length)]); return; } if (p && p.info.maman) { direPNJ(MAMAN, PHRASES_MAMAN[Math.floor(Math.random() * PHRASES_MAMAN.length)]); return; } if (p && p.info.pnj) { direPNJ(PNJ, phrasePNJ(Math.random() * 1000)); return; } if (p) { ctx.surToucherAncien && ctx.surToucherAncien(p.info); return; } }
+    if (h) { const p = [...M.gens.values()].find(q => q.corps === h.object); if (p && p.info.barmanSS) { parlerBarSS(PHRASES_BAR_SS[Math.floor(Math.random() * PHRASES_BAR_SS.length)]); return; } if (p && p.info.barman) { direPNJ(BARMAN, PHRASES_BAR[Math.floor(Math.random() * PHRASES_BAR.length)]); return; } if (p && p.info.dj) { direPNJ(DJ, PHRASES_DJ[Math.floor(Math.random() * PHRASES_DJ.length)]); return; } if (p && p.info.maman) { direPNJ(MAMAN, PHRASES_MAMAN[Math.floor(Math.random() * PHRASES_MAMAN.length)]); return; } if (p && p.info.pnj) { direPNJ(PNJ, phrasePNJ(Math.random() * 1000)); return; } if (p) { ctx.surToucherAncien && ctx.surToucherAncien(p.info); return; } }
     // le bouton ▶ / ⏹ des platines : touché si le doigt tombe tout près de lui à l'écran (plus facile qu'au pixel près)
     for (const b of M.L.boutonsPiste || []) if (b.visible) { const q = b.position.clone().project(M.camera);   // ⏮ / ⏭ : changer de titre
       if (q.z < 1 && Math.hypot((q.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - q.y) / 2 * r.height - (e.clientY - r.top)) < Math.max(26, r.width * .026)) { envoyerWS({ t: "dj_" + b.userData.action }); b.scale.set(.18, .18, 1); setTimeout(() => b.scale.set(.22, .22, 1), 160); return; } }
@@ -12912,6 +12912,18 @@ function animerBarman(t) {
 /* --- le danseur Thriller (réglé par l'administrateur) : dès que passe un Thriller, il arrive au milieu de la piste et le danse ; il repart ensuite --- */
 /* --- le barman du sous-sol (le bar des Goonies) : un autre chef de poste, chemise blanche et tablier bleu marine ; dès qu'on s'assoit sur un tabouret, il vient et pose une bière --- */
 const BARMAN_SS = -86, PHRASES_BAR_SS = ["Et une bière, une !", "Bien fraîche, comme il faut.", "Santé, mon grand !", "Elle est pour moi, celle-là.", "Qu'est-ce que je te sers ?", "Tu as vu les Goonies ? La borne est juste là."];
+/* (10.289) ses répliques à lui, avec sa voix (barss-NN) : gourmand, flemmard et au grand cœur */
+const REPL_BARSS = ["Une bière ? Excellent choix. Moi aussi, j'en prendrais bien une… pour vérifier qu'elle est bonne.", "Le règlement dit « pas d'alcool pendant le service ». Heureusement, je ne suis jamais vraiment en service.", "Tu sais ce qui irait bien avec ta bière ? Un beignet. Et avec le beignet ? Un deuxième beignet.",
+  "J'ai essayé le sport une fois. J'ai couru jusqu'au frigo. Record personnel.", "Ici, c'est moi le chef. Enfin, après le chef de poste. Et les gendarmes. Et la cantinière.", "Le baby-foot ? J'étais champion de la caserne ! Bon, j'étais le seul à jouer, mais champion quand même.",
+  "Si le chef de poste passe, je suis en train d'astiquer les verres. Très concentré.", "Ma recette secrète pour la bière bien fraîche : je la mets au frais. Génie, je sais.", "Je ne dors pas derrière le comptoir… je réfléchis les yeux fermés. Très fort.",
+  "Qu'est-ce que je te sers ? Tant que c'est pas trop loin du tonneau, c'est faisable.", "Quelqu'un a mangé le dernier beignet de la boîte. C'est grave. Il y aura une enquête. C'était moi.", "Tu as l'air fatigué, mon grand. Assieds-toi, la tournée du réconfort est pour moi… enfin, pour la caserne.",
+  "La borne des Goonies ? Je l'ai battue une fois. Elle était débranchée, mais ça compte.", "La vie, c'est comme une pression : faut pas trop de mousse, faut pas trop attendre. Ou l'inverse.", "Un régime ? Bien sûr que j'en fais un ! Je mange tout ce que je veux, c'est mon régime.",
+  "Oh, des cacahuètes ! Ça, c'est le meilleur moment de ma journée. Après la sieste. Et le déjeuner.", "On ne s'assoit pas sur ce tabouret-là, c'est le mien ! Il a la forme parfaite… de moi.", "Je suis un artiste de la mousse. Regarde ce faux col : une œuvre d'art.",
+  "Quand je serai grand, je serai… ah non, attends, je suis déjà grand. Bon, barman alors.", "Tu sais quoi ? Ce petit bar, ses habitués, la borne qui clignote… je ne l'échangerais pour rien au monde. Sauf pour un beignet."];
+const DUR_BARSS = {1: 7.0, 2: 8.02, 3: 9.17, 4: 7.81, 5: 7.44};
+let barssDernier = -1, barssFin = 0;
+function parlerBarSS(repli) { const ok = Object.keys(DUR_BARSS).map(Number); if (!ok.length) { direPNJ(BARMAN_SS, repli); return; } if (performance.now() < barssFin) return; let k; do { k = ok[Math.floor(Math.random() * ok.length)]; } while (k === barssDernier && ok.length > 1); barssDernier = k;
+  const dv = DUR_BARSS[k]; barssFin = performance.now() + dv * 1000 + 600; try { new Audio("sons/voix/barss/barss-" + String(k).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", REPL_BARSS[k - 1], dv * 1000 + 300); }
 function ajouterBarmanSS() {
   if (!M || !M.L || !M.L.posBarSS || M.gens.has(BARMAN_SS) || M.L.apo || M.L.sh) return;
   const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(97)) || {}, Q = (M.ctx.pnj && M.ctx.pnj()) || {}, B = M.L.posBarSS;   // (sa fiche à lui, réglée par l'administrateur ; sinon, la tête du chef de poste)
@@ -12931,7 +12943,7 @@ function animerBarmanSS(t) {
   if (client) { const i = client.info.assis, xc = Math.max(B.x0, Math.min(B.x1, T[i][0]));
     if (!p.ssService || p.ssService.n !== client.info.numero) p.ssService = { n: client.info.numero, debut: 0 };
     const s = p.ssService; if (!vers(xc)) return;
-    if (!s.debut) { s.debut = t; direPNJ(BARMAN_SS, PHRASES_BAR_SS[Math.floor(hasard(t) * 5)]); }
+    if (!s.debut) { s.debut = t; parlerBarSS(PHRASES_BAR_SS[Math.floor(hasard(t) * 5)]); }
     pose("servir");
     if (t - s.debut > 1500) { const v = new THREE.Group(); v.userData.ss = true;
       const verre = new THREE.Mesh(new THREE.CylinderGeometry(.045, .038, .16, 14), new THREE.MeshStandardMaterial({ color: 0xe8f2f5, transparent: true, opacity: .45, roughness: .05 }));
