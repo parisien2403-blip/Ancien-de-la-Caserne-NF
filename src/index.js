@@ -849,7 +849,9 @@ export class Compteur extends DurableObject {
     this.sql.exec("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, ?)", "perso_" + cle, JSON.stringify(propre)); return { ok: true, valeur: propre }; }
 
   /* ----- (10.273) la boussole de Jules Verne : chaque joueur la reçoit une fois, à son premier voyage en ballon ----- */
-  async boussole(token) { const m = this.moi(token); return { a: this.reglage("boussole_" + Number(m.numero)) === "1" }; }
+  async boussole(token) { const m = this.moi(token), n = Number(m.numero);
+    if (await this.estAdmin(token) && this.reglage("boussole_raz1_" + n) !== "1") { this.sql.exec("DELETE FROM reglages WHERE cle = ?", "boussole_" + n); this.sql.exec("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, '1')", "boussole_raz1_" + n); return { a: false, raz: true }; }   /* (10.277 : une seule fois, l'administrateur repart de zéro pour refaire l'aventure) */
+    return { a: this.reglage("boussole_" + n) === "1" }; }
   async donnerBoussole(token) { const m = this.moi(token); this.sql.exec("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, '1')", "boussole_" + Number(m.numero)); return { ok: true }; }
 
   /* ----- La borne de jeux : l'administrateur seul ajoute ou retire ----- */
