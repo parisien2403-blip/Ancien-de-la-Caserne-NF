@@ -13397,7 +13397,7 @@ let VOYAGE_B = null;
 function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p = M.gens.get(M.moiNum); if (!p) return; const scene = M.scene, c = M.camera, fov0 = c.fov, far0 = c.far, near0 = c.near, fog0 = scene.fog, bg0 = scene.background, L0 = M.L, lieu0 = M.lieu;
   p.cible = null; p.chemin = []; try { envoyerWS({ t: "aller", x: p.g.position.x, z: p.g.position.z }); } catch (e) {}
   const V = VOYAGE_B = M.voyageB = { t0: performance.now(), phase: opts.sol ? "sol" : "echelle", choix: null, tChoix: 0, plan: -1, cache: [], fini: false };
-  let aud = null; try { aud = new Audio("sons/tertre-jules-verne.mp3"); aud.volume = .9; aud.play().catch(() => {}); } catch (e) {}
+  let aud = null; try { aud = new Audio("sons/tertre-jules-verne.mp3?v=2"); aud.loop = true; aud.volume = .9;   /* (10.275 : « Jules Verne on the moon ») */ aud.play().catch(() => {}); } catch (e) {}
   if (L0) L0.duckJV = true;
   /* (10.274) la voix de Jules Verne : il raconte tout le voyage ; la musique se fait plus petite quand il parle */
   const DUR_JV = [0, 19.2, 8.1, 13.5, 16.6, 13, 16.4, 19.8, 7.1, 7.7, 7.8, 12, 8.1, 10.9, 6, 7.8, 10.5, 18.6, 7.6, 7.7], dites = new Set();
