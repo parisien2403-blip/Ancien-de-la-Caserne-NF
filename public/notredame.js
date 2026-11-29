@@ -3001,7 +3001,7 @@ function construireNotreDame(A, L, scene) {
       const moiR = () => M && M.moiNum && M.gens.get(M.moiNum), cam = () => M.camera.position;
       const bulleR = (t, ms = 4000, nom = "") => sousTitre(nom, t, ms);
       /* (10.277) « Le secret de Notre-Dame » : les vraies voix d'Hugo le rat, de Victor le pigeon et de la gargouille */
-      const DUR_V = { "hugo/rat-01": 2.72, "hugo/rat-02": 5.85, "hugo/rat-03": 10.16, "hugo/rat-04": 5.8, "hugo/rat-05": 7.26, "hugo/rat-06": 6.24, "hugo/rat-07": 4.81, "hugo/rat-08": 3.74, "hugo/rat-09": 6.64, "hugo/rat-10": 5, "hugo/rat-11": 7, "hugo/rat-12": 6, "hugo/rat-13": 9, "hugo/rat-14": 6,
+      const DUR_V = { "hugo/rat-01": 2.72, "hugo/rat-02": 5.85, "hugo/rat-03": 10.16, "hugo/rat-04": 5.8, "hugo/rat-05": 7.26, "hugo/rat-06": 6.24, "hugo/rat-07": 4.81, "hugo/rat-08": 3.74, "hugo/rat-09": 6.64, "hugo/rat-10": 5.51, "hugo/rat-11": 6.66, "hugo/rat-12": 10.06, "hugo/rat-13": 8.62, "hugo/rat-14": 5.64,
         "victor/pigeon-01": 6.79, "victor/pigeon-02": 5.64, "victor/pigeon-03": 9.38, "victor/pigeon-04": 5.98, "victor/pigeon-05": 6.4, "victor/pigeon-06": 6.82, "victor/pigeon-07": 4.21, "victor/pigeon-08": 4.75, "victor/pigeon-09": 10.00,
         "garg/garg-01": 5.83, "garg/garg-02": 8.2, "garg/garg-03": 10.06, "garg/garg-04": 5.51, "garg/garg-05": 10.55, "garg/garg-06": 6.27, "garg/garg-07": 7.31, "garg/garg-08": 7.89 };
       const ST_V = { "hugo/rat-01": "Au secours ! Les matous vont me croquer !", "hugo/rat-02": "Merci… merci ! Tu m'as sauvé la vie ! Moi, c'est Hugo.", "hugo/rat-03": "Dis… tu veux bien m'aider ? La clé dorée de ma famille est tombée tout en haut de Notre-Dame… et moi, je suis bien trop petit pour monter là-haut.",
