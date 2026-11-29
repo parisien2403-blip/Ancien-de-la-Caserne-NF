@@ -3047,7 +3047,7 @@ function ruesDehors0(A, L, scene) {
     quad(XE, XR, ZS, DH_.ZJ, troS, .12); quad(DH_.XE2, XR, DH_.ZJ, -45, troS, .12); quad(DH_.XE2, XR, -45, DH_.ZB, troS, .12); bord(XR, ZS, -45); bord(XR, -45, DH_.ZB); }
   // la circulation de la rue d'Hauteville (sens unique) : voitures et bus sortent du fond de la rue, passent devant le carrefour, et repartent sous la porte cochère, à l'autre bout
   { circulationRue(L, scene, { x0: XEst - .6, x1: XW + 6, z: (ZR + ZF) / 2, y: Y0, sens: -1, nom: "circH" }); livraisonRue(L, scene); busLigne(L, scene, { ax: -6, az: -154.6, affiche: "danone", ry: Math.PI, voie: (ZR + ZF) / 2, sens: -1, x0: XEst - .6, x1: XW + 6, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }] }); }   // (10.07, l'arrêt de bus d'en face, rue d'Hauteville, devant la supérette NRF)
-  clochard(L, scene, -12, ZN);   // (contre le mur de la caserne, rue d'Hauteville)
+  clochard(L, scene, -12, ZN, true);   // (rue d'Hauteville : 10.282, assis sur un banc, son caddie à côté)
   eboueurCaniveau(L, scene, -30, 30, ZR);   // (l'éboueur qui balaie le caniveau, le long du trottoir de la caserne)
   arabeDuCoin(L, scene, -36, ZO);   // (en face : la supérette, son étalage de fruits et légumes, et son patron)
   // les voitures garées en file, des deux côtés de la rue des Messageries (des Clio et des 106)
@@ -12722,6 +12722,8 @@ const GENDARME = -72;
 function infoGendarme(id, tete, nom = "Gendarme") { const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
   const info = { nom: P.nom || nom, tenue: hiverTenue(P.tenue || "garde"), couleur: P.couleur || "#1c2541", bas: P.bas || "#26324e", pieds: P.pieds || "#111", reglage: P.reglage || null, teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : tete };
   return { info, cle: JSON.stringify(info) }; }
+/* (10.282) le gendarme nous salue de vive voix : « Bonjour ! » le jour, « Bonsoir ! » la nuit (seulement pour nous, pas pour les passants) */
+function salutVoix(num) { if (!M || num !== M.moiNum) return; try { const a = new Audio("sons/voix/gend/gend-" + (M.L && M.L.nuit ? "bonsoir" : "bonjour") + ".mp3"); a.volume = .9; a.play().catch(() => {}); } catch (e) {} }
 function animerGendarme() {
   if (!M || !M.L) return;
   // (le même, à la même place, qu'on vienne de la rue ou de la cour d'honneur : dans la cour, le passage est recopié 41,5 m plus loin)
@@ -12732,7 +12734,7 @@ function animerGendarme() {
   if (Math.abs(g.g.position.z - pos[1]) > .5) g.g.position.set(pos[0], 0, pos[1]);
   const vus = g.vus || (g.vus = new Map()), now = Date.now();
   for (const [num, q] of M.gens) { if (num === GENDARME || !q.g || !q.g.visible || num === PNJ) continue;
-    if (q.g.position.distanceTo(g.g.position) < 2.4 && now - (vus.get(num) || 0) > 60000) { vus.set(num, now); g.info.salutT = performance.now(); direPNJ(GENDARME, M.L.nuit ? "Bonsoir !" : "Bonjour !"); break; } } }
+    if (q.g.position.distanceTo(g.g.position) < 2.4 && now - (vus.get(num) || 0) > 60000) { vus.set(num, now); g.info.salutT = performance.now(); direPNJ(GENDARME, M.L.nuit ? "Bonsoir !" : "Bonjour !"); salutVoix(num); break; } } }
 /* --- le second gendarme de faction : sous la voûte du portail de l'horloge (rue des Messageries), devant la porte du poste ; le même que celui de l'entrée, qui salue chaque passant --- */
 const GENDARME2 = -88;
 function animerGendarme2() {
@@ -12744,7 +12746,7 @@ function animerGendarme2() {
   if (Math.hypot(g.g.position.x - pos[0], g.g.position.z - pos[1]) > .5) { g.g.position.x = pos[0]; g.g.position.z = pos[1]; g.cible = null; g.chemin = []; }
   const vus = g.vus || (g.vus = new Map()), now = Date.now();
   for (const [num, q] of M.gens) { if (num === GENDARME2 || !q.g || !q.g.visible || num === PNJ || (q.info && q.info.pnj && num < -60)) continue;
-    if (q.g.position.distanceTo(g.g.position) < 2.4 && now - (vus.get(num) || 0) > 60000) { vus.set(num, now); g.info.salutT = performance.now(); direPNJ(GENDARME2, M.L.nuit ? "Bonsoir !" : "Bonjour !"); break; } } }
+    if (q.g.position.distanceTo(g.g.position) < 2.4 && now - (vus.get(num) || 0) > 60000) { vus.set(num, now); g.info.salutT = performance.now(); direPNJ(GENDARME2, M.L.nuit ? "Bonsoir !" : "Bonjour !"); salutVoix(num); break; } } }
 /* --- les gendarmes de ronde (le jour) : quatre, chacun de son côté (jamais ensemble), dans les cours, les ruelles, la rue en pente et la place ;
        ni sur la terrasse, ni dans la fosse ; ils disent bonjour à ceux qu'ils croisent --- */
 const RONDES = [[-73, 2, "Gendarme Leclerc"], [-74, 3, "Gendarme Moreau"], [-75, 4, "Gendarme Fabre"], [-76, 5, "Gendarme Girard"]];
@@ -12764,7 +12766,7 @@ function animerRondes() {
     // s'il croise quelqu'un : le salut, et « Bonjour ! » (une fois par minute pour chacun)
     const vus = g.vus || (g.vus = new Map());
     for (const [n2, q] of M.gens) { if (n2 === num || !q.g || !q.g.visible || RONDES.some(r => r[0] === n2)) continue;
-      if (q.g.position.distanceTo(g.g.position) < 2.3 && now - (vus.get(n2) || 0) > 60000) { vus.set(n2, now); g.info.salutT = performance.now(); direPNJ(num, (M.L.nuit ? ["Bonsoir !", "Bonsoir !", "Bonsoir, messieurs-dames !", "Bonne soirée !"] : ["Bonjour !", "Bonjour !", "Bonjour, messieurs-dames !", "Bonne journée !"])[Math.floor(hasard(now / 1000 + num) * 4)]); break; } } } }
+      if (q.g.position.distanceTo(g.g.position) < 2.3 && now - (vus.get(n2) || 0) > 60000) { vus.set(n2, now); g.info.salutT = performance.now(); direPNJ(num, (M.L.nuit ? ["Bonsoir !", "Bonsoir !", "Bonsoir, messieurs-dames !", "Bonne soirée !"] : ["Bonjour !", "Bonjour !", "Bonjour, messieurs-dames !", "Bonne journée !"])[Math.floor(hasard(now / 1000 + num) * 4)]); salutVoix(n2); break; } } } }
 function pointRonde(num, n) {
   const autres = RONDES.filter(r => r[0] !== num).map(r => M.gens.get(r[0])).filter(Boolean).flatMap(q => [[q.g.position.x, q.g.position.z], q.but].filter(Boolean));
   for (let k = 0; k < 60; k++) { const Z = ZONES_RONDE[Math.floor(hasard(n * 7.7 + num * 3.1 + k * 1.3) * ZONES_RONDE.length)];
@@ -15572,12 +15574,15 @@ function eboueurCaniveau(L, scene, x0, x1, zc) {
     const fx = Math.sin(m.rotation.y), fz = Math.cos(m.rotation.y), bx = x + fx * .55 + sens * coup * .25, bz = zc - .05;
     bal.position.set(bx, Y + .1, bz); bal.rotation.set(0, 0, 0); bal.lookAt(x + fx * .2, Y + 1.2, zc + .55 + fz * .2); bal.rotateX(Math.PI / 2); };
   L.eboueurCaniveau = m; }
-function clochard(L, scene, x, z) {   // contre le mur (z : le pied du mur), tourné vers la rue (-z)
+function clochard(L, scene, x, z, surBanc) {   // contre le mur (z : le pied du mur), tourné vers la rue (-z)
+  /* (10.282) assis sur un banc de la rue, son caddie à côté de lui ; la place d'à côté est libre : on peut s'asseoir près de lui */
+  let BANC = null; if (surBanc && L.tabourets) { let bi = -1, bd = 1e9; L.tabourets.forEach((t, i) => { if (Math.abs(t[2] - Math.PI) < .01 && Math.abs(t[3] - .4) < .01) { const d = Math.abs(t[0] - x); if (d < bd) { bd = d; bi = i; } } });
+    if (bi >= 0) { const s0 = L.tabourets[bi], par = L.tabourets.find(t => t !== s0 && Math.abs(t[1] - s0[1]) < .01 && Math.abs(Math.abs(t[0] - s0[0]) - 1) < .05); BANC = { sx: s0[0], sz: s0[1], h: s0[3], cote: par ? Math.sign(s0[0] - par[0]) : -1 }; L.tabourets[bi] = [9999, 9999, 0, .46]; x = s0[0]; z = s0[1] + .32; } }
   const Y = DH_.Y0 + .12, carton = new THREE.Mesh(new THREE.BoxGeometry(1.1, .03, 1.0), new THREE.MeshStandardMaterial({ map: tex(toile(64, 64, (c) => { c.fillStyle = "#b08a5a"; c.fillRect(0, 0, 64, 64); c.strokeStyle = "rgba(90,60,30,.5)"; for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo(0, k * 8); c.lineTo(64, k * 8 + 2); c.stroke(); } c.fillStyle = "rgba(60,40,20,.4)"; c.fillRect(30, 20, 18, 14); })), roughness: 1 }));
   carton.position.set(x, Y + .015, z - .55); scene.add(carton);
   // lui, en volume : assis par terre, le dos au mur, les genoux relevés ; vieux manteau kaki taché, jean sale, dreadlocks, barbe, bonnet rouge
   const m = personne3D({ taille: 1.74, pantalon: true, peau: "#c89a76", ch: "#4a3220", haut: "#5a5a3a", bas: "#3a4048", chaussures: "#3a3028", coif: "court" }), Pm = m.userData.parts;
-  m.rotation.y = Math.PI; m.position.set(x, Y + .04 - m.userData.hipY + .08, z - .32); scene.add(m);
+  m.rotation.y = Math.PI; m.position.set(x, BANC ? Y + BANC.h + .02 - m.userData.hipY : Y + .04 - m.userData.hipY + .08, z - .32); scene.add(m); if (BANC) { m.userData.poser("assis", 0); carton.visible = false; }
   { const th = Pm.tete, r = 1.74 * .062, ch = new THREE.MeshStandardMaterial({ color: 0x4a3220, roughness: 1 }), ch2 = new THREE.MeshStandardMaterial({ color: 0x5e4428, roughness: 1 });
     for (let k = 0; k < 16; k++) { const a = Math.PI * (.15 + k / 15 * 1.7) + Math.PI / 2, l = r * (2.4 + (k % 3) * .5), dr = new THREE.Mesh(new THREE.CylinderGeometry(r * .13, r * .1, l, 5), k % 2 ? ch : ch2);   // (les dreadlocks, qui tombent dans le dos et sur les épaules)
       dr.position.set(Math.cos(a) * r * .85, -l / 2 + r * .3, Math.sin(a) * r * .85 - r * .15); dr.rotation.z = Math.cos(a) * .25; dr.rotation.x = -Math.sin(a) * .25; th.add(dr); }
@@ -15585,15 +15590,15 @@ function clochard(L, scene, x, z) {   // contre le mur (z : le pied du mur), tou
     const bonnet = new THREE.Mesh(new THREE.SphereGeometry(r * 1.12, 14, 8, 0, Math.PI * 2, 0, Math.PI * .5), new THREE.MeshStandardMaterial({ color: 0xa82a2a, roughness: 1 })); bonnet.position.y = r * .25; th.add(bonnet);
     for (const [px, py] of [[.06, .12], [-.04, .2], [.03, .3]]) { const t2 = new THREE.Mesh(new THREE.CircleGeometry(.035, 8), new THREE.MeshBasicMaterial({ color: 0x2e2a1a, transparent: true, opacity: .6 })); t2.position.set(px, py, .09); Pm.buste.add(t2); }   // (des taches sur le manteau)
     const pans = new THREE.Mesh(new THREE.CylinderGeometry(.14, .2, .3, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x5a5a3a, roughness: 1, side: THREE.DoubleSide })); pans.position.y = -.08; pans.scale.z = .8; Pm.buste.add(pans); }   // (le bas du manteau)
-  const poser = (tm, tend) => { Pm.jambes.forEach((J, i) => { J.h.rotation.x = -1.85; J.h.rotation.z = (i ? 1 : -1) * .15; J.gen.rotation.x = 1.55; });   // (les genoux relevés, les pieds à plat devant lui)
+  const poser = (tm, tend) => { if (!BANC) Pm.jambes.forEach((J, i) => { J.h.rotation.x = -1.85; J.h.rotation.z = (i ? 1 : -1) * .15; J.gen.rotation.x = 1.55; });   // (les genoux relevés, les pieds à plat devant lui ; sur le banc : assis normalement)
     Pm.buste.rotation.x = -.12; Pm.bras.forEach((b, i) => { b.e.rotation.z = (i ? 1 : -1) * .1; if (i === 1 && tend) { b.e.rotation.x = -1.1 - Math.sin(tm / 300) * .1; b.c.rotation.x = -.2; } else { b.e.rotation.x = -.9; b.c.rotation.x = -.9; } }); Pm.tete.rotation.x = tend ? -.1 : .25; };
   const gob = new THREE.Group(), gm = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .11, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2efe6, side: THREE.DoubleSide })); gm.position.y = .055; gob.add(gm);
   for (let k = 0; k < 3; k++) { const pc = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .004, 10), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: .8, roughness: .3 })); pc.position.set(-.01 + k * .01, .02 + k * .004, .005 * k); gob.add(pc); }
   gob.position.set(x + .3, Y + .03, z - 1.0); scene.add(gob);
   const bc = document.createElement("canvas"); bc.width = 512; bc.height = 128; const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace; const bs = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, transparent: true, depthWrite: false, depthTest: false })); bs.scale.set(2.2, .55, 1); bs.position.set(x, Y + 1.5, z - .4); bs.visible = false; scene.add(bs);
-  (DH_.voit = DH_.voit || []).push([x - .6, x + .6, z - 1.1, z]);   // (on ne lui marche pas dessus)
+  if (!BANC) (DH_.voit = DH_.voit || []).push([x - .6, x + .6, z - 1.1, z]);   // (on ne lui marche pas dessus)
   // à côté de lui, son caddie : des cartons pliés et une couverture dedans
-  { const g = new THREE.Group(); g.position.set(x + 1.9, Y, z - .42); scene.add(g); const fil = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: .7, roughness: .35 }), noir = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .8 });
+  const cdx = BANC ? BANC.cote * 1.3 : 1.9; { const g = new THREE.Group(); g.position.set(x + cdx, Y, z - .42); if (BANC) g.rotation.y = Math.PI / 2; scene.add(g); const fil = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: .7, roughness: .35 }), noir = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: .8 });
     const m = (geo, mat, px, py, pz) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.castShadow = true; g.add(o); return o; };
     const W = .56, Lg = .9, y0 = .42, H = .45;
     for (let k = 0; k <= 10; k++) { const t = -Lg / 2 + k * Lg / 10; for (const sz of [-1, 1]) m(new THREE.BoxGeometry(.012, H, .012), fil, t, y0 + H / 2, sz * W / 2); }   // (les parois de fil de fer)
@@ -15608,15 +15613,15 @@ function clochard(L, scene, x, z) {   // contre le mur (z : le pied du mur), tou
     const cv = new THREE.Mesh(new THREE.PlaneGeometry(.8, .9, 6, 6), couv); const pa = cv.geometry.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, Math.sin(pa.getX(i) * 9) * .04 + Math.cos(pa.getY(i) * 7) * .04); cv.geometry.computeVertexNormals();
     cv.rotation.x = -Math.PI / 2 + .25; cv.position.set(-.05, y0 + H + .03, .02); cv.castShadow = true; g.add(cv);
     const pend = new THREE.Mesh(new THREE.PlaneGeometry(.6, .35), couv); pend.position.set(-.1, y0 + H - .12, W / 2 + .03); pend.rotation.x = .15; g.add(pend);   // (un pan qui pend par-dessus le bord)
-    (DH_.voit = DH_.voit || []).push([x + 1.35, x + 2.55, z - .8, z - .05]); }
+    (DH_.voit = DH_.voit || []).push(BANC ? [x + cdx - .35, x + cdx + .35, z - .9, z + .1] : [x + 1.35, x + 2.55, z - .8, z - .05]); }
   let fin = 0, vu0 = 0;
   // Halloween : il est mort, allongé sur le dos dans son sang
   const flaque = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshStandardMaterial({ map: tex(toile(128, 128, (c) => { for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, d = Math.random() * 30, R = 8 + Math.random() * (i < 4 ? 40 : 16); c.fillStyle = `rgba(${70 + Math.random() * 40},2,6,${.7 + Math.random() * .3})`; c.beginPath(); c.ellipse(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, R, R * .8, a, 0, 7); c.fill(); } })), transparent: true, depthWrite: false, roughness: .15, polygonOffset: true, polygonOffsetFactor: -2 }));
   flaque.rotation.x = -Math.PI / 2; flaque.position.set(x, Y + .02, z - 1.1); flaque.visible = false; scene.add(flaque); const pos0 = m.position.clone();
-  const anim0 = L.anim; L.anim = (tm) => { anim0 && anim0(tm); const ok = !!M && M.L === L && !(L.apo || L.sh || L.gb || L.bttf); m.visible = carton.visible = gob.visible = ok; if (!ok) { bs.visible = false; flaque.visible = false; return; } const cam = M.camera;
-    const mort = !!M.halloween; flaque.visible = mort; if (mort) { bs.visible = false; m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(x, Y + .12, z - .2);
+  const anim0 = L.anim; L.anim = (tm) => { anim0 && anim0(tm); const ok = !!M && M.L === L && !(L.apo || L.sh || L.gb || L.bttf); m.visible = gob.visible = ok; carton.visible = ok && !BANC; if (!ok) { bs.visible = false; flaque.visible = false; return; } const cam = M.camera;
+    const mort = !!M.halloween; flaque.visible = mort; if (mort) { bs.visible = false; m.rotation.set(-Math.PI / 2, 0, 0); m.position.set(x, Y + .12, z - (BANC ? 1.1 : .2));
       Pm.jambes.forEach((J, i) => { J.h.rotation.set(0, 0, (i ? 1 : -1) * .15); J.gen.rotation.x = 0; }); Pm.buste.rotation.x = 0; Pm.bras.forEach((b, i) => { b.e.rotation.set(0, 0, (i ? 1 : -1) * .9); b.c.rotation.x = -.2; }); Pm.tete.rotation.set(0, .6, 0); return; }
-    if (m.rotation.x) { m.rotation.set(0, Math.PI, 0); m.position.copy(pos0); }
+    if (m.rotation.x) { m.rotation.set(0, Math.PI, 0); m.position.copy(pos0); if (BANC) m.userData.poser("assis", 0); }
 
     const moi = M.moiNum && M.gens.get(M.moiNum), pres = moi && Math.hypot(moi.g.position.x - x, moi.g.position.z - z) < 4;
     poser(tm, pres);
