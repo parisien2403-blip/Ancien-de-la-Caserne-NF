@@ -9341,6 +9341,7 @@ export async function ouvrir(ctx) {
     const moiP = M.moiNum && M.gens.get(M.moiNum), P = M.L.porteFete;
     let vol = M.L.interieur && !M.L.sansMusique ? 1 : 0;
     if (P && M.L.nuit && moiP) { const d = Math.hypot(moiP.g.position.x - P.x, moiP.g.position.z - P.z); vol = .38 * Math.max(0, 1 - d / 22) + .07 * Math.max(0, 1 - d / 50); if (vol < .004) vol = 0; }   // (au loin, elle s'éteint : à peine audible passé le porche de l'horloge, plus rien dans les cours d'après)
+    { const B = M.L.posBarSS; if (B && moiP && Math.abs(moiP.g.position.y - B.y) < 1.6 && Math.hypot(moiP.g.position.x - (B.x0 + B.x1) / 2, moiP.g.position.z - B.z) < 9) vol *= .2; }   /* (10.291 : dans le petit bar, la musique de la salle n'est plus qu'à 20 %) */
     vol *= M.muetFete ?? 1; if (M.halloween || M.hwFete) vol = 0;   /* (Halloween : la fête se tait) */   /* (la radio de Silent Hill : la fête s'efface) */ if (M.lbMus) vol = 0;   /* (Génération perdue : une seule musique à la fois) */
     if (Math.abs(vol - (M.volume ?? -1)) > Math.min(.015, Math.max(.003, vol * .2))) { M.volume = vol; M.ctx.surVolume && M.ctx.surVolume(vol); }
     // le bouton ▶ / ⏹ des platines (toujours au premier plan) : seulement quand on est dans la salle, pas dans l'escalier ni au sous-sol
