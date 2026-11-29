@@ -15480,7 +15480,7 @@ const PHRASES_CLOCH = ["Je suis arrivé à la gare de l'Est à dix-huit ans, ave
   "Le monsieur du restaurant indien, passage Brady, me garde une assiette tous les soirs. Il dit que c'est pour goûter la sauce. Je sais bien que non.",
   "Les gens ne me regardent plus vraiment. Alors quand quelqu'un me dit simplement bonjour… ça me fait ma journée.",
   "Un jour, je repartirai. Je reprendrai un train à la gare de l'Est, dans l'autre sens. En attendant, je garde la rue d'Hauteville."];
-const DUR_CLOCH = {};   /* (les voix clo-NN, quand elles seront enregistrées) */
+const DUR_CLOCH = {1: 11.13, 2: 10.84, 3: 8.54, 4: 10.4, 5: 9.98};   /* (les voix clo-NN, quand elles seront enregistrées) */
 /* l'arabe du coin : devant la supérette, l'étalage de fruits et légumes sous son store rayé, et le patron, la soixantaine, grosse moustache, blouse grise */
 function arabeDuCoin(L, scene, xc, zf) {
   const Y = DH_.Y0 + .12, bois = new THREE.MeshStandardMaterial({ color: 0x8a6438, roughness: .8 }), vert = new THREE.MeshStandardMaterial({ color: 0x1f7a3a, roughness: .6 }), blanc = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: .6 });
