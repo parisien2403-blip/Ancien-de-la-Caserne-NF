@@ -13416,6 +13416,8 @@ let VOYAGE_B = null;
 /* (10.276) toutes les musiques qu'on lance passent par ici : pendant le voyage de Jules Verne, on fait taire celles du lieu */
 const MEDIAS_JOUES = new Set(); try { const _jouer = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { MEDIAS_JOUES.add(this); return _jouer.apply(this, arguments); }; } catch (e) {}
 function faireTaire(coupes) { for (const m of MEDIAS_JOUES) { if (m.paused || /\/jv\/|jules-verne/.test(m.src || "")) continue; try { m.pause(); if (!coupes.includes(m)) coupes.push(m); } catch (e) {} } }
+function sousTitreNom(nom, texte, ms) { try { if (M.stJV) { M.stJV.remove(); clearTimeout(M.stJVt); } const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:52;max-width:min(92vw,760px);text-align:center;pointer-events:none;background:rgba(20,14,30,.62);color:#fff4dc;border-radius:12px;padding:8px 16px;font:500 17px/1.35 Lato,Arial,sans-serif;text-shadow:0 1px 3px #000";
+  const b = document.createElement("b"); b.style.color = "#f2c870"; b.textContent = nom; d.append(b, " — " + texte); ((M.ctx && M.ctx.conteneur) || document.body).appendChild(d); M.stJV = d; M.stJVt = setTimeout(() => { if (M.stJV === d) { d.remove(); M.stJV = null; } }, ms); } catch (e) {} }
 function sousTitreJV(texte, ms) { try { if (M.stJV) { M.stJV.remove(); clearTimeout(M.stJVt); } if (!texte) return; const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:52;max-width:min(92vw,760px);text-align:center;pointer-events:none;background:rgba(20,14,30,.62);color:#fff4dc;border-radius:12px;padding:8px 16px;font:500 17px/1.35 Lato,Arial,sans-serif;text-shadow:0 1px 3px #000";
   d.innerHTML = "<b style='color:#f2c870'>Jules Verne</b> — "; d.appendChild(document.createTextNode(texte)); ((M.ctx && M.ctx.conteneur) || document.body).appendChild(d); M.stJV = d; M.stJVt = setTimeout(() => { if (M.stJV === d) { d.remove(); M.stJV = null; } }, ms); } catch (e) {} }
 function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p = M.gens.get(M.moiNum); if (!p) return; const scene = M.scene, c = M.camera, fov0 = c.fov, far0 = c.far, near0 = c.near, fog0 = scene.fog, bg0 = scene.background, L0 = M.L, lieu0 = M.lieu;
@@ -15469,7 +15471,16 @@ function toileClochard(f) {
     x.fillStyle = "#4a3624"; x.beginPath(); x.moveTo(84, 70); x.quadraticCurveTo(110, 130, 136, 70); x.lineTo(130, 78); x.quadraticCurveTo(110, 96, 90, 78); x.fill();   // (la barbe)
     x.fillStyle = "#2a1a12"; for (const sg of [-1, 1]) { x.beginPath(); x.arc(110 + sg * 10, 60, 3, 0, 7); x.fill(); } x.strokeStyle = "#5a3a2a"; x.lineWidth = 3; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(110 + sg * 4, 52); x.lineTo(110 + sg * 16, 54); x.stroke(); }
     x.fillStyle = "#c83030"; x.fillRect(82, 32, 56, 8); }); }   // (un vieux bandeau rouge dans les cheveux)
-const PHRASES_CLOCH = ["Une petite pièce, s'il vous plaît…", "Merci, que Dieu vous bénisse !", "Bonne journée quand même…", "Un ticket resto, monsieur ?", "Il fait froid cette nuit…"];
+/* (10.282) le clochard de la rue d'Hauteville : plus de bulle ; il raconte, avec sa vraie voix, pourquoi il est là, dans le 10e */
+const PHRASES_CLOCH = ["Je suis arrivé à la gare de l'Est à dix-huit ans, avec une valise et plein de rêves. La gare est toujours là… moi aussi, finalement.",
+  "J'ai travaillé trente ans aux chemins de fer. Et puis l'usine a fermé, ma femme est partie… Un jour, on se retrouve sur un carton sans comprendre comment.",
+  "Pourquoi ici ? Parce que les gendarmes de la caserne me connaissent. Le matin, il y en a toujours un pour me descendre un café bien chaud.",
+  "Le 10e, c'est le quartier des gens qui arrivent et des gens qui partent. Les deux gares, juste à côté… Moi, je suis resté entre les deux.",
+  "L'été, je dors au bord du canal Saint-Martin. On écoute l'eau, les péniches qui passent… On se croirait presque en vacances.",
+  "Le monsieur du restaurant indien, passage Brady, me garde une assiette tous les soirs. Il dit que c'est pour goûter la sauce. Je sais bien que non.",
+  "Les gens ne me regardent plus vraiment. Alors quand quelqu'un me dit simplement bonjour… ça me fait ma journée.",
+  "Un jour, je repartirai. Je reprendrai un train à la gare de l'Est, dans l'autre sens. En attendant, je garde la rue d'Hauteville."];
+const DUR_CLOCH = {};   /* (les voix clo-NN, quand elles seront enregistrées) */
 /* l'arabe du coin : devant la supérette, l'étalage de fruits et légumes sous son store rayé, et le patron, la soixantaine, grosse moustache, blouse grise */
 function arabeDuCoin(L, scene, xc, zf) {
   const Y = DH_.Y0 + .12, bois = new THREE.MeshStandardMaterial({ color: 0x8a6438, roughness: .8 }), vert = new THREE.MeshStandardMaterial({ color: 0x1f7a3a, roughness: .6 }), blanc = new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: .6 });
@@ -15609,7 +15620,7 @@ function clochard(L, scene, x, z) {   // contre le mur (z : le pied du mur), tou
 
     const moi = M.moiNum && M.gens.get(M.moiNum), pres = moi && Math.hypot(moi.g.position.x - x, moi.g.position.z - z) < 4;
     poser(tm, pres);
-    if (pres && tm > vu0) { vu0 = tm + 9000; peindreBulle(bc, PHRASES_CLOCH[Math.floor(Math.random() * PHRASES_CLOCH.length)]); bt.needsUpdate = true; bs.visible = true; fin = tm + 3500; }
+    if (pres && tm > vu0) { const k = Math.floor(Math.random() * PHRASES_CLOCH.length), dv = DUR_CLOCH[k + 1]; vu0 = tm + 9000; if (dv) { vu0 = tm + dv * 1000 + 12000; try { new Audio("sons/voix/clo/clo-" + String(k + 1).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} sousTitreNom("Le clochard", PHRASES_CLOCH[k], dv * 1000 + 300); } }   /* (10.282 : plus de bulle au-dessus de sa tête) */
     if (bs.visible && tm > fin) bs.visible = false; };
   L.clochard = m; }
 /* le bruit de la ville (Paris, la circulation, les passants), en boucle : dès qu'on est dehors — rue du Faubourg, rue des Messageries, rue d'Hauteville ; il s'efface quand on rentre dans la caserne. L'administrateur règle son volume pour tout le monde */
