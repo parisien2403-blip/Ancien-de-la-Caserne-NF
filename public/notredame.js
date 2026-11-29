@@ -2947,9 +2947,10 @@ function construireNotreDame(A, L, scene) {
       // la lune du ciel, refaite (le disque fait 30 % de l'image, autour, son halo)
       const ciel = tT(512, 512, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, w * .28, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(220,230,255,.45)"); g.addColorStop(.25, "rgba(180,200,240,.15)"); g.addColorStop(1, "rgba(150,170,220,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); dessLune(c, w / 2, h / 2, w * .3); });
       { let fait = false; AMB.push(() => { if (fait || !L.nuit) return; const s = scene.children.find(s => s.isSprite && Math.abs(s.position.x - LUNE.x) < .5 && Math.abs(s.position.y - LUNE.y) < .5); if (!s) return; fait = true; s.material = s.material.clone(); s.material.map = ciel; s.material.needsUpdate = true; }); }
+      const voixP = (n) => { try { const a = new Audio("sons/voix/pech/pech-0" + n + ".mp3"); a.volume = 1; a.play().catch(() => {}); window.__voixJusqua = performance.now() + 6000; } catch (e) {} };   /* (10.282 : sa vraie voix) */
       const bulleP = (t, ms = 4500) => sousTitre("Le vieux pêcheur", t, ms);
       let enCours = false;
-      const pecher = () => { const p = moiP2(); if (!p || enCours || M.cine) return; if (!L.nuit) { bulleP("« Revenez ce soir, mon petit… Cette nuit, on pêche la lune. »"); return; } enCours = true;
+      const pecher = () => { const p = moiP2(); if (!p || enCours || M.cine) return; if (!L.nuit) { voixP(1), bulleP("« Revenez ce soir, mon petit… Cette nuit, on pêche la lune. »"); return; } enCours = true;
         p.g.position.set(FX, YB, FZ); p.g.rotation.set(0, 0, 0); p.cible = null; p.chemin = []; try { envoyerWS({ t: "aller", x: FX, z: FZ }); } catch (e) {}
         const G = new THREE.Group(); scene.add(G); const canneM = mat({ color: 0x8a6a3a, roughness: .6 }), filM = new THREE.LineBasicMaterial({ color: 0xeeeeff, transparent: true, opacity: .7 });
         const base = new THREE.Vector3(FX + .25, YB + 1.1, FZ + .35), tip = new THREE.Vector3(FX + .6, YB + 2.7, FZ + 3.0), bob = new THREE.Vector3(FX + .7, YE + .04, FZ + 6.2);
@@ -2969,12 +2970,12 @@ function construireNotreDame(A, L, scene) {
             const ql = Math.min(1, t / 6) * (t > 26 ? Math.max(0, 1 - (t - 26) / 4) : 1); for (let i = 0; i < N; i++) { const b = B[i], u = t - b.t0; if (u < 0) { pp[i * 3 + 1] = -99; continue; } const a = b.a + u * .25 * (i % 2 ? 1 : -1), r = b.r + Math.sin(u * .7 + b.ph) * .3; pp[i * 3] = bob.x + Math.cos(a) * r; pp[i * 3 + 2] = bob.z + Math.sin(a) * r; pp[i * 3 + 1] = YE + .05 + Math.min(.35, u * .2) * (.5 + .5 * Math.sin(u * 1.7 + b.ph)); const l = ql * (.4 + .6 * Math.max(0, Math.sin(u * 2.3 + b.ph)) ** 2); pc[i * 3] = l * .45; pc[i * 3 + 1] = l * .85; pc[i * 3 + 2] = l; }
             geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
             RM.forEach((r, k) => { const u = ((t + k * 1.1) % 3.3) / 3.3; r.scale.setScalar(1 + u * 14); r.material.opacity = ql * (1 - u) * .6; });
-            if (t > .6 && !d1) { d1 = true; bulleP("« Ce soir, on ne pêche pas de poissons… On pêche le reflet de la lune. »", 5000); }
+            if (t > .6 && !d1) { d1 = true; voixP(2), bulleP("« Ce soir, on ne pêche pas de poissons… On pêche le reflet de la lune. »", 5000); }
             // le bouchon danse ; vers 10 s, il plonge : la petite lune sort de l'eau, pend au fil, puis s'envole
             if (t < 10) { bouchon.position.y = YE + .04 + Math.sin(t * 2.2) * .02; lp.copy(bob); }
-            else if (t < 13) { const k = (t - 10) / 3; bouchon.position.y = YE - .1; lune.visible = true; lp.set(bob.x, YE - .3 + k * 2.4, bob.z); if (!d2) { d2 = true; bulleP("« Doucement… doucement… La voilà ! »", 3500); } }
+            else if (t < 13) { const k = (t - 10) / 3; bouchon.position.y = YE - .1; lune.visible = true; lp.set(bob.x, YE - .3 + k * 2.4, bob.z); if (!d2) { d2 = true; voixP(3), bulleP("« Doucement… doucement… La voilà ! »", 3500); } }
             else if (t < 17) { lp.set(bob.x + Math.sin(t * 1.5) * .15, YE + 2.1 + Math.sin(t * 2) * .08, bob.z); }
-            else { const k = Math.min(1, (t - 17) / 10), e = k * k * (3 - 2 * k); lp.copy(new THREE.Vector3(bob.x, YE + 2.1, bob.z)).lerp(LUNE, e); if (!d3) { d3 = true; bulleP("« Elle retourne toujours là-haut… mais elle aime qu'on vienne la chercher. »", 6000); } }
+            else { const k = Math.min(1, (t - 17) / 10), e = k * k * (3 - 2 * k); lp.copy(new THREE.Vector3(bob.x, YE + 2.1, bob.z)).lerp(LUNE, e); if (!d3) { d3 = true; voixP(4), bulleP("« Elle retourne toujours là-haut… mais elle aime qu'on vienne la chercher. »", 6000); } }
             lune.position.copy(lp); sph.rotation.y = t * .3; { const k = t > 17 ? Math.min(1, (t - 17) / 10) : 0, e = k * k * (3 - 2 * k), dCam = M.camera.position.distanceTo(lp) || 1, d0 = M.camera.position.distanceTo(LUNE), cible = 13.2 * Math.min(1, dCam / d0) / .28; lune.scale.setScalar(1 + (Math.max(1, cible) - 1) * e); }   /* (elle grossit en montant, jusqu'à la taille de la vraie lune, à sa place) */
             hl.material.opacity = t > 17 ? Math.max(0, 1 - (t - 17) / 9) : 1; if (t >= 27 && lune.visible) { lune.visible = false; if (vraie) vraie.visible = true; }
             lum.position.copy(lp); lum.intensity = lune.visible && t < 19 ? 40 : 0;
