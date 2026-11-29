@@ -3003,7 +3003,7 @@ function construireNotreDame(A, L, scene) {
       /* (10.277) « Le secret de Notre-Dame » : les vraies voix d'Hugo le rat, de Victor le pigeon et de la gargouille */
       const DUR_V = { "hugo/rat-01": 2.72, "hugo/rat-02": 5.85, "hugo/rat-03": 10.16, "hugo/rat-04": 5.8, "hugo/rat-05": 7.26, "hugo/rat-06": 6.24, "hugo/rat-07": 4.81, "hugo/rat-08": 3.74, "hugo/rat-09": 6.64,
         "victor/pigeon-01": 6.79, "victor/pigeon-02": 5.64, "victor/pigeon-03": 9.38, "victor/pigeon-04": 5.98, "victor/pigeon-05": 6.4, "victor/pigeon-06": 6.82, "victor/pigeon-07": 4.21, "victor/pigeon-08": 4.75,
-        "garg/garg-01": 5.83, "garg/garg-02": 8.2, "garg/garg-03": 10.06, "garg/garg-04": 5.51, "garg/garg-05": 10.55, "garg/garg-06": 5.5, "garg/garg-07": 5.5, "garg/garg-08": 6 };
+        "garg/garg-01": 5.83, "garg/garg-02": 8.2, "garg/garg-03": 10.06, "garg/garg-04": 5.51, "garg/garg-05": 10.55, "garg/garg-06": 6.27, "garg/garg-07": 7.31, "garg/garg-08": 7.89 };
       let voixR = null, voixRfin = 0; const parleR = (k) => { try { if (voixR) voixR.pause(); voixR = new Audio("sons/voix/" + k + ".mp3"); voixR.volume = 1; voixR.play().catch(() => {}); } catch (e) {} voixRfin = performance.now() + (DUR_V[k] || 4) * 1000; window.__voixJusqua = voixRfin; return DUR_V[k] || 4; };
       const parleLibre = () => performance.now() > voixRfin + 300;
       const scintT = tT(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,250,220,1)"); g.addColorStop(.3, "rgba(255,220,140,.5)"); g.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
@@ -3181,7 +3181,7 @@ function construireNotreDame(A, L, scene) {
               else if (phase === "garg") {   // la gargouille, sa devinette, la clé, la boîte à musique
                 vit = 0; pos.set(TX, TY, TZ); cap = 0;
                 GARG.scenario = true; if (!Vd.p0) { Vd.p0 = true; GARG.dort = true; GARG.poser(); }
-                if (tP > 1.2) dit("g1", () => { GARG.dort = false; parleR("garg/garg-01"); }); if (tP > 7.2) dit("g6", () => { GARG.colere = 3.2; parleR("garg/garg-06"); });
+                if (tP > 1.2) dit("g1", () => { GARG.dort = false; parleR("garg/garg-01"); }); if (tP > 7.2) dit("g6", () => { GARG.colere = 4.5; parleR("garg/garg-06"); });
                 if (tP > 7.4 + (DUR_V["garg/garg-06"] || 5.5)) dit("g2", () => parleR("garg/garg-02")); const tG3 = 7.6 + (DUR_V["garg/garg-06"] || 5.5) + 8.2; if (tP > tG3) dit("g3", () => parleR("garg/garg-03"));
                 if (choixD && !Vd.p2 && tP > tG3 + 16) { Vd.p2 = true; GARG.poser(); } if (Vd.p2 && !Vd.g7 && tP > tG3 + 19 && parleLibre()) dit("g7", () => { GARG.colere = 3; parleR("garg/garg-07"); });
                 const devinette = () => { if (choixD) choixD.remove(); choixD = document.createElement("div"); choixD.style.cssText = "position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:46;display:flex;flex-direction:column;gap:8px;align-items:center";
@@ -3195,7 +3195,7 @@ function construireNotreDame(A, L, scene) {
                   if (e > 15.2) dit("bm", () => { BM = boiteMusique(); BM.g.position.set(TX - 1.1, TY, TZ + .9); BM.g.rotation.y = -.6; scintille(BM.g.position.clone(), .8, 2.2); });
                   if (BM) { const k = Math.min(1, Math.max(0, e - 16.4) / 1.2); BM.piv.rotation.x = -k * 1.9; BM.dans.visible = k > .5; BM.dans.rotation.y = e * 2.4; BM.lum.intensity = k * 1.6; if (k > 0) dit("air", () => { airBoite(); scintille(BM.g.position.clone().add(P3(0, .2, 0)), 1.2, 4); }); GARG.CLE.position.lerp(BM.g.position.clone().add(P3(.18, .14, .14)), e > 15.4 ? .12 : 0); }
                   if (e > 18) dit("h9", () => parleR("hugo/rat-09"));
-                  if (e > 21.5) dit("p3", () => GARG.poser()); if (e > 24.9) dit("g8", () => { GARG.colere = 3.4; parleR("garg/garg-08"); });
+                  if (e > 21.5) dit("p3", () => GARG.poser()); if (e > 24.9) dit("g8", () => { GARG.colere = 5; parleR("garg/garg-08"); });
                   if (e > 25.2 + (DUR_V["garg/garg-08"] || 6)) { phase = "decolle"; tP = 0; } } }
               else if (phase === "decolle") { vit = Math.min(4, tP * 3); alt += dt * 4.5; if (tP > 2.2) { phase = "retour"; tP = 0; } }
               else if (phase === "retour") {   // le retour en pilote automatique, et l'atterrissage, à la bonne taille
