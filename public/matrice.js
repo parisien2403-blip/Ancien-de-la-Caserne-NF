@@ -13721,35 +13721,89 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
   const passerAuCiel = () => { // on cache la carte, on construit le ciel autour du ballon, très haut
     const Y = (sol ? BB.B.position.y : p0.y) + 400, centre = Vx(p.g.position.x, Y, p.g.position.z); for (const o of scene.children) if (o.visible && o !== BB.B && o !== JVv && o !== p.g) { o.visible = false; V.cache.push(o); } V.ordres = []; p.g.traverse(o => { if (o.renderOrder) { V.ordres.push([o, o.renderOrder]); o.renderOrder = 0; } });   /* (10.276 : notre bonhomme passe dans les nuages comme les autres — la brume le couvre aussi) */
     scene.fog = null; scene.background = new THREE.Color(0x30244a); c.far = 900; c.near = .1; c.updateProjectionMatrix(); V.ciel = cielBallon(scene, centre); V.Yc = Y; V.Xc = centre.x; V.Zc = centre.z; BB.B.visible = true; if (!sol) NB.B.visible = true; V.tCiel = V.t; V.phaseCiel = 0; };
-  /* (10.301) LA TOUR EIFFEL, 1912 — Jules Verne nous montre le journal, nous donne sa longue-vue ; on vise Franz Reichelt au premier étage et l'on apparaît à côté de lui ;
-     on le dissuade de sauter ; l'échelle redescend, on remonte ; dans le ballon, Jules Verne nous pose sa question, puis les étoiles */
-  const lancerEiffel = (t) => { if (V.eif) return; const E0 = Vx(V.Xc, V.Yc - 1400, V.Zc), W = new THREE.Group(); W.position.copy(E0); scene.add(W);
+  /* (10.305) LA TOUR EIFFEL, 1912 — refaite : le ballon descend au-dessus du Champ-de-Mars ; Jules Verne, en gros plan, montre le journal, raconte, prête sa longue-vue ;
+     l'échelle magique se déroule dans une pluie d'étincelles dorées, on descend barreau par barreau ; puis l'on se promène librement sur le Champ-de-Mars (le manège, la fontaine,
+     la colonne Morris, la fleuriste, les enfants aux ballons) ; le bouton 🔭 sous la boussole : on vise le premier étage, on trouve Franz… et l'on apparaît près de lui.
+     On le dissuade ; l'échelle descend du ballon jusqu'au premier étage, on remonte, le ballon s'envole dans les étincelles, et l'on retrouve les étoiles */
+  const POS_CM = { morris: [-32, 96], manege: [36, 104], fontaine: [0, 150], fleuriste: [-14, 90], enfants: [[-42, 112, 3], [44, 132, 3], [-22, 168, 2.8], [22, 92, 3.2], [-48, 150, 3.5], [52, 170, 3]] };
+  const lancerEiffel = (t) => { if (V.eif) return; const W = new THREE.Group(); scene.add(W);
     const TE = fabTourEiffel(), CH = fabChampDeMars1912({ peu: PETIT || MOBILE || GPU_MODESTE }); W.add(TE, CH); const w1 = TE.userData.bord || 34.2;
-    const hm = new THREE.HemisphereLight(0xdfe4ea, 0x6a6258, 1.5), dl = new THREE.DirectionalLight(0xfff4e8, 1.4); dl.position.set(100, 200, 150); W.add(hm, dl, dl.target);
-    // Franz, debout sur sa chaise, au bord de la balustrade, tourné vers Paris
+    const hm = new THREE.HemisphereLight(0xe4ecf4, 0x6a6258, 1.55), dl = new THREE.DirectionalLight(0xfff4e8, 1.5); dl.position.set(120, 220, 160); W.add(hm, dl, dl.target);
+    // Franz, debout sur sa chaise, au bord de la balustrade, tourné vers le Champ-de-Mars
     const FG = new THREE.Group(); FG.position.set(0, 58.1, w1 - .9); W.add(FG); const bois = new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: .8 }); const tb = new THREE.Mesh(new THREE.BoxGeometry(1.4, .8, .9), bois); tb.position.y = .4; FG.add(tb); const ch2 = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .5), bois); ch2.position.y = 1.05; FG.add(ch2);
     const FS = vuesImage("franz", VUES_FRANZ, 1.85, false); FS.position.y = 1.3; const FP = new THREE.Group(); FG.add(FP); FP.add(FS);
-    // l'échelle de corde, sous la nacelle
-    const ech = (() => { const g = new THREE.Group(), cm = new THREE.LineBasicMaterial({ color: 0xc8a870 }), bm = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: .8 }), H = 40; for (const dx of [-.22, .22]) g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([Vx(dx, 0, 0), Vx(dx, -H, 0)]), cm)); for (let y = .3; y < H; y += .32) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .48, 5), bm); r.rotation.z = Math.PI / 2; r.position.y = -y; g.add(r); } g.visible = false; W.add(g); return g; })();
-    V.ciel.CI.visible = false; V.fog0 = scene.fog; V.bg0 = scene.background; scene.fog = new THREE.Fog(0xc4c8cc, 250, 1100); scene.background = new THREE.Color(0xc4c8cc); V.eifFog = scene.fog; V.eifBg = scene.background; c.far = 2600; c.updateProjectionMatrix();
-    const jr = document.createElement("img"); jr.src = "images/eiffel/journal.webp"; jr.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);max-height:84vh;max-width:90vw;z-index:51;opacity:0;transition:opacity .8s,transform .8s;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:none;filter:sepia(.25)"; (M.ctx.conteneur || document.body).appendChild(jr);
-    const lv = document.createElement("div"); lv.style.cssText = "position:absolute;inset:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 34%, rgba(10,8,6,.96) 36%)"; (M.ctx.conteneur || document.body).appendChild(lv);
-    const lvT = document.createElement("div"); lvT.style.cssText = "position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:52;color:#fff4dc;font:600 16px Lato,Arial,sans-serif;text-shadow:0 1px 4px #000;display:none;text-align:center"; lvT.textContent = "🔭 Fais glisser pour viser le premier étage… trouve Franz !"; (M.ctx.conteneur || document.body).appendChild(lvT);
-    V.eif = { t0: t, E0, W, TE, CH, w1, FG, FP, FS, ech, jr, lv, lvT, i: 0, tN: 1.8, bloque: false, plan: "arrivee", vu: null, yaw: 0, pitch: .3, glis: null, visT: 0 };
-    const ev = V.eif, cv = M.rendu.domElement; ev.dn = (e) => { if (ev.plan === "vise") ev.glis = [e.clientX, e.clientY, ev.yaw, ev.pitch]; }; ev.mv = (e) => { if (!ev.glis) return; ev.yaw = ev.glis[2] - (e.clientX - ev.glis[0]) * .0016; ev.pitch = Math.max(-.2, Math.min(1.2, ev.glis[3] + (e.clientY - ev.glis[1]) * .0016)); }; ev.up = () => { ev.glis = null; };
-    cv.addEventListener("pointerdown", ev.dn); addEventListener("pointermove", ev.mv); addEventListener("pointerup", ev.up); };
-  const finEiffel = () => { const ev = V.eif; if (!ev) return; scene.remove(ev.W); ev.jr.remove(); ev.lv.remove(); ev.lvT.remove(); const cv = M.rendu.domElement; cv.removeEventListener("pointerdown", ev.dn); removeEventListener("pointermove", ev.mv); removeEventListener("pointerup", ev.up);
+    // l'échelle magique : les deux cordes dorées qui luisent, les barreaux ; elle se déroule (on n'en montre que la longueur voulue)
+    const ech = new THREE.Group(); ech.visible = false; W.add(ech); const cordeM = new THREE.MeshBasicMaterial({ color: 0xffd47a }), barM = new THREE.MeshStandardMaterial({ color: 0x8a5a2a, emissive: 0xffb040, emissiveIntensity: .35, roughness: .6 });
+    const cordes = [-.24, .24].map(dx => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1, 6), cordeM); m.position.x = dx; ech.add(m); return m; }), barreaux = [];
+    for (let y = .3; y < 62; y += .34) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .5, 6), barM); r.rotation.z = Math.PI / 2; r.position.y = -y; ech.add(r); barreaux.push(r); }
+    ech.userData.longueur = (L2) => { for (const c of cordes) { c.scale.y = Math.max(.01, L2); c.position.y = -L2 / 2; } for (const r of barreaux) r.visible = -r.position.y < L2; };
+    // les étincelles dorées
+    const NP = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3).fill(-9999), vie = new Float32Array(NP), vit = new Float32Array(NP * 3); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+    const ptT = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,230,1)"); g.addColorStop(.25, "rgba(255,215,120,.9)"); g.addColorStop(1, "rgba(255,180,60,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+    const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: ptT, size: .35, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffe0a0 })); pts.frustumCulled = false; W.add(pts); let iP = 0;
+    const etinceler = (x, y, z, n, r = .6, v = .6) => { for (let k = 0; k < n; k++) { const i = iP++ % NP; pp[i * 3] = x + (Math.random() - .5) * r; pp[i * 3 + 1] = y + (Math.random() - .5) * r; pp[i * 3 + 2] = z + (Math.random() - .5) * r; vit[i * 3] = (Math.random() - .5) * v; vit[i * 3 + 1] = (Math.random() - .3) * v; vit[i * 3 + 2] = (Math.random() - .5) * v; vie[i] = 1.2 + Math.random() * 1.4; } };
+    const majEtincelles = (dt) => { for (let i = 0; i < NP; i++) { if (vie[i] <= 0) continue; vie[i] -= dt; if (vie[i] <= 0) { pp[i * 3 + 1] = -9999; continue; } pp[i * 3] += vit[i * 3] * dt; pp[i * 3 + 1] += vit[i * 3 + 1] * dt - .15 * dt; pp[i * 3 + 2] += vit[i * 3 + 2] * dt; } pg.attributes.position.needsUpdate = true; };
+    // un sol invisible pour marcher (le toucher de l'écran)
+    const solClic = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); solClic.rotation.x = -Math.PI / 2; solClic.position.set(0, .01, 180); W.add(solClic);
+    V.ciel.CI.visible = false; V.fog0 = scene.fog; V.bg0 = scene.background; scene.fog = new THREE.Fog(0xc8d0d8, 300, 1300); scene.background = new THREE.Color(0xc8d0d8); V.eifFog = scene.fog; V.eifBg = scene.background; c.far = 2600; c.updateProjectionMatrix();
+    const C0 = M.ctx.conteneur || document.body, stop = (el) => { for (const e2 of ["pointerdown", "touchstart", "mousedown", "click"]) el.addEventListener(e2, e => e.stopPropagation()); };
+    const jr = document.createElement("img"); jr.src = "images/eiffel/journal.webp"; jr.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);max-height:84vh;max-width:90vw;z-index:51;opacity:0;transition:opacity .8s,transform .8s;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:none;filter:sepia(.25)"; C0.appendChild(jr);
+    const lv = document.createElement("div"); lv.style.cssText = "position:absolute;inset:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 34%, rgba(10,8,6,.96) 36%)"; C0.appendChild(lv);
+    const lvT = document.createElement("div"); lvT.style.cssText = "position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:52;color:#fff4dc;font:600 16px Lato,Arial,sans-serif;text-shadow:0 1px 4px #000;display:none;text-align:center;max-width:90vw"; lvT.textContent = "🔭 Fais glisser (ou flèches, manette) pour viser le premier étage… trouve Franz !"; C0.appendChild(lvT);
+    const lvX = document.createElement("button"); lvX.type = "button"; lvX.textContent = "✖ Ranger la longue-vue"; lvX.style.cssText = "position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:53;display:none;padding:9px 16px;border-radius:20px;border:0;background:rgba(60,40,20,.85);color:#fff4dc;font:600 15px Lato,Arial,sans-serif;cursor:pointer"; stop(lvX); C0.appendChild(lvX);
+    const bLV = document.createElement("button"); bLV.type = "button"; bLV.className = "mx-plein"; bLV.title = "La longue-vue de Jules Verne : trouver Franz au premier étage"; bLV.textContent = "🔭"; bLV.style.cssText = "top:194px;font-size:19px;background:rgba(90,58,20,.85);display:none;box-shadow:0 0 14px rgba(255,210,120,.9)"; stop(bLV); C0.appendChild(bLV);
+    const ev = V.eif = { t0: t, W, TE, CH, w1, FG, FP, FS, ech, jr, lv, lvT, lvX, bLV, solClic, etinceler, majEtincelles, i: 0, tN: 1.5, bloque: false, plan: "arrivee", vu: null, yaw: 0, pitch: .3, glis: null, visT: 0, AMB: [], OBS: [], zones: [], tPrec: t, cles: {} };
+    chargerMonde("champdemars").then(D => { if (V.eif !== ev) return; try { const r = D.decorChampDeMars(W, POS_CM); ev.AMB = r.AMB || []; ev.OBS = r.OBS || []; ev.zones = r.zones || []; } catch (e) { console.warn("Champ-de-Mars", e); } }).catch(e => console.warn(e));
+    const cv = M.rendu.domElement; ev.dn = (e) => { if (ev.plan === "vise") { ev.glis = [e.clientX, e.clientY, ev.yaw, ev.pitch]; e.stopPropagation(); } }; ev.mv = (e) => { if (!ev.glis) return; ev.yaw = ev.glis[2] - (e.clientX - ev.glis[0]) * .0012; ev.pitch = Math.max(-.1, Math.min(1.1, ev.glis[3] + (e.clientY - ev.glis[1]) * .0012)); }; ev.up = () => { ev.glis = null; };
+    ev.kd = (e) => { if (ev.plan !== "vise") return; if (/^Arrow/.test(e.key)) { ev.cles[e.key] = true; e.preventDefault(); e.stopPropagation(); } else if (e.key === "Escape") { rangerLV(); } }; ev.ku = (e) => { delete ev.cles[e.key]; };
+    cv.addEventListener("pointerdown", ev.dn, true); addEventListener("pointermove", ev.mv); addEventListener("pointerup", ev.up); addEventListener("keydown", ev.kd, true); addEventListener("keyup", ev.ku, true);
+    bLV.onclick = (e) => { e.stopPropagation(); viserLV(); }; lvX.onclick = (e) => { e.stopPropagation(); rangerLV(); }; };
+  // la promenade : on rend la main au joueur, sur le Champ-de-Mars
+  const PIED = Vx(10, 0, 152), HOVER = Vx(12, 17, 156);
+  const debutMarche = () => { const ev = V.eif, L = L0; V.cineVoy = M.cine; ev.sauve = { limites: L.limites, hauteur: L.hauteur, sol: L.sol, solsPlus: L.solsPlus, zone: L.zone, boite: L.boite, actionLieu: L.actionLieu, zonesParole: L.zonesParole, camSpeciale: L.camSpeciale, anim: L.anim };
+    L.limites = (x, z) => x > -92 && x < 92 && z > 42 && z < 330 && !ev.OBS.some(o => x > o[0] - .3 && x < o[1] + .3 && z > o[2] - .3 && z < o[3] + .3); L.hauteur = () => 0; L.sol = ev.solClic; L.solsPlus = []; L.zone = [-92, 92, 42, 330]; L.boite = [-92, 92, 42, 330];
+    L.actionLieu = () => null; L.zonesParole = ev.zones; L.camSpeciale = null; L.anim = (tm) => { try { majMarche(); } catch (e) { console.warn(e); } };
+    V.eifMarche = true; ev.marche = true; M.cine = null; try { if (M.premiere) premiere(false); } catch (e) {} p.cible = null; p.chemin = []; p.g.position.copy(PIED); p.g.rotation.y = Math.atan2(-PIED.x, -PIED.z); ev.yaw0 = [M.yaw, M.yawDehors]; M.yaw = 0; M.yawDehors = 0; M.camE = null;   /* (la caméra derrière nous, la tour devant) */ p.g.visible = true;
+    ev.bLV.style.display = ""; sousTitreNom("Jules Verne", "Promenez-vous un peu… Quand vous serez prêt, prenez ma longue-vue 🔭 et cherchez Franz au premier étage !", 7000); };
+  const finMarche = () => { const ev = V.eif; if (!ev || !ev.marche) return; const L = L0; Object.assign(L, ev.sauve); if (ev.yaw0) { M.yaw = ev.yaw0[0]; M.yawDehors = ev.yaw0[1]; } ev.marche = false; V.eifMarche = false; ev.bLV.style.display = "none"; M.cine = V.cineVoy; };
+  const majMarche = () => { const ev = V.eif; if (!ev) return; const now = performance.now(), t = (now - V.t0) / 1000; majMonde(t - ev.t0, now); majMusique(); if (c.far < 2600) { c.far = 2600; c.updateProjectionMatrix(); } };
+  const viserLV = () => { const ev = V.eif; if (!ev || !ev.marche) return; ev.plan = "vise"; ev.viseT = performance.now(); ev.visT = 0; ev.bLV.style.display = "none"; ev.lv.style.opacity = "1"; ev.lvT.style.display = "block"; ev.lvX.style.display = "";
+    const yeux = p.g.position.clone().add(Vx(0, 1.6, 0)), d = Vx(0, 30, 0).sub(yeux).normalize(); ev.yaw = Math.atan2(d.x, -d.z); ev.pitch = Math.asin(d.y); p.cible = null; p.chemin = [];
+    M.cine = { gel: true, fov: [9, 9], maj: () => majVise() }; };
+  const rangerLV = () => { const ev = V.eif; if (!ev || ev.plan !== "vise") return; ev.plan = "marche"; ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; ev.bLV.style.display = ""; M.cine = null; };
+  const majVise = () => { const ev = V.eif; if (!ev) return; const now = performance.now(), t = (now - V.t0) / 1000, te = t - ev.t0; majMonde(te, now); majMusique();
+    let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (g) { const ax = (i) => Math.abs(g.axes[i] || 0) > .15 ? g.axes[i] : 0; ev.yaw += (ax(0) + ax(2)) * .006; ev.pitch = Math.max(-.1, Math.min(1.1, ev.pitch - (ax(1) + ax(3)) * .006)); if (g.buttons[1] && g.buttons[1].pressed) { rangerLV(); return; } }
+    const K = ev.cles; if (K.ArrowLeft) ev.yaw -= .006; if (K.ArrowRight) ev.yaw += .006; if (K.ArrowUp) ev.pitch = Math.min(1.1, ev.pitch + .006); if (K.ArrowDown) ev.pitch = Math.max(-.1, ev.pitch - .006);
+    const yeux = p.g.position.clone().add(Vx(0, 1.6, 0)), FH = ev.FG.position.clone().add(Vx(0, 1.3 + 1.6, 0)), dirF = FH.clone().sub(yeux).normalize();
+    if ((now - ev.viseT) / 1000 > 25) { const a0 = Math.atan2(dirF.x, -dirF.z), p0 = Math.asin(dirF.y); ev.yaw += (a0 - ev.yaw) * .02; ev.pitch += (p0 - ev.pitch) * .02; }   /* (on aide un peu, si l'on cherche longtemps) */
+    const dir = Vx(Math.sin(ev.yaw) * Math.cos(ev.pitch), Math.sin(ev.pitch), -Math.cos(ev.yaw) * Math.cos(ev.pitch)); c.position.copy(yeux); c.lookAt(yeux.clone().add(dir)); c.fov = 9; c.updateProjectionMatrix();
+    if (dir.angleTo(dirF) < .028) { ev.visT += 1 / 60; if (ev.visT > .6) { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; finMarche(); ev.bloque = false; ev.tN = te; ev.plan = "plat"; c.fov = 55; c.updateProjectionMatrix(); } } else ev.visT = 0; };
+  const finEiffel = () => { const ev = V.eif; if (!ev) return; finMarche(); scene.remove(ev.W); for (const el of [ev.jr, ev.lv, ev.lvT, ev.lvX, ev.bLV]) el.remove(); const cv = M.rendu.domElement; cv.removeEventListener("pointerdown", ev.dn, true); removeEventListener("pointermove", ev.mv); removeEventListener("pointerup", ev.up); removeEventListener("keydown", ev.kd, true); removeEventListener("keyup", ev.ku, true);
     if (V.musE) V.musE.fin = true; V.ciel.CI.visible = true; scene.fog = V.fog0; scene.background = V.bg0; c.far = 900; c.updateProjectionMatrix(); V.eif = null; V.eifFait = true; V.choix = null; V.retourT = V.tc; V.plan = -9; };
-  const majEiffel = (t, now) => { const ev = V.eif; scene.fog = V.eifFog; scene.background = V.eifBg;   /* (10.304 : toujours de jour à la tour Eiffel, même si la nuit tombe dans le jeu) */ if (!ev.parti) { ev.parti = true; ev.t0 = t; }   /* (10.302 : le temps part de la première image — la tour peut prendre quelques secondes à se construire) */ const te = t - ev.t0, E0 = ev.E0, w1 = ev.w1, B2 = BB.B, A = (x, y, z) => Vx(E0.x + x, E0.y + y, E0.z + z), voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
-    const pied = A(8, 0, 129), P1 = A(-1.5, 58.1, w1 - 2.7), BAL = A(-4, 80, w1 - 6);
+  // le monde qui vit (dans la cinématique comme pendant la promenade) : le ciel de jour, le ballon qui se balance, Jules Verne, le décor, les étincelles
+  const majMonde = (te, now) => { const ev = V.eif, B2 = BB.B, dt = Math.min(.1, Math.max(0, (now - (ev.nowP || now)) / 1000)); ev.nowP = now; scene.fog = V.eifFog; V.eifFog.color.setHex(0xc8d0d8); V.eifFog.near = 300; V.eifFog.far = 1300; scene.background = V.eifBg; V.eifBg.setHex(0xc8d0d8);   /* (le lieu de départ touche parfois au brouillard : on le remet) */
+    /* (le lieu qu'on a quitté — ses nuages, ses lumières de nuit… — peut se rallumer tout seul : on le recache, sans toucher au Champ-de-Mars, au ballon ni à nous) */
+    if (!(ev.nCache = (ev.nCache || 0) + 1) || ev.nCache % 20 === 1) for (const o of scene.children) if (o.visible && !o.isLight && o !== ev.W && o !== B2 && o !== JVv && o !== p.g && o !== M.repere) { o.visible = false; V.cache.push(o); }
+    const bob = Math.sin(te * .6) * .25, w1 = ev.w1; let bp;
+    if (!ev.surPlat) bp = HOVER.clone().add(Vx(0, 50 * (1 - lisse(te / 9)) + bob, 0)); else bp = Vx(5.7, 63.2 - BB.pont + bob * .5, w1 - 1.95);
+    if (ev.envol != null) bp.y += Math.pow(Math.max(0, te - ev.envol), 2) * 2.2;
+    if (ev.surPlat && ev.arriveP == null) { ev.arriveP = true; B2.position.copy(bp); } B2.position.lerp(bp, ev.surPlat ? .06 : 1); B2.rotation.set(0, ev.surPlat ? -Math.PI / 2 : Math.PI, Math.sin(te * .7) * .015); B2.updateMatrixWorld(true); if (BB.anime) try { BB.anime(te, .3); } catch (e) {}
+    const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld); ev.pj = pj; ev.pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.visible = true;
+    if (ev.jvRegard) JVv.rotation.y = Math.atan2(ev.jvRegard.x - pj.x, ev.jvRegard.z - pj.z); JVv.userData.poser("debout", now);
+    for (const f of ev.AMB) { try { f(now, dt); } catch (e) {} } ev.majEtincelles(dt);
+    // l'échelle : elle part du bord de la nacelle
+    if (ev.echL != null) { const bas = ev.pm; ev.ech.visible = ev.echL > .05; ev.ech.position.copy(bas); ev.ech.userData.longueur(ev.echL); if (Math.random() < .9) ev.etinceler(bas.x, bas.y - ev.echL, bas.z, 3, .8, 1.2); if (Math.random() < .5) ev.etinceler(bas.x, bas.y - Math.random() * ev.echL, bas.z, 1, .7, .5); } };
+  const majEiffel = (t, now) => { const ev = V.eif; if (!ev.parti) { ev.parti = true; ev.t0 = t; }   /* (le temps part de la première image — la tour peut prendre quelques secondes à se construire) */ const te = t - ev.t0, w1 = ev.w1, voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
+    majMonde(te, now); const B2 = BB.B, P1 = Vx(-1.5, 58.1, w1 - 2.7), FH = ev.FG.position.clone().add(Vx(0, ev.FS.position.y + 1.6, 0));
     if (!ev.STEPS) ev.STEPS = [
       ["arrivee", () => voix("jvt/jvt-02")],
       ["jv", () => { ev.jr.style.opacity = "1"; ev.jr.style.transform = "translate(-50%,-50%) scale(1)"; return voix("jvt/jvt-03"); }],
       ["jv", () => { ev.jr.style.opacity = "0"; return voix("jvt/jvt-04"); }],
       ["jv", () => voix("jvt/jvt-05")],
-      ["echelle", () => { ev.lad = te; return 6.5; }],
-      ["vise", () => { ev.lv.style.opacity = "1"; ev.lvT.style.display = "block"; ev.viseT = te; ev.yaw = 0; ev.pitch = .25; return -1; }],
-      ["plat", () => { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.surPlat = true; ev.flash = te; return 1.4; }],
+      ["echelle", () => { ev.lad = te; return 3.6; }],
+      ["descend", () => { ev.desc = te; return 8.5; }, true],
+      ["marche", () => { debutMarche(); return -1; }, true],
+      ["plat", () => { ev.surPlat = true; ev.flash = te; ev.echL = null; ev.ech.visible = false; for (let k = 0; k < 8; k++) ev.etinceler(P1.x, P1.y + 1, P1.z, 12, 1.6, 2.2); return 2.2; }, true],
       ["franz", () => { ev.tourne = te; return voix("franz/fr-01"); }],
       ["franz", () => voix("franz/fr-02")],
       ["jvplat", () => voix("jvt/jvt-06")],
@@ -13758,42 +13812,38 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       ["franz", () => voix("franz/fr-04")],
       ["franz", () => voix("franz/fr-05")],
       ["franz", () => { ev.descend = te; return voix("franz/fr-06"); }],
-      ["jvplat", () => { ev.ech2 = te; return voix("jvt/jvt-08"); }],
-      ["monte", () => { ev.monte = te; voix("franz/fr-07"); return 6.5; }],
-      ["monte", () => { ev.sortie = te; return 1.6; }],
-      [null, () => { finEiffel(); return 99; }]];
-    if (!ev.bloque && te >= ev.tN && ev.i < ev.STEPS.length && (!voixJV || voixJV.paused || voixJV.ended || ev.STEPS[ev.i][0] === "monte")) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
-    // le ballon : il descend au-dessus de la place, puis va se placer au bord du premier étage
-    const bob = Math.sin(te * .6) * .25; if (!ev.surPlat) B2.position.copy(A(10, 48 - lisse(te / 10) * 16 + bob, 136)); else B2.position.lerp(BAL.clone().add(Vx(0, bob, 0)), .04); B2.rotation.set(0, Math.PI + .3, 0); B2.updateMatrixWorld(true);
-    const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = B2.rotation.y + Math.sin(te * .5) * .3; JVv.userData.poser("debout", now);
-    // l'échelle et nous
-    if (ev.lad != null && !ev.surPlat) { const u = te - ev.lad, d = lisse(u / 2), bas = B2.position.clone(); ev.ech.visible = true; ev.ech.position.set(bas.x - E0.x, bas.y - E0.y, bas.z - E0.z); ev.ech.scale.y = d * (bas.y - E0.y) / 40; const k = lisse((u - 2.2) / 3.6); p.g.position.lerpVectors(pm, pied, k); }
-    else if (!ev.surPlat) p.g.position.copy(pm);
-    if (ev.surPlat) { if (ev.ech2 == null) { ev.ech.visible = false; p.g.position.copy(P1); p.g.rotation.y = Math.atan2(ev.FG.position.x + E0.x - P1.x, ev.FG.position.z + E0.z - P1.z); }
-      else { const u = te - ev.ech2, d = lisse(u / 2.2), bas = B2.position.clone(); ev.ech.visible = true; ev.ech.position.set(bas.x - E0.x, bas.y - E0.y, bas.z - E0.z); ev.ech.scale.y = d * (bas.y - 58.1 - E0.y) / 40;
-        if (ev.monte != null) { const k = lisse((te - ev.monte) / 5.5), bp = A(BAL.x - E0.x, 58.1, BAL.z - E0.z); p.g.position.copy(k < .2 ? P1.clone().lerp(bp, k / .2) : bp.clone().lerp(pm, (k - .2) / .8)); } else { p.g.position.copy(P1); } } }
-    p.g.visible = true;   /* (10.302 : le brouillard se recalcule à chaque image — il ne reste plus jamais collé à l'écran) */
-    let bru = 1 - lisse(te / 2.2); if (ev.flash != null) bru = Math.max(bru, 1 - lisse((te - ev.flash - .15) / 1.2)); if (ev.sortie != null) bru = Math.max(bru, lisse((te - ev.sortie) / 1.4)); brume.style.opacity = String(bru);
-    // Franz : il se tourne vers nous ; à la fin, il descend de sa chaise et recule de la balustrade
-    if (ev.tourne != null) { const a = Math.atan2(P1.x - (E0.x + ev.FG.position.x), P1.z - (E0.z + ev.FG.position.z)); ev.FP.rotation.y = a * lisse((te - ev.tourne) / 1.2); }
+      ["echelle2", () => { ev.ech2 = te; return voix("jvt/jvt-08"); }],
+      ["monte", () => { ev.monte = te; voix("franz/fr-07"); return 7.5; }],
+      ["envol", () => { ev.envol = te; return 4.2; }, true],
+      [null, () => { finEiffel(); return 99; }, true]];
+    const nx = ev.STEPS[ev.i]; if (!ev.bloque && te >= ev.tN && nx && (nx[2] || !voixJV || voixJV.paused || voixJV.ended)) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
+    if (ev.marche || ev.plan === "vise") return;
+    // l'échelle qui se déroule jusqu'au sol, puis la descente, barreau par barreau
+    if (ev.lad != null && !ev.surPlat) { const top = ev.pm.y; ev.echL = top * lisse((te - ev.lad) / 3.2); }
+    if (!ev.surPlat) { if (ev.desc != null) { const top = ev.pm.y, k = Math.min(1, (te - ev.desc) / 8), y = top * (1 - k) + Math.abs(Math.sin(k * 60)) * .12 * (1 - k); p.g.position.set(ev.pm.x, Math.max(0, y - 1.2 * (1 - k)), ev.pm.z + .35); p.g.rotation.y = Math.PI; if (Math.random() < .6) ev.etinceler(p.g.position.x, p.g.position.y + 1, p.g.position.z, 2, .9, .8); } else p.g.position.copy(ev.pm); }
+    // au premier étage
+    if (ev.surPlat) { if (ev.monte == null) { p.g.position.copy(P1); p.g.rotation.y = Math.atan2(ev.FG.position.x - P1.x, ev.FG.position.z - P1.z); }
+      if (ev.ech2 != null) { const top = ev.pm.y, L2 = (top - 58.1) * lisse((te - ev.ech2) / 2.4); ev.echL = L2; }
+      if (ev.monte != null) { const k = Math.min(1, (te - ev.monte) / 6.5), bas = Vx(ev.pm.x, 58.1, ev.pm.z + .35); if (k < .2) p.g.position.lerpVectors(P1, bas, k / .2); else { const u = (k - .2) / .8; p.g.position.set(bas.x, 58.1 + (ev.pm.y - 58.1) * u + Math.abs(Math.sin(u * 30)) * .1, bas.z); if (u > .97) p.g.position.copy(ev.pm); } p.g.rotation.y = -Math.PI / 2; if (Math.random() < .6) ev.etinceler(p.g.position.x, p.g.position.y + 1, p.g.position.z, 2, .9, .8); }
+      if (ev.envol != null) { p.g.position.copy(ev.pm); ev.ech.visible = false; ev.echL = null; for (let k = 0; k < 3; k++) ev.etinceler(B2.position.x + (Math.random() - .5) * 8, B2.position.y + Math.random() * 10, B2.position.z + (Math.random() - .5) * 8, 2, 1.5, 1.5); } }
+    p.g.visible = true;
+    // Franz se tourne vers nous ; à la fin, il descend de sa chaise et recule de la balustrade
+    if (ev.tourne != null) { const a = Math.atan2(P1.x - ev.FG.position.x, P1.z - ev.FG.position.z); ev.FP.rotation.y = a * lisse((te - ev.tourne) / 1.2); }
     if (ev.descend != null) { const k = lisse((te - ev.descend) / 1.4); ev.FS.position.y = 1.3 * (1 - k); ev.FP.position.z = -1.1 * k; }
-    // la longue-vue : on vise ; quand Franz est au centre, on part le rejoindre
-    const FH = A(ev.FG.position.x, ev.FG.position.y + ev.FS.position.y + 1.6, ev.FG.position.z);
-    if (ev.plan === "vise") { let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (g) { const ax = (i) => Math.abs(g.axes[i] || 0) > .15 ? g.axes[i] : 0; ev.yaw -= (ax(0) + ax(2)) * .012; ev.pitch = Math.max(-.2, Math.min(1.2, ev.pitch - (ax(1) + ax(3)) * .012)); }
-      const yeux = pied.clone().add(Vx(0, 1.6, 0)), dirF = FH.clone().sub(yeux).normalize(), a0 = Math.atan2(dirF.x, -dirF.z), p0 = Math.asin(dirF.y);
-      if (te - ev.viseT > 22) { ev.yaw += (0 - ev.yaw) * .02; ev.pitch += (p0 - ev.pitch) * .02; }   /* (on aide un peu, si l'on cherche trop longtemps) */
-      const ya = a0 + ev.yaw * 0 + ev.yaw, dir = Vx(Math.sin(ya) * Math.cos(ev.pitch), Math.sin(ev.pitch), -Math.cos(ya) * Math.cos(ev.pitch)); c.position.copy(yeux); c.lookAt(yeux.clone().add(dir)); c.fov = 9; c.updateProjectionMatrix();
-      const ang = dir.angleTo(dirF); if (ang < .03) { ev.visT += 1 / 60; if (ev.visT > .7) { ev.bloque = false; ev.tN = te; c.fov = 55; c.updateProjectionMatrix(); } } else ev.visT = 0; return; }
-    // la caméra
-    let cp, cv2; const B = B2.position, F = FH;
-    if (ev.plan === "arrivee") { cp = B.clone().add(Vx(16, 5, 24)); cv2 = A(0, 70, 0); }
-    else if (ev.plan === "jv") { const ry = B2.rotation.y; cp = JVv.position.clone().add(Vx(Math.sin(ry) * 2.8 + Math.cos(ry) * 1.2, 1.6, Math.cos(ry) * 2.8 - Math.sin(ry) * 1.2)); cv2 = JVv.position.clone().add(Vx(0, 1.5, 0)); }
-    else if (ev.plan === "echelle") { cp = pied.clone().add(Vx(6, 3, 9)); cv2 = pied.clone().add(Vx(0, 5, 0)); }
-    else if (ev.plan === "franz" || ev.plan === "plat") { const d = P1.clone().sub(F).setY(0).normalize(); cp = F.clone().add(d.multiplyScalar(2.6)).add(Vx(.5, .1, 0)); cv2 = F.clone().add(Vx(0, -.25, 0)); }
-    else if (ev.plan === "jvplat") { cp = A(7, 61.8, w1 - 9); cv2 = F.clone().lerp(B, .35); }
-    else { cp = A(5, 62.5, w1 - 14); cv2 = B.clone().add(Vx(0, -8, 0)); }
-    if (c.fov !== 55) { c.fov = 55; c.updateProjectionMatrix(); }
-    if (ev.vu !== ev.plan) { ev.vu = ev.plan; c.position.copy(cp); c.userData.cvB = cv2.clone(); } else { c.position.lerp(cp, .05); c.userData.cvB.lerp(cv2, .06); } c.lookAt(c.userData.cvB); };
+    // le brouillard (recalculé à chaque image)
+    let bru = 1 - lisse(te / 2.2); if (ev.flash != null) bru = Math.max(bru, 1 - lisse((te - ev.flash - .1) / 1.0) * 1); if (ev.envol != null) bru = Math.max(bru, lisse((te - ev.envol - 2.4) / 1.6)); brume.style.opacity = String(Math.max(0, Math.min(1, bru * (ev.flash != null && te - ev.flash < 1.2 ? .85 : 1))));
+    // la caméra : des plans pensés pour qu'on voie toujours qui parle
+    let cp, cv2, fov = 55; const B = B2.position, pj = ev.pj;
+    if (ev.plan === "arrivee") { ev.jvRegard = null; cp = Vx(46, 10, 232); cv2 = Vx(B.x * .5, Math.max(40, B.y * .7), (B.z + 30) * .5); fov = 50; }
+    else if (ev.plan === "jv") { ev.jvRegard = pj.clone().add(Vx(0, 0, 5)); cp = pj.clone().add(Vx(.9, 1.75, 3.1)); cv2 = pj.clone().add(Vx(0, 1.45, 0)); fov = 42; }
+    else if (ev.plan === "echelle") { ev.jvRegard = PIED.clone(); cp = PIED.clone().add(Vx(9, 3, 14)); cv2 = Vx(PIED.x, B.y * .45, PIED.z); fov = 58; }
+    else if (ev.plan === "descend") { const q = p.g.position; cp = Vx(q.x + 3.6, q.y + 1.6, q.z + 5.2); cv2 = Vx(q.x, q.y + 1, q.z); fov = 52; }
+    else if (ev.plan === "plat" || ev.plan === "franz") { ev.jvRegard = P1.clone(); const d = FH.clone().sub(P1).setY(0).normalize(), pr = Vx(d.z, 0, -d.x); cp = P1.clone().sub(d.clone().multiplyScalar(1.1)).add(pr.multiplyScalar(.75)).add(Vx(0, 1.75, 0)); cv2 = FH.clone().add(Vx(0, -.15, 0)); fov = 50; }
+    else if (ev.plan === "jvplat") { ev.jvRegard = P1.clone(); const d = P1.clone().sub(pj).setY(0).normalize(); cp = pj.clone().add(d.clone().multiplyScalar(2.3)).add(Vx(0, 2.1, 0)); cv2 = pj.clone().add(Vx(0, 1.5, 0)); fov = 46; }
+    else if (ev.plan === "echelle2" || ev.plan === "monte") { ev.jvRegard = P1.clone(); cp = Vx(ev.pm.x - 6, 61.5, ev.pm.z + 7.5); cv2 = Vx(ev.pm.x, (ev.pm.y + 58.1) / 2 + .6, ev.pm.z); fov = 55; }
+    else { cp = Vx(B.x - 25, 66, B.z + 34); cv2 = B.clone().add(Vx(0, 6, 0)); fov = 55; }
+    M.cine.fov = [fov, fov]; if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); }
+    if (ev.vu !== ev.plan) { ev.vu = ev.plan; c.position.copy(cp); c.userData.cvB = cv2.clone(); } else { c.position.lerp(cp, ev.plan === "descend" || ev.plan === "monte" ? .12 : .05); c.userData.cvB.lerp(cv2, .08); } c.lookAt(c.userData.cvB); };
   M.cine = { gel: true, fov: [55, 68], maj: () => { if (!M || M.L !== L0) { ote(); finir(null); return; } const now = performance.now(), t = (now - V.t0) / 1000; V.t = t; const B2 = BB.B; majMusique(); faireTaire(V.coupes || (V.coupes = []));
       BB.anime(t, V.choix ? 2.5 : 1);
       // 1. le départ : au sol (on monte à bord, les amarres lâchent, il s'élève dans la brume dorée) ; ou l'échelle (elle descend du ciel, on grimpe, la brume)
@@ -16502,8 +16552,8 @@ function laserFP(cacher) { let A = M.armeFP;
 function cibleFP(liste) { const cam = viseurVR() || M.camera, f = cam.getWorldDirection(new THREE.Vector3()); let best = null, ba = .14;
   for (const z of liste) { const y = (z.y || 0) + 1.1, v = new THREE.Vector3(z.x - cam.position.x, y - cam.position.y, z.z - cam.position.z), d = v.length(); if (d > 25) continue; const a = v.normalize().angleTo(f); if (a < ba) { ba = a; best = z; } }
   return best; }
-function premiereObligee() { if (!M) return false; if (M.lieu === "jouffroy" || M.lieu === "tertre") return true; const moi = M.L && M.L.premiereIci && M.gens.get(M.moiNum); return !!(moi && moi.g && M.L.premiereIci(moi.g.position.x, moi.g.position.z)); }
-export function premiere(on) { if (!M) return; if (!on && premiereObligee() && !(M.lieu === "jouffroy" || M.lieu === "tertre")) { bulle("👁 Dans la galerie, la vue reste à la première personne", 1800); return; } if (!on && (M.lieu === "jouffroy" || M.lieu === "tertre")) { bulle(M.lieu === "tertre" ? "👁 À Montmartre, la vue reste à la première personne" : "👁 Dans le passage Jouffroy, la vue reste à la première personne", 1800); return; }   /* (pour tout le monde) */ const moi = M.gens.get(M.moiNum);
+function premiereObligee() { if (!M) return false; if (VOYAGE_B && VOYAGE_B.eifMarche) return false;   /* (10.305 : la promenade au Champ-de-Mars, en 1912) */ if (M.lieu === "jouffroy" || M.lieu === "tertre") return true; const moi = M.L && M.L.premiereIci && M.gens.get(M.moiNum); return !!(moi && moi.g && M.L.premiereIci(moi.g.position.x, moi.g.position.z)); }
+export function premiere(on) { if (!M) return; if (!on && premiereObligee() && !(M.lieu === "jouffroy" || M.lieu === "tertre")) { bulle("👁 Dans la galerie, la vue reste à la première personne", 1800); return; } if (!on && (M.lieu === "jouffroy" || M.lieu === "tertre") && !(VOYAGE_B && VOYAGE_B.eifMarche)) { bulle(M.lieu === "tertre" ? "👁 À Montmartre, la vue reste à la première personne" : "👁 Dans le passage Jouffroy, la vue reste à la première personne", 1800); return; }   /* (pour tout le monde) */ const moi = M.gens.get(M.moiNum);
   if (on && !M.premiere) { const f = M.camera.getWorldDirection(new THREE.Vector3()); M.fpYaw = Math.atan2(-f.x, -f.z); M.fpPitch = 0; }
   M.premiere = !!on; if (!on && moi) { moi.g.visible = true; placerCamera(true); } M.ctx.surPremiere && M.ctx.surPremiere(M.premiere);
   bulle(on ? "👁 Vue à la première personne <small>(joystick droit ou glisser le doigt : regarder autour de soi)</small>" : "🎥 Vue normale", 2200); }
