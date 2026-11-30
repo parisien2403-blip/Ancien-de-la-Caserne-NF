@@ -13727,7 +13727,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     /* (10.303 : la tour Eiffel a sa propre musique ; bien plus basse quand Jules Verne ou Franz parlent) */
     if (mE) { const cE = mE.fin ? 0 : parle ? .2 : .5; mE.volume = Math.max(0, Math.min(1, mE.volume + (cE - mE.volume) * (mE.fin ? .03 : .06))); if (mE.fin && mE.volume < .01) { try { mE.pause(); } catch (e) {} V.musE = null; } else if (!mE.fin) cible = 0; }
     /* (10.309) la musique des secrets : du départ de Paris jusqu'à la fin de la réponse de Jules Verne ; fondu à l'entrée et à la sortie */
-    const mS = V.musS; if (mS) { const cS = mS.fin ? 0 : parle ? .2 : .5; mS.volume = Math.max(0, Math.min(1, mS.volume + (cS - mS.volume) * .03)); if (mS.fin && mS.volume < .01) { try { mS.pause(); } catch (e) {} V.musS = null; } else if (!mS.fin) cible = 0; }
+    const mS = V.musS; if (mS) { const cS = mS.fin ? 0 : parle ? .16 : .4;   /* (10.309 : 20 % plus bas) */ mS.volume = Math.max(0, Math.min(1, mS.volume + (cS - mS.volume) * .03)); if (mS.fin && mS.volume < .01) { try { mS.pause(); } catch (e) {} V.musS = null; } else if (!mS.fin) cible = 0; }
     if (aud) aud.volume = Math.max(0, Math.min(1, aud.volume + (cible - aud.volume) * .03)); };
   const musiqueSecrets = () => { if (V.musS) return; try { const a = new Audio("sons/eiffel-secrets.mp3"); a.loop = true; a.volume = 0; a.play().catch(() => {}); V.musS = a; } catch (e) {} if (V.musE) V.musE.fin = true; };
   const musiqueEiffel = () => { if (V.musE) return; try { const a = new Audio("sons/eiffel-musique.mp3"); a.loop = true; a.volume = 0; a.play().catch(() => {}); V.musE = a; } catch (e) {} };
