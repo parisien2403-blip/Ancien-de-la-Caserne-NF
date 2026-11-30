@@ -11902,7 +11902,7 @@ function construireScene(id) {
     L.setNuit = (n) => {
       if (L.toujoursNuit) n = true; if (L.toujoursJour) n = false;   /* (Santa Carla, Kingston Falls : toujours la nuit) */
       L.nuit = n;
-      scene.background = L.cielPerso || (n ? cielNuit : cielJour); scene.fog.color.setHex(L.brumePerso || (n ? 0x0c1530 : 0xcfe6f7));   /* (Santa Carla : son ciel de crépuscule) */
+      scene.background = L.cielPerso || (n ? cielNuit : cielJour); if (scene.fog) scene.fog.color.setHex(L.brumePerso || (n ? 0x0c1530 : 0xcfe6f7));   /* (Santa Carla : son ciel de crépuscule) */
       hemi.intensity = n ? .5 : 1.1; hemi.color.setHex(n ? 0x7d93d6 : 0xdcefff);   // (la nuit : un beau clair de lune, argenté, qui découpe les façades et les ombres)
       soleil.intensity = n ? 1.35 : 2.3; soleil.color.setHex(n ? 0xc6d4ff : 0xfff2dd); soleil.position.set(n ? 30 : -18, n ? 40 : 30, n ? -30 : 14);
       const hv = !!(M && M.hiver && NEIGE.lieux.has(id) && !L.cielPerso); L.hiverCiel = hv;   // (9.98, l'hiver : un ciel bas et gris, une lumière blanche et douce, la brume de neige)
@@ -13676,8 +13676,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     cv.addEventListener("pointerdown", ev.dn); addEventListener("pointermove", ev.mv); addEventListener("pointerup", ev.up); };
   const finEiffel = () => { const ev = V.eif; if (!ev) return; scene.remove(ev.W); ev.jr.remove(); ev.lv.remove(); ev.lvT.remove(); const cv = M.rendu.domElement; cv.removeEventListener("pointerdown", ev.dn); removeEventListener("pointermove", ev.mv); removeEventListener("pointerup", ev.up);
     V.ciel.CI.visible = true; scene.fog = V.fog0; scene.background = V.bg0; c.far = 900; c.updateProjectionMatrix(); V.eif = null; V.eifFait = true; V.choix = null; V.retourT = V.tc; V.plan = -9; };
-  const majEiffel = (t, now) => { const ev = V.eif, te = t - ev.t0, E0 = ev.E0, w1 = ev.w1, B2 = BB.B, A = (x, y, z) => Vx(E0.x + x, E0.y + y, E0.z + z), voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
-    if (te < 2.4) brume.style.opacity = String(1 - lisse(te / 2.2));
+  const majEiffel = (t, now) => { const ev = V.eif; if (!ev.parti) { ev.parti = true; ev.t0 = t; }   /* (10.302 : le temps part de la première image — la tour peut prendre quelques secondes à se construire) */ const te = t - ev.t0, E0 = ev.E0, w1 = ev.w1, B2 = BB.B, A = (x, y, z) => Vx(E0.x + x, E0.y + y, E0.z + z), voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
     const pied = A(8, 0, 129), P1 = A(-1.5, 58.1, w1 - 2.7), BAL = A(-4, 80, w1 - 6);
     if (!ev.STEPS) ev.STEPS = [
       ["arrivee", () => voix("jvt/jvt-02")],
@@ -13686,7 +13685,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       ["jv", () => voix("jvt/jvt-05")],
       ["echelle", () => { ev.lad = te; return 6.5; }],
       ["vise", () => { ev.lv.style.opacity = "1"; ev.lvT.style.display = "block"; ev.viseT = te; ev.yaw = 0; ev.pitch = .25; return -1; }],
-      ["plat", () => { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.surPlat = true; brume.style.opacity = "1"; ev.flash = te; return 1.4; }],
+      ["plat", () => { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.surPlat = true; ev.flash = te; return 1.4; }],
       ["franz", () => { ev.tourne = te; return voix("franz/fr-01"); }],
       ["franz", () => voix("franz/fr-02")],
       ["jvplat", () => voix("jvt/jvt-06")],
@@ -13709,8 +13708,8 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     if (ev.surPlat) { if (ev.ech2 == null) { ev.ech.visible = false; p.g.position.copy(P1); p.g.rotation.y = Math.atan2(ev.FG.position.x + E0.x - P1.x, ev.FG.position.z + E0.z - P1.z); }
       else { const u = te - ev.ech2, d = lisse(u / 2.2), bas = B2.position.clone(); ev.ech.visible = true; ev.ech.position.set(bas.x - E0.x, bas.y - E0.y, bas.z - E0.z); ev.ech.scale.y = d * (bas.y - 58.1 - E0.y) / 40;
         if (ev.monte != null) { const k = lisse((te - ev.monte) / 5.5), bp = A(BAL.x - E0.x, 58.1, BAL.z - E0.z); p.g.position.copy(k < .2 ? P1.clone().lerp(bp, k / .2) : bp.clone().lerp(pm, (k - .2) / .8)); } else { p.g.position.copy(P1); } } }
-    p.g.visible = true; if (ev.flash != null) { const f = te - ev.flash; if (f < 1.4) brume.style.opacity = String(1 - lisse(f / 1.2)); }
-    if (ev.sortie != null) brume.style.opacity = String(lisse((te - ev.sortie) / 1.4));
+    p.g.visible = true;   /* (10.302 : le brouillard se recalcule à chaque image — il ne reste plus jamais collé à l'écran) */
+    let bru = 1 - lisse(te / 2.2); if (ev.flash != null) bru = Math.max(bru, 1 - lisse((te - ev.flash - .15) / 1.2)); if (ev.sortie != null) bru = Math.max(bru, lisse((te - ev.sortie) / 1.4)); brume.style.opacity = String(bru);
     // Franz : il se tourne vers nous ; à la fin, il descend de sa chaise et recule de la balustrade
     if (ev.tourne != null) { const a = Math.atan2(P1.x - (E0.x + ev.FG.position.x), P1.z - (E0.z + ev.FG.position.z)); ev.FP.rotation.y = a * lisse((te - ev.tourne) / 1.2); }
     if (ev.descend != null) { const k = lisse((te - ev.descend) / 1.4); ev.FS.position.y = 1.3 * (1 - k); ev.FP.position.z = -1.1 * k; }
@@ -13744,7 +13743,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
         if (fin) passerAuCiel(); return; }
       // 2. le ciel : le coucher de soleil (0 → 12 s), puis la nuit tombe et les constellations s'allument ; on en touche une ; cap dessus, et la descente dans les nuages
       if (V.eif) { majEiffel(t, now); return; }
-      const tc = t - V.tCiel; V.tc = tc; if (tc < 2.2) brume.style.opacity = String(1 - lisse(tc / 2.2)); if (V.retourT != null) { const r = tc - V.retourT; brume.style.opacity = String(1 - lisse(r / 2)); if (r > 1.5) parlerT("jvt/jvt-09"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + .5) parlerT("jvt/jvt-10"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + DUR_T["jvt/jvt-10"] + 5) parlerT("jvt/jvt-11"); }
+      const tc = t - V.tCiel; V.tc = tc; if (tc < 6) brume.style.opacity = String(1 - lisse(tc / 2.2)); if (V.retourT != null) { const r = tc - V.retourT; brume.style.opacity = String(1 - lisse(r / 2)); if (r > 1.5) parlerT("jvt/jvt-09"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + .5) parlerT("jvt/jvt-10"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + DUR_T["jvt/jvt-10"] + 5) parlerT("jvt/jvt-11"); }
       // l'histoire : dans le ciel du couchant (les tours, les dirigeables, son enfance à Nantes), puis la nuit, les étoiles, les constellations
       const TN = long ? 61 : 2; if (V.choix) {} else if (long) { if (tc > .8) parler(3); if (tc > 15) parler(4); if (tc > 32.2) parler(5); if (tc > 46) parler(6); } if (!V.choix && tc > TN) parler(7); if (!V.choix && tc > TN + DUR_JV[7] + .5) parler(8);
       const nuit = V.nuit = lisse((tc - TN) / 6); aide.style.opacity = nuit > .8 && tc > TN + DUR_JV[7] && !V.choix ? "1" : "0";
