@@ -13468,6 +13468,8 @@ function cielBallon(scene, centre) { const CI = new THREE.Group(); CI.position.c
       else if (motif === 1) for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { if ((i + j) % 2) c.fillRect(i * w / 12, j * h / 6, w / 12, h / 6); }
       else { for (let i = 0; i < 8; i++) c.fillRect(i * w / 8, 0, w / 16, h); c.fillStyle = "#f2c84a"; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc((i + .75) * w / 8, h * .45, 7, 0, 7); c.fill(); } }
       c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(0, h * .84, w, h * .05); });
+    /* (10.294) jamais à travers une tour : on l'écarte de chacune, avec une bonne marge */
+    for (let it = 0; it < 8; it++) { let bouge = false; for (const [tx, tz, , tr] of [[-75, -95, 90, 7], [45, -120, 110, 8], [-120, -30, 70, 6], [110, -60, 80, 6], [-25, -150, 120, 9], [130, -120, 75, 6], [-60, 60, 65, 5], [70, 70, 70, 6], [-140, -100, 95, 7], [150, 10, 85, 7]]) { const dx = x - tx, dz = z - tz, d = Math.hypot(dx, dz) || 1, mini = tr * 1.5 + 1.4 * sc + 4; if (d < mini) { x = tx + dx / d * mini; z = tz + dz / d * mini; bouge = true; } } if (!bouge) break; }
     const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(sc); CI.add(g);
     const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector2(.32 + .93 * Math.pow(Math.sin(u * Math.PI / 2), 1.3), -.4 + 1.4 * u)); } for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(.001, 1.25 * Math.cos(a)), 1 + 1.35 * Math.sin(a))); }
     const env = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), new THREE.MeshStandardMaterial({ map: t, roughness: .7, side: THREE.DoubleSide, emissive: 0x552211, emissiveIntensity: .25 })); g.add(env);
@@ -13508,7 +13510,7 @@ function sousTitreJV(texte, ms) { try { if (M.stJV) { M.stJV.remove(); clearTime
 function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p = M.gens.get(M.moiNum); if (!p) return; const scene = M.scene, c = M.camera, fov0 = c.fov, far0 = c.far, near0 = c.near, fog0 = scene.fog, bg0 = scene.background, L0 = M.L, lieu0 = M.lieu;
   p.cible = null; p.chemin = []; try { envoyerWS({ t: "aller", x: p.g.position.x, z: p.g.position.z }); } catch (e) {}
   const V = VOYAGE_B = M.voyageB = { t0: performance.now(), phase: opts.sol ? "sol" : "echelle", choix: null, tChoix: 0, plan: -1, cache: [], fini: false };
-  let aud = null; try { aud = new Audio("sons/tertre-jules-verne.mp3?v=4"); aud.loop = true; aud.volume = 1;   /* (10.286 : plus fort) */   /* (10.277 : « The Shire », en boucle) */   /* (10.275 : « Jules Verne on the moon ») */ aud.play().catch(() => {}); } catch (e) {}
+  let aud = null; try { aud = new Audio("sons/tertre-jules-verne.mp3?v=5"); aud.loop = true; aud.volume = 1;   /* (10.294 : la nouvelle musique, en boucle) */   /* (10.277 : « The Shire », en boucle) */   /* (10.275 : « Jules Verne on the moon ») */ aud.play().catch(() => {}); } catch (e) {}
   if (L0) L0.duckJV = true;
   /* (10.274) la voix de Jules Verne : il raconte tout le voyage ; la musique se fait plus petite quand il parle */
   const DUR_JV = [0, 19.2, 8.1, 13.5, 16.6, 13, 16.4, 19.8, 7.1, 7.7, 7.8, 12, 8.1, 10.9, 6, 7.8, 10.5, 18.6, 7.6, 7.7], dites = new Set();
