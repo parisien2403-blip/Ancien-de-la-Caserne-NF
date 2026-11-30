@@ -13724,7 +13724,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     // la caméra
     let cp, cv2; const B = B2.position, F = FH;
     if (ev.plan === "arrivee") { cp = B.clone().add(Vx(16, 5, 24)); cv2 = A(0, 70, 0); }
-    else if (ev.plan === "jv") { cp = JVv.position.clone().add(Vx(1.6, 1.5, 2.6)); cv2 = JVv.position.clone().add(Vx(0, 1.5, 0)); }
+    else if (ev.plan === "jv") { const ry = B2.rotation.y; cp = JVv.position.clone().add(Vx(Math.sin(ry) * 2.8 + Math.cos(ry) * 1.2, 1.6, Math.cos(ry) * 2.8 - Math.sin(ry) * 1.2)); cv2 = JVv.position.clone().add(Vx(0, 1.5, 0)); }
     else if (ev.plan === "echelle") { cp = pied.clone().add(Vx(6, 3, 9)); cv2 = pied.clone().add(Vx(0, 5, 0)); }
     else if (ev.plan === "franz" || ev.plan === "plat") { const d = P1.clone().sub(F).setY(0).normalize(); cp = F.clone().add(d.multiplyScalar(2.6)).add(Vx(.5, .1, 0)); cv2 = F.clone().add(Vx(0, -.25, 0)); }
     else if (ev.plan === "jvplat") { cp = A(7, 61.8, w1 - 9); cv2 = F.clone().lerp(B, .35); }
