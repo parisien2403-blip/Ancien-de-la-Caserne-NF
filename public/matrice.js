@@ -13698,7 +13698,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     17: "Nous y voilà. Tenez, mon ami… ma boussole. Elle m'a guidé partout. Gardez-la. Où que vous soyez, il suffira de la regarder… et mon ballon viendra vous chercher.", 18: "Nous voici arrivés ! À très bientôt, mon ami… la boussole sait où me trouver.", 19: "Ohé ! Vous m'avez appelé ? Montez vite, l'aventure n'attend pas !" };
   const attId = setInterval(() => { if (V.fini && !attenteJV.length) { clearInterval(attId); return; } if (attenteJV.length && (!voixJV || voixJV.paused || voixJV.ended)) { const n = attenteJV.shift(); if (typeof n === "string") parlerT(n); else parler(n); } }, 150);
   /* (10.301) la tour Eiffel, 1912 : les voix de Jules Verne et de Franz Reichelt */
-  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 7.34, "jvt/jvt-13": 14.47, "jvt/jvt-14": 12,
+  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 7.34, "jvt/jvt-13": 14.47, "jvt/jvt-14": 28.5, "jvt/jvt-15": 29.34, "jvt/jvt-16": 13, "jvt/jvt-17": 14, "jvt/jvt-18": 16,
     "franz/fr-01": 4.99, "franz/fr-02": 12.02, "franz/fr-03": 7.08, "franz/fr-04": 7.08, "franz/fr-05": 9.06, "franz/fr-06": 7.65, "franz/fr-07": 7.92 };
   const ST_T = { "jvt/jvt-01": "La tour Eiffel ! Et un voyage dans le temps… Accrochez-vous, nous partons en mil neuf cent douze !", "jvt/jvt-02": "Nous voici au Champ-de-Mars… le quatre février mil neuf cent douze. Regardez ce journal, mon ami.",
     "jvt/jvt-03": "Franz Reichelt, tailleur et inventeur… Il a cousu lui-même son vêtement-parachute. Ce matin-là, il a sauté du premier étage de la tour… et son appareil ne s'est pas ouvert.", "jvt/jvt-04": "Mais mon ballon a un secret : il sait remonter le temps. Nous sommes quelques minutes avant son saut… Il est encore temps !",
@@ -13707,7 +13707,11 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     "jvt/jvt-09": "Vous voyez ? Ma machine peut changer le cours de l'histoire. Une seule décision… et tout devient différent.", "jvt/jvt-10": "Et vous, mon ami… si vous pouviez remonter le temps, que changeriez-vous dans votre propre histoire ?",
     "jvt/jvt-11": "Gardez cette pensée précieusement… Les étoiles nous attendent. Choisissez notre prochaine destination.",
     "jvt/jvt-12": "Tenez, mon ami… le journal de ce matin-là. Regardez bien la première page… Regardez !",
-    "jvt/jvt-14": "Et ce n'est qu'un début, mon ami… Bien d'autres événements pourraient changer : le Titanic, qui doit partir dans deux mois et heurter un iceberg… ou le grand incendie qui ravagera un jour Notre-Dame de Paris. Qui sait où les étoiles nous mèneront la prochaine fois ?",
+    "jvt/jvt-14": "Et ce n'est qu'un début, mon ami… Bien d'autres événements pourraient changer. Le Titanic, qui doit partir dans deux mois et heurter un iceberg… Et Nikola Tesla, le plus grand inventeur de son temps. On dira un jour qu'il est mort seul, de vieillesse, dans une chambre d'hôtel… Mais moi, je sais qu'on l'a fait taire.",
+    "jvt/jvt-15": "Approchez, que je vous dise un secret… Tesla et Gustave Eiffel étaient de grands amis. Et cette tour n'a pas été construite pour admirer la vue : c'était une immense antenne ! Elle devait envoyer l'électricité dans les airs, sans aucun fil, gratuitement, dans toutes les maisons de Lutèce. Certains ne l'ont pas voulu… Mais ça, mon ami, c'est une autre aventure.",
+    "jvt/jvt-16": "Savez-vous à quoi servaient vraiment les pyramides d'Égypte, mon ami ? Pas à garder des sarcophages… C'étaient des centrales ! D'immenses machines de pierre et de granit, qui faisaient chanter l'énergie de la Terre.",
+    "jvt/jvt-17": "Tesla l'avait compris. Il avait étudié leurs mesures, leurs angles, leurs chambres secrètes… Et un soir, ici même, à Paris, il a montré ses plans à son ami Gustave Eiffel : une antenne géante, capable d'envoyer l'électricité à travers l'air, sans un seul fil.",
+    "jvt/jvt-18": "Gustave lui a offert ce que personne d'autre ne pouvait lui donner : trois cents mètres de fer, au cœur de Paris. La tour Eiffel est devenue le prototype géant de l'antenne de Tesla ! Plus tard, en Amérique, il a bâti sa tour de Wardenclyffe… on l'a fait détruire. Les puissants ne voulaient pas d'une lumière gratuite pour tous.",
     "jvt/jvt-13": "Vous avez vu ? Les lettres ont changé ! « L'inventeur d'un parachute renonce à sauter de la tour Eiffel… » Franz est vivant, grâce à vous. Nous avons changé le cours de l'histoire !",
     "franz/fr-01": "Mais… d'où sortez-vous ? Personne ne monte ici sans autorisation !", "franz/fr-02": "Je suis Franz Reichelt, tailleur et inventeur. Regardez : mon vêtement-parachute ! Aujourd'hui, je vais prouver à tout Paris qu'il fonctionne.",
     "franz/fr-03": "Un mannequin ? Nein ! Je veux montrer que j'ai confiance en mon invention.", "franz/fr-04": "Vous croyez… vraiment ? Cinquante-sept mètres… c'est haut, c'est vrai…", "franz/fr-05": "Un inventeur vivant peut recommencer… Vous avez raison. Je ferai d'abord l'essai avec un mannequin.",
@@ -13821,7 +13825,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     if (!(ev.nCache = (ev.nCache || 0) + 1) || ev.nCache % 20 === 1) for (const o of scene.children) if (o.visible && !o.isLight && o !== ev.W && o !== B2 && o !== JVv && o !== p.g && o !== M.repere) { o.visible = false; V.cache.push(o); }
     const bob = Math.sin(te * .6) * .25, w1 = ev.w1; let bp;
     if (!ev.surPlat) bp = HOVER.clone().add(Vx(0, 50 * (1 - lisse(te / 9)) + bob, 0)); else bp = Vx(5.7, 63.2 - BB.pont + bob * .5, w1 - 1.95);
-    if (ev.vol != null) { const u = te - ev.vol; bp.add(Vx(u * 4.5, lisse(u / 4) * 14 + u * 1.6, u * 3)); }   /* (10.306 : le vol du retour, au-dessus de Paris) */
+    if (ev.vol != null) { const u = te - ev.vol, a = .17 + u * .028, k = lisse(u / 10), R2 = 40 + 95 * k; bp = Vx(Math.sin(a) * R2, 64 + k * 46 + bob, Math.cos(a) * R2); }   /* (10.306 : le vol du retour — un grand tour autour de la tour, au-dessus de Paris) */
     if (ev.envol != null) bp.y += Math.pow(Math.max(0, te - ev.envol), 2) * 1.5;
     if (ev.surPlat && ev.arriveP == null) { ev.arriveP = true; B2.position.copy(bp); } B2.position.lerp(bp, ev.vol != null ? .12 : ev.surPlat ? .06 : 1); B2.rotation.set(0, ev.surPlat ? -Math.PI / 2 : Math.PI, Math.sin(te * .7) * .015); B2.updateMatrixWorld(true); if (BB.anime) try { BB.anime(te, .3); } catch (e) {}
     const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld); ev.pj = pj; ev.pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.visible = true;
@@ -13861,6 +13865,10 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       ["voljv", () => { ev.une = te; ev.jr2.userData.dessiner(0); ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; voix("jvt/jvt-12"); return 5.6; }, true],
       ["voljv", () => voix("jvt/jvt-13") + .6],
       ["voljv", () => { ev.jr2.style.opacity = "0"; return voix("jvt/jvt-14") + .5; }],
+      ["vol", () => voix("jvt/jvt-15") + .5],
+      ["voljv", () => voix("jvt/jvt-16") + .5],
+      ["vol", () => voix("jvt/jvt-17") + .5],
+      ["voljv", () => voix("jvt/jvt-18") + .8],
       ["vol", () => { ev.jr2.style.opacity = "0"; ev.envol = te; return 4.2; }, true],
       [null, () => { finEiffel(); return 99; }, true]];
     const nx = ev.STEPS[ev.i]; if (!ev.bloque && te >= ev.tN && nx && (nx[2] || !voixJV || voixJV.paused || voixJV.ended)) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
