@@ -13698,7 +13698,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     17: "Nous y voilà. Tenez, mon ami… ma boussole. Elle m'a guidé partout. Gardez-la. Où que vous soyez, il suffira de la regarder… et mon ballon viendra vous chercher.", 18: "Nous voici arrivés ! À très bientôt, mon ami… la boussole sait où me trouver.", 19: "Ohé ! Vous m'avez appelé ? Montez vite, l'aventure n'attend pas !" };
   const attId = setInterval(() => { if (V.fini && !attenteJV.length) { clearInterval(attId); return; } if (attenteJV.length && (!voixJV || voixJV.paused || voixJV.ended)) { const n = attenteJV.shift(); if (typeof n === "string") parlerT(n); else parler(n); } }, 150);
   /* (10.301) la tour Eiffel, 1912 : les voix de Jules Verne et de Franz Reichelt */
-  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 5, "jvt/jvt-13": 10,
+  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 7.34, "jvt/jvt-13": 14.47, "jvt/jvt-14": 12,
     "franz/fr-01": 4.99, "franz/fr-02": 12.02, "franz/fr-03": 7.08, "franz/fr-04": 7.08, "franz/fr-05": 9.06, "franz/fr-06": 7.65, "franz/fr-07": 7.92 };
   const ST_T = { "jvt/jvt-01": "La tour Eiffel ! Et un voyage dans le temps… Accrochez-vous, nous partons en mil neuf cent douze !", "jvt/jvt-02": "Nous voici au Champ-de-Mars… le quatre février mil neuf cent douze. Regardez ce journal, mon ami.",
     "jvt/jvt-03": "Franz Reichelt, tailleur et inventeur… Il a cousu lui-même son vêtement-parachute. Ce matin-là, il a sauté du premier étage de la tour… et son appareil ne s'est pas ouvert.", "jvt/jvt-04": "Mais mon ballon a un secret : il sait remonter le temps. Nous sommes quelques minutes avant son saut… Il est encore temps !",
@@ -13707,6 +13707,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     "jvt/jvt-09": "Vous voyez ? Ma machine peut changer le cours de l'histoire. Une seule décision… et tout devient différent.", "jvt/jvt-10": "Et vous, mon ami… si vous pouviez remonter le temps, que changeriez-vous dans votre propre histoire ?",
     "jvt/jvt-11": "Gardez cette pensée précieusement… Les étoiles nous attendent. Choisissez notre prochaine destination.",
     "jvt/jvt-12": "Tenez, mon ami… le journal de ce matin-là. Regardez bien la première page… Regardez !",
+    "jvt/jvt-14": "Et ce n'est qu'un début, mon ami… Bien d'autres événements pourraient changer : le Titanic, qui doit partir dans deux mois et heurter un iceberg… ou le grand incendie qui ravagera un jour Notre-Dame de Paris. Qui sait où les étoiles nous mèneront la prochaine fois ?",
     "jvt/jvt-13": "Vous avez vu ? Les lettres ont changé ! « L'inventeur d'un parachute renonce à sauter de la tour Eiffel… » Franz est vivant, grâce à vous. Nous avons changé le cours de l'histoire !",
     "franz/fr-01": "Mais… d'où sortez-vous ? Personne ne monte ici sans autorisation !", "franz/fr-02": "Je suis Franz Reichelt, tailleur et inventeur. Regardez : mon vêtement-parachute ! Aujourd'hui, je vais prouver à tout Paris qu'il fonctionne.",
     "franz/fr-03": "Un mannequin ? Nein ! Je veux montrer que j'ai confiance en mon invention.", "franz/fr-04": "Vous croyez… vraiment ? Cinquante-sept mètres… c'est haut, c'est vrai…", "franz/fr-05": "Un inventeur vivant peut recommencer… Vous avez raison. Je ferai d'abord l'essai avec un mannequin.",
@@ -13858,7 +13859,8 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       ["monte", () => { ev.monte = te; voix("franz/fr-07"); return 10; }],
       ["vol", () => { ev.vol = te; return 6; }, true],
       ["voljv", () => { ev.une = te; ev.jr2.userData.dessiner(0); ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; voix("jvt/jvt-12"); return 5.6; }, true],
-      ["voljv", () => voix("jvt/jvt-13") + 1],
+      ["voljv", () => voix("jvt/jvt-13") + .6],
+      ["voljv", () => { ev.jr2.style.opacity = "0"; return voix("jvt/jvt-14") + .5; }],
       ["vol", () => { ev.jr2.style.opacity = "0"; ev.envol = te; return 4.2; }, true],
       [null, () => { finEiffel(); return 99; }, true]];
     const nx = ev.STEPS[ev.i]; if (!ev.bloque && te >= ev.tN && nx && (nx[2] || !voixJV || voixJV.paused || voixJV.ended)) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
@@ -13905,7 +13907,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
         if (fin) passerAuCiel(); return; }
       // 2. le ciel : le coucher de soleil (0 → 12 s), puis la nuit tombe et les constellations s'allument ; on en touche une ; cap dessus, et la descente dans les nuages
       if (V.eif) { majEiffel(t, now); return; }
-      const tc = t - V.tCiel; V.tc = tc; if (tc < 6) brume.style.opacity = String(1 - lisse(tc / 2.2)); if (V.retourT != null) { const r = tc - V.retourT; brume.style.opacity = String(1 - lisse(r / 2)); if (r > 1.5) parlerT("jvt/jvt-09"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + .5) parlerT("jvt/jvt-10"); if (r > 1.5 + DUR_T["jvt/jvt-09"] + DUR_T["jvt/jvt-10"] + 5) parlerT("jvt/jvt-11"); }
+      const tc = t - V.tCiel; V.tc = tc; if (tc < 6) brume.style.opacity = String(1 - lisse(tc / 2.2)); if (V.retourT != null) { const r = tc - V.retourT; brume.style.opacity = String(1 - lisse(r / 2)); if (r > 1.5) parlerT("jvt/jvt-10"); if (r > 1.5 + DUR_T["jvt/jvt-10"] + 5) parlerT("jvt/jvt-11");   /* (10.306 : jvt-09 retiré — jvt-13 le dit déjà) */ }
       // l'histoire : dans le ciel du couchant (les tours, les dirigeables, son enfance à Nantes), puis la nuit, les étoiles, les constellations
       const TN = long ? 61 : 2; if (V.choix) {} else if (long) { if (tc > .8) parler(3); if (tc > 15) parler(4); if (tc > 32.2) parler(5); if (tc > 46) parler(6); } if (!V.choix && tc > TN) parler(7); if (!V.choix && tc > TN + DUR_JV[7] + .5) parler(8);
       const nuit = V.nuit = lisse((tc - TN) / 6); aide.style.opacity = nuit > .8 && tc > TN + DUR_JV[7] && !V.choix ? "1" : "0";
