@@ -13698,7 +13698,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     17: "Nous y voilà. Tenez, mon ami… ma boussole. Elle m'a guidé partout. Gardez-la. Où que vous soyez, il suffira de la regarder… et mon ballon viendra vous chercher.", 18: "Nous voici arrivés ! À très bientôt, mon ami… la boussole sait où me trouver.", 19: "Ohé ! Vous m'avez appelé ? Montez vite, l'aventure n'attend pas !" };
   const attId = setInterval(() => { if (V.fini && !attenteJV.length) { clearInterval(attId); return; } if (attenteJV.length && (!voixJV || voixJV.paused || voixJV.ended)) { const n = attenteJV.shift(); if (typeof n === "string") parlerT(n); else parler(n); } }, 150);
   /* (10.301) la tour Eiffel, 1912 : les voix de Jules Verne et de Franz Reichelt */
-  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 6.5, "jvt/jvt-13": 11,
+  const DUR_T = { "jvt/jvt-01": 8.99, "jvt/jvt-02": 10.87, "jvt/jvt-03": 15.15, "jvt/jvt-04": 10.37, "jvt/jvt-05": 9.38, "jvt/jvt-06": 8.78, "jvt/jvt-07": 9.51, "jvt/jvt-08": 7.26, "jvt/jvt-09": 9.46, "jvt/jvt-10": 8.18, "jvt/jvt-11": 8.99, "jvt/jvt-12": 5, "jvt/jvt-13": 10,
     "franz/fr-01": 4.99, "franz/fr-02": 12.02, "franz/fr-03": 7.08, "franz/fr-04": 7.08, "franz/fr-05": 9.06, "franz/fr-06": 7.65, "franz/fr-07": 7.92 };
   const ST_T = { "jvt/jvt-01": "La tour Eiffel ! Et un voyage dans le temps… Accrochez-vous, nous partons en mil neuf cent douze !", "jvt/jvt-02": "Nous voici au Champ-de-Mars… le quatre février mil neuf cent douze. Regardez ce journal, mon ami.",
     "jvt/jvt-03": "Franz Reichelt, tailleur et inventeur… Il a cousu lui-même son vêtement-parachute. Ce matin-là, il a sauté du premier étage de la tour… et son appareil ne s'est pas ouvert.", "jvt/jvt-04": "Mais mon ballon a un secret : il sait remonter le temps. Nous sommes quelques minutes avant son saut… Il est encore temps !",
@@ -13706,8 +13706,8 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     "jvt/jvt-07": "Faites d'abord l'essai avec un mannequin, comme vous l'aviez promis. Un inventeur vivant peut toujours recommencer !", "jvt/jvt-08": "Bravo, mon ami ! Vous venez de sauver un homme. Vite, l'échelle descend… montez !",
     "jvt/jvt-09": "Vous voyez ? Ma machine peut changer le cours de l'histoire. Une seule décision… et tout devient différent.", "jvt/jvt-10": "Et vous, mon ami… si vous pouviez remonter le temps, que changeriez-vous dans votre propre histoire ?",
     "jvt/jvt-11": "Gardez cette pensée précieusement… Les étoiles nous attendent. Choisissez notre prochaine destination.",
-    "jvt/jvt-12": "Regardez, mon ami… le même journal, mais le lendemain matin ! Lisez donc la première page…",
-    "jvt/jvt-13": "« L'inventeur d'un parachute renonce à sauter de la tour Eiffel, et se consacre à d'autres inventions ! » Il est vivant… grâce à vous. Nous avons changé le cours de l'histoire !",
+    "jvt/jvt-12": "Tenez, mon ami… le journal de ce matin-là. Regardez bien la première page… Regardez !",
+    "jvt/jvt-13": "Vous avez vu ? Les lettres ont changé ! « L'inventeur d'un parachute renonce à sauter de la tour Eiffel… » Franz est vivant, grâce à vous. Nous avons changé le cours de l'histoire !",
     "franz/fr-01": "Mais… d'où sortez-vous ? Personne ne monte ici sans autorisation !", "franz/fr-02": "Je suis Franz Reichelt, tailleur et inventeur. Regardez : mon vêtement-parachute ! Aujourd'hui, je vais prouver à tout Paris qu'il fonctionne.",
     "franz/fr-03": "Un mannequin ? Nein ! Je veux montrer que j'ai confiance en mon invention.", "franz/fr-04": "Vous croyez… vraiment ? Cinquante-sept mètres… c'est haut, c'est vrai…", "franz/fr-05": "Un inventeur vivant peut recommencer… Vous avez raison. Je ferai d'abord l'essai avec un mannequin.",
     "franz/fr-06": "Danke, mon ami. Vous m'avez peut-être sauvé la vie. Je n'oublierai jamais ce matin de février.", "franz/fr-07": "Allez, partez vite ! Et revenez voir mon parachute voler… avec un mannequin dedans !" };
@@ -13773,7 +13773,14 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     const solClic = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); solClic.rotation.x = -Math.PI / 2; solClic.position.set(0, .01, 180); W.add(solClic);
     V.ciel.CI.visible = false; V.fog0 = scene.fog; V.bg0 = scene.background; scene.fog = new THREE.Fog(0xc8d0d8, 300, 1300); scene.background = new THREE.Color(0xc8d0d8); V.eifFog = scene.fog; V.eifBg = scene.background; c.far = 2600; c.updateProjectionMatrix();
     const C0 = M.ctx.conteneur || document.body, stop = (el) => { for (const e2 of ["pointerdown", "touchstart", "mousedown", "click"]) el.addEventListener(e2, e => e.stopPropagation()); };
-    const jr2 = document.createElement("img"); jr2.src = "images/eiffel/journal2.webp"; jr2.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85) rotate(-4deg);max-height:84vh;max-width:90vw;z-index:51;opacity:0;transition:opacity 1s,transform 1.2s;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:none;filter:sepia(.3)"; C0.appendChild(jr2);
+    /* (10.306) la une qui change, comme la photo dans « Retour vers le futur » : l'accident, puis — les photos ne bougent pas — les lettres frémissent, s'effacent en ondulant,
+       dans une lueur bleutée, et la nouvelle une apparaît : Franz a renoncé à sauter */
+    const jr2 = document.createElement("canvas"); jr2.width = 880; jr2.height = 1204; jr2.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85) rotate(-4deg);max-height:84vh;max-width:90vw;z-index:51;opacity:0;transition:opacity 1s,transform 1.2s;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:none;filter:sepia(.3)"; C0.appendChild(jr2);
+    const uneA = new Image(), uneB = new Image(); uneA.src = "images/eiffel/journal-une1.webp"; uneB.src = "images/eiffel/journal2.webp"; const ZT = [[0, 0, 880, 262], [0, 262, 880, 56], [0, 1078, 290, 126], [590, 1078, 290, 126]];
+    jr2.userData = { dessiner: (k) => { const x = jr2.getContext("2d"); if (!uneA.complete) return; x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.drawImage(uneA, 0, 0, 880, 1204); if (k <= 0 || !uneB.complete) return;
+        const tt = performance.now() / 1000; for (const [zx, zy, zw, zh] of ZT) for (let y = zy; y < zy + zh; y += 3) { const v = Math.min(1, Math.max(0, k * 1.7 - ((y - zy) / zh) * .5 - Math.abs(Math.sin(y * .37 + tt * 7)) * .2)), j = Math.sin(y * .21 + tt * 31) * 9 * Math.sin(Math.PI * Math.min(1, k * 1.15));
+          if (v < 1) { x.globalAlpha = 1 - v; x.drawImage(uneA, zx, y, zw, 3, zx + j, y, zw, 3); } x.fillStyle = "#efe8d6"; if (v > 0 && v < 1) { x.globalAlpha = v * .9; x.fillRect(zx, y, zw, 3); } if (v > 0) { x.globalAlpha = v; x.drawImage(uneB, zx, y, zw, 3, zx - j * .6, y, zw, 3); } }
+        const g = Math.sin(Math.PI * Math.min(1, k)) * .55; if (g > .01) { x.globalCompositeOperation = "lighter"; x.globalAlpha = g * (.75 + Math.random() * .25); x.fillStyle = "#4a7aff"; for (const [zx, zy, zw, zh] of ZT) x.fillRect(zx, zy, zw, zh); x.globalCompositeOperation = "source-over"; } x.globalAlpha = 1; } };
     const jr = document.createElement("img"); jr.src = "images/eiffel/journal.webp"; jr.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);max-height:84vh;max-width:90vw;z-index:51;opacity:0;transition:opacity .8s,transform .8s;box-shadow:0 12px 50px rgba(0,0,0,.7);pointer-events:none;filter:sepia(.25)"; C0.appendChild(jr);
     const lv = document.createElement("div"); lv.style.cssText = "position:absolute;inset:0;z-index:50;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 34%, rgba(10,8,6,.96) 36%)"; C0.appendChild(lv);
     const lvT = document.createElement("div"); lvT.style.cssText = "position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:52;color:#fff4dc;font:600 16px Lato,Arial,sans-serif;text-shadow:0 1px 4px #000;display:none;text-align:center;max-width:90vw"; lvT.textContent = "🔭 Fais glisser (ou flèches, manette) pour viser le premier étage… trouve Franz !"; C0.appendChild(lvT);
@@ -13828,7 +13835,8 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     // l'échelle : elle part du bord de la nacelle
     if (ev.echL != null) { const bas = ev.pm; ev.ech.visible = ev.echL > .05; ev.ech.position.copy(bas); ev.ech.userData.longueur(ev.echL); if (Math.random() < .9) ev.etinceler(bas.x, bas.y - ev.echL, bas.z, 3, .8, 1.2); if (Math.random() < .5) ev.etinceler(bas.x, bas.y - Math.random() * ev.echL, bas.z, 1, .7, .5); } };
   const majEiffel = (t, now) => { const ev = V.eif; if (!ev.parti) { ev.parti = true; ev.t0 = t; }   /* (le temps part de la première image — la tour peut prendre quelques secondes à se construire) */ const te = t - ev.t0, w1 = ev.w1, voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
-    majMonde(te, now); const B2 = BB.B, P1 = Vx(-1.5, 58.1, w1 - 2.7), FH = ev.FG.position.clone().add(Vx(0, ev.FS.position.y + 1.6, 0));
+    majMonde(te, now); if (ev.une != null && ev.jr2.style.opacity !== "0") { const k = (te - ev.une - 2.5) / 2.2; if (k > -1 && k < 1.3) ev.jr2.userData.dessiner(Math.min(1, k)); }
+    const B2 = BB.B, P1 = Vx(-1.5, 58.1, w1 - 2.7), FH = ev.FG.position.clone().add(Vx(0, ev.FS.position.y + 1.6, 0));
     if (!ev.STEPS) ev.STEPS = [
       ["arrivee", () => voix("jvt/jvt-02")],
       ["jv", () => { ev.jr.style.opacity = "1"; ev.jr.style.transform = "translate(-50%,-50%) scale(1)"; return voix("jvt/jvt-03"); }],
@@ -13849,8 +13857,8 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       ["echelle2", () => { ev.ech2 = te; return Math.max(5, voix("jvt/jvt-08")); }],
       ["monte", () => { ev.monte = te; voix("franz/fr-07"); return 10; }],
       ["vol", () => { ev.vol = te; return 6; }, true],
-      ["voljv", () => voix("jvt/jvt-12")],
-      ["voljv", () => { ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; return voix("jvt/jvt-13") + 1; }],
+      ["voljv", () => { ev.une = te; ev.jr2.userData.dessiner(0); ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; voix("jvt/jvt-12"); return 5.6; }, true],
+      ["voljv", () => voix("jvt/jvt-13") + 1],
       ["vol", () => { ev.jr2.style.opacity = "0"; ev.envol = te; return 4.2; }, true],
       [null, () => { finEiffel(); return 99; }, true]];
     const nx = ev.STEPS[ev.i]; if (!ev.bloque && te >= ev.tN && nx && (nx[2] || !voixJV || voixJV.paused || voixJV.ended)) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
