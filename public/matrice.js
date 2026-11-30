@@ -13338,6 +13338,30 @@ let SOLEIL_B = null; const soleilB = () => SOLEIL_B || (SOLEIL_B = toileB(512, 5
   for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(sx * 36, -18, 16, 9, 0, 0, 7); c.stroke(); c.fillStyle = "#5a2a08"; c.beginPath(); c.arc(sx * 36, -18, 6, 0, 7); c.fill(); c.beginPath(); c.moveTo(sx * 58, -42); c.quadraticCurveTo(sx * 36, -50, sx * 16, -40); c.stroke(); }
   c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(-10, 20, 0, 26); c.quadraticCurveTo(8, 28, 12, 24); c.stroke(); c.beginPath(); c.moveTo(-34, 46); c.quadraticCurveTo(0, 64, 34, 46); c.stroke(); }));
 /* le ballon à vapeur ; rend { B (le tout, pieds des roues à y = 0), N (la nacelle), pont (hauteur du pont dans B), anime(t) } */
+/* (10.300) la tour Eiffel de 1912, à l'échelle (300 m) : les quatre piliers en treillis, les grands arcs, le premier étage et sa balustrade, le deuxième, le fût qui file jusqu'au campanile */
+function fabTourEiffel() { const G = new THREE.Group(), bronze = "#5e4430";
+  const treillis = (n) => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); x.strokeStyle = bronze; x.lineWidth = 7; x.strokeRect(3, 3, 122, 122); x.lineWidth = 4; x.beginPath(); x.moveTo(0, 0); x.lineTo(128, 128); x.moveTo(128, 0); x.lineTo(0, 128); x.moveTo(64, 0); x.lineTo(64, 128); x.stroke(); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const LT = treillis(), M = (rx, ry) => { const t = LT.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: .7, metalness: .35, color: 0x8a6a50 }); };
+  const plein = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: .6, metalness: .4 });
+  const tronc = (r0, r1, y0, y1, rep) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 4, 1, true), M(rep, Math.max(2, (y1 - y0) / 6))); m.rotation.y = Math.PI / 4; m.position.y = (y0 + y1) / 2; G.add(m); return m; };
+  // les quatre piliers : du sol (largeur 125 m) jusqu'au premier étage (57 m)
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const a = new THREE.Vector3(sx * 52, 0, sz * 52), b = new THREE.Vector3(sx * 27, 57, sz * 27), L = a.distanceTo(b);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(6, 13, L, 4, 1, true), M(3, 9)); p.position.copy(a).add(b).multiplyScalar(.5); p.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); p.rotateY(Math.PI / 4); G.add(p);
+    const pied = new THREE.Mesh(new THREE.BoxGeometry(17, 2, 17), new THREE.MeshStandardMaterial({ color: 0x9a8a78, roughness: .9 })); pied.position.set(sx * 52, 1, sz * 52); G.add(pied); }
+  // les grands arcs décoratifs, sous le premier étage, sur les quatre faces
+  for (let i = 0; i < 4; i++) { const ar = new THREE.Mesh(new THREE.TorusGeometry(36, 1.3, 6, 40, Math.PI), plein); const a = i * Math.PI / 2; ar.position.set(Math.sin(a) * 41, 20, Math.cos(a) * 41); ar.rotation.y = a; G.add(ar);
+    const ar2 = new THREE.Mesh(new THREE.TorusGeometry(33, .6, 5, 40, Math.PI), plein); ar2.position.copy(ar.position); ar2.rotation.y = a; G.add(ar2); }
+  // le premier étage : la plateforme, sa ceinture d'arcades, sa balustrade
+  const P1 = new THREE.Mesh(new THREE.BoxGeometry(70, 1.2, 70), plein); P1.position.y = 57.6; G.add(P1);
+  const ceinture = new THREE.Mesh(new THREE.BoxGeometry(72, 6, 72), M(18, 2)); ceinture.position.y = 61; G.add(ceinture);
+  const bal = new THREE.Mesh(new THREE.BoxGeometry(73, 1.2, 73), M(40, 1)); bal.position.y = 64.6; G.add(bal);
+  // du premier au deuxième (115 m), puis le fût jusqu'au sommet (276 m), le campanile et l'antenne (300 m)
+  tronc(35, 21, 64, 115, 8); const P2 = new THREE.Mesh(new THREE.BoxGeometry(42, 2.5, 42), plein); P2.position.y = 116; G.add(P2); const P2b = new THREE.Mesh(new THREE.BoxGeometry(43, 3, 43), M(12, 1)); P2b.position.y = 119; G.add(P2b);
+  tronc(21, 11, 117, 190, 6); tronc(11, 5.5, 190, 270, 4);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 12), M(4, 2)); cab.position.y = 274; G.add(cab); const toit = new THREE.Mesh(new THREE.CylinderGeometry(3, 6.5, 8, 8), plein); toit.position.y = 281; G.add(toit);
+  const ant = new THREE.Mesh(new THREE.CylinderGeometry(.5, 1.4, 16, 6), plein); ant.position.y = 293; G.add(ant);
+  G.userData.premier = 57.6 + .6; return G; }
+try { window.fabTourEiffel = fabTourEiffel; } catch (e) {}
 function fabBallonVapeur() { const M3 = (o) => new THREE.MeshStandardMaterial({ roughness: .6, ...o }), Bx = (geo, m, par, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); par.add(o); return o; };
   const laiton = M3({ color: 0xc8963a, metalness: .85, roughness: .28 }), fer = M3({ color: 0x2a2a2e, metalness: .7, roughness: .4 }), rouge = M3({ color: 0xb0282a, roughness: .45 }), bois = M3({ color: 0x7a4a26, roughness: .7 });
   const B = new THREE.Group(), EY = 14.2; B.userData.anime = true;
