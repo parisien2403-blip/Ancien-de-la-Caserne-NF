@@ -13800,11 +13800,23 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     const ev = V.eif = { t0: t, W, TE, CH, w1, FG, FP, FS, ech, jr, jr2, lv, lvT, lvX, bLV, solClic, etinceler, majEtincelles, i: 0, tN: 1.5, bloque: false, plan: "arrivee", vu: null, yaw: 0, pitch: .3, glis: null, visT: 0, AMB: [], OBS: [], zones: [], tPrec: t, cles: {} };
     chargerMonde("champdemars").then(D => { if (V.eif !== ev) return; try { const r = D.decorChampDeMars(W, POS_CM); ev.AMB = r.AMB || []; ev.OBS = r.OBS || []; ev.zones = r.zones || []; } catch (e) { console.warn("Champ-de-Mars", e); } }).catch(e => console.warn(e));
     const cv = M.rendu.domElement; ev.dn = (e) => { if (ev.plan === "vise") { ev.glis = [e.clientX, e.clientY, ev.yaw, ev.pitch]; e.stopPropagation(); } }; ev.mv = (e) => { if (!ev.glis) return; ev.yaw = ev.glis[2] - (e.clientX - ev.glis[0]) * .0012; ev.pitch = Math.max(-.1, Math.min(1.1, ev.glis[3] + (e.clientY - ev.glis[1]) * .0012)); }; ev.up = () => { ev.glis = null; };
-    ev.kd = (e) => { if (ev.plan !== "vise") return; if (/^Arrow/.test(e.key)) { ev.cles[e.key] = true; e.preventDefault(); e.stopPropagation(); } else if (e.key === "Escape") { rangerLV(); } }; ev.ku = (e) => { delete ev.cles[e.key]; };
+    ev.kd = (e) => { if (ev.plan === "pilote") { const k = { ArrowUp: "h", ArrowDown: "b", ArrowLeft: "g", ArrowRight: "d", z: "h", w: "h", s: "b", q: "g", a: "g", d: "d", Z: "h", W: "h", S: "b", Q: "g", A: "g", D: "d" }[e.key]; if (k) { ev.pil.k[k] = true; e.preventDefault(); e.stopPropagation(); } return; } if (ev.plan !== "vise") return; if (/^Arrow/.test(e.key)) { ev.cles[e.key] = true; e.preventDefault(); e.stopPropagation(); } else if (e.key === "Escape") { rangerLV(); } }; ev.ku = (e) => { delete ev.cles[e.key]; if (ev.pil) { const k = { ArrowUp: "h", ArrowDown: "b", ArrowLeft: "g", ArrowRight: "d", z: "h", w: "h", s: "b", q: "g", a: "g", d: "d", Z: "h", W: "h", S: "b", Q: "g", A: "g", D: "d" }[e.key]; if (k) ev.pil.k[k] = false; } };
     cv.addEventListener("pointerdown", ev.dn, true); addEventListener("pointermove", ev.mv); addEventListener("pointerup", ev.up); addEventListener("keydown", ev.kd, true); addEventListener("keyup", ev.ku, true);
     bLV.onclick = (e) => { e.stopPropagation(); viserLV(); }; lvX.onclick = (e) => { e.stopPropagation(); rangerLV(); }; };
   // la promenade : on rend la main au joueur, sur le Champ-de-Mars
-  const PIED = Vx(10, 0, 152), HOVER = Vx(12, 17, 156);
+  const PIED = Vx(10, 0, 152), HOVER = Vx(12, 30, 210);
+  /* (10.308) on pilote le ballon jusqu'à la tour Eiffel : les flèches, ZQSD, la manette, ou les boutons à l'écran (on les garde appuyés) ;
+     assez près de la tour, la longue-vue se lève toute seule : on cherche Franz au premier étage */
+  const debutPilote = () => { const ev = V.eif, C0 = M.ctx.conteneur || document.body, ui = document.createElement("div"); ui.style.cssText = "position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:55;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);gap:8px;user-select:none;touch-action:none";
+    ev.pil = { P: BB.B.position.clone(), a: Math.PI, v: 0, k: {}, ui };
+    for (const [t, k, col, row] of [["▲", "h", 2, 1], ["◀", "g", 1, 2], ["▼", "b", 2, 2], ["▶", "d", 3, 2]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = `grid-column:${col};grid-row:${row};border:0;border-radius:16px;background:rgba(60,40,20,.78);color:#ffe8b0;font:700 24px Lato,Arial,sans-serif;box-shadow:0 0 12px rgba(255,200,110,.45);cursor:pointer;touch-action:none`;
+      const on = (e) => { e.preventDefault(); e.stopPropagation(); ev.pil.k[k] = true; }, off = (e) => { e.stopPropagation(); ev.pil.k[k] = false; }; b.addEventListener("pointerdown", on); for (const e2 of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(e2, off); b.addEventListener("click", e => e.stopPropagation()); ui.appendChild(b); }
+    C0.appendChild(ui); ev.pilUI = ui; sousTitreNom("Jules Verne", "À vous de piloter, mon ami ! Menez le ballon jusqu'à la tour… la longue-vue fera le reste.", 6500); };
+  const majPilote = (te, now) => { const ev = V.eif, P = ev.pil, dt = Math.min(.05, Math.max(0, (now - (P.nowP || now)) / 1000)); P.nowP = now; let av = (P.k.h ? 1 : 0) - (P.k.b ? 1 : 0), tr = (P.k.d ? 1 : 0) - (P.k.g ? 1 : 0);
+    try { for (const g of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g && g.connected) { const ax = (i) => Math.abs(g.axes[i] || 0) > .2 ? g.axes[i] : 0; av -= ax(1); tr += ax(0); if (g.buttons[12] && g.buttons[12].pressed) av = 1; if (g.buttons[13] && g.buttons[13].pressed) av = -1; if (g.buttons[14] && g.buttons[14].pressed) tr = -1; if (g.buttons[15] && g.buttons[15].pressed) tr = 1; break; } } catch (e) {}
+    P.a -= Math.max(-1, Math.min(1, tr)) * .9 * dt; P.v += (Math.max(-1, Math.min(1, av)) * 14 - P.v) * Math.min(1, dt * 1.5);
+    P.P.x = Math.max(-140, Math.min(140, P.P.x + Math.sin(P.a) * P.v * dt)); P.P.z = Math.max(70, Math.min(330, P.P.z + Math.cos(P.a) * P.v * dt));
+    const pret = !P.recul || now - P.recul > 4000; if (pret && Math.hypot(P.P.x, P.P.z) < 112) { P.ui.style.display = "none"; P.v = 0; for (const k in P.k) P.k[k] = false; viserLV(); } };
   const debutMarche = () => { const ev = V.eif, L = L0; V.cineVoy = M.cine; ev.sauve = { limites: L.limites, hauteur: L.hauteur, sol: L.sol, solsPlus: L.solsPlus, zone: L.zone, boite: L.boite, actionLieu: L.actionLieu, zonesParole: L.zonesParole, camSpeciale: L.camSpeciale, anim: L.anim, suivi: L.suivi, interieur: L.interieur };
     L.limites = (x, z) => x > -92 && x < 92 && z > 42 && z < 330 && !ev.OBS.some(o => x > o[0] - .3 && x < o[1] + .3 && z > o[2] - .3 && z < o[3] + .3); L.hauteur = () => 0; L.sol = ev.solClic; L.solsPlus = []; L.zone = [-92, 92, 42, 330]; L.boite = [-92, 92, 42, 330];
     L.actionLieu = () => null; L.zonesParole = ev.zones; L.camSpeciale = null; L.suivi = { d: 6.5, h: 3.6, av: 4, vy: 2 }; L.interieur = false;   /* (10.307 : la caméra nous suit de dos, d'où qu'on soit parti) */ L.anim = (tm) => { try { majMarche(); } catch (e) { console.warn(e); } };
@@ -13812,17 +13824,17 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     ev.bLV.style.display = ""; sousTitreNom("Jules Verne", "Promenez-vous un peu… Quand vous serez prêt, prenez ma longue-vue 🔭 et cherchez Franz au premier étage !", 7000); };
   const finMarche = () => { const ev = V.eif; if (!ev || !ev.marche) return; const L = L0; Object.assign(L, ev.sauve); if (ev.yaw0) { M.yaw = ev.yaw0[0]; M.yawDehors = ev.yaw0[1]; } ev.marche = false; V.eifMarche = false; ev.bLV.style.display = "none"; M.cine = V.cineVoy; };
   const majMarche = () => { const ev = V.eif; if (!ev) return; const now = performance.now(), t = (now - V.t0) / 1000; majMonde(t - ev.t0, now); if (M.premiere && (ev.nFP = (ev.nFP || 0) + 1) < 90 && ev.nFP % 30 === 1) { try { premiere(false); } catch (e) {} }   /* (on se voit marcher : la troisième personne, comme dans les rues) */ majMusique(); if (c.far < 3200) { c.far = 3200; c.updateProjectionMatrix(); } };
-  const viserLV = () => { const ev = V.eif; if (!ev || !ev.marche) return; ev.plan = "vise"; ev.viseT = performance.now(); ev.visT = 0; ev.bLV.style.display = "none"; ev.lv.style.opacity = "1"; ev.lvT.style.display = "block"; ev.lvX.style.display = "";
-    const yeux = p.g.position.clone().add(Vx(0, 1.6, 0)), d = Vx(0, 30, 0).sub(yeux).normalize(); ev.yaw = Math.atan2(d.x, -d.z); ev.pitch = Math.asin(d.y); p.cible = null; p.chemin = [];
+  const viserLV = () => { const ev = V.eif; if (!ev || !(ev.marche || ev.plan === "pilote")) return; ev.plan = "vise"; ev.viseT = performance.now(); ev.visT = 0; ev.bLV.style.display = "none"; ev.lv.style.opacity = "1"; ev.lvT.style.display = "block"; ev.lvX.style.display = "";
+    const yeux = p.g.position.clone().add(Vx(0, 1.6, 0)), d = Vx(0, 45, 0).sub(yeux).normalize(); ev.yaw = Math.atan2(d.x, -d.z); ev.pitch = Math.asin(d.y); p.cible = null; p.chemin = []; if (!ev.marche) V.cineVoy = M.cine;
     M.cine = { gel: true, fov: [9, 9], maj: () => majVise() }; };
-  const rangerLV = () => { const ev = V.eif; if (!ev || ev.plan !== "vise") return; ev.plan = "marche"; ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; ev.bLV.style.display = ""; M.cine = null; };
+  const rangerLV = () => { const ev = V.eif; if (!ev || ev.plan !== "vise") return; ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; if (ev.marche) { ev.plan = "marche"; ev.bLV.style.display = ""; M.cine = null; } else { ev.plan = "pilote"; ev.pil.ui.style.display = ""; ev.pil.P.z += 35; ev.pil.recul = performance.now(); M.cine = V.cineVoy; } };
   const majVise = () => { const ev = V.eif; if (!ev) return; const now = performance.now(), t = (now - V.t0) / 1000, te = t - ev.t0; majMonde(te, now); majMusique();
     let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (g) { const ax = (i) => Math.abs(g.axes[i] || 0) > .15 ? g.axes[i] : 0; ev.yaw += (ax(0) + ax(2)) * .006; ev.pitch = Math.max(-.1, Math.min(1.1, ev.pitch - (ax(1) + ax(3)) * .006)); if (g.buttons[1] && g.buttons[1].pressed) { rangerLV(); return; } }
     const K = ev.cles; if (K.ArrowLeft) ev.yaw -= .006; if (K.ArrowRight) ev.yaw += .006; if (K.ArrowUp) ev.pitch = Math.min(1.1, ev.pitch + .006); if (K.ArrowDown) ev.pitch = Math.max(-.1, ev.pitch - .006);
     const yeux = p.g.position.clone().add(Vx(0, 1.6, 0)), FH = ev.FG.position.clone().add(Vx(0, 1.3 + 1.6, 0)), dirF = FH.clone().sub(yeux).normalize();
     if ((now - ev.viseT) / 1000 > 25) { const a0 = Math.atan2(dirF.x, -dirF.z), p0 = Math.asin(dirF.y); ev.yaw += (a0 - ev.yaw) * .02; ev.pitch += (p0 - ev.pitch) * .02; }   /* (on aide un peu, si l'on cherche longtemps) */
     const dir = Vx(Math.sin(ev.yaw) * Math.cos(ev.pitch), Math.sin(ev.pitch), -Math.cos(ev.yaw) * Math.cos(ev.pitch)); c.position.copy(yeux); c.lookAt(yeux.clone().add(dir)); c.fov = 9; c.updateProjectionMatrix();
-    if (dir.angleTo(dirF) < .028) { ev.visT += 1 / 60; if (ev.visT > .6) { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; finMarche(); ev.bloque = false; ev.tN = te; ev.plan = "plat"; c.fov = 55; c.updateProjectionMatrix(); } } else ev.visT = 0; };
+    if (dir.angleTo(dirF) < .028) { ev.visT += 1 / 60; if (ev.visT > .6) { ev.lv.style.opacity = "0"; ev.lvT.style.display = "none"; ev.lvX.style.display = "none"; if (ev.marche) finMarche(); else M.cine = V.cineVoy; ev.bloque = false; ev.tN = te; ev.plan = "plat"; c.fov = 55; c.updateProjectionMatrix(); } } else ev.visT = 0; };
   /* (10.306) « Êtes-vous prêt à me suivre ? » — deux boutons ; la souris, le doigt, les flèches et Entrée, ou la manette (gauche/droite, puis A) */
   const ouvrirChoix = (fin) => { if (V.cx) return; const C0 = M.ctx.conteneur || document.body, d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:14px 18px;border-radius:18px;background:rgba(30,20,10,.82);box-shadow:0 0 24px rgba(255,200,110,.5);font:italic 600 18px Georgia,serif;color:#fff4dc";
     const q = document.createElement("div"); q.textContent = "Êtes-vous prêt à suivre Jules Verne ?"; q.style.cssText = "width:100%;text-align:center;margin-bottom:4px"; d.appendChild(q);
@@ -13834,17 +13846,17 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
   const manetteChoix = () => { const cx = V.cx; if (!cx) return; let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (!g) return;
     const x = (g.axes[0] || 0) + (g.buttons[15] && g.buttons[15].pressed ? 1 : 0) - (g.buttons[14] && g.buttons[14].pressed ? 1 : 0), now = performance.now(); if (!cx.g.t0) cx.g.t0 = now; if (Math.abs(x) > .5 && now - cx.g.t > 300) { cx.g.t = now; cx.i = x > 0 ? 1 : 0; cx.maj(); }
     const a = !!(g.buttons[0] && g.buttons[0].pressed); if (a && !cx.g.a && now - cx.g.t0 > 400) cx.choisir(cx.i ? "non" : "oui"); cx.g.a = a; };
-  const finEiffel = () => { const ev = V.eif; if (!ev) return; finMarche(); scene.remove(ev.W); for (const el of [ev.jr, ev.jr2, ev.lv, ev.lvT, ev.lvX, ev.bLV]) el.remove(); for (const v of BB.LAMP || []) v.parent.visible = true; const cv = M.rendu.domElement; cv.removeEventListener("pointerdown", ev.dn, true); removeEventListener("pointermove", ev.mv); removeEventListener("pointerup", ev.up); removeEventListener("keydown", ev.kd, true); removeEventListener("keyup", ev.ku, true);
+  const finEiffel = () => { const ev = V.eif; if (!ev) return; finMarche(); scene.remove(ev.W); for (const el of [ev.jr, ev.jr2, ev.lv, ev.lvT, ev.lvX, ev.bLV]) el.remove(); if (ev.pilUI) ev.pilUI.remove(); for (const v of BB.LAMP || []) v.parent.visible = true; const cv = M.rendu.domElement; cv.removeEventListener("pointerdown", ev.dn, true); removeEventListener("pointermove", ev.mv); removeEventListener("pointerup", ev.up); removeEventListener("keydown", ev.kd, true); removeEventListener("keyup", ev.ku, true);
     if (V.musE) V.musE.fin = true; V.ciel.CI.visible = true; scene.fog = V.fog0; scene.background = V.bg0; c.far = 900; c.updateProjectionMatrix(); V.eif = null; V.eifFait = true; V.choix = null; V.retourT = V.tc; V.plan = -9; };
   // le monde qui vit (dans la cinématique comme pendant la promenade) : le ciel de jour, le ballon qui se balance, Jules Verne, le décor, les étincelles
   const majMonde = (te, now) => { const ev = V.eif, B2 = BB.B, dt = Math.min(.1, Math.max(0, (now - (ev.nowP || now)) / 1000)); ev.nowP = now; scene.fog = V.eifFog; V.eifFog.color.setHex(0xc8d0d8); V.eifFog.near = 450; V.eifFog.far = 2300; scene.background = V.eifBg; V.eifBg.setHex(0xc8d0d8);   /* (le lieu de départ touche parfois au brouillard : on le remet) */
     /* (le lieu qu'on a quitté — ses nuages, ses lumières de nuit… — peut se rallumer tout seul : on le recache, sans toucher au Champ-de-Mars, au ballon ni à nous) */
-    if (!(ev.nCache = (ev.nCache || 0) + 1) || ev.nCache % 20 === 1) for (const o of scene.children) if (o.visible && !o.isLight && o !== ev.W && o !== B2 && o !== JVv && o !== p.g && o !== M.repere) { o.visible = false; V.cache.push(o); }
+    if (!(ev.nCache = (ev.nCache || 0) + 1) || ev.nCache % 20 === 1) for (const o of scene.children) if (o.visible && !o.isLight && o !== ev.W && o !== B2 && o !== JVv && o !== p.g && o !== M.repere) { o.visible = false; }   /* (10.308 : on ne les rallume pas au retour — le lieu s'en charge ; Quasimodo apparaissait sur le pont) */
     const bob = Math.sin(te * .6) * .25, w1 = ev.w1; let bp;
-    if (!ev.surPlat) bp = HOVER.clone().add(Vx(0, 50 * (1 - lisse(te / 9)) + bob, 0)); else bp = Vx(5.7, 63.2 - BB.pont + bob * .5, w1 - 1.95);
+    if (ev.pil && !ev.surPlat) bp = ev.pil.P.clone().add(Vx(0, bob, 0)); else if (!ev.surPlat) bp = HOVER.clone().add(Vx(0, 50 * (1 - lisse(te / 9)) + bob, 0)); else bp = Vx(5.7, 63.2 - BB.pont + bob * .5, w1 - 1.95);
     if (ev.vol != null) { const u = te - ev.vol, a = .17 + u * .028, k = lisse(u / 10), R2 = 40 + 95 * k; bp = Vx(Math.sin(a) * R2, 64 + k * 46 + bob, Math.cos(a) * R2); }   /* (10.306 : le vol du retour — un grand tour autour de la tour, au-dessus de Paris) */
     if (ev.envol != null) bp.y += Math.pow(Math.max(0, te - ev.envol), 2) * 1.5;
-    if (ev.surPlat && ev.arriveP == null) { ev.arriveP = true; B2.position.copy(bp); } B2.position.lerp(bp, ev.vol != null ? .12 : ev.surPlat ? .06 : 1); B2.rotation.set(0, ev.surPlat ? -Math.PI / 2 : Math.PI, Math.sin(te * .7) * .015); B2.updateMatrixWorld(true); if (BB.anime) try { BB.anime(te, .3); } catch (e) {}
+    if (ev.surPlat && ev.arriveP == null) { ev.arriveP = true; B2.position.copy(bp); } B2.position.lerp(bp, ev.vol != null ? .12 : ev.surPlat ? .06 : 1); B2.rotation.set(0, ev.surPlat ? -Math.PI / 2 : ev.pil ? ev.pil.a : Math.PI, Math.sin(te * .7) * .015); B2.updateMatrixWorld(true); if (BB.anime) try { BB.anime(te, .3); } catch (e) {}
     const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld); ev.pj = pj; ev.pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.visible = true;
     if (ev.jvRegard) JVv.rotation.y = Math.atan2(ev.jvRegard.x - pj.x, ev.jvRegard.z - pj.z); JVv.userData.poser("debout", now);
     for (const f of ev.AMB) { try { f(now, dt); } catch (e) {} } ev.majEtincelles(dt);
@@ -13857,34 +13869,33 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
     // l'échelle : elle part du bord de la nacelle
     if (ev.echL != null) { const bas = ev.pm; ev.ech.visible = ev.echL > .05; ev.ech.position.copy(bas); ev.ech.userData.longueur(ev.echL); if (Math.random() < .9) ev.etinceler(bas.x, bas.y - ev.echL, bas.z, 3, .8, 1.2); if (Math.random() < .5) ev.etinceler(bas.x, bas.y - Math.random() * ev.echL, bas.z, 1, .7, .5); } };
   const majEiffel = (t, now) => { const ev = V.eif; if (!ev.parti) { ev.parti = true; ev.t0 = t; }   /* (le temps part de la première image — la tour peut prendre quelques secondes à se construire) */ const te = t - ev.t0, w1 = ev.w1, voix = (k) => { parlerT(k); return (DUR_T[k] || 6) + .5; };
-    majMonde(te, now); if (ev.une != null && ev.jr2.style.opacity !== "0") { const k = (te - ev.une - 2.5) / 2.2; if (k > -1 && k < 1.3) ev.jr2.userData.dessiner(Math.min(1, k)); }
+    ev.te = te; majMonde(te, now); if (ev.une != null && ev.jr2.style.opacity !== "0") { const k = (te - ev.une - 2.5) / 2.2; if (k > -1 && k < 1.3) ev.jr2.userData.dessiner(Math.min(1, k)); }
     const B2 = BB.B, P1 = Vx(-1.5, 58.1, w1 - 2.7), FH = ev.FG.position.clone().add(Vx(0, ev.FS.position.y + 1.6, 0));
     if (!ev.STEPS) ev.STEPS = [
       ["arrivee", () => voix("jvt/jvt-02")],
       ["jv", () => { ev.jr.style.opacity = "1"; ev.jr.style.transform = "translate(-50%,-50%) scale(1)"; return voix("jvt/jvt-03"); }],
       ["jv", () => { ev.jr.style.opacity = "0"; return voix("jvt/jvt-04"); }],
       ["jv", () => voix("jvt/jvt-05")],
-      ["echelle", () => { ev.lad = te; return 3.6; }],
-      ["descend", () => { ev.desc = te; return 11; }, true],
-      ["marche", () => { debutMarche(); return -1; }, true],
-      ["plat", () => { ev.surPlat = true; ev.flash = te; ev.echL = null; ev.ech.visible = false; for (let k = 0; k < 8; k++) ev.etinceler(P1.x, P1.y + 1, P1.z, 12, 1.6, 2.2); return 2.2; }, true],
-      ["franz", () => { ev.tourne = te; return voix("franz/fr-01"); }],
+      ["pilote", () => { debutPilote(); return -1; }],
+      ["plat", () => { if (ev.pilUI) ev.pilUI.remove(); ev.surPlat = true; ev.flash = ev.te; ev.echL = null; ev.ech.visible = false; for (let k = 0; k < 8; k++) ev.etinceler(P1.x, P1.y + 1, P1.z, 12, 1.6, 2.2); return 2.2; }, true],
+      ["franz", () => { ev.tourne = ev.te; return voix("franz/fr-01"); }],
       ["franz", () => voix("franz/fr-02")],
       ["jvplat", () => voix("jvt/jvt-06")],
       ["franz", () => voix("franz/fr-03")],
       ["jvplat", () => voix("jvt/jvt-07")],
       ["franz", () => voix("franz/fr-04")],
       ["franz", () => voix("franz/fr-05")],
-      ["franz", () => { ev.descend = te; return voix("franz/fr-06"); }],
-      ["echelle2", () => { ev.ech2 = te; return Math.max(5, voix("jvt/jvt-08")); }],
-      ["monte", () => { ev.monte = te; voix("franz/fr-07"); return 10; }],
-      ["vol", () => { ev.vol = te; return 6; }, true],
-      ["voljv", () => { ev.une = te; ev.jr2.userData.dessiner(0); ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; voix("jvt/jvt-12"); return 5.6; }, true],
+      ["franz", () => { ev.descend = ev.te; return voix("franz/fr-06"); }],
+      ["echelle2", () => { ev.ech2 = ev.te; return Math.max(5, voix("jvt/jvt-08")); }],
+      ["monte", () => { ev.monte = ev.te; voix("franz/fr-07"); return 10; }],
+      ["vol", () => { ev.vol = ev.te; return 6; }, true],
+      ["voljv", () => { ev.une = ev.te; ev.jr2.userData.dessiner(0); ev.jr2.style.opacity = "1"; ev.jr2.style.transform = "translate(-50%,-50%) scale(1) rotate(-1.5deg)"; voix("jvt/jvt-12"); return 5.6; }, true],
       ["voljv", () => voix("jvt/jvt-13") + .6],
-      ["vol", () => { ev.jr2.style.opacity = "0"; ev.envol = te; return 4.2; }, true],
+      ["vol", () => { ev.jr2.style.opacity = "0"; ev.envol = ev.te; return 4.2; }, true],
       [null, () => { finEiffel(); return 99; }, true]];
     const nx = ev.STEPS[ev.i]; if (!ev.bloque && te >= ev.tN && nx && (nx[2] || !voixJV || voixJV.paused || voixJV.ended)) { const st = ev.STEPS[ev.i++]; if (st[0]) ev.plan = st[0]; const w = st[1](); if (!V.eif) return; if (w < 0) ev.bloque = true; else ev.tN = te + w; }
     if (ev.marche || ev.plan === "vise") return;
+    if (ev.plan === "pilote") { majPilote(te, now); p.g.position.copy(ev.pm); p.g.visible = true; brume.style.opacity = "0"; const B = B2.position, P = ev.pil, f = Vx(Math.sin(P.a), 0, Math.cos(P.a)); const cp = B.clone().sub(f.clone().multiplyScalar(26)).add(Vx(0, 11, 0)), cv = B.clone().add(f.clone().multiplyScalar(40)).add(Vx(0, 14, 0)); M.cine.fov = [58, 58]; if (c.fov !== 58) { c.fov = 58; c.updateProjectionMatrix(); } if (ev.vu !== "pilote") { ev.vu = "pilote"; c.position.copy(cp); c.userData.cvB = cv.clone(); } else { c.position.lerp(cp, .08); c.userData.cvB.lerp(cv, .1); } c.lookAt(c.userData.cvB); return; }
     // l'échelle qui se déroule jusqu'au sol, puis la descente, barreau par barreau
     if (ev.lad != null && !ev.surPlat) { const top = ev.pm.y; ev.echL = top * lisse((te - ev.lad) / 3.2); }
     if (!ev.surPlat) { if (ev.desc != null) { const top = ev.pm.y, k = Math.min(1, (te - ev.desc) / 10.5), y = top * (1 - k) + Math.abs(Math.sin(k * 60)) * .12 * (1 - k); p.g.position.set(ev.pm.x, Math.max(0, y - 1.2 * (1 - k)), ev.pm.z + .35); p.g.rotation.y = Math.PI; if (Math.random() < .6) ev.etinceler(p.g.position.x, p.g.position.y + 1, p.g.position.z, 2, .9, .8); } else p.g.position.copy(ev.pm); }
@@ -13939,7 +13950,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       B2.position.set(V.Xc + dx, V.Yc - 8 + Math.sin(tc * .5) * .5 + dy, V.Zc + dz); B2.rotation.set(Math.sin(tc * .7) * .02, ry, Math.sin(tc * .9) * .02); B2.updateMatrixWorld(true);
       const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = ry + Math.sin(tc * .5) * .25; p.g.position.copy(pm); p.g.visible = true; JVv.userData.poser("debout", now);
       const bras = JVv.userData.parts.bras[1]; if (nuit > .3 && !V.choix) bras.e.rotation.set(-2.7 + Math.sin(tc * 1.5) * .1, 0, .3); else if (V.choix) bras.e.rotation.set(-1.6, 0, .2); else bras.e.rotation.set(-.4 + Math.sin(tc) * .1, 0, .15);
-      manette(); V.ciel.maj(tc, nuit, V.choix, V.choix ? null : V.survol); V.ciel.CI.position.set(V.Xc, V.Yc, V.Zc);
+      manette(); V.ciel.maj(tc, nuit, V.choix, V.choix ? null : V.survol); { const cache = V.retourT != null && !V.verFini; for (const C of V.ciel.CONS) if (C.G) C.G.visible = !cache; }   /* (10.308 : pendant les secrets de Jules Verne, pas de constellations) */ V.ciel.CI.position.set(V.Xc, V.Yc, V.Zc);
       // la caméra : autour du ballon, puis face aux constellations
       const P = B2.position, verites = V.retourT != null && !V.verFini, n = V.choix ? 9 : verites ? (V.ver && V.ver.i % 2 === 0 ? 4 : 5) : tc < TN ? [0, 1, 4, 5][Math.floor(tc / 9) % 4] : tc < TN + 12 ? 2 : 3; let cp, cv, vite = .05; for (const v of BB.LAMP || []) v.parent.visible = n !== 5;   /* (la lanterne cachait Jules Verne, de face) */
       if (n === 0) { const a = tc * .1 - .4; cp = Vx(P.x + Math.sin(a) * 26, P.y + 9, P.z + Math.cos(a) * 26); cv = Vx(P.x, P.y + 8, P.z); }
