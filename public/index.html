@@ -3012,9 +3012,19 @@
       const dessiner = () => { x.clearRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); if (pts.length > 1) { if (!trace) { x.save(); x.fillStyle = "rgba(0,0,0,.55)"; x.beginPath(); x.rect(0, 0, cv.width, cv.height); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts) x.lineTo(p[0], p[1]); x.closePath(); x.fill("evenodd"); x.restore(); }
           x.strokeStyle = "#ffd23a"; x.lineWidth = 3; x.setLineDash([8, 5]); x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (const p of pts) x.lineTo(p[0], p[1]); if (!trace) x.closePath(); x.stroke(); x.setLineDash([]); } };
       const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-      cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pts = [pos(e)]; trace = true; dessiner(); };
-      cv.onpointermove = (e) => { if (!trace) return; const p = pos(e), q = pts[pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) { pts.push(p); dessiner(); } };
-      cv.onpointerup = () => { trace = false; dessiner(); };
+      /* (10.323) la loupe : un rond qui grossit trois fois ce qu'il y a sous le doigt, posé au-dessus de lui (le doigt ne cache plus la ligne), avec la croix et le tracé */
+      const LP = 180, ZM = 3, loupe = document.createElement("canvas"); loupe.width = loupe.height = LP; loupe.style.cssText = `position:fixed;width:${LP}px;height:${LP}px;border-radius:50%;border:3px solid #ffd23a;box-shadow:0 6px 24px rgba(0,0,0,.6);pointer-events:none;z-index:10000;display:none;background:#222`;
+      const lx = loupe.getContext("2d");
+      const majLoupe = (e) => { const p = pos(e), r = cv.getBoundingClientRect(); let ly = e.clientY - LP - 70, lxp = e.clientX - LP / 2; if (ly < 6) { ly = e.clientY + 60; } lxp = Math.max(6, Math.min(innerWidth - LP - 6, lxp)); loupe.style.left = lxp + "px"; loupe.style.top = ly + "px"; loupe.style.display = "block";
+        const sk = cv.width / r.width, rayon = LP / 2 / ZM;   // (le rayon, en pixels du dessin, de la zone grossie)
+        lx.save(); lx.clearRect(0, 0, LP, LP); lx.beginPath(); lx.arc(LP / 2, LP / 2, LP / 2, 0, 7); lx.clip(); lx.fillStyle = "#333"; lx.fillRect(0, 0, LP, LP);
+        lx.translate(LP / 2, LP / 2); lx.scale(ZM, ZM); lx.translate(-p[0], -p[1]); lx.imageSmoothingEnabled = true; lx.drawImage(img, 0, 0, cv.width, cv.height);
+        if (pts.length > 1) { lx.strokeStyle = "#ffd23a"; lx.lineWidth = 2 / ZM * 1.5; lx.beginPath(); lx.moveTo(pts[0][0], pts[0][1]); for (const q of pts) lx.lineTo(q[0], q[1]); lx.stroke(); }
+        lx.restore(); lx.strokeStyle = "#ff3a3a"; lx.lineWidth = 1.5; lx.beginPath(); lx.moveTo(LP / 2 - 12, LP / 2); lx.lineTo(LP / 2 + 12, LP / 2); lx.moveTo(LP / 2, LP / 2 - 12); lx.lineTo(LP / 2, LP / 2 + 12); lx.stroke(); void sk; void rayon; };
+      cv.onpointerdown = (e) => { e.preventDefault(); cv.setPointerCapture(e.pointerId); pts = [pos(e)]; trace = true; dessiner(); majLoupe(e); };
+      cv.onpointermove = (e) => { majLoupe(e); if (!trace) return; const p = pos(e), q = pts[pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 2) { pts.push(p); dessiner(); } };
+      cv.onpointerup = (e) => { trace = false; dessiner(); if (e.pointerType !== "mouse") loupe.style.display = "none"; };
+      cv.onpointerleave = () => { if (!trace) loupe.style.display = "none"; };
       const barre = document.createElement("div"); barre.style.cssText = "display:flex;gap:10px";
       const bouton = (t, bg, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = `padding:10px 18px;border:0;border-radius:20px;background:${bg};color:#fff;font:600 15px Lato,Arial,sans-serif;cursor:pointer`; b.onclick = f; barre.appendChild(b); return b; };
       bouton("↺ Recommencer", "#555", () => { pts = []; dessiner(); });
@@ -3025,7 +3035,7 @@
         ox.scale(s2, s2); ox.translate(-x0, -y0); ox.beginPath(); ox.moveTo(P[0][0], P[0][1]); for (const p of P) ox.lineTo(p[0], p[1]); ox.closePath(); ox.clip(); ox.drawImage(img, 0, 0);
         const png = o.toDataURL("image/png"); fond.remove();
         bh.tete = png; bh.img = new Image(); bh.img.src = png; await bh.img.decode(); bh.reglage = { ...bh.reglage, k: 1, dx: 0, dy: 0, r: 0 }; majCurseurs(); $("bhEtat").textContent = "✓ Tête découpée à la main. Ajuste-la avec les curseurs, puis enregistre."; apercuBonhomme(); });
-      fond.append(aide, cv, barre); document.body.appendChild(fond); dessiner(); };
+      fond.append(aide, cv, barre, loupe); document.body.appendChild(fond); dessiner(); };
     img.src = src; }
   $("bhDecoupe").onchange = e => { const f = e.target.files[0]; if (!f) return; decoupeMain(URL.createObjectURL(f)); e.target.value = ""; };
   $("bhFichier").onchange = e => { const f = e.target.files[0]; if (!f) return; detourerDepuis(URL.createObjectURL(f)); e.target.value = ""; };
