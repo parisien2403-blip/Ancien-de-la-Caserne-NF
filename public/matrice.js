@@ -7459,6 +7459,11 @@ function construirePoste(A, L, scene) {
   for (const [n, x, z] of GEND) if (n !== "gerber") OBST.push([x - .28, x + .28, z - .25, z + .25]);
   L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
       ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
+  /* (10.328) au poste : la marche des gendarmes, doucement, qui se coupe en sortant */
+  { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
+      if (!mus) { if (!cible) return; mus = window.__marcheGend = new Audio("sons/gendarmes-marche.mp3"); mus.loop = true; mus.volume = 0; } if (cible && mus.paused) mus.play().catch(() => {});
+      mus.volume = Math.max(0, Math.min(1, mus.volume + (cible - mus.volume) * .05)); if (!cible && mus.volume < .01 && !mus.paused) mus.pause(); };
+    quitterLieu.add(() => { const m = window.__marcheGend; if (m) { try { m.pause(); m.volume = 0; } catch (e) {} } }); }
 }
 function construireMess(A, L, scene) {
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;
