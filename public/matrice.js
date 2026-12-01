@@ -7441,6 +7441,9 @@ function construirePoste(A, L, scene) {
   L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
   raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2 });
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
+  /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
+  const GEND = [["gerber", RX + 2.2, z0 + .15], ["cruchot", RX + 1.7, z0 + 2.05], ["merlot", RX + .3, RZ + 2.45], ["fougasse", RX + 1.05, RZ + 2.45], ["berlicot", RX + 1.8, RZ + 2.45], ["tricard", RX + 2.55, RZ + 2.45]];
+  L.gendarmes = GEND.map(([n, x, z]) => { const t = new THREE.TextureLoader().load("images/gendarmes/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: .35 })); const h = 1.78; sp.scale.set(h * 600 / 1400, h, 1); sp.center.set(.5, .03); sp.position.set(x, 0, z); sp.userData.pasNuage = true; sp.userData.nom = n; scene.add(sp); OBST.push([x - .28, x + .28, z - .25, z + .25]); return sp; });
 }
 function construireMess(A, L, scene) {
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;

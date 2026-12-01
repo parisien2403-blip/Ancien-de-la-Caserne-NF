@@ -2631,7 +2631,7 @@
     $("djFile").innerHTML = djEtat.file.map((f, i) => `<li>${esc(f.titre)}${f.artiste ? ` <small>· ${esc(f.artiste)}</small>` : ""} ${moi.admin ? `<button type="button" data-dj-retirer="${i}" aria-label="Retirer de la file">✕</button>` : ""}</li>`).join("");
     $("djFile").querySelectorAll("[data-dj-retirer]").forEach(b => b.onclick = () => MX && MX.dj("retirer", { i: +b.dataset.djRetirer }));
     $("mxSon").hidden = !(c && mxLieu === "grande" && djVolume > 0); $("mxSon").textContent = djEcoute ? "🔇" : "🔊 La fête";
-    if (!c || !djEcoute || (!djVolume && !djEntend()) || mxLieu === "etage" || window.mxArcadeOn) { djAudio.pause(); return; }   // (devant la borne d'arcade : à l'arrêt, pas seulement à zéro — sur iPhone, le volume ne se règle pas)   // (dans les étages, on n'entend pas la fête ; dans la cour, même trop loin pour l'entendre, la musique continue sans le son)
+    if (!c || !djEcoute || (!djVolume && !djEntend()) || mxLieu === "etage" || mxLieu === "poste" || window.mxArcadeOn) { djAudio.pause(); return; }   /* (10.321 : au poste de police, on n'entend pas la fête) */   // (devant la borne d'arcade : à l'arrêt, pas seulement à zéro — sur iPhone, le volume ne se règle pas)   // (dans les étages, on n'entend pas la fête ; dans la cour, même trop loin pour l'entendre, la musique continue sans le son)
     djAudio.volume = djV();
     const P = djEtat.prochain; if (P && !djProch.src.endsWith(djSrc(P.id))) { djProch.onloadedmetadata = null; djProch.src = djSrc(P.id); djProch.load(); }   // le titre d'après : déjà chargé
     const src = djSrc(c.id);
@@ -2648,7 +2648,7 @@
   document.addEventListener("pointerdown", () => { if (mxOuverte && djEcoute && djEtat.courant && djAudio.paused) djSynchro(); }, true);
   // la musique coupée (réseau qui flanche, téléphone qui suspend le son) : on recharge le titre et on se recale au bon moment, tout seul
   let djReprise = 0;
-  const djRelancer = () => { const c = djEtat.courant; if (!c || !djEcoute || !djVolume || mxLieu === "etage" || Date.now() < djReprise) return; djReprise = Date.now() + 4000;
+  const djRelancer = () => { const c = djEtat.courant; if (!c || !djEcoute || !djVolume || mxLieu === "etage" || mxLieu === "poste" || Date.now() < djReprise) return; djReprise = Date.now() + 4000;
     const src = djAudio.src; djAudio.removeAttribute("src"); djAudio.load(); djAudio.src = src; djAudio.onloadedmetadata = () => djSynchro(); djAudio.load(); };
   const djBrancher = a => {
     a.onerror = () => { if (a === djAudio) setTimeout(djRelancer, 1500); };
