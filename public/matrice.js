@@ -23,7 +23,7 @@ export const LIEUX = {
   vosges: { nom: "La place des Vosges", icone: "🏰" },
 };
 export const TENUES = {
-  garde: { nom: "Gendarme" }, civil: { nom: "Jean et blouson" }, tshirt: { nom: "T-shirt et jean" }, polo: { nom: "Polo et jean" }, survet: { nom: "Survêtement 80" },
+  garde: { nom: "Gendarme" }, gendarme60: { nom: "Gendarme d'été (années 60)" }, civil: { nom: "Jean et blouson" }, tshirt: { nom: "T-shirt et jean" }, polo: { nom: "Polo et jean" }, survet: { nom: "Survêtement 80" },
   robe: { nom: "Robe" }, jupe: { nom: "Jupe et chemisier" }, robelongue: { nom: "Robe longue" }, peignoir: { nom: "Robe de chambre" }, tailleur: { nom: "Tailleur" }, chemisier: { nom: "Chemisier et jean" }, soie: { nom: "Chemisier et pantalon en soie" }, salopette: { nom: "Salopette" }, costume: { nom: "Costume" }, barman: { nom: "Chemise et tablier" }, thriller: { nom: "Blouson Thriller" }, zombie: { nom: "Costume déchiré" }, mariee: { nom: "Robe de mariée" }, hernandez: { nom: "Gilet blanc et canne" }, beegees: { nom: "Satin doré (Bee Gees)" }, travolta: { nom: "Costume blanc (Travolta)" }, nemesis: { nom: "Manteau de Nemesis" }, smith: { nom: "Chemise noire (Robert Smith)" },
   batteuse: { nom: "Perfecto noir (la batteuse)" },
   doc: { nom: "Combinaison blanche (Doc)" }, loomis: { nom: "Imperméable beige et costume (Docteur Loomis)" }, marty: { nom: "Doudoune rouge (Marty)" }, biff: { nom: "Chemise rouge (Biff)" }, match: { nom: "Chemise écossaise jaune (Match)" }, troisd: { nom: "Chemise claire (3-D)" }, skinhead: { nom: "Blouson noir (Skinhead)" },
@@ -54,7 +54,7 @@ export function dessinerBonhomme(o, tete) {
     const LG = Math.max(.7, Math.min(1.6, (o.reglage && o.reglage.l) || 1));
     x.translate(100, 0); x.scale(LG, 1); x.translate(-100, 0);
     const c = o.couleur || "#22324f", t = o.tenue || "civil", peau = o.peau || (t === "nemesis" ? "#8f7f93" : "#e9c4a0");   // (Nemesis : la peau grise violacée)
-    const basDefaut = t === "soie" ? "#1d1d1f" : t === "garde" || t === "manteauG" || t === "manteauC" ? "#26324e" : t === "survet" ? c : t === "costume" ? assombrir(c, .75) : "#3d5a80";
+    const basDefaut = t === "gendarme60" ? "#c4ae86" : t === "soie" ? "#1d1d1f" : t === "garde" || t === "manteauG" || t === "manteauC" ? "#26324e" : t === "survet" ? c : t === "costume" ? assombrir(c, .75) : "#3d5a80";
     const peignoirAssis = t === "peignoir" && (o.pose === "assis" || o.pose === "boire" || o.pose === "vespa");
     const bas = peignoirAssis ? (o.bas || c) : t === "robe" || t === "jupe" || t === "robelongue" || t === "peignoir" || t === "tailleur" || t === "mariee" || t === "nemesis" || t === "jill" || t === "pois" || t === "ecossaise" || t === "serveuse" || t === "lorraine" ? null : (o.bas || basDefaut), pieds = o.pieds || (t === "judogi" ? peau : "#2a2522");   // (en kimono : pieds nus)
     // le Charleston : accroupi, les mains sur les genoux, qui s'ouvrent (genoux1) puis se croisent (genoux2)
@@ -97,7 +97,7 @@ export function dessinerBonhomme(o, tete) {
     if (t === "thriller") { x.fillStyle = "#f4f4f2"; x.fillRect(PD[0] - 9, PY[0] - 14, 18, 9); x.fillRect(PD[1] - 9, PY[1] - 14, 18, 9); }   // les chaussettes blanches
     x.fillStyle = pieds; x.beginPath(); x.ellipse(PD[0], PY[0], 20, 10, o.pose === "madison1" ? -.25 : 0, 0, 7); x.ellipse(PD[1], PY[1], 20, 10, o.pose === "madison3" ? .25 : 0, 0, 7); x.fill();
     if (pieds === "#f2f2f2") { x.fillStyle = "#cfcfcf"; x.fillRect(PD[0] - 20, PY[0] + 4, 40, 3); x.fillRect(PD[1] - 20, PY[1] + 4, 40, 3); }   // semelle des baskets
-    const haut = t === "garde" ? "#1c2541" : t === "manteauG" ? "#1a2134" : c;
+    const haut = t === "gendarme60" ? "#c9b48e" : t === "garde" ? "#1c2541" : t === "manteauG" ? "#1a2134" : c;
     if (accroupi) { x.save(); x.translate(0, DY); }
     x.fillStyle = haut; x.beginPath();
     if (t === "manteauC") { x.moveTo(54, 146); x.lineTo(146, 146); x.lineTo(148, 236); x.lineTo(154, 340); x.lineTo(46, 340); x.lineTo(52, 236); }   // (10.06) le manteau d'hiver des passants
@@ -727,6 +727,14 @@ export function dessinerBonhomme(o, tete) {
       if (!dos) { x.fillStyle = "#a9c4e0"; x.beginPath(); x.moveTo(90, 142); x.lineTo(100, 156); x.lineTo(110, 142); x.fill();   // (le col de chemise bleu clair)
         x.fillStyle = "#121827"; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(100 + sg * 10, 142); x.lineTo(100 + sg * 30, 150); x.lineTo(100 + sg * 22, 178); x.lineTo(100 + sg * 2, 168); x.closePath(); x.fill(); } }
     }
+    if (t === "gendarme60") {   /* (10.322) la tenue d'été des gendarmes des années 60 : la vareuse beige, la cravate noire, les poches à rabat, le baudrier et le ceinturon blancs, l'étui */
+      if (!dos) { x.fillStyle = "#e6dcc4"; x.beginPath(); x.moveTo(86, 143); x.lineTo(100, 160); x.lineTo(114, 143); x.fill(); x.fillStyle = "#1e1e1e"; x.beginPath(); x.moveTo(97, 150); x.lineTo(103, 150); x.lineTo(105, 214); x.lineTo(100, 222); x.lineTo(95, 214); x.closePath(); x.fill();
+        x.strokeStyle = "rgba(90,70,40,.55)"; x.lineWidth = 1.5; for (const px of [66, 112]) { x.strokeRect(px, 178, 22, 24); x.fillStyle = "#c2ad86"; x.fillRect(px - 1, 174, 24, 8); x.strokeRect(px - 1, 174, 24, 8); }
+        x.fillStyle = "#d8d0b8"; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(100, 228 + k * 14, 2.2, 0, 7); x.fill(); } }
+      for (const ex of [60, 118]) { x.fillStyle = "#b39e78"; x.beginPath(); x.roundRect(ex, 145, 22, 10, 3); x.fill(); }
+      x.fillStyle = "#f6f4ee"; x.strokeStyle = "#cfcabe"; x.lineWidth = 1; x.beginPath(); x.moveTo(dos ? 66 : 128, 146); x.lineTo(dos ? 74 : 138, 152); x.lineTo(dos ? 140 : 66, 256); x.lineTo(dos ? 130 : 58, 250); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = "#f6f4ee"; x.fillRect(57, 250, 86, 11); x.strokeRect(57, 250, 86, 11); if (!dos) { x.fillStyle = "#c8c8c0"; x.fillRect(94, 249, 12, 13); }
+      x.fillStyle = "#f6f4ee"; x.beginPath(); x.roundRect(dos ? 50 : 134, 258, 16, 30, 4); x.fill(); x.stroke(); }
     if (!dos && t === "garde") {
       // col de chemise bleu clair
       x.fillStyle = "#a9c4e0"; x.beginPath(); x.moveTo(84, 145); x.lineTo(100, 166); x.lineTo(116, 145); x.lineTo(108, 141); x.lineTo(100, 152); x.lineTo(92, 141); x.fill();
@@ -7443,7 +7451,12 @@ function construirePoste(A, L, scene) {
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
   const GEND = [["gerber", RX + 2.2, z0 + .15], ["cruchot", RX + 3.05, z0 + 1.55], ["merlot", RX + 3.3, RZ + .15], ["fougasse", RX + 3.3, RZ + .85], ["berlicot", RX + 3.3, RZ + 1.55], ["tricard", RX + 3.3, RZ + 2.25]];
-  L.gendarmes = GEND.map(([n, x, z]) => { const t = new THREE.TextureLoader().load("images/gendarmes/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: .35 })); const h = 1.78; sp.scale.set(h * 600 / 1400, h, 1); sp.center.set(.5, .03); sp.position.set(x, 0, z); sp.userData.pasNuage = true; sp.userData.nom = n; scene.add(sp); OBST.push([x - .28, x + .28, z - .25, z + .25]); return sp; });
+  /* (10.322) des personnages réglables, comme les autres : leur tête, leur taille, leur nom, depuis la liste de l'administrateur ; la tenue d'été des années 60 */
+  const GID = { cruchot: [100, "Cruchot", { k: 1, dx: 0, dy: 0, r: 0, l: .92, h: .95 }], gerber: [101, "Gerber", { k: 1, dx: 0, dy: 0, r: 0, l: 1.15, h: 1 }], merlot: [102, "Merlot", { k: 1, dx: 0, dy: 0, r: 0, l: 1.08, h: .98 }],
+    fougasse: [103, "Fougasse", { k: 1, dx: 0, dy: 0, r: 0, l: .9, h: 1.06 }], berlicot: [104, "Berlicot", { k: 1, dx: 0, dy: 0, r: 0, l: 1, h: 1 }], tricard: [105, "Tricard", { k: 1, dx: 0, dy: 0, r: 0, l: .98, h: 1.02 }] };
+  for (const [, x, z] of GEND) OBST.push([x - .28, x + .28, z - .25, z + .25]);
+  L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
+      ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); } };
 }
 function construireMess(A, L, scene) {
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;
@@ -19196,6 +19209,7 @@ function connecter() {
     else if (m.t === "almanach_ok") { M.alm = { ...(M.alm || {}), pris: true }; majAlmanach(); musiqueBttf("sons/bttf/ramasser.mp3"); changerLieu("bttf-cour", [-1.6, 5.2], 0); }
     else if (m.t === "pnj" && m.p && m.p.id >= 31 && m.p.id <= 47) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); if (M.lieu === "hv1955") { for (const [id] of HABITANTS) retirerAncien(-id); for (const [id] of DOUBLES_HV) retirerAncien(-(id + 100)); retirerAncien(-45); M.hvInit = false; M.hvDoubles = false; M.hvPompiste = false; } }
     else if (m.t === "pnj" && m.p && m.p.id === ID_DOC) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); if (M.gens.has(DOC) && MD.bttf) { const q = M.gens.get(DOC), pos = q.g.position.clone(); retirerAncien(DOC); const d = MD.bttf.ajouterDoc(pos.x, pos.z); } }
+    else if (m.t === "pnj" && m.p && m.p.id >= 100 && m.p.id <= 105) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); retirerAncien(-1000 - m.p.id); }   // (10.322 : un gendarme du poste retouché : redessiné aussitôt)
     else if (m.t === "pnj" && m.p && m.p.id >= 57 && m.p.id <= 62) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); retirerAncien(-m.p.id); }   // (les Village People : redessinés aussitôt)
     else if (m.t === "pnj" && m.p && m.p.id >= 54 && m.p.id <= 56) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); retirerAncien(-m.p.id); }   // (Émile et Images : redessinés aussitôt)
     else if (m.t === "pnj" && m.p && m.p.id >= 27 && m.p.id <= 29) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); retirerAncien(-m.p.id); }   // (Depeche Mode : redessinés aussitôt)
