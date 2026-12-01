@@ -2112,7 +2112,9 @@ function decorPassage(A, T, L, scene, FZ) {
       x.fillStyle = "#f4f1e6"; x.font = "bold 26px Arial"; x.textAlign = "center"; x.fillText(titre, w / 2, 50); })) })); pl.position.set(0, 2.95, .05); g.add(pl); }
     return g; };
   porteMur(-1, FZ - 6.2, "POSTE DE POLICE");
-  raccourci(L, scene, [.6, 2.5, 1.4], [-(PL - .2), 1.3, FZ - 6.2], { info: "🚓 Le poste de police : la porte est fermée pour l'instant… Envoie des photos de l'intérieur et je te l'ouvre !" });
+  /* (10.320) le poste de police s'ouvre : un cercle jaune devant sa porte, sous la voûte ; on entre dans les locaux de la gendarmerie (un lieu à part) */
+  L.portails.push({ dans: (x, z) => x < -1.72 && Math.abs(z - (FZ - 6.2)) < .55 && Math.abs(x) < 2.3, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, indice: [-1.75, FZ - 6.2], seuil: [-1.75, FZ - 6.2] });
+  raccourci(L, scene, [.6, 2.5, 1.4], [-(PL - .2), 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.7], yaw: 0 });
   // sur le mur de droite (face à la cour), sous vitrine : l'affiche du garde républicain de 1887 (Jeanniot), grandeur nature, de la largeur d'une porte
   const imgA = new Image(), tA = new THREE.Texture(imgA); tA.colorSpace = THREE.SRGBColorSpace; imgA.onload = () => { tA.needsUpdate = true; }; imgA.src = "images/affiche-1887.jpg";
   const garde1887 = (z) => { const vit = new THREE.Group(); vit.position.set(PL - .02, 1.38, z); vit.rotation.y = -Math.PI / 2; scene.add(vit);
@@ -7387,6 +7389,59 @@ function amenager(actif) { const L = M && M.L; if (!L || !L.meublesAppart) retur
   ecoute("wheel", e => { e.stopPropagation(); e.preventDefault(); S.h = Math.max(2.5, Math.min(22, S.h * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); });
   for (const t of ["click", "touchstart", "touchmove", "mousedown", "dblclick"]) ecoute(t, e => { e.stopPropagation(); });
 }
+/* (10.320) les locaux de la gendarmerie, au poste de police de l'entrée (sous la voûte, rue du Faubourg-Poissonnière) — d'après le musée de la gendarmerie de Saint-Tropez :
+   les murs vert d'eau et leur soubassement vert, le parquet, les bureaux de bois à tiroirs, la machine à écrire, les téléphones à cadran, les chaises bistrot,
+   les armoires de fer bleues, la plaque « GENDARMERIE » tricolore, la carte du littoral, le lavabo, le portemanteau et ses képis, les spots au plafond */
+function construirePoste(A, L, scene) {
+  const RX = 0, RZ = 0, LX = 8, LZ = 7, HT = 3.3, x0 = RX - LX / 2, x1 = RX + LX / 2, z0 = RZ - LZ / 2, z1 = RZ + LZ / 2, G = new THREE.Group(); scene.add(G);
+    const M3 = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o }), bx = (w, h, d, m, x, y, z, par = G) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }, cy = (rt, rb, h, m, x, y, z, seg = 12, par = G) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); par.add(o); return o; };
+    const murT = tex(toile(256, 330, (x, w, h) => { x.fillStyle = "#d6e4c2"; x.fillRect(0, 0, w, h); const b = h * (1 - 1.3 / HT); x.fillStyle = "#7da877"; x.fillRect(0, b, w, h - b); x.fillStyle = "#5e8a5a"; x.fillRect(0, b - 5, w, 6); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? "60,80,50" : "255,255,240"},${Math.random() * .05})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 2); } x.fillStyle = "#4e6e4a"; x.fillRect(0, h - 8, w, 8); }), 3, 1);
+    const parqT = tex(toile(256, 256, (x, w, h) => { for (let r = 0; r < 16; r++) { const y = r * 16; let xx = (r % 2) * -40; while (xx < w) { const L2 = 60 + Math.random() * 60, v = 90 + Math.random() * 40 | 0; x.fillStyle = `rgb(${v + 50},${v + 10},${v - 30})`; x.fillRect(xx, y, L2, 15); x.fillStyle = "rgba(40,20,10,.5)"; x.fillRect(xx, y + 15, L2, 1); x.fillRect(xx + L2 - 1, y, 1, 16); for (let k = 0; k < 6; k++) { x.fillStyle = "rgba(60,30,10,.18)"; x.fillRect(xx, y + Math.random() * 15, L2, 1); } xx += L2; } } }), 3, 3);
+    // la pièce : le sol, le plafond, les quatre murs (côté intérieur)
+    { const sl = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshStandardMaterial({ map: parqT, roughness: .55 })); sl.rotation.x = -Math.PI / 2; sl.position.set(RX, .01, RZ); G.add(sl); const pf = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), M3(0xf4f2ea)); pf.rotation.x = Math.PI / 2; pf.position.set(RX, HT, RZ); G.add(pf); }
+    const murM = new THREE.MeshStandardMaterial({ map: murT, roughness: .85 }); for (const [w, x, z, ry] of [[LX, RX, z0, 0], [LX, RX, z1, Math.PI], [LZ, x0, RZ, Math.PI / 2], [LZ, x1, RZ, -Math.PI / 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, HT), murM); m.position.set(x, HT / 2, z); m.rotation.y = ry; G.add(m); }
+    // la porte (au sud), son cadre
+    { const pg = new THREE.Group(); pg.position.set(RX - 2.5, 0, z1 - .02); pg.rotation.y = Math.PI; G.add(pg); bx(1.2, 2.5, .05, M3(0xe8e2d0), 0, 1.25, 0, pg); bx(1.0, 2.3, .06, M3(0x8a6a45, { roughness: .5 }), 0, 1.15, .03, pg); bx(.7, .85, .02, M3(0x9fb3c0, { roughness: .2 }), 0, 1.7, .07, pg); bx(.05, .18, .05, M3(0xc9a227, { metalness: .7 }), .38, 1.1, .08, pg); }
+    // les spots au plafond, sur leurs rails noirs
+    const noir = M3(0x161616, { metalness: .5, roughness: .4 }); for (const xr of [RX - 1.8, RX + 1.8]) { bx(.06, .04, LZ - .6, noir, xr, HT - .03, RZ); for (let k = 0; k < 5; k++) { const sp = cy(.06, .08, .18, noir, xr, HT - .14, z0 + .8 + k * 1.35); sp.rotation.x = .5; } }
+    const lum = new THREE.PointLight(0xfff0d8, 22, 14, 1.6); lum.position.set(RX, HT - .4, RZ); G.add(lum); const lum2 = new THREE.PointLight(0xfff0d8, 10, 9, 1.6); lum2.position.set(RX - 2.5, HT - .4, z0 + 1.5); G.add(lum2);
+    // les bureaux de bois à tiroirs, leurs objets
+    const bois = M3(0xb57e48, { roughness: .55 }), boisF = M3(0x8a5a30, { roughness: .6 }), laiton = M3(0xc8a040, { metalness: .7, roughness: .35 }), OBST = [];
+    const bureau = (x, z, ry, o = {}) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g); bx(1.6, .06, .8, bois, 0, .78, 0, g);
+      for (const s of [-1, 1]) { bx(.42, .74, .74, bois, s * .58, .38, 0, g); for (let k = 0; k < 4; k++) { bx(.36, .15, .02, boisF, s * .58, .14 + k * .17, .38, g); bx(.08, .02, .02, laiton, s * .58, .16 + k * .17, .4, g); } }
+      bx(.74, .1, .02, boisF, 0, .68, .38, g);
+      if (o.machine) { bx(.42, .12, .32, M3(0x8a9096, { metalness: .4 }), -.1, .87, 0, g); bx(.4, .08, .16, M3(0x2a2a2a), -.1, .9, .1, g); const rl = cy(.03, .03, .44, M3(0x1a1a1a), -.1, .96, -.12, 12, g); rl.rotation.z = Math.PI / 2; bx(.3, .2, .005, M3(0xf6f4ea), -.1, 1.04, -.16, g).rotation.x = -.2; }
+      if (o.tel) { bx(.2, .08, .22, M3(o.tel), .5, .85, -.05, g); const cr = cy(.05, .05, .2, M3(o.tel), .5, .92, -.05, 12, g); cr.rotation.z = Math.PI / 2; const ca = cy(.06, .06, .01, M3(0xe8e2d0), .5, .9, .04, 16, g); ca.rotation.x = Math.PI / 2 - .3; }
+      if (o.papiers) { for (let k = 0; k < 3; k++) bx(.22, .01 + k * .005, .3, M3([0xf4f0e2, 0xe8dfc8, 0xf8f6ee][k]), -.45 + k * .08, .815 + k * .01, .05, g).rotation.y = (k - 1) * .15; cy(.04, .05, .1, M3(0x2a2a3a), .2, .86, -.2, 10, g); }
+      if (o.lampe) { cy(.08, .1, .03, M3(0x2a4a3a, { metalness: .3 }), .6, .82, -.25, 12, g); cy(.012, .012, .35, laiton, .6, 1.0, -.25, 6, g); const ab = cy(.06, .14, .12, M3(0x2a5a3a, { metalness: .3 }), .6, 1.2, -.2, 14, g); ab.rotation.x = .4; }
+      OBST.push([x - 1, x + 1, z - .7, z + .7]); return g; };
+    const chaise = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g); const sb = M3(0x3a2414, { roughness: .5 }); cy(.22, .22, .04, M3(0xd8b878), 0, .46, 0, 18, g); const ce = new THREE.Mesh(new THREE.TorusGeometry(.22, .018, 6, 20), sb); ce.rotation.x = Math.PI / 2; ce.position.y = .46; g.add(ce);
+      for (const [dx, dz] of [[.15, .15], [-.15, .15], [.15, -.15], [-.15, -.15]]) { const p = cy(.015, .02, .46, sb, dx, .23, dz, 6, g); p.rotation.set(dz * .5, 0, -dx * .5); } const dos = new THREE.Mesh(new THREE.TorusGeometry(.2, .018, 6, 20, Math.PI), sb); dos.position.set(0, .78, -.2); g.add(dos); for (const dx of [-.2, .2]) cy(.016, .016, .34, sb, dx, .62, -.2, 6, g); };
+    bureau(RX - 1.4, RZ - .2, 0, { machine: true, tel: 0x161616, lampe: true }); chaise(RX - 1.4, RZ + .55, Math.PI);
+    bureau(RX + 1.6, RZ + .6, -.08, { papiers: true, tel: 0xe8e2d0 }); chaise(RX + 1.6, RZ + 1.35, Math.PI);
+    bureau(RX + 2.2, z0 + .7, 0, { papiers: true, lampe: true }); chaise(RX + 2.2, z0 + 1.45, Math.PI + .2);
+    bureau(RX - 1.6, z1 - 1.3, Math.PI, { machine: true, papiers: true }); chaise(RX - 1.6, z1 - 2.05, 0);
+    // la plaque « GENDARMERIE » tricolore, l'étagère et ses classeurs, au mur du fond
+    { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .42), new THREE.MeshStandardMaterial({ map: tex(toile(512, 128, (x, w, h) => { x.fillStyle = "#f6f4ee"; x.fillRect(0, 0, w, h); x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, w, 14); x.fillRect(0, 0, 14, h); x.fillStyle = "#c81e2a"; x.fillRect(0, h - 14, w, 14); x.fillRect(w - 14, 0, 14, h); x.fillStyle = "#1e3a8a"; x.font = "bold 70px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("GENDARMERIE", w / 2, h / 2 + 4); })), roughness: .4 })); pl.position.set(RX + 2.2, 2.55, z0 + .03); G.add(pl);
+      bx(2.0, .05, .3, boisF, RX + 2.2, 1.9, z0 + .16); bx(2.0, .05, .3, boisF, RX + 2.2, 1.55, z0 + .16); for (let k = 0; k < 14; k++) bx(.07, .3, .22, M3([0xa82a2a, 0xe8e2d0, 0x2a3a6a, 0xb83a3a][k % 4]), RX + 1.4 + k * .1, 1.73, z0 + .16); }
+    // la carte du littoral varois, encadrée
+    { const ca = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), new THREE.MeshStandardMaterial({ map: tex(toile(320, 220, (x, w, h) => { x.fillStyle = "#6a9ac8"; x.fillRect(0, 0, w, h); x.fillStyle = "#d8c89a"; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, 70); x.bezierCurveTo(260, 90, 230, 150, 200, 120); x.bezierCurveTo(170, 95, 140, 160, 110, 130); x.bezierCurveTo(80, 100, 50, 140, 0, 110); x.fill(); x.fillStyle = "#7a9a5a"; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(Math.random() * w, Math.random() * 80, 4 + Math.random() * 8, 0, 7); x.fill(); } x.fillStyle = "#2a2a2a"; x.font = "italic 13px Georgia"; x.fillText("St-Tropez", 196, 112); x.fillText("Ramatuelle", 150, 60); x.strokeStyle = "#3a2a1a"; x.lineWidth = 8; x.strokeRect(0, 0, w, h); })), roughness: .8 })); ca.position.set(RX - 1.6, 1.9, z0 + .03); G.add(ca); }
+    // les armoires de fer bleues, vitrées (au mur de gauche), le lavabo et sa serviette
+    for (let k = 0; k < 3; k++) { const z = RZ - 2.2 + k * 1.05, ar = new THREE.Group(); ar.position.set(x0 + .3, 0, z); G.add(ar); bx(.55, 2.0, 1.0, M3(0x5a80aa, { metalness: .35, roughness: .4 }), 0, 1.0, 0, ar); bx(.02, 1.5, .4, M3(0xcfe0ea, { roughness: .1, metalness: .3, transparent: true, opacity: .55 }), .28, 1.15, -.24, ar); bx(.02, 1.5, .4, M3(0xcfe0ea, { roughness: .1, metalness: .3, transparent: true, opacity: .55 }), .28, 1.15, .24, ar);
+      if (k === 1) { bx(.05, .9, .3, M3(0xd8c49a), .05, 1.3, -.24, ar); cy(.12, .12, .08, M3(0x1a2440), .05, 1.85, -.24, 16, ar); } else for (let j = 0; j < 3; j++) bx(.3, .03, .36, M3(0x3a5a7a), .1, .6 + j * .45, -.24, ar); OBST.push([x0, x0 + .7, z - .55, z + .55]); }
+    { const lv = cy(.24, .18, .2, M3(0xf4f4f0, { roughness: .2 }), x0 + .3, .85, RZ + 1.6, 20); void lv; bx(.04, .6, .3, M3(0xf4f4f0), x0 + .04, .55, RZ + 1.6); bx(.02, .5, .35, M3(0xffffff), x0 + .05, 1.5, RZ + 2.3); bx(.06, .06, .5, laiton, x0 + .06, 1.78, RZ + 2.3); OBST.push([x0, x0 + .6, RZ + 1.3, RZ + 2.0]); }
+    // le portemanteau et ses képis, le tableau de service
+    { cy(.03, .04, 1.8, boisF, x1 - .4, .9, z1 - .5, 8); for (let k = 0; k < 3; k++) { const a = k * 2.1, kp = new THREE.Group(); kp.position.set(x1 - .4 + Math.cos(a) * .16, 1.7, z1 - .5 + Math.sin(a) * .16); G.add(kp); cy(.1, .11, .1, M3(0x1a2440), 0, 0, 0, 14, kp); cy(.105, .105, .02, M3(0x8a1a2a), 0, -.04, 0, 14, kp); const v = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .01, 14, 1, false, 0, Math.PI), M3(0x111111)); v.position.y = -.05; kp.add(v); } OBST.push([x1 - .7, x1, z1 - .8, z1 - .2]);
+      const tb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .9), new THREE.MeshStandardMaterial({ map: tex(toile(280, 180, (x, w, h) => { x.fillStyle = "#c8a878"; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = ["#f4f0e2", "#f8e8a8", "#e8f0f8"][i % 3]; const px = 14 + (i % 3) * 88, py = 14 + (i / 3 | 0) * 56; x.save(); x.translate(px + 35, py + 22); x.rotate((Math.random() - .5) * .2); x.fillRect(-35, -22, 70, 44); x.fillStyle = "#555"; for (let l = 0; l < 4; l++) x.fillRect(-28, -14 + l * 9, 40 + Math.random() * 14, 2); x.fillStyle = "#c81e2a"; x.beginPath(); x.arc(0, -20, 3, 0, 7); x.fill(); x.restore(); } x.strokeStyle = "#5a3a1a"; x.lineWidth = 8; x.strokeRect(0, 0, w, h); })), roughness: .8 })); tb.position.set(x1 - .03, 1.6, RZ - .5); tb.rotation.y = -Math.PI / 2; G.add(tb); }
+
+  L.interieur = true; L.sansPNJ = true; L.boite = [x0 + .3, x1 - .3, z0 + .3, z1 - .3]; L.zone = [x0, x1, z0, z1]; L.plafond = HT - .2; L.depart = [RX - 2.5, z1 - 1];
+  { const sl = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshBasicMaterial({ visible: false })); sl.rotation.x = -Math.PI / 2; sl.position.set(RX, .02, RZ); scene.add(sl); L.sol = sl; L.solsPlus = []; }
+  L.limites = (x, z) => x > x0 + .3 && x < x1 - .3 && z > z0 + .3 && z < z1 - .2 && !OBST.some(o => x > o[0] && x < o[1] && z > o[2] && z < o[3]);
+  // la porte : le cercle jaune, pour ressortir sous la voûte
+  L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
+  raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2 });
+  L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
+}
 function construireMess(A, L, scene) {
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;
   const carreaux = toileCarreaux(), peinture = A.mat({ color: 0xe6d9bd, roughness: .95 }), bois = A.mat({ color: 0x5a3018, roughness: .5 }), lambris = toileLambris();
@@ -8775,6 +8830,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   if (id === "cave") construireSousSol(A, L, scene);
   if (id === "hv1955" || id === "kingston") construireHillValley(A, T, L, scene, id === "kingston");   // (Kingston Falls : Hill Valley sous la neige, une nuit de Noël, envahie de gremlins)
   if (id === "mess") construireMess(A, L, scene);
+  if (id === "poste") construirePoste(A, L, scene);   // (10.320 : les locaux de la gendarmerie)
   if (id === "appart") construireAppart(A, L, scene);
   if (id === "santacarla") MD.santacarla.construireSantaCarla(A, L, scene);
   if (id === "etage") {
