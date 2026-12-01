@@ -3033,7 +3033,9 @@
         const P = pts.map(([a, b]) => [a / k, b / k]), xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs))), y0 = Math.max(0, Math.floor(Math.min(...ys))), x1 = Math.min(img.width, Math.ceil(Math.max(...xs))), y1 = Math.min(img.height, Math.ceil(Math.max(...ys)));
         const s2 = Math.min(1, 512 / Math.max(x1 - x0, y1 - y0)), o = document.createElement("canvas"); o.width = Math.max(1, Math.round((x1 - x0) * s2)); o.height = Math.max(1, Math.round((y1 - y0) * s2)); const ox = o.getContext("2d");
         ox.scale(s2, s2); ox.translate(-x0, -y0); ox.beginPath(); ox.moveTo(P[0][0], P[0][1]); for (const p of P) ox.lineTo(p[0], p[1]); ox.closePath(); ox.clip(); ox.drawImage(img, 0, 0);
-        const png = o.toDataURL("image/png"); fond.remove();
+        let png = o.toDataURL("image/png");   /* (10.324 : le serveur n'accepte pas les têtes trop lourdes — on réduit jusqu'à ce que ça passe) */
+        for (let n = 0; png.length > 180000 && n < 8; n++) { const r2 = document.createElement("canvas"); r2.width = Math.max(1, Math.round(o.width * .82)); r2.height = Math.max(1, Math.round(o.height * .82)); r2.getContext("2d").drawImage(o, 0, 0, r2.width, r2.height); o.width = r2.width; o.height = r2.height; o.getContext("2d").drawImage(r2, 0, 0); png = o.toDataURL("image/png"); }
+        fond.remove();
         bh.tete = png; bh.img = new Image(); bh.img.src = png; await bh.img.decode(); bh.reglage = { ...bh.reglage, k: 1, dx: 0, dy: 0, r: 0 }; majCurseurs(); $("bhEtat").textContent = "✓ Tête découpée à la main. Ajuste-la avec les curseurs, puis enregistre."; apercuBonhomme(); });
       fond.append(aide, cv, barre, loupe); document.body.appendChild(fond); dessiner(); };
     img.src = src; }
