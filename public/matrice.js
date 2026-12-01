@@ -7417,10 +7417,10 @@ function construirePoste(A, L, scene) {
       OBST.push([x - 1, x + 1, z - .7, z + .7]); return g; };
     const chaise = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g); const sb = M3(0x3a2414, { roughness: .5 }); cy(.22, .22, .04, M3(0xd8b878), 0, .46, 0, 18, g); const ce = new THREE.Mesh(new THREE.TorusGeometry(.22, .018, 6, 20), sb); ce.rotation.x = Math.PI / 2; ce.position.y = .46; g.add(ce);
       for (const [dx, dz] of [[.15, .15], [-.15, .15], [.15, -.15], [-.15, -.15]]) { const p = cy(.015, .02, .46, sb, dx, .23, dz, 6, g); p.rotation.set(dz * .5, 0, -dx * .5); } const dos = new THREE.Mesh(new THREE.TorusGeometry(.2, .018, 6, 20, Math.PI), sb); dos.position.set(0, .78, -.2); g.add(dos); for (const dx of [-.2, .2]) cy(.016, .016, .34, sb, dx, .62, -.2, 6, g); };
-    bureau(RX - 1.4, RZ - .2, 0, { machine: true, tel: 0x161616, lampe: true }); chaise(RX - 1.4, RZ + .55, Math.PI);
-    bureau(RX + 1.6, RZ + .6, -.08, { papiers: true, tel: 0xe8e2d0 }); chaise(RX + 1.6, RZ + 1.35, Math.PI);
+    /* (10.321) les deux bureaux du milieu, alignés, assis face au bureau du mur de la porte */ bureau(RX - 1.5, RZ - .3, Math.PI, { machine: true, tel: 0x161616, lampe: true }); chaise(RX - 1.5, RZ - 1.05, 0);
+    bureau(RX + 1.5, RZ - .3, Math.PI, { papiers: true, tel: 0xe8e2d0 }); chaise(RX + 1.5, RZ - 1.05, 0);
     bureau(RX + 2.2, z0 + .7, 0, { papiers: true, lampe: true }); chaise(RX + 2.2, z0 + 1.45, Math.PI + .2);
-    bureau(RX - 1.6, z1 - 1.3, Math.PI, { machine: true, papiers: true }); chaise(RX - 1.6, z1 - 2.05, 0);
+    bureau(RX + .3, z1 - 1.35, 0, { machine: true, papiers: true }); chaise(RX + .3, z1 - .6, Math.PI);   /* (au milieu du mur de la porte, à côté d'elle : assis le dos au mur) */
     // la plaque « GENDARMERIE » tricolore, l'étagère et ses classeurs, au mur du fond
     { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .42), new THREE.MeshStandardMaterial({ map: tex(toile(512, 128, (x, w, h) => { x.fillStyle = "#f6f4ee"; x.fillRect(0, 0, w, h); x.fillStyle = "#1e3a8a"; x.fillRect(0, 0, w, 14); x.fillRect(0, 0, 14, h); x.fillStyle = "#c81e2a"; x.fillRect(0, h - 14, w, 14); x.fillRect(w - 14, 0, 14, h); x.fillStyle = "#1e3a8a"; let fs = 70; x.font = `bold ${fs}px Arial`; while (x.measureText("GENDARMERIE").width > w - 70 && fs > 20) { fs -= 2; x.font = `bold ${fs}px Arial`; } x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("GENDARMERIE", w / 2, h / 2 + 3); })), roughness: .4 })); pl.position.set(RX + 2.2, 2.55, z0 + .03);   /* (10.320 : le mot tient dans son cadre) */ G.add(pl);
       bx(2.0, .05, .3, boisF, RX + 2.2, 1.9, z0 + .16); bx(2.0, .05, .3, boisF, RX + 2.2, 1.55, z0 + .16); for (let k = 0; k < 14; k++) bx(.07, .3, .22, M3([0xa82a2a, 0xe8e2d0, 0x2a3a6a, 0xb83a3a][k % 4]), RX + 1.4 + k * .1, 1.73, z0 + .16); }
@@ -7442,7 +7442,7 @@ function construirePoste(A, L, scene) {
   raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2 });
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
-  const GEND = [["gerber", RX + 2.2, z0 + .15], ["cruchot", RX + 1.7, z0 + 2.05], ["merlot", RX + .3, RZ + 2.45], ["fougasse", RX + 1.05, RZ + 2.45], ["berlicot", RX + 1.8, RZ + 2.45], ["tricard", RX + 2.55, RZ + 2.45]];
+  const GEND = [["gerber", RX + 2.2, z0 + .15], ["cruchot", RX + 3.05, z0 + 1.55], ["merlot", RX + 3.3, RZ + .15], ["fougasse", RX + 3.3, RZ + .85], ["berlicot", RX + 3.3, RZ + 1.55], ["tricard", RX + 3.3, RZ + 2.25]];
   L.gendarmes = GEND.map(([n, x, z]) => { const t = new THREE.TextureLoader().load("images/gendarmes/" + n + ".png"); t.colorSpace = THREE.SRGBColorSpace; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: .35 })); const h = 1.78; sp.scale.set(h * 600 / 1400, h, 1); sp.center.set(.5, .03); sp.position.set(x, 0, z); sp.userData.pasNuage = true; sp.userData.nom = n; scene.add(sp); OBST.push([x - .28, x + .28, z - .25, z + .25]); return sp; });
 }
 function construireMess(A, L, scene) {
