@@ -7450,13 +7450,15 @@ function construirePoste(A, L, scene) {
   raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2 });
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
-  const GEND = [["gerber", RX + 2.2, z0 + .15], ["cruchot", RX + 3.05, z0 + 1.55], ["merlot", RX + 3.3, RZ + .15], ["fougasse", RX + 3.3, RZ + .85], ["berlicot", RX + 3.3, RZ + 1.55], ["tricard", RX + 3.3, RZ + 2.25]];
+  /* (10.325) Gerber assis à son bureau, près de la porte ; les quatre en rang devant la carte ; Cruchot un peu à l'écart, qui les passe en revue */
+  L.tabourets = [[RX + .3, z1 - .55, 0, .46], [RX - 1.5, RZ - 1.05, Math.PI, .46], [RX + 1.5, RZ - 1.05, Math.PI, .46], [RX + 2.2, z0 + 1.45, 0, .46]];
+  const GEND = [["gerber", RX + .3, z1 - .55], ["cruchot", RX + .75, z0 + 1.65], ["merlot", RX - 2.85, z0 + .65], ["fougasse", RX - 2.1, z0 + .65], ["berlicot", RX - 1.35, z0 + .65], ["tricard", RX - .6, z0 + .65]];
   /* (10.322) des personnages réglables, comme les autres : leur tête, leur taille, leur nom, depuis la liste de l'administrateur ; la tenue d'été des années 60 */
   const GID = { cruchot: [100, "Cruchot", { k: 1, dx: 0, dy: 0, r: 0, l: .92, h: .95 }], gerber: [101, "Gerber", { k: 1, dx: 0, dy: 0, r: 0, l: 1.15, h: 1 }], merlot: [102, "Merlot", { k: 1, dx: 0, dy: 0, r: 0, l: 1.08, h: .98 }],
     fougasse: [103, "Fougasse", { k: 1, dx: 0, dy: 0, r: 0, l: .9, h: 1.06 }], berlicot: [104, "Berlicot", { k: 1, dx: 0, dy: 0, r: 0, l: 1, h: 1 }], tricard: [105, "Tricard", { k: 1, dx: 0, dy: 0, r: 0, l: .98, h: 1.02 }] };
-  for (const [, x, z] of GEND) OBST.push([x - .28, x + .28, z - .25, z + .25]);
+  for (const [n, x, z] of GEND) if (n !== "gerber") OBST.push([x - .28, x + .28, z - .25, z + .25]);
   L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
-      ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); } };
+      ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
 }
 function construireMess(A, L, scene) {
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;
