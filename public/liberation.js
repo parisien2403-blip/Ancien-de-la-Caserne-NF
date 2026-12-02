@@ -3,12 +3,12 @@
    la foule en liesse des deux côtés, sur les trottoirs et aux balcons, les banderoles « VIVE DE GAULLE » ; le défilé qui descend l'avenue :
    le général et les officiels à pied, puis les chars Sherman, les half-tracks chargés de soldats, les jeeps et les motos de la 2e DB ;
    sous la voûte de l'Arc, l'immense drapeau tricolore. Lancé depuis le carnet du voyageur. Chargé par la matrice (chargerMonde), exécuté chez elle. */
-function voyageLiberation() {
-  if (!M || M.cine || (typeof VOYAGE_B !== "undefined" && VOYAGE_B) || window.__libV) return;
+function voyageLiberation(opts = {}) {
+  if (!M || window.__libV || (!opts.retour && (M.cine || (typeof VOYAGE_B !== "undefined" && VOYAGE_B)))) return;
   const p = M.gens.get(M.moiNum); if (!p) return; const SC = M.scene, c = M.camera, V = window.__libV = { fini: false };
   const ECH = PETIT ? .5 : (MOBILE || GPU_MODESTE) ? .7 : 1, PEU = PETIT || MOBILE || GPU_MODESTE;
   let graine = 1944; const al = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
-  const G = new THREE.Group(), scene = G;
+  const G = new THREE.Group(), scene = G, OFF = new THREE.Vector3(20000, 0, 20000); G.position.copy(OFF);   /* (10.342 : loin, très loin du lieu quitté : son sol ne clignote plus sous l'avenue, ses voitures et ses voix ne viennent plus) */
   const tT = (w, h, f, rx, ry) => { const cv = document.createElement("canvas"); cv.width = Math.max(8, Math.round(w * ECH)); cv.height = Math.max(8, Math.round(h * ECH)); const x = cv.getContext("2d"); x.scale(cv.width / w, cv.height / h); f(x, w, h);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || 1); } return t; };
   const mat = (o) => new THREE.MeshStandardMaterial({ roughness: .85, ...o });
@@ -293,22 +293,18 @@ function voyageLiberation() {
         else { m4.compose(v, q, zero); bras.setMatrixAt(i, m4); drapF.setMatrixAt(i, m4); } }
       F.i0 = (F.i0 + pas) % N; for (const o of [corps, jamb, tete, cheveux, bras, drapF]) o.instanceMatrix.needsUpdate = true; };
     corps.instanceColor.needsUpdate = true; V.majFoule(0, true); for (const o of [corps, jamb, tete, cheveux, bras, drapF]) o.frustumCulled = false; }
-  /* la foule serrée, derrière les premiers rangs : un tapis de têtes, de chapeaux, de bras levés et de drapeaux, jusqu'aux façades ; et tout autour de l'Étoile */
-  { const cote = tT(512, 64, (cx, w, h) => { cx.fillStyle = "#3a342e"; cx.fillRect(0, 0, w, h); for (let k = 0; k < 3; k++) for (let i = 0; i < 70; i++) { const x = (i + (k % 2) * .5) * 7.4 + (al() - .5) * 3, y0 = 18 + k * 9, col = ["#2a2a3a", "#5a2a2a", "#3a4a5a", "#e8e2d6", "#6a5a40", "#2a3a2a", "#8a7a5a", "#c8c0b0", "#7a2a2a", "#2a4a7a"][(al() * 10) | 0];
-        cx.fillStyle = col; cx.fillRect(x - 3, y0, 6, h - y0); cx.fillStyle = ["#f0c9a6", "#e8bd95", "#c78f62", "#f6d6bc"][(al() * 4) | 0]; cx.beginPath(); cx.arc(x, y0 - 3, 2.6, 0, 7); cx.fill(); if (al() < .4) { cx.fillStyle = ["#2a1a12", "#3a3a3a", "#6a5a40", "#1a1a1a"][(al() * 4) | 0]; cx.fillRect(x - 3.2, y0 - 6.5, 6.4, 2.2); }
-          if (al() < .25) { cx.fillStyle = col; cx.fillRect(x + 2, y0 - 12, 1.6, 10); if (al() < .6) { cx.fillStyle = "#1f3f9a"; cx.fillRect(x + 3, y0 - 16, 2.5, 4); cx.fillStyle = "#f4f2ee"; cx.fillRect(x + 5.5, y0 - 16, 2.5, 4); cx.fillStyle = "#d2232a"; cx.fillRect(x + 8, y0 - 16, 2.5, 4); } } } });
-    const dessus = tT(256, 256, (cx, w, h) => { cx.fillStyle = "#2e2a26"; cx.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const x = al() * w, y = al() * h; cx.fillStyle = ["#2a2a3a", "#3a3a44", "#3a4a5a", "#e8e2d6", "#6a5a40", "#c8c0b0", "#5a3030", "#2a4a7a", "#d8d0c0"][(al() * 9) | 0]; cx.fillRect(x - 2.5, y - 2, 5, 4);
-        cx.fillStyle = al() < .45 ? ["#2a1a12", "#3a3a3a", "#6a5a40", "#141010", "#8a8a8a"][(al() * 5) | 0] : ["#f0c9a6", "#e8bd95", "#c78f62"][(al() * 3) | 0]; cx.beginPath(); cx.arc(x, y, 1.8, 0, 7); cx.fill(); }
-      for (let i = 0; i < 90; i++) { const x = al() * w, y = al() * h; cx.fillStyle = "#1f3f9a"; cx.fillRect(x, y, 3, 4); cx.fillStyle = "#f4f2ee"; cx.fillRect(x + 3, y, 3, 4); cx.fillStyle = "#d2232a"; cx.fillRect(x + 6, y, 3, 4); } });
-    cote.wrapS = cote.wrapT = dessus.wrapS = dessus.wrapT = THREE.RepeatWrapping;
-    const bloc = (x0, x1, z0, z1, h = 1.75) => { const w = x1 - x0, l = z1 - z0, g = new THREE.BoxGeometry(w, h, l), uv = g.attributes.uv;
-      for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v, [a, b] = f < 2 ? [l / 6, 1] : f < 4 ? [w / 5, l / 5] : [w / 6, 1]; uv.setXY(i, uv.getX(i) * a, uv.getY(i) * b); } uv.needsUpdate = true;
-      const mC = mat({ map: cote, roughness: 1 }), mD = mat({ map: dessus, roughness: 1 }); const o = new THREE.Mesh(g, [mC, mC, mD, mD, mC, mC]); o.position.set((x0 + x1) / 2, .15 + h / 2, (z0 + z1) / 2); G.add(o); return o; };
-    for (const s2 of [-1, 1]) { const a = s2 < 0 ? -XF + .9 : 9.9, b = s2 < 0 ? -9.9 : XF - .9; bloc(a, b, ZA + RE + 6, Z0 - 6); bloc(s2 < 0 ? -165 : 10, s2 < 0 ? -10 : 165, Z0 + 4, Z0 + 185); }   // (et la Concorde, noire de monde)
-    // autour de l'Étoile : un anneau de foule, coupé là où passe le défilé
-    for (const [r0, r1, t0] of [[97, RE - 1, .32], [30, 80, .5]]) { const tl = Math.PI * 2 - 2 * t0, mC = mat({ map: cote, roughness: 1, side: THREE.DoubleSide }), mD = mat({ map: dessus, roughness: 1 });
-      const top = new THREE.RingGeometry(r0, r1, 96, 1, -Math.PI / 2 + t0, tl); top.rotateX(-Math.PI / 2); { const uv = top.attributes.uv, p = top.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); } const o = new THREE.Mesh(top, mD); o.position.set(0, 1.76, ZA); G.add(o);
-      for (const r of [r0, r1]) { const cy = new THREE.CylinderGeometry(r, r, 1.75, 128, 1, true, t0, tl); const uv = cy.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * tl * r / 6, uv.getY(i)); const o2 = new THREE.Mesh(cy, mC); o2.position.set(0, .88, ZA); G.add(o2); } } }
+  /* (10.342) la foule serrée, en volume, derrière les premiers rangs : des milliers de Parisiens debout, jusqu'aux façades ; autour de l'Étoile ; à la Concorde */
+  { const PTS = [], ajoute = (x, z, y) => PTS.push([x, z, y]), sp = PEU ? 1.7 : 1.15;
+    for (const s2 of [-1, 1]) for (let x = 10.3; x < XF - 1; x += sp * (x < 18 ? 1 : 1.25)) for (let z = ZA + RE + 8; z < Z0 - 6; z += sp) ajoute(s2 * (x + (al() - .5) * .5), z + (al() - .5) * .5, x < 14 ? 0 : .15);
+    for (const [r0, r1, t0] of [[97, RE - 1, .3], [30, 80, .5]]) for (let r = r0; r < r1; r += sp) { const n = Math.floor(2 * Math.PI * r / sp); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; if (a < t0 || a > Math.PI * 2 - t0) continue; ajoute(Math.sin(a) * (r + (al() - .5) * .5), ZA + Math.cos(a) * r + (al() - .5) * .5, 0); } }
+    for (const s2 of [-1, 1]) for (let x = 10; x < 160; x += sp * 1.8) for (let z = Z0 + 6; z < Z0 + 185; z += sp * 1.8) ajoute(s2 * x, z, 0);
+    const N = PTS.length, cG = new THREE.BoxGeometry(.46, 1.3, .3); cG.translate(0, .65, 0); const tG = new THREE.IcosahedronGeometry(.14, 0), fG = new THREE.PlaneGeometry(.5, .33);
+    const corps = new THREE.InstancedMesh(cG, mat({ roughness: .95 }), N), tetes = new THREE.InstancedMesh(tG, mat({ roughness: .9, flatShading: true }), N), nd = Math.floor(N * .07), drs = new THREE.InstancedMesh(fG, drapM, nd), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+    const habits = [0x2a2a3a, 0x5a2a2a, 0x3a4a5a, 0xe8e2d6, 0x6a5a40, 0x2a3a2a, 0x8a7a5a, 0x4a3a5a, 0xc8c0b0, 0x1a1a1a, 0x7a2a2a, 0x2a4a7a, 0xd8c8a8], peaux = [0xf0c9a6, 0xe8bd95, 0xc78f62, 0xf6d6bc, 0x2a1a12, 0x3a3a3a, 0x6a5a40, 0x8a8a8a];
+    let k = 0; PTS.forEach(([x, z, y], i) => { const h = .88 + al() * .24; e.set(0, al() * 6.28, 0); q.setFromEuler(e); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, h, 1)); corps.setMatrixAt(i, m4); corps.setColorAt(i, c.setHex(habits[(al() * habits.length) | 0]));
+      m4.compose(new THREE.Vector3(x, y + 1.3 * h + .14, z), q, new THREE.Vector3(1, 1.1, 1)); tetes.setMatrixAt(i, m4); tetes.setColorAt(i, c.setHex(peaux[(al() * peaux.length) | 0]));
+      if (k < nd && al() < .075) { e.set(0, al() * 6.28, (al() - .5) * .6); q.setFromEuler(e); m4.compose(new THREE.Vector3(x + .25, y + 2.05 * h, z), q, new THREE.Vector3(1, 1, 1)); drs.setMatrixAt(k++, m4); } }); drs.count = k;
+    G.add(corps, tetes, drs); }
   /* les réverbères de fonte, le long des avenues et autour de la place */
   { const N0 = [], fonte = mat({ color: 0x2a2e2a, metalness: .4, roughness: .5 }), verreL = mat({ color: 0xf2e8c8, emissive: 0x605030, roughness: .3 }); for (let z = Z0 - 12; z > ZA + RE + 8; z -= 24) for (const s2 of [-1, 1]) N0.push([s2 * 14.6, z]); for (let k = 0; k < 24; k++) { const a = (k + .5) / 24 * Math.PI * 2; N0.push([Math.sin(a) * 92, ZA + Math.cos(a) * 92]); }
     const mt = new THREE.InstancedMesh(new THREE.CylinderGeometry(.08, .16, 4.6, 8), fonte, N0.length), la = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .14, .55, 6), verreL, N0.length), ca = new THREE.InstancedMesh(new THREE.ConeGeometry(.3, .3, 6), fonte, N0.length), m4 = new THREE.Matrix4();
@@ -393,11 +389,17 @@ function voyageLiberation() {
     const ordre = [["tete", tete], ["rangs", rangs]]; const VEH = PEU ? ["sherman", "halftrack", "jeep", "panhard", "sherman", "halftrack", "moto", "jeep", "sherman", "halftrack", "sherman"] : ["sherman", "halftrack", "jeep", "moto", "panhard", "sherman", "halftrack", "halftrack", "jeep", "sherman", "moto", "panhard", "halftrack", "sherman", "jeep", "halftrack", "sherman", "sherman", "halftrack", "jeep"];
     for (const v of VEH) ordre.push([v, { sherman, halftrack, jeep, moto, panhard }[v]()]);
     for (let k = 0; k < (PEU ? 4 : 8); k++) { const a = (k + .5) / (PEU ? 4 : 8) * Math.PI * 2 + .2, r = 52 + (k % 2) * 10, g = k % 3 === 2 ? halftrack() : sherman(); g.position.set(Math.sin(a) * r, 0, ZA + Math.cos(a) * r); g.rotation.y = a + Math.PI / 2; G.add(g); }   /* (autour de l'Étoile, des chars arrêtés) */
-    let z = -40; for (const [k, g] of ordre) { if (k === "moto") { g.position.set(-4, 0, z); const g2 = moto(); g2.position.set(4, 0, z); G.add(g2); DEF.push(g2); } else g.position.set(k === "sherman" || k === "halftrack" ? (DEF.length % 2 ? -3.5 : 3.5) : 0, 0, z); G.add(g); DEF.push(g); z -= k === "tete" ? 9 : k === "rangs" ? 16 : 17; } }
+    let z = -80; for (const [k, g] of ordre) { if (k === "moto") { g.position.set(-4, 0, z); const g2 = moto(); g2.position.set(4, 0, z); g2.rotation.y = Math.PI; G.add(g2); DEF.push(g2); } else g.position.set(k === "sherman" || k === "halftrack" ? (DEF.length % 2 ? -3.5 : 3.5) : 0, 0, z); g.rotation.y = Math.PI; G.add(g); DEF.push(g); z += k === "tete" ? 9 : k === "rangs" ? 16 : 17; } }   /* (10.342 : le défilé remonte l'avenue, vers l'Arc de Triomphe) */
   V.DEF = DEF;
   /* ---------- le ciel d'été, la lumière de fin d'après-midi ---------- */
   const ciel = tT(512, 256, (cx, w, h) => { const g = cx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#5f8fd0"); g.addColorStop(.45, "#a8c6e6"); g.addColorStop(.5, "#e8eef2"); g.addColorStop(1, "#cfd6d8"); cx.fillStyle = g; cx.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { const x = al() * w, y = h * (.12 + al() * .3), r = 20 + al() * 50; const g2 = cx.createRadialGradient(x, y, 1, x, y, r); g2.addColorStop(0, "rgba(255,255,255,.75)"); g2.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = g2; cx.fillRect(x - r, y - r, 2 * r, 2 * r); } });
   ciel.mapping = THREE.EquirectangularReflectionMapping;
+  /* (10.342) de beaux nuages d'été : des cumulus en boules de coton, ombrés dessous, éclairés dessus, dispersés haut dans le ciel */
+  { const nT = (k) => tT(256, 192, (cx, w, h) => { cx.clearRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = w * (.18 + al() * .64), y = h * (.35 + al() * .35 - Math.abs(x / w - .5) * .3), r = 22 + al() * 38 * (1 - Math.abs(x / w - .5));
+        const g = cx.createRadialGradient(x - r * .25, y - r * .35, r * .1, x, y, r); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.55, "rgba(246,247,250,.95)"); g.addColorStop(.85, "rgba(214,220,232,.6)"); g.addColorStop(1, "rgba(200,208,224,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); }
+      const ombre = cx.createLinearGradient(0, h * .45, 0, h); ombre.addColorStop(0, "rgba(150,160,182,0)"); ombre.addColorStop(1, "rgba(150,160,182,.55)"); cx.globalCompositeOperation = "source-atop"; cx.fillStyle = ombre; cx.fillRect(0, 0, w, h); cx.globalCompositeOperation = "source-over"; void k; });
+    const TXN = [0, 1, 2, 3].map(nT); for (let i = 0; i < (PEU ? 26 : 48); i++) { const a = al() * Math.PI * 2, r = 280 + al() * 620, sm = new THREE.SpriteMaterial({ map: TXN[i % 4], transparent: true, depthWrite: false, fog: false, opacity: .95 }), sp = new THREE.Sprite(sm), sc = 90 + al() * 120;
+      sp.position.set(Math.sin(a) * r, 150 + al() * 120, ZA / 2 + Math.cos(a) * r); sp.scale.set(sc, sc * .62, 1); G.add(sp); } }
   const hemi = new THREE.HemisphereLight(0xe6efff, 0x6a5e4a, 1.15), sol2 = new THREE.DirectionalLight(0xfff0d6, 2.3); sol2.position.set(80, 140, 60); sol2.target.position.set(0, 0, -200); G.add(hemi, sol2, sol2.target);
   /* ---------- le ballon de Jules Verne, nous deux dans la nacelle ---------- */
   const BB = fabBallonVapeur(), JVv = fabJulesVerne(); G.add(BB.B, JVv); BB.B.rotation.y = Math.PI;
@@ -405,13 +407,13 @@ function voyageLiberation() {
   V.cache = []; for (const o of SC.children) if (o.visible && o !== p.g) { o.visible = false; V.cache.push(o); } SC.add(G);
   V.etat = { fog: SC.fog, bg: SC.background, far: c.far, near: c.near, fov: c.fov, pos: p.g.position.clone(), rot: p.g.rotation.y, vis: p.g.visible };
   SC.fog = new THREE.Fog(0xdde4e8, 160, 760); SC.background = ciel; c.far = 1400; c.near = .1; c.updateProjectionMatrix();
-  let aud = null, mus = null; try { aud = new Audio("sons/fete-discussions.mp3"); aud.loop = true; aud.volume = 0; aud.play().catch(() => {}); mus = new Audio("sons/liberation-partisans.mp3"); mus.loop = true; mus.volume = 0; mus.play().catch(() => {}); } catch (e) {} V.aud = aud; V.mus = mus;   /* (le Chant des partisans ; la rumeur de la foule dessous) */
+  let aud = null, mus = null; try { mus = new Audio("sons/liberation-partisans.mp3"); mus.loop = true; mus.volume = 0; mus.play().catch(() => {}); } catch (e) {} V.aud = aud; V.mus = mus;   /* (le Chant des partisans ; la rumeur de la foule dessous) */
   /* ---------- le voyage : d'abord la cinématique où Jules Verne nous montre ce qui se passe ; puis c'est nous qui pilotons le ballon jusqu'à l'Arc de Triomphe ;
      et pour finir, le tour de l'Arc ---------- */
   const TX = { "lib-01": "Accrochez-vous, mon ami ! Nous voici au-dessus des Champs-Élysées… le 26 août 1944.", "lib-02": "Regardez cette foule ! Deux millions de Parisiens sont sortis de chez eux. Paris est libre !",
     "lib-03": "Voyez ces chars, en bas : c'est la 2e division blindée du général Leclerc. Ils sont arrivés hier soir dans la capitale.", "lib-04": "Quatre ans d'occupation… quatre ans de silence. Et aujourd'hui, les cloches de toutes les églises sonnent à la volée !",
     "lib-05": "Là, en tête, ce grand homme à pied : le général de Gaulle. Il descend l'avenue au milieu de son peuple.", "lib-06": "Les drapeaux sortent des fenêtres, on chante, on pleure, on s'embrasse… Je n'ai jamais rien imaginé d'aussi beau dans mes romans.",
-    "lib-07": "Sous l'Arc de Triomphe, la flamme du Soldat inconnu. Elle n'a jamais cessé de brûler, même pendant la guerre.", "lib-09": "À vous de piloter, mon ami ! Menez le ballon jusqu'à l'Arc de Triomphe… flèche du haut pour avancer.", "lib-08": "N'oubliez jamais ce jour, mon ami. La liberté est le plus précieux des trésors… et il faut toujours veiller sur elle." };
+    "lib-07": "Sous l'Arc de Triomphe, la flamme du Soldat inconnu. Elle n'a jamais cessé de brûler, même pendant la guerre.", "lib-11": "Il est temps de repartir, mon ami… Le ballon nous attend, là-haut.", "lib-09": "À vous de piloter, mon ami ! Menez le ballon jusqu'à l'Arc de Triomphe… flèche du haut pour avancer.", "lib-08": "N'oubliez jamais ce jour, mon ami. La liberté est le plus précieux des trésors… et il faut toujours veiller sur elle." };
   const dits = new Set(); let finParole = 0; const dire = (k) => { if (dits.has(k)) return; dits.add(k); try { if (V.voix) V.voix.pause(); V.voix = new Audio("sons/voix/lib/" + k + ".mp3"); V.voix.play().catch(() => {}); } catch (e) {} const d = DUR_LIB[k] || 9.5; sousTitreNom("Jules Verne", TX[k], d * 1000 + 300); finParole = performance.now() + d * 1000 + 600; };
   const DUR_LIB = { "lib-01": 8.96, "lib-02": 7.0, "lib-03": 7.63, "lib-04": 9.4, "lib-05": 9.01, "lib-06": 10.37, "lib-07": 8.28, "lib-08": 10.37, "lib-09": 7.24 };
   const lisse = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, Vx = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -423,10 +425,12 @@ function voyageLiberation() {
     C0.appendChild(ui); V.ui = ui; };
   const kd = (e) => { const k = { ArrowUp: "h", ArrowDown: "b", ArrowLeft: "g", ArrowRight: "d", z: "h", s: "b", q: "g", d: "d", w: "h", a: "g" }[e.key]; if (k && phase === "pilote") { K[k] = e.type === "keydown"; e.preventDefault(); e.stopPropagation(); } };
   addEventListener("keydown", kd, true); addEventListener("keyup", kd, true); V.kd = kd;
+  V.regY = 0; V.regP = 0; { const el = M.rendu.domElement; let pr = null; const dn = (e) => { if (phase !== "pilote") return; pr = [e.clientX, e.clientY]; }, mv = (e) => { if (!pr) return; V.regY -= (e.clientX - pr[0]) * .006; V.regP = Math.max(-.4, Math.min(1, V.regP + (e.clientY - pr[1]) * .004)); pr = [e.clientX, e.clientY]; }, up = () => { pr = null; };
+    el.addEventListener("pointerdown", dn); addEventListener("pointermove", mv); addEventListener("pointerup", up); V.reg = [el, dn, mv, up]; }
   const maj = () => { if (V.fini) return; const now = performance.now(); if (!t0) t0 = tp = now; const t = (now - t0) / 1000, dt = Math.min(.1, (now - tp) / 1000); tp = now;
     if (!(V.nc = (V.nc || 0) + 1) || V.nc % 20 === 1) for (const o of SC.children) if (o !== G && o !== p.g && o.visible) { o.visible = false; if (!V.cache.includes(o)) V.cache.push(o); }   // (le lieu quitté peut se rallumer : on le recache)
-    SC.fog.near = 160; SC.background = ciel; const tf = phase === "fin" ? t - tFin : 0;
-    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (26 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
+    SC.fog.near = 160; SC.background = ciel; try { faireTaire(V.coupes || (V.coupes = [])); } catch (e) {} const tf = phase === "fin" ? t - tFin : 0;
+    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (29 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
     /* le ballon : il glisse doucement pendant la cinématique ; puis c'est nous qui le menons */
     if (phase === "intro") { PB.z = 60 - lisse(t / INTRO) * 30; PB.x = Math.sin(t * .1) * 2; if (t > 1) dire("lib-01"); if (t > 10.5) dire("lib-02"); if (t > 21) dire("lib-03");
       if (t > INTRO) { phase = "pilote"; commandes(); dire("lib-09"); finParole = now + 8000; } }
@@ -436,29 +440,30 @@ function voyageLiberation() {
       PB.z -= vit * dt; PB.x = Math.max(-26, Math.min(26, PB.x + lat * dt)); PB.z = Math.min(70, PB.z); PB.y = 31 + Math.max(0, Math.min(1, (30 - PB.z) / 340)) * 9;
       const libre = now > finParole; if (libre && PB.z < 0) dire("lib-04"); else if (libre && dits.has("lib-04") && Math.abs(PB.z - DEF[0].position.z) < 60) dire("lib-05"); else if (libre && dits.has("lib-05") && PB.z < -180) dire("lib-06");
       if (PB.z < ZA + RE + 20) { phase = "fin"; tFin = t; if (ui) { ui.remove(); ui = null; } V.pFin = PB.clone(); } }
-    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 10) dire("lib-08"); if (tf > 26) { fin(); return; }   /* (après la dernière réplique, le voyage s'achève : fondu au noir, et l'on revient là où l'on était) */ }
+    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 10) dire("lib-08"); if (tf > 21.5) dire("lib-11"); if (tf > 29) { fin(); return; }   /* (après la dernière réplique, le voyage s'achève : fondu au noir, et l'on revient là où l'on était) */ }
     { const dir = phase === "pilote" ? Math.atan2(lat * .6, -Math.max(1.5, vit)) : Math.PI; cap += (((dir - cap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 1.5); }
     BB.B.position.set(PB.x, PB.y + Math.sin(t * .5) * .4, PB.z); BB.B.rotation.y = cap; if (BB.anime) try { BB.anime(t, 1 + vit / 8); } catch (e) {}
     BB.B.updateMatrixWorld(true); const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(BB.B.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(BB.B.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = BB.B.rotation.y + Math.sin(t * .5) * .3; JVv.userData.poser && JVv.userData.poser("debout", now); p.g.position.copy(pm); p.g.rotation.y = BB.B.rotation.y; p.g.visible = true;
-    for (const g of DEF) { g.position.z += dt * 1.6; for (const m of (g.userData.marcheurs || [])) m.userData.poser("marche", now * 1.0); }
+    for (const g of DEF) { g.position.z -= dt * 1.6; for (const m of (g.userData.marcheurs || [])) m.userData.poser("marche", now * 1.0); }
     if (V.foule) V.majFoule(t, false);
     if (V.drap) { const a = V.drap.g.attributes.position, x0 = V.drap.x0; for (let i = 0; i < a.count; i++) { const y = x0[i * 3 + 1]; a.setZ(i, Math.sin(t * 2.2 + y * .35 + x0[i * 3] * .4) * .35 * (12.5 - y) / 25); } a.needsUpdate = true; }
     if (V.flamme) { const k = 1 + Math.sin(t * 13) * .15 + Math.sin(t * 29) * .08; V.flamme[1].scale.set(1, k, 1); V.flamme[0].intensity = 7 * k; }
     /* les plans */
     const cam = M.camera, B0 = BB.B.position; let cp, cv;
     if (phase === "intro") { if (t < 10) { cp = Vx(8, B0.y + 9, B0.z + 24); cv = Vx(0, 12, B0.z - 140); }
-      else if (t < 21) { const zc = 18; cp = Vx(5.6, 2.2, zc); cv = Vx(0, 4 + (t - 10) * .9, zc - 24); }   // (au sol, dans la foule : le défilé qui arrive, le ballon au-dessus)
-      else { const H = DEF[0].position; cp = Vx(-5.2, 2.1, H.z + 9); cv = Vx(H.x, 1.6, H.z - 1); } }   // (le général et les officiels, à pied)
+      else if (t < 21) { const V2 = DEF[Math.min(5, DEF.length - 1)].position; cp = Vx(5.6, 2.2, V2.z - 26); cv = Vx(0, 2.5 + (t - 10) * .5, V2.z + 4); }   // (au sol, dans la foule : les chars qui arrivent vers nous)
+      else { const H = DEF[0].position; cp = Vx(-5.2, 2.1, H.z - 9); cv = Vx(H.x, 1.6, H.z + 1); } }   // (le général et les officiels, à pied, qui viennent vers nous)
     else if (phase === "pilote") { const ar = Vx(-Math.sin(cap) * 24, 11, -Math.cos(cap) * 24), dv = Vx(Math.sin(cap) * 70, -14, Math.cos(cap) * 70); cp = B0.clone().add(ar); cv = B0.clone().add(dv); if (V.camP) cp = V.camP.lerp(cp, Math.min(1, dt * 3)); V.camP = cp.clone(); }
     else { const a = tf * .09 - .4; cp = Vx(Math.sin(a) * 70, 26 + tf * .3, ZA + Math.cos(a) * 70); cv = Vx(0, 22, ZA); if (tf < 4 && V.camP) cp = V.camP.clone().lerp(cp, lisse(tf / 4)); }
-    cam.position.copy(cp); cam.lookAt(cv);
-    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 24.8 ? String(Math.min(1, (tf - 24.8) / 1.2)) : "0"; };
+    /* (10.342) on peut tourner la caméra autour du ballon en faisant glisser le doigt */ if (phase === "pilote" && (V.regY || V.regP)) { const rel = cp.clone().sub(B0); rel.applyAxisAngle(new THREE.Vector3(0, 1, 0), V.regY); rel.y += V.regP * 18; cp = B0.clone().add(rel); cv = B0.clone().add(cv.clone().sub(B0).applyAxisAngle(new THREE.Vector3(0, 1, 0), V.regY)); }
+    cam.position.copy(cp).add(OFF); cam.lookAt(cv.clone().add(OFF));
+    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 27.8 ? String(Math.min(1, (tf - 27.8) / 1.2)) : "0"; };
   M.cine = { gel: true, fov: [50, 62], maj }; M.passerBtn = boutonPasser(() => fin()); V.G = G; }
 
   function fin(erreur) { if (V.fini) return; V.fini = true; const term = () => { try { finCine(); } catch (e) {} const SC = M.scene;
       if (V.G) { SC.remove(V.G); V.G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } for (const o of V.cache || []) o.visible = true;
-      if (V.etat) { SC.fog = V.etat.fog; SC.background = V.etat.bg; c.far = V.etat.far; c.near = V.etat.near; c.updateProjectionMatrix(); p.g.position.copy(V.etat.pos); p.g.rotation.y = V.etat.rot; p.g.visible = V.etat.vis; }
-      try { if (V.aud) V.aud.pause(); if (V.mus) V.mus.pause(); if (V.voix) V.voix.pause(); } catch (e) {} if (V.ui) { V.ui.remove(); V.ui = null; } if (V.kd) { removeEventListener("keydown", V.kd, true); removeEventListener("keyup", V.kd, true); } p.cible = null; p.chemin = []; try { placerCamera(true); } catch (e) {} window.__libV = null; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000); };
+      if (V.etat) { SC.fog = V.etat.fog; SC.background = V.etat.bg; c.far = V.etat.far; c.near = V.etat.near; c.fov = V.etat.fov; c.updateProjectionMatrix(); p.g.position.copy(V.etat.pos); p.g.rotation.y = V.etat.rot; p.g.visible = V.etat.vis; }
+      try { if (V.aud) V.aud.pause(); if (V.mus) V.mus.pause(); if (V.voix) V.voix.pause(); } catch (e) {} if (V.reg) { const [el, dn, mv, up] = V.reg; el.removeEventListener("pointerdown", dn); removeEventListener("pointermove", mv); removeEventListener("pointerup", up); V.reg = null; } if (V.ui) { V.ui.remove(); V.ui = null; } if (V.kd) { removeEventListener("keydown", V.kd, true); removeEventListener("keyup", V.kd, true); } p.cible = null; p.chemin = []; window.__libV = null; if (opts.retour) { try { opts.retour(); } catch (e) { console.warn(e); } } else { try { placerCamera(true); } catch (e) {} for (const m of V.coupes || []) try { m.play().catch(() => {}); } catch (e) {} } voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000); };
     if (erreur) { term(); return; } voile.style.opacity = "1"; setTimeout(term, 950); }
 }
 ({ voyageLiberation })
