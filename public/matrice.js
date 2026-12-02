@@ -2121,8 +2121,8 @@ function decorPassage(A, T, L, scene, FZ) {
     return g; };
   porteMur(-1, FZ - 6.2, "POSTE DE POLICE");
   /* (10.320) le poste de police s'ouvre : un cercle jaune devant sa porte, sous la voûte ; on entre dans les locaux de la gendarmerie (un lieu à part) */
-  L.portails.push({ dans: (x, z) => x < -1.72 && Math.abs(z - (FZ - 6.2)) < .55 && Math.abs(x) < 2.3, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, indice: [-1.75, FZ - 6.2], seuil: [-1.75, FZ - 6.2] });
-  raccourci(L, scene, [.9, 2.8, 1.8], [-(PL - .2), 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, direct: true });   /* (10.345 : on touche la porte du poste, on entre — sous la voûte, au doigt, le cercle était presque impossible à atteindre) */
+  L.portails.push({ dans: (x, z) => x < -1.72 && Math.abs(z - (FZ - 6.2)) < .55 && Math.abs(x) < 2.3, vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, indice: [-1.75, FZ - 6.2], seuil: [-1.75, FZ - 6.2] });
+  raccourci(L, scene, [.9, 2.8, 1.8], [-(PL - .2), 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, direct: true });   /* (10.345 : on touche la porte du poste, on entre — sous la voûte, au doigt, le cercle était presque impossible à atteindre) */
   // sur le mur de droite (face à la cour), sous vitrine : l'affiche du garde républicain de 1887 (Jeanniot), grandeur nature, de la largeur d'une porte
   const imgA = new Image(), tA = new THREE.Texture(imgA); tA.colorSpace = THREE.SRGBColorSpace; imgA.onload = () => { tA.needsUpdate = true; }; imgA.src = "images/affiche-1887.jpg";
   const garde1887 = (z) => { const vit = new THREE.Group(); vit.position.set(PL - .02, 1.38, z); vit.rotation.y = -Math.PI / 2; scene.add(vit);
@@ -7471,8 +7471,8 @@ function construirePoste(A, L, scene) {
   { const sl = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshBasicMaterial({ visible: false })); sl.rotation.x = -Math.PI / 2; sl.position.set(RX, .02, RZ); scene.add(sl); L.sol = sl; L.solsPlus = []; }
   L.limites = (x, z) => x > x0 + .3 && x < x1 - .3 && z > z0 + .3 && z < z1 - .2 && !OBST.some(o => x > o[0] && x < o[1] && z > o[2] && z < o[3]);
   // la porte : le cercle jaune, pour ressortir sous la voûte
-  L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
-  raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2 });
+  if (false) L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
+  raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { porteSortie: true, marche: [RX - 2.5, z1 - .75], vers0: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2 });
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
   /* (10.325) Gerber assis à son bureau, près de la porte ; les quatre en rang devant la carte ; Cruchot un peu à l'écart, qui les passe en revue */
@@ -14133,7 +14133,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
             chargerMonde("liberation").then(D => { setTimeout(() => { brume.style.transition = "opacity .6s"; brume.style.opacity = "0"; }, 1100); return D; }).then(D => D.voyageLiberation({ retour: () => { if (VOYAGE_B !== V) return; M.cine = cineB; V.choix = null; V.libPart = false; V.libDit = false; brume.style.opacity = "0"; aide.style.opacity = "1"; try { aud && aud.play().catch(() => {}); if (V.musS) V.musS.play().catch(() => {}); } catch (e2) {}
               setTimeout(() => { if (VOYAGE_B !== V) return; try { if (voixJV) voixJV.pause(); voixJV = new Audio("sons/voix/lib/lib-12.mp3"); voixJV.play().catch(() => {}); } catch (e2) {} voixFin = performance.now() + 7000; window.__voixJusqua = voixFin; sousTitreJV("Quelle journée, mon ami… Cette scène restera gravée à jamais dans ma mémoire.", 7300); }, 1600); } })).catch(e2 => { console.warn("voyage", e2); V.libPart = false; V.choix = null; brume.style.opacity = "0"; }); }
         }
-        if (!SPE && e > DV + (VOSG ? 6.5 : DUR_JV[16] + .3)) { ote(); finir(V.choix); return; } }
+        if (!SPE && !LIB && e > DV + (VOSG ? 6.5 : DUR_JV[16] + .3)) { ote(); finir(V.choix); return; } }   /* (10.347 : l'Arc de Triomphe ne fait pas finir le voyage en ballon — il « atterrissait » nulle part) */
       B2.position.set(V.Xc + dx, V.Yc - 8 + Math.sin(tc * .5) * .5 + dy, V.Zc + dz); B2.rotation.set(Math.sin(tc * .7) * .02, ry, Math.sin(tc * .9) * .02); B2.updateMatrixWorld(true);
       const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(B2.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(B2.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = ry + Math.sin(tc * .5) * .25; p.g.position.copy(pm); p.g.visible = true; JVv.userData.poser("debout", now);
       const bras = JVv.userData.parts.bras[1]; if (nuit > .3 && !V.choix) bras.e.rotation.set(-2.7 + Math.sin(tc * 1.5) * .1, 0, .3); else if (V.choix) bras.e.rotation.set(-1.6, 0, .2); else bras.e.rotation.set(-.4 + Math.sin(tc) * .1, 0, .15);
@@ -14152,15 +14152,16 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
 const LIEUX_BALLON = new Set(["grande", "notredame", "vosges", "tertre", "rex", "corbier"]);
 /* (10.346) la voûte de l'entrée : arrivé devant (depuis la rue, à la grille noire ; depuis la cour d'honneur, à l'entrée du porche), on s'arrête et l'on choisit :
    le poste de police, ou l'autre côté (sortir de la caserne / la cour d'honneur) ; le bonhomme fait le chemin tout seul. Au doigt, à la souris, au clavier ou à la manette. */
-const PORCHE_CHOIX = { rue: { ligne: -12.3, sens: -1, bande: [-14.5, -12.3], choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
+const PORCHE_CHOIX = { poste: { x: -2.5, lx: .9, ligne: 2.55, sens: 1, choix: [["🏛️ Cour d'honneur", "cour"], ["🚪 Sortir de la caserne", "sortir"]] },   /* (10.347 : en quittant le poste, le même choix) */
+   rue: { ligne: -12.3, sens: -1, bande: [-14.5, -12.3], choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
   grande: { ligne: 15.3, sens: 1, bande: [15.3, 17.5], choix: [["🚔 Poste de police", "poste"], ["🚪 Sortir de la caserne", "sortir"]] } };
 function majPorcheChoix() { if (!M || !M.L) return; const C = PORCHE_CHOIX[M.lieu], moi = M.moiNum && M.gens.get(M.moiNum), PC = M.porcheC || (M.porcheC = {});
   if (!C || !moi || M.cine || M.L.apo || modeRE() || M.voyageB || window.__libV) { fermerPorcheChoix(); PC.prev = null; return; }
   const q = moi.g.position, av = PC.prev; PC.prev = { x: q.x, z: q.z, lieu: M.lieu };
   if (PC.auto) { const A = PC.auto; if (A.lieu !== M.lieu) { PC.auto = null; return; } const d = Math.hypot(q.x - A.x, q.z - A.z); if (d < .45 || performance.now() > A.fin) { PC.auto = null; changerLieu(A.vers, A.arrivee, A.yaw); } else if (!moi.cible) allerVers(A.x, A.z, true); return; }
-  const dans = Math.abs(q.x) < 2.6 && q.z * C.sens > C.ligne * C.sens && q.z * C.sens < (C.ligne + C.sens * 2.2) * C.sens, venait = av && av.lieu === M.lieu && av.z * C.sens <= C.ligne * C.sens + .01;
+  const dans = Math.abs(q.x - (C.x || 0)) < (C.lx || 2.6) && q.z * C.sens > C.ligne * C.sens && q.z * C.sens < (C.ligne + C.sens * 2.2) * C.sens, venait = av && av.lieu === M.lieu && av.z * C.sens <= C.ligne * C.sens + .01;
   if (dans && venait) { q.z = C.ligne; moi.cible = null; moi.chemin = []; moi.vit = 0; try { envoyerWS({ t: "aller", x: q.x, z: q.z }); } catch (e) {} ouvrirPorcheChoix(C); PC.prev.z = q.z; }
-  else if (PC.el && Math.hypot(q.x, q.z - C.ligne) > 3.5) fermerPorcheChoix();
+  else if (PC.el && Math.hypot(q.x - (C.x || 0), q.z - C.ligne) > (C.x ? 1.6 : 3.5)) fermerPorcheChoix();
   if (PC.el) manettePorche(); }
 function fermerPorcheChoix() { const PC = M && M.porcheC; if (PC && PC.el) { PC.el.remove(); PC.el = null; removeEventListener("keydown", PC.kd, true); } }
 function ouvrirPorcheChoix(C) { const PC = M.porcheC; if (PC.el) return; const C0 = (M.ctx && M.ctx.conteneur) || document.body, d = document.createElement("div");
@@ -14174,7 +14175,8 @@ function majSelPorche() { const PC = M.porcheC; (PC.btns || []).forEach((b, i) =
 function manettePorche() { const PC = M.porcheC; let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (!g || performance.now() < (PC.mT || 0)) return;
   const B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0; if (B(14) || ax < -.5) { PC.sel = 0; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(15) || ax > .5) { PC.sel = PC.btns.length - 1; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(0)) { PC.mT = performance.now() + 800; choisirPorche(PORCHE_CHOIX[M.lieu].choix[PC.sel][1]); } }
 function choisirPorche(k) { const PC = M.porcheC, rue = M.lieu === "rue"; fermerPorcheChoix(); const now = performance.now();
-  if (k === "poste") PC.auto = rue ? { lieu: "rue", x: -1.55, z: -18.2, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, fin: now + 12000 } : { lieu: "grande", x: -1.5, z: 22.3, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, fin: now + 12000 };
+  if (M.lieu === "poste") { PC.auto = { lieu: "poste", x: -2.5, z: 2.9, vers: k === "cour" ? "grande" : "rue", arrivee: k === "cour" ? [0, 13.2] : [0, -9.5], yaw: k === "cour" ? 0 : Math.PI, fin: now + 6000 }; allerVers(PC.auto.x, PC.auto.z, true); return; }   /* (on va jusqu'à la porte, puis dans la cour ou dans la rue) */
+  if (k === "poste") PC.auto = rue ? { lieu: "rue", x: -1.55, z: -18.2, vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, fin: now + 12000 } : { lieu: "grande", x: -1.5, z: 22.3, vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, fin: now + 12000 };
   else if (k === "cour") PC.auto = { lieu: "rue", x: 0, z: -18.9, vers: "grande", arrivee: [0, 13.2], yaw: 0, fin: now + 12000 };
   else PC.auto = { lieu: "grande", x: 0, z: 22.3, vers: "rue", arrivee: [0, -9.5], yaw: Math.PI, fin: now + 12000 };
   allerVers(PC.auto.x, PC.auto.z, true); }
