@@ -7493,26 +7493,43 @@ function construirePoste(A, L, scene) {
     const POS = { [ME]: RX - 2.85, [-1103]: RX - 2.1, [BE]: RX - 1.35, [TR]: RX - .6 };
     const pm = () => { if (L.pmPivot) return L.pmPivot; const piv = new THREE.Group(); piv.position.set(PMx, 0, PMz); G.add(piv); piv.updateMatrixWorld(true); const pris = []; G.traverse(o => { if (o === piv || o.parent !== G) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - PMx, w.z - PMz) < .3) pris.push(o); }); for (const o of pris) piv.attach(o); return (L.pmPivot = piv); };
     const va = (n, x, z, al = 1) => { const q = M.gens.get(n); if (!q) return; q.info.allure = al; q.cible = V3(x, z); q.chemin = []; };
-    /* (10.352) la scène : Cruchot parle à ses hommes, sur la bande son ; à chaque phrase, il passe devant celui à qui il s'adresse, qui sursaute ; entre deux phrases, les quatre se regardent */
-    const PAROLE = [[0, 2.94], [3.48, 4.2], [5.48, 5.98], [8.31, 9.32], [10.29, 12.32], [13.85, 15.18], [16.22, 17.75], [18.12, 24.16], [25.84, 27.24], [27.82, 32.56], [33.5, 34.7], [35.13, 36.38], [37.49, 40.5], [41.69, 44.39], [44.71, 46.43], [50.19, 50.78], [51.94, 55.99], [56.39, 59.66]], DUREE = 62.7;
-    const lancerRevue = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; L.revue = true; try { localStorage.setItem("revueGend2", "1"); } catch (e) {} const t0 = performance.now(), RANG = [ME, -1103, BE, TR];
-      let aud = null; try { aud = new Audio("sons/gendarmes-poule.mp3"); aud.volume = .95 * (M.volumeGeneral ?? 1); aud.play().catch(() => {}); } catch (e) {} let seg = -1;
+    /* (10.353) la scène, réglée sur la bande son : « Messieurs, attention ! Heure H, demain 11 h 30. Mettez vos montres à l'heure. » (tous, la montre en un éclair)
+       — « Je demande un volontaire ! » (les quatre, un pas en avant) — « …pour se mettre tout nu au milieu des nudistes. » (un pas en arrière)
+       — « Parfait. Au hasard. » : « une poule sur un mur… » — ça tombe sur Cruchot ! Il fait mine d'avoir entendu Merlot, recommence… ça tombe sur Fougasse :
+       « C'est de la triche ! » ; ils discutent… jusqu'au « Rompez ! » */
+    const SEQ = { montre: [4.25, 5.4], volont: 9.35, arriere: 12.35, plouf1: [16.22, 24.16], merlot: 25.84, plouf2: [27.82, 32.56], triche: 33.5, discute: [35.1, 55.99], rompez: 56.4 }, DUREE = 62.7;
+    const PAROLE = [[0, 2.94], [3.48, 4.2], [5.48, 5.98], [8.31, 9.32], [10.29, 12.32], [13.85, 15.18], [16.22, 17.75], [18.12, 24.16], [25.84, 27.24], [27.82, 32.56], [33.5, 34.7], [35.13, 36.38], [37.49, 40.5], [41.69, 44.39], [44.71, 46.43], [50.19, 50.78], [51.94, 55.99], [56.39, 59.66]];
+    const lancerRevue = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; L.revue = true; try { localStorage.setItem("revueGend3", "1"); } catch (e) {} const t0 = performance.now(), RANG = [ME, -1103, BE, TR], FO = -1103;
+      let aud = null; try { aud = new Audio("sons/gendarmes-poule.mp3"); aud.volume = .95 * (M.volumeGeneral ?? 1); aud.play().catch(() => {}); } catch (e) {}
       const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
-      const fin = () => { if (!L.revue) return; L.revue = false; try { aud && aud.pause(); } catch (e) {} finCine(); placerCamera(true); for (const n of [CR, ...RANG]) { const q = M.gens.get(n); if (q) { q.leve = 0; if (n !== CR) { q.g.position.set(POS[n], 0, zr); q.cible = null; } } } };
-      va(CR, RX - 1.7, zc, 1.1);
+      const pose = (n, k) => { const q = M.gens.get(n); if (q) q.info.poseForcee = k || null; }, place = (n, dz) => { const q = M.gens.get(n); if (q) q.g.position.set(POS[n], 0, zr + dz); };
+      const fin = () => { if (!L.revue) return; L.revue = false; try { aud && aud.pause(); } catch (e) {} finCine(); placerCamera(true); for (const n of [CR, ...RANG]) { const q = M.gens.get(n); if (q) { q.leve = 0; q.info.poseForcee = null; if (n !== CR) { q.g.position.set(POS[n], 0, zr); q.cible = null; } } } };
+      const XC = RX - 1.7, ZC = zr + 1.25; { const q = M.gens.get(CR); if (q) { q.cible = null; q.chemin = []; q.g.position.set(XC, 0, ZC); } }
       M.cine = { gel: true, fov: [50, 60], maj: () => { const t = aud && !aud.paused && aud.currentTime > 0 ? aud.currentTime : (performance.now() - t0) / 1000, c = M.camera, cr = M.gens.get(CR);
-        const i = PAROLE.findIndex(([a2, b2]) => t >= a2 && t < b2), parle = i >= 0;
-        if (parle && i !== seg) { seg = i; const n = RANG[i % 4]; va(CR, POS[n], zr + 1.0, 1.2); const q = M.gens.get(n); if (q) q.sursaut = performance.now(); }
-        if (cr) cr.leve = parle ? Math.abs(Math.sin(t * 11)) * .05 : 0;   // (il parle : il s'agite)
-        for (const n of RANG) { const q = M.gens.get(n); if (!q) continue; const ds = (performance.now() - (q.sursaut || 0)) / 1000; q.leve = ds < .5 ? Math.sin(ds / .5 * Math.PI) * .22 : 0; }
-        /* les plans : le rang et Cruchot de profil ; de temps en temps, plus près, face à celui qu'il sermonne */
-        const proche = Math.floor(t / 7) % 2 === 1;
-        if (!proche) { c.position.set(RX + .7, 1.8, RZ + .4); c.lookAt(RX - 1.8, 1.15, z0 + 1.0); }   // (de trois quarts : le rang et Cruchot devant)
-        else { const w = cr ? cr.g.position : V3(RX - 1.7, zc); c.position.set(w.x + .35, 2.35, z0 + .25); c.lookAt(w.x, 1.35, w.z + .5); }   // (derrière le rang : Cruchot de face, qui sermonne)
-        if (t > DUREE - .2 || (aud && aud.ended)) fin(); } };
+        const parle = PAROLE.some(([a2, b2]) => t >= a2 && t < b2); if (cr) cr.leve = parle ? Math.abs(Math.sin(t * 11)) * .04 : 0;
+        // la montre : tous, le bras levé, en un éclair
+        const mo = t >= SEQ.montre[0] && t < SEQ.montre[1]; for (const n of [CR, ...RANG]) pose(n, mo ? "mi" : null);
+        // le volontaire : un pas en avant… puis un pas en arrière
+        const pas = t < SEQ.volont ? 0 : t < SEQ.volont + .35 ? (t - SEQ.volont) / .35 * .55 : t < SEQ.arriere ? .55 : t < SEQ.arriere + .35 ? .55 - (t - SEQ.arriere) / .35 * .8 : -.25;
+        if (t < SEQ.rompez + 1) for (const n of RANG) place(n, Math.max(-.25, pas));
+        // la comptine : Cruchot pointe chacun, une syllabe sur deux ; la première fois, elle finit sur lui
+        let vise = null; const comptine = (a2, b2, finit) => { if (t < a2 || t >= b2) return false; const k = Math.floor((t - a2) / .42), CIBLES = [ME, FO, BE, TR], dernier = b2 - t < .5; vise = dernier ? finit : CIBLES[k % 4]; return true; };
+        const c1 = comptine(SEQ.plouf1[0], SEQ.plouf1[1], CR), c2 = comptine(SEQ.plouf2[0], SEQ.plouf2[1], FO);
+        if (cr) { if (c1 || c2) { pose(CR, vise === CR ? "haut" : (Math.floor(t / .42) % 2 ? "disco1" : "disco2")); } else if (!mo) pose(CR, null);
+          if (t >= SEQ.merlot && t < SEQ.merlot + 1.5) { const q = M.gens.get(ME); if (q) cr.g.position.x += (POS[ME] - cr.g.position.x) * .06; } else if (!(c1 || c2)) cr.g.position.x += (XC - cr.g.position.x) * .04; }
+        if (vise && vise !== CR) { const q = M.gens.get(vise); if (q) q.leve = .06; } for (const n of RANG) { const q = M.gens.get(n); if (q && n !== vise) q.leve = 0; }
+        // Fougasse : « C'est de la triche ! » — il s'avance, et ils se disputent, nez à nez
+        if (t >= SEQ.triche && t < SEQ.rompez) { const q = M.gens.get(FO); if (q) { q.g.position.z = zr + .75; q.leve = Math.abs(Math.sin(t * 9)) * .05; } if (cr) cr.g.position.x += (POS[FO] - cr.g.position.x) * .05; }
+        // « Rompez ! » : chacun repart
+        if (t >= SEQ.rompez + 1) for (const n of RANG) { const q = M.gens.get(n); if (q && !q.rompu) { q.rompu = true; q.info.allure = 1; q.cible = new THREE.Vector3(POS[n] + (n === TR ? 1.2 : -.3), 0, zr + 2.2); q.chemin = []; } }
+        /* les plans */
+        const proche = (t >= SEQ.montre[0] && t < SEQ.montre[1] + .5) || (t >= SEQ.triche && t < SEQ.discute[0] + 6) || (t >= SEQ.plouf1[1] - 1.5 && t < SEQ.merlot + 2);
+        if (!proche) { c.position.set(RX + .7, 1.8, RZ + .4); c.lookAt(RX - 1.8, 1.15, z0 + 1.0); }
+        else { const w = cr ? cr.g.position : new THREE.Vector3(XC, 0, ZC); c.position.set(w.x + 2.3, 1.7, w.z + .5); c.lookAt(w.x - .6, 1.3, w.z - .55); }   // (de côté, tout près : Cruchot et ceux qu'il a devant lui)
+        if (t > DUREE - .2 || (aud && aud.ended)) { for (const n of RANG) { const q = M.gens.get(n); if (q) q.rompu = false; } fin(); } } };
       M.cineSeul = null; M.passerBtn = boutonPasser(fin); };
     L.lancerRevue = lancerRevue;
-    const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); let deja = false; try { deja = localStorage.getItem("revueGend2") === "1"; } catch (e) {} if (!deja && !L.revue && performance.now() - vu > 1800 && !M.cine) lancerRevue(); };
+    const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); let deja = false; try { deja = localStorage.getItem("revueGend3") === "1"; } catch (e) {} if (!deja && !L.revue && performance.now() - vu > 1800 && !M.cine) lancerRevue(); };
     L.actionLieu = (x, z) => Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.8 && !L.revue ? { type: "lieu", id: "revue", label: "🎬 Cruchot et ses hommes", faire: lancerRevue } : null; }
   /* (10.328) au poste : la marche des gendarmes, doucement, qui se coupe en sortant */
   { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden && !L.revue, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
@@ -9284,6 +9301,7 @@ export async function ouvrir(ctx) {
         else if (p.info.brasHaut && p.poses.haut) {   // (les vampires, au combat : les bras levés, qui se balancent un peu)
           if (p.corps.material.map !== p.poses.haut) { p.corps.material.map = p.poses.haut; p.corps.material.needsUpdate = true; }
           p.corps.material.rotation = Math.sin(t / 380 + p.info.numero) * .06; p.corps.position.x = 0; p.dansait = true; }
+        else if (p.info.poseForcee && p.poses[p.info.poseForcee]) { const pf = p.poses[p.info.poseForcee]; if (p.corps.material.map !== pf) { p.corps.material.map = pf; p.corps.material.needsUpdate = true; } p.corps.material.rotation = 0; p.corps.position.x = 0; p.dansait = true; }   /* (10.353 : une pose imposée par une scène — la montre, le doigt pointé) */
         else if (p.info.salutT && performance.now() - p.info.salutT < 2600 && p.poses.salut) {   // le gendarme salue
           if (p.corps.material.map !== p.poses.salut) { p.corps.material.map = p.poses.salut; p.corps.material.needsUpdate = true; }
           p.corps.material.rotation = 0; p.corps.position.x = 0; p.dansait = true; }
