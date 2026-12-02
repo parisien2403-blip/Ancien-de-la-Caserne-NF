@@ -430,7 +430,7 @@ function voyageLiberation(opts = {}) {
   const maj = () => { if (V.fini) return; const now = performance.now(); if (!t0) t0 = tp = now; const t = (now - t0) / 1000, dt = Math.min(.1, (now - tp) / 1000); tp = now;
     if (!(V.nc = (V.nc || 0) + 1) || V.nc % 20 === 1) for (const o of SC.children) if (o !== G && o !== p.g && o.visible) { o.visible = false; if (!V.cache.includes(o)) V.cache.push(o); }   // (le lieu quitté peut se rallumer : on le recache)
     SC.fog.near = 160; SC.background = ciel; try { faireTaire(V.coupes || (V.coupes = [])); } catch (e) {} const tf = phase === "fin" ? t - tFin : 0;
-    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (29 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
+    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, ((V.finT || 99) + 1.2 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
     /* le ballon : il glisse doucement pendant la cinématique ; puis c'est nous qui le menons */
     if (phase === "intro") { PB.z = 60 - lisse(t / INTRO) * 30; PB.x = Math.sin(t * .1) * 2; if (t > 1) dire("lib-01"); if (t > 10.5) dire("lib-02"); if (t > 21) dire("lib-03");
       if (t > INTRO) { phase = "pilote"; commandes(); dire("lib-09"); finParole = now + 8000; } }
@@ -440,7 +440,9 @@ function voyageLiberation(opts = {}) {
       PB.z -= vit * dt; PB.x = Math.max(-26, Math.min(26, PB.x + lat * dt)); PB.z = Math.min(70, PB.z); PB.y = 31 + Math.max(0, Math.min(1, (30 - PB.z) / 340)) * 9;
       const libre = now > finParole; if (libre && PB.z < 0) dire("lib-04"); else if (libre && dits.has("lib-04") && Math.abs(PB.z - DEF[0].position.z) < 60) dire("lib-05"); else if (libre && dits.has("lib-05") && PB.z < -180) dire("lib-06");
       if (PB.z < ZA + RE + 20) { phase = "fin"; tFin = t; if (ui) { ui.remove(); ui = null; } V.pFin = PB.clone(); } }
-    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 10) dire("lib-08"); if (tf > 21.5) dire("lib-11"); if (tf > 29) { fin(); return; }   /* (après la dernière réplique, le voyage s'achève : fondu au noir, et l'on revient là où l'on était) */ }
+    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); { const libre = (!V.voix || V.voix.paused || V.voix.ended) && now > finParole - 400;   /* (10.350 : chaque phrase attend la fin de la précédente — il finit toujours ses phrases) */
+        if (libre && tf > 1 && !dits.has("lib-07")) dire("lib-07"); else if (libre && dits.has("lib-07") && !dits.has("lib-08")) { V.pause8 = V.pause8 || now + 700; if (now > V.pause8) dire("lib-08"); } else if (libre && dits.has("lib-08") && !dits.has("lib-11")) { V.pause11 = V.pause11 || now + 900; if (now > V.pause11) dire("lib-11"); }
+        else if (libre && dits.has("lib-11")) { V.finT = V.finT || tf + 1.6; if (tf > V.finT) { fin(); return; } } }   /* (après la dernière réplique, le voyage s'achève : fondu au noir, et l'on revient là où l'on était) */ }
     { const dir = phase === "pilote" ? Math.atan2(lat * .6, -Math.max(1.5, vit)) : Math.PI; cap += (((dir - cap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 1.5); }
     BB.B.position.set(PB.x, PB.y + Math.sin(t * .5) * .4, PB.z); BB.B.rotation.y = cap; if (BB.anime) try { BB.anime(t, 1 + vit / 8); } catch (e) {}
     BB.B.updateMatrixWorld(true); const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(BB.B.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(BB.B.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = BB.B.rotation.y + Math.sin(t * .5) * .3; JVv.userData.poser && JVv.userData.poser("debout", now); p.g.position.copy(pm); p.g.rotation.y = BB.B.rotation.y; p.g.visible = true;
@@ -457,7 +459,7 @@ function voyageLiberation(opts = {}) {
     else { const a = tf * .09 - .4; cp = Vx(Math.sin(a) * 70, 26 + tf * .3, ZA + Math.cos(a) * 70); cv = Vx(0, 22, ZA); if (tf < 4 && V.camP) cp = V.camP.clone().lerp(cp, lisse(tf / 4)); }
     /* (10.342) on peut tourner la caméra autour du ballon en faisant glisser le doigt */ if (phase === "pilote" && (V.regY || V.regP)) { const rel = cp.clone().sub(B0); rel.applyAxisAngle(new THREE.Vector3(0, 1, 0), V.regY); rel.y += V.regP * 18; cp = B0.clone().add(rel); cv = B0.clone().add(cv.clone().sub(B0).applyAxisAngle(new THREE.Vector3(0, 1, 0), V.regY)); }
     cam.position.copy(cp).add(OFF); cam.lookAt(cv.clone().add(OFF));
-    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 27.8 ? String(Math.min(1, (tf - 27.8) / 1.2)) : "0"; };
+    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && V.finT && tf > V.finT - 1.2 ? String(Math.min(1, (tf - V.finT + 1.2) / 1.2)) : "0"; };
   M.cine = { gel: true, fov: [50, 62], maj }; M.passerBtn = boutonPasser(() => fin()); V.G = G; }
 
   function fin(erreur) { if (V.fini) return; V.fini = true; const term = () => { try { finCine(); } catch (e) {} const SC = M.scene;
