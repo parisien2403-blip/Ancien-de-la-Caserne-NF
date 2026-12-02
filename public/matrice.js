@@ -7485,8 +7485,34 @@ function construirePoste(A, L, scene) {
   L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
       ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
   /* (10.342) Cruchot passe et repasse devant les quatre, sans s'arrêter : il les passe en revue */
-  { const a0 = L.anim; let sens = 1; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; const q = M.gens.get(-1100); if (!q) return; q.info.allure = .6; const zr = z0 + 1.45, xa = RX - 3.25, xb = RX - .2;
+  { const a0 = L.anim; let sens = 1; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste" || L.revue) return; const q = M.gens.get(-1100); if (!q) return; q.info.allure = .6; const zr = z0 + 1.45, xa = RX - 3.25, xb = RX - .2;
       if (!q.cible || q.cible.distanceTo(q.g.position) < .2) { sens = -sens; q.cible = new THREE.Vector3(sens > 0 ? xb : xa, 0, zr); q.chemin = []; } }; }
+  /* (10.351) la cinématique du garde-à-vous raté : Cruchot ordonne le garde-à-vous ; Berlicot s'avance trop, Tricard recule, Merlot saute sur place ;
+     Cruchot va les corriger un par un, nez à nez ; satisfait, il recule fièrement… et renverse le portemanteau, qui lui tombe dessus. « Cruchot ! » — « Oui, mon adjudant ! » */
+  { const CR = -1100, GB = -1101, ME = -1102, BE = -1104, TR = -1105, V3 = (x, z) => new THREE.Vector3(x, 0, z), zr = z0 + .65, zc = z0 + 1.65, PMx = x1 - .4, PMz = z1 - .5;
+    const POS = { [ME]: RX - 2.85, [-1103]: RX - 2.1, [BE]: RX - 1.35, [TR]: RX - .6 };
+    const pm = () => { if (L.pmPivot) return L.pmPivot; const piv = new THREE.Group(); piv.position.set(PMx, 0, PMz); G.add(piv); piv.updateMatrixWorld(true); const pris = []; G.traverse(o => { if (o === piv || o.parent !== G) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - PMx, w.z - PMz) < .3) pris.push(o); }); for (const o of pris) piv.attach(o); return (L.pmPivot = piv); };
+    const va = (n, x, z, al = 1) => { const q = M.gens.get(n); if (!q) return; q.info.allure = al; q.cible = V3(x, z); q.chemin = []; };
+    const lancerRevue = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; L.revue = true; try { localStorage.setItem("revueGend", "1"); } catch (e) {} const piv = pm(), t0 = performance.now(), fait = new Set(), une = (k, t, f) => { if (t >= k && !fait.has(k)) { fait.add(k); f(); } };
+      const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
+      const fin = () => { L.revue = false; piv.rotation.z = 0; finCine(); placerCamera(true); for (const n of [ME, BE, TR]) { const q = M.gens.get(n); if (q) { q.g.position.set(POS[n], 0, zr); q.cible = null; q.leve = 0; } } };
+      M.cine = { gel: true, fov: [52, 62], maj: () => { const t = (performance.now() - t0) / 1000, c = M.camera, cr = M.gens.get(CR);
+        une(.2, t, () => va(CR, RX - 1.7, zc, 1.1)); une(1.8, t, () => dire(CR, "Garde-à-vous !"));
+        une(3, t, () => { va(BE, RX - 1.35, zr + .75, .7); va(TR, RX - .6, zr - .25, .5); }); if (t > 3.2 && t < 6.5) { const q = M.gens.get(ME); if (q) q.leve = Math.abs(Math.sin((t - 3.2) * 6)) * .25; } une(6.5, t, () => { const q = M.gens.get(ME); if (q) q.leve = 0; });
+        une(4.3, t, () => va(CR, RX - 1.35, zr + 1.25, 1.2)); une(5.8, t, () => dire(CR, "Berlicot ! On ne dépasse pas ! On s'aligne !")); une(8.2, t, () => va(BE, RX - 1.35, zr, .6));
+        une(9, t, () => va(CR, RX - .6, zr + .55, 1.2)); une(10.3, t, () => dire(CR, "Tricard ! En avant, marche ! Un pas, pas deux !")); une(12, t, () => va(TR, RX - .6, zr, .6));
+        une(12.8, t, () => va(CR, RX - 1.7, zc, 1.1)); une(14, t, () => dire(CR, "Voilà ! Ça, c'est une brigade !"));
+        une(16.2, t, () => va(CR, PMx - .45, PMz - .35, .75));   // (il recule fièrement, sans regarder derrière lui)
+        if (t > 21.5 && t < 23) piv.rotation.z = Math.min(1.35, (t - 21.5) * 2.4) + (t > 22 ? Math.sin((t - 22) * 18) * .04 * (23 - t) : 0);
+        une(22.2, t, () => dire(GB, "Cruchot !!!")); une(24.2, t, () => dire(CR, "Oui, mon adjudant !"));
+        /* les plans : tout le rang, depuis la porte ; puis Cruchot qui recule vers le portemanteau */
+        if (t < 16.5) { c.position.set(RX + 2.6, 2.1, z1 - .7); c.lookAt(RX - 1.6, 1.1, z0 + 1.1); }
+        else { const w = cr ? cr.g.position : V3(PMx, PMz), u = Math.min(1, (t - 16.5) / 3); c.position.set(RX + .6 + u * .4, 1.7, RX - .2 + u * .6); c.lookAt(w.x * (1 - u) + PMx * u, 1.1, w.z * (1 - u) + PMz * u); }
+        if (t > 27) fin(); } };
+      M.cineSeul = null; M.passerBtn = boutonPasser(fin); };
+    L.lancerRevue = lancerRevue; pm();   /* (le portemanteau, mis à part dès maintenant : il ne sera pas fondu avec le décor) */
+    const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); let deja = false; try { deja = localStorage.getItem("revueGend") === "1"; } catch (e) {} if (!deja && !L.revue && performance.now() - vu > 1800 && !M.cine) lancerRevue(); };
+    L.actionLieu = (x, z) => Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.6 && !L.revue ? { type: "lieu", id: "revue", label: "🎺 Garde-à-vous !", faire: lancerRevue } : null; }
   /* (10.328) au poste : la marche des gendarmes, doucement, qui se coupe en sortant */
   { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
       if (!mus) { if (!cible) return; mus = window.__marcheGend = new Audio("sons/gendarmes-marche.mp3"); mus.loop = true; mus.volume = 0; } if (cible && mus.paused) mus.play().catch(() => {});
