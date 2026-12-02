@@ -11967,7 +11967,7 @@ function construireScene(id) {
   if (id === "gb-cour" || id === "gb-mess") Object.assign(L, { portails: [], raccourcis: [], porteFete: null, posDJ: null, posBar: null, sansPNJ: true, gb: true });   // (S.O.S. Fantômes : la cour et le mess rien qu'à soi)   // (la cour d'honneur rien qu'à soi, pour la DeLorean)
   if (L.interieur) { soleil.intensity = 0; soleil.castShadow = false; scene.children.filter(o => o.isHemisphereLight).forEach(h => h.intensity = .35); scene.fog = null; scene.background = new THREE.Color(0x2a2420); }
   else {
-    const hemi = scene.children.find(o => o.isHemisphereLight), cielJour = scene.background, nuages = scene.children.filter(o => o.isSprite);
+    const hemi = scene.children.find(o => o.isHemisphereLight), cielJour = scene.background, nuages = scene.children.filter(o => o.isSprite && o.visible && !(o.userData && o.userData.pasNuage));   /* (10.335 : seulement les vrais nuages — Quasimodo, caché, réapparaissait le jour au milieu du pont) */
     graine = 5;
     const cielNuit = tex(toile(512, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#050b1c"); g.addColorStop(.7, "#14224a"); g.addColorStop(1, "#2a3a64"); x.fillStyle = g; x.fillRect(0, 0, w, h);
       for (let i = 0; i < 260; i++) { const a = alea(); x.fillStyle = `rgba(255,255,255,${.3 + a * .7})`; x.fillRect(alea() * w, alea() * h * .75, a > .92 ? 2 : 1, a > .92 ? 2 : 1); } }));
