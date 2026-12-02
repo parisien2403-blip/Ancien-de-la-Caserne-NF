@@ -153,14 +153,14 @@ function voyageLiberation(opts = {}) {
   const trotT = tT(128, 128, (cx, w, h) => { cx.fillStyle = "#b8ad98"; cx.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { cx.fillStyle = `rgba(${al() < .5 ? "90,80,60" : "240,235,220"},${al() * .12})`; cx.fillRect(al() * w, al() * h, 2, 2); } }, 12, 160);
   const paveM = (w, l) => mat({ map: tex(textures().paves, w / 4, l / 4), roughness: .9 });   /* (les pavés de granit de la caserne, en éventail) */
   sol(-14, 14, Z1 - 100, Z0, paveM(28, Z0 - Z1 + 100), .01); for (const s of [-1, 1]) { sol(s < 0 ? -XF : 14, s < 0 ? -14 : XF, Z1, Z0, mat({ map: trotT, roughness: .95 }), .15); box(.35, .16, Z0 - Z1, mat({ color: 0x9a968e }), s * 14.1, .08, (Z0 + Z1) / 2); }
-  { const fond = mat({ color: 0x6a645a, roughness: 1 }); sol(-900, 900, -1200, 600, fond, -.02); }
+  { const fond = mat({ color: 0x6a645a, roughness: 1 }); sol(-900, 900, -1200, 600, fond, -.6);   /* (10.348 : bien en dessous, plus de scintillement avec la chaussée) */ }
   /* au bout de l'avenue, la place de la Concorde : l'obélisque, ses fontaines ; derrière, les arbres des Tuileries */
-  { const gr = mat({ color: 0xc8b48a, roughness: .9 }), oz = Z0 + 110; sol(-170, 170, Z0, Z0 + 230, paveM(340, 230), .011);
+  { const gr = mat({ color: 0xc8b48a, roughness: .9 }), oz = Z0 + 110; sol(-170, 170, Z0 + .5, Z0 + 230, paveM(340, 230), .03);
     const ob = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.7, 22, 4), gr); ob.rotation.y = Math.PI / 4; ob.position.set(0, 4 + 11, oz); G.add(ob); const py = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.2, 4), mat({ color: 0xd8b040, metalness: .6, roughness: .3 })); py.rotation.y = Math.PI / 4; py.position.set(0, 27.1, oz); G.add(py); box(5, 4, 5, mat({ color: 0x8a8070 }), 0, 2, oz);
     for (const dz of [-38, 38]) { cyl(9, 9.5, 1, mat({ color: 0xb8aa90 }), 0, .5, oz + dz, 28); cyl(4.5, 3, 3, mat({ color: 0x9a8e74 }), 0, 2.5, oz + dz, 20); cyl(2.6, 1.8, 1.2, mat({ color: 0x9a8e74 }), 0, 4.6, oz + dz, 16); }
     const tr = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat({ color: 0x3e6a2a, roughness: .95, flatShading: true }), 160), m4 = new THREE.Matrix4(); let n = 0; for (let x = -160; x <= 160 && n < 160; x += 8) for (const z of [Z0 + 200, Z0 + 212]) { m4.compose(new THREE.Vector3(x, 8, z), new THREE.Quaternion(), new THREE.Vector3(4.5, 5, 4.5)); tr.setMatrixAt(n++, m4); } tr.count = n; G.add(tr); box(340, 3, 1, mat({ color: 0x2a2a26 }), 0, 1.5, Z0 + 190); }
   /* la place de l'Étoile autour de l'Arc */
-  { const g = new THREE.CircleGeometry(RE + 2, 64); g.rotateX(-Math.PI / 2); add(g, paveM(2 * RE + 4, 2 * RE + 4), 0, .012, ZA); }
+  { const g = new THREE.CircleGeometry(RE + 2, 64); g.rotateX(-Math.PI / 2); add(g, paveM(2 * RE + 4, 2 * RE + 4), 0, .07, ZA); }
   /* les platanes, deux rangées de chaque côté */
   { const troncM = mat({ color: 0x7a6a52, roughness: 1 }), feuT = tT(128, 128, (cx, w, h) => { cx.clearRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const x = al() * w, y = al() * h, r = 3 + al() * 7; const g2 = ["#3e6a2a", "#4e7a32", "#2e5a22", "#5e8a3a"][(al() * 4) | 0]; cx.fillStyle = g2; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); } });
     const feuM = new THREE.MeshStandardMaterial({ map: feuT, alphaTest: .4, side: THREE.DoubleSide, roughness: .9 }), PT = []; for (const x of [-17.5, -30.5, 17.5, 30.5]) for (let z = Z0 - 6; z > Z1 + 10; z -= PEU ? 14 : 10) PT.push([x + (al() - .5), z + (al() - .5) * 2]);
@@ -177,7 +177,7 @@ function voyageLiberation(opts = {}) {
       for (let i = 0; i < nb; i++) { const a = aD + (i + .5) * (aF - aD) / nb, x = Math.sin(a) * RE, z = ZA + Math.cos(a) * RE; NOMF = null; immeuble(x, z, a + Math.PI, arc / nb - .6, 6, false, i % 2 ? "std" : "long", i === 0 ? 1 : i === nb - 1 ? -1 : 0); } }
     for (const [k, im] of IM.fin()) if (k === "lumiere") im.visible = false;
     // les avenues qui partent de l'Étoile
-    for (let k = 1; k < NAV; k++) { const a = k / NAV * Math.PI * 2, Lg = 700, pl = new THREE.PlaneGeometry(2 * larg(k) - 6, Lg); pl.rotateX(-Math.PI / 2); pl.translate(0, 0, Lg / 2 + RE - 20); pl.rotateY(a); const o = add(pl, paveM(2 * larg(k) - 6, Lg), 0, .011, ZA); void o; }
+    for (let k = 1; k < NAV; k++) { const a = k / NAV * Math.PI * 2, Lg = 700, pl = new THREE.PlaneGeometry(2 * larg(k) - 6, Lg); pl.rotateX(-Math.PI / 2); pl.translate(0, 0, Lg / 2 + RE - 20); pl.rotateY(a); const o = add(pl, paveM(2 * larg(k) - 6, Lg), 0, .04, ZA); void o; }
     // les îlots : des immeubles de pierre, leurs fenêtres et leurs toits de zinc, partout où il n'y a ni avenue ni place
     const facT = tT(256, 256, (cx, w, h) => { cx.fillStyle = "#d8c8a6"; cx.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { cx.fillStyle = `rgba(${al() < .5 ? "120,100,80" : "255,250,240"},${al() * .08})`; cx.fillRect(al() * w, al() * h, 3, 2); }
         for (let r = 0; r < 6; r++) { const y = 10 + r * 41; cx.fillStyle = "rgba(120,104,80,.4)"; cx.fillRect(0, y + 34, w, 3); for (let i = 0; i < 6; i++) { const x = 8 + i * 42; if (r === 5) { cx.fillStyle = "#2a2622"; cx.fillRect(x, y + 4, 32, 32); cx.fillStyle = ["#8a1c1c", "#2a4a38", "#3a3a5a"][(i + r) % 3]; cx.fillRect(x - 2, y, 36, 6); continue; }
@@ -406,7 +406,7 @@ function voyageLiberation(opts = {}) {
   /* ---------- on remplace le lieu par l'avenue ---------- */
   V.cache = []; for (const o of SC.children) if (o.visible && o !== p.g) { o.visible = false; V.cache.push(o); } SC.add(G);
   V.etat = { fog: SC.fog, bg: SC.background, far: c.far, near: c.near, fov: c.fov, pos: p.g.position.clone(), rot: p.g.rotation.y, vis: p.g.visible };
-  SC.fog = new THREE.Fog(0xdde4e8, 160, 760); SC.background = ciel; c.far = 1400; c.near = .1; c.updateProjectionMatrix();
+  SC.fog = new THREE.Fog(0xdde4e8, 160, 760); SC.background = ciel; c.far = 1400; c.near = .6; c.updateProjectionMatrix();   /* (10.348 : la profondeur plus précise : la chaussée ne clignote plus) */
   let aud = null, mus = null; try { mus = new Audio("sons/liberation-partisans.mp3"); mus.loop = true; mus.volume = 0; mus.play().catch(() => {}); } catch (e) {} V.aud = aud; V.mus = mus;   /* (le Chant des partisans ; la rumeur de la foule dessous) */
   /* ---------- le voyage : d'abord la cinématique où Jules Verne nous montre ce qui se passe ; puis c'est nous qui pilotons le ballon jusqu'à l'Arc de Triomphe ;
      et pour finir, le tour de l'Arc ---------- */
