@@ -406,47 +406,58 @@ function voyageLiberation() {
   V.etat = { fog: SC.fog, bg: SC.background, far: c.far, near: c.near, fov: c.fov, pos: p.g.position.clone(), rot: p.g.rotation.y, vis: p.g.visible };
   SC.fog = new THREE.Fog(0xdde4e8, 160, 760); SC.background = ciel; c.far = 1400; c.near = .1; c.updateProjectionMatrix();
   let aud = null, mus = null; try { aud = new Audio("sons/fete-discussions.mp3"); aud.loop = true; aud.volume = 0; aud.play().catch(() => {}); mus = new Audio("sons/liberation-partisans.mp3"); mus.loop = true; mus.volume = 0; mus.play().catch(() => {}); } catch (e) {} V.aud = aud; V.mus = mus;   /* (le Chant des partisans ; la rumeur de la foule dessous) */
-  /* ---------- la cinématique ---------- */
-  const DUR = 90, RECIT = [
-    [2, "lib-01", "Accrochez-vous, mon ami ! Nous voici au-dessus des Champs-Élysées… le 26 août 1944."],
-    [12, "lib-02", "Regardez cette foule ! Deux millions de Parisiens sont sortis de chez eux. Paris est libre !"],
-    [22.5, "lib-03", "Voyez ces chars, en bas : c'est la 2e division blindée du général Leclerc. Ils sont arrivés hier soir dans la capitale."],
-    [33, "lib-04", "Quatre ans d'occupation… quatre ans de silence. Et aujourd'hui, les cloches de toutes les églises sonnent à la volée !"],
-    [43.5, "lib-05", "Là, en tête, ce grand homme à pied : le général de Gaulle. Il descend l'avenue au milieu de son peuple."],
-    [54, "lib-06", "Les drapeaux sortent des fenêtres, on chante, on pleure, on s'embrasse… Je n'ai jamais rien imaginé d'aussi beau dans mes romans."],
-    [65, "lib-07", "Sous l'Arc de Triomphe, la flamme du Soldat inconnu. Elle n'a jamais cessé de brûler, même pendant la guerre."],
-    [76, "lib-08", "N'oubliez jamais ce jour, mon ami. La liberté est le plus précieux des trésors… et il faut toujours veiller sur elle."]], dits = new Set();
+  /* ---------- le voyage : d'abord la cinématique où Jules Verne nous montre ce qui se passe ; puis c'est nous qui pilotons le ballon jusqu'à l'Arc de Triomphe ;
+     et pour finir, le tour de l'Arc ---------- */
+  const TX = { "lib-01": "Accrochez-vous, mon ami ! Nous voici au-dessus des Champs-Élysées… le 26 août 1944.", "lib-02": "Regardez cette foule ! Deux millions de Parisiens sont sortis de chez eux. Paris est libre !",
+    "lib-03": "Voyez ces chars, en bas : c'est la 2e division blindée du général Leclerc. Ils sont arrivés hier soir dans la capitale.", "lib-04": "Quatre ans d'occupation… quatre ans de silence. Et aujourd'hui, les cloches de toutes les églises sonnent à la volée !",
+    "lib-05": "Là, en tête, ce grand homme à pied : le général de Gaulle. Il descend l'avenue au milieu de son peuple.", "lib-06": "Les drapeaux sortent des fenêtres, on chante, on pleure, on s'embrasse… Je n'ai jamais rien imaginé d'aussi beau dans mes romans.",
+    "lib-07": "Sous l'Arc de Triomphe, la flamme du Soldat inconnu. Elle n'a jamais cessé de brûler, même pendant la guerre.", "lib-08": "N'oubliez jamais ce jour, mon ami. La liberté est le plus précieux des trésors… et il faut toujours veiller sur elle." };
+  const dits = new Set(); let finParole = 0; const dire = (k) => { if (dits.has(k)) return; dits.add(k); try { if (V.voix) V.voix.pause(); V.voix = new Audio("sons/voix/lib/" + k + ".mp3"); V.voix.play().catch(() => {}); } catch (e) {} sousTitreNom("Jules Verne", TX[k], 9500); finParole = performance.now() + 9800; };
   const lisse = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, Vx = (x, y, z) => new THREE.Vector3(x, y, z);
-  const posBallon = (t) => { if (t < 72) { const u = lisse(t / 72) * .85 + t / 72 * .15; return Vx(Math.sin(t * .1) * 2, 30 + u * 10 + Math.sin(t * .5) * .4, 50 + (ZA + 95 - 50) * u); } const a = (t - 72) * .07; return Vx(Math.sin(a) * 70, 40 + (t - 72) * .5, ZA + 95 * Math.cos(a) * .95 + 0); };
-  let t0 = 0, tp = 0; V.voix = null;
-  const maj = () => { if (V.fini) return; const now = performance.now(); if (!t0) t0 = tp = now; const t = (now - t0) / 1000, dt = Math.min(.1, (now - tp) / 1000); tp = now; if (t > DUR) { fin(); return; }
+  const INTRO = 31, PB = Vx(0, 31, 60); let cap = Math.PI, vit = 0, lat = 0, t0 = 0, tp = 0, tFin = 0, phase = "intro", ui = null; const K = {}; V.K = K; V.voix = null;
+  /* les commandes du ballon, dans le coin en bas à gauche : elles ne cachent pas le ballon */
+  const commandes = () => { const C0 = M.ctx.conteneur || document.body; ui = document.createElement("div"); ui.style.cssText = "position:absolute;left:14px;bottom:86px;z-index:58;display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px;user-select:none;touch-action:none;opacity:.9";
+    for (const [t, k, col, row] of [["▲", "h", 2, 1], ["◀", "g", 1, 2], ["▼", "b", 2, 2], ["▶", "d", 3, 2]]) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = `grid-column:${col};grid-row:${row};border:0;border-radius:16px;background:rgba(60,40,20,.78);color:#ffe8b0;font:700 24px Lato,Arial,sans-serif;box-shadow:0 0 12px rgba(255,200,110,.45);cursor:pointer;touch-action:none`;
+      const on = (e) => { e.preventDefault(); e.stopPropagation(); K[k] = true; }, off = (e) => { e.stopPropagation(); K[k] = false; }; b.addEventListener("pointerdown", on); for (const e2 of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(e2, off); b.addEventListener("click", e => e.stopPropagation()); ui.appendChild(b); }
+    C0.appendChild(ui); V.ui = ui; };
+  const kd = (e) => { const k = { ArrowUp: "h", ArrowDown: "b", ArrowLeft: "g", ArrowRight: "d", z: "h", s: "b", q: "g", d: "d", w: "h", a: "g" }[e.key]; if (k && phase === "pilote") { K[k] = e.type === "keydown"; e.preventDefault(); e.stopPropagation(); } };
+  addEventListener("keydown", kd, true); addEventListener("keyup", kd, true); V.kd = kd;
+  const maj = () => { if (V.fini) return; const now = performance.now(); if (!t0) t0 = tp = now; const t = (now - t0) / 1000, dt = Math.min(.1, (now - tp) / 1000); tp = now;
     if (!(V.nc = (V.nc || 0) + 1) || V.nc % 20 === 1) for (const o of SC.children) if (o !== G && o !== p.g && o.visible) { o.visible = false; if (!V.cache.includes(o)) V.cache.push(o); }   // (le lieu quitté peut se rallumer : on le recache)
-    SC.fog.near = 160; SC.background = ciel;
-    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, (DUR - t) / 3); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
-    const bp = posBallon(t), bp2 = posBallon(t + .05); BB.B.position.copy(bp); BB.B.rotation.y = Math.atan2(bp2.x - bp.x, bp2.z - bp.z) + Math.PI * 0 ; if (BB.anime) try { BB.anime(t, 1); } catch (e) {}
+    SC.fog.near = 160; SC.background = ciel; const tf = phase === "fin" ? t - tFin : 0;
+    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (24 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
+    /* le ballon : il glisse doucement pendant la cinématique ; puis c'est nous qui le menons */
+    if (phase === "intro") { PB.z = 60 - lisse(t / INTRO) * 30; PB.x = Math.sin(t * .1) * 2; if (t > 1) dire("lib-01"); if (t > 10.5) dire("lib-02"); if (t > 21) dire("lib-03");
+      if (t > INTRO) { phase = "pilote"; commandes(); sousTitreNom("Jules Verne", "À vous de piloter, mon ami ! Menez le ballon jusqu'à l'Arc de Triomphe… flèche du haut pour avancer.", 6500); finParole = now + 6500; } }
+    else if (phase === "pilote") { let av = (K.h ? 1 : 0) - (K.b ? 1 : 0), tr = (K.d ? 1 : 0) - (K.g ? 1 : 0);
+      try { for (const g of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g && g.connected) { const ax = (i) => Math.abs(g.axes[i] || 0) > .2 ? g.axes[i] : 0; av -= ax(1); tr += ax(0); if (g.buttons[12] && g.buttons[12].pressed) av = 1; if (g.buttons[13] && g.buttons[13].pressed) av = -1; if (g.buttons[14] && g.buttons[14].pressed) tr = -1; if (g.buttons[15] && g.buttons[15].pressed) tr = 1; break; } } catch (e) {}
+      av = Math.max(-1, Math.min(1, av)); tr = Math.max(-1, Math.min(1, tr)); vit += ((av > 0 ? av * 11 : av * 4) - vit) * Math.min(1, dt * 1.2); lat += (tr * 7 - lat) * Math.min(1, dt * 2);
+      PB.z -= vit * dt; PB.x = Math.max(-26, Math.min(26, PB.x + lat * dt)); PB.z = Math.min(70, PB.z); PB.y = 31 + Math.max(0, Math.min(1, (30 - PB.z) / 340)) * 9;
+      const libre = now > finParole; if (libre && PB.z < 0) dire("lib-04"); else if (libre && dits.has("lib-04") && Math.abs(PB.z - DEF[0].position.z) < 60) dire("lib-05"); else if (libre && dits.has("lib-05") && PB.z < -180) dire("lib-06");
+      if (PB.z < ZA + RE + 20) { phase = "fin"; tFin = t; if (ui) { ui.remove(); ui = null; } V.pFin = PB.clone(); } }
+    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 12) dire("lib-08"); if (tf > 24) { fin(); return; } }
+    { const dir = phase === "pilote" ? Math.atan2(lat * .6, -Math.max(1.5, vit)) : Math.PI; cap += (((dir - cap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 1.5); }
+    BB.B.position.set(PB.x, PB.y + Math.sin(t * .5) * .4, PB.z); BB.B.rotation.y = cap; if (BB.anime) try { BB.anime(t, 1 + vit / 8); } catch (e) {}
     BB.B.updateMatrixWorld(true); const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(BB.B.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(BB.B.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = BB.B.rotation.y + Math.sin(t * .5) * .3; JVv.userData.poser && JVv.userData.poser("debout", now); p.g.position.copy(pm); p.g.rotation.y = BB.B.rotation.y; p.g.visible = true;
     for (const g of DEF) { g.position.z += dt * 1.6; for (const m of (g.userData.marcheurs || [])) m.userData.poser("marche", now * 1.0); }
     if (V.foule) V.majFoule(t, false);
     if (V.drap) { const a = V.drap.g.attributes.position, x0 = V.drap.x0; for (let i = 0; i < a.count; i++) { const y = x0[i * 3 + 1]; a.setZ(i, Math.sin(t * 2.2 + y * .35 + x0[i * 3] * .4) * .35 * (12.5 - y) / 25); } a.needsUpdate = true; }
     if (V.flamme) { const k = 1 + Math.sin(t * 13) * .15 + Math.sin(t * 29) * .08; V.flamme[1].scale.set(1, k, 1); V.flamme[0].intensity = 7 * k; }
-    for (const [ts, k, tx] of RECIT) if (t >= ts && !dits.has(k)) { dits.add(k); try { if (V.voix) V.voix.pause(); V.voix = new Audio("sons/voix/lib/" + k + ".mp3"); V.voix.play().catch(() => {}); } catch (e) {} sousTitreNom("Jules Verne", tx, 9500); }
     /* les plans */
     const cam = M.camera, B0 = BB.B.position; let cp, cv;
-    if (t < 10) { cp = Vx(8, B0.y + 9, B0.z + 24); cv = Vx(0, 12, B0.z - 140); }
-    else if (t < 21) { cp = Vx(-3.4, BB.pont + 1.6, -3.2).applyMatrix4(BB.B.matrixWorld); cv = Vx(.4, BB.pont - 5, 22).applyMatrix4(BB.B.matrixWorld); }
-    else if (t < 33) { const zc = posBallon(27).z - 12; cp = Vx(4.6, 2.2, zc); const vb = Vx(0, 4 + (t - 21) * .6, zc - 22); cv = vb; }
-    else if (t < 45) { const H = DEF[0].position; cp = Vx(-5.5, 2.1, H.z + 9 - (t - 33) * .1); cv = Vx(H.x, 1.6, H.z - 1); }
-    else if (t < 57) { cp = Vx(4, 8, posBallon(51).z + 48); cv = Vx(B0.x, B0.y - 8, B0.z); }
-    else if (t < 70) { cp = Vx(-9, B0.y + 6, B0.z + 20); cv = Vx(0, 22, ZA); }
-    else { const a = (t - 70) * .09 - .4; cp = Vx(Math.sin(a) * 62, 24 + (t - 70) * .3, ZA + Math.cos(a) * 62); cv = Vx(0, 22, ZA); }
+    if (phase === "intro") { if (t < 10) { cp = Vx(8, B0.y + 9, B0.z + 24); cv = Vx(0, 12, B0.z - 140); }
+      else if (t < 21) { const zc = 18; cp = Vx(5.6, 2.2, zc); cv = Vx(0, 4 + (t - 10) * .9, zc - 24); }   // (au sol, dans la foule : le défilé qui arrive, le ballon au-dessus)
+      else { const H = DEF[0].position; cp = Vx(-5.2, 2.1, H.z + 9); cv = Vx(H.x, 1.6, H.z - 1); } }   // (le général et les officiels, à pied)
+    else if (phase === "pilote") { const ar = Vx(-Math.sin(cap) * 24, 11, -Math.cos(cap) * 24), dv = Vx(Math.sin(cap) * 70, -14, Math.cos(cap) * 70); cp = B0.clone().add(ar); cv = B0.clone().add(dv); if (V.camP) cp = V.camP.lerp(cp, Math.min(1, dt * 3)); V.camP = cp.clone(); }
+    else { const a = tf * .09 - .4; cp = Vx(Math.sin(a) * 70, 26 + tf * .3, ZA + Math.cos(a) * 70); cv = Vx(0, 22, ZA); if (tf < 4 && V.camP) cp = V.camP.clone().lerp(cp, lisse(tf / 4)); }
     cam.position.copy(cp); cam.lookAt(cv);
-    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : t > DUR - 1.2 ? String(Math.min(1, (t - DUR + 1.2) / 1.2)) : "0"; };
+    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 22.8 ? String(Math.min(1, (tf - 22.8) / 1.2)) : "0"; };
   M.cine = { gel: true, fov: [50, 62], maj }; M.passerBtn = boutonPasser(() => fin()); V.G = G; }
 
   function fin(erreur) { if (V.fini) return; V.fini = true; const term = () => { try { finCine(); } catch (e) {} const SC = M.scene;
       if (V.G) { SC.remove(V.G); V.G.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } for (const o of V.cache || []) o.visible = true;
       if (V.etat) { SC.fog = V.etat.fog; SC.background = V.etat.bg; c.far = V.etat.far; c.near = V.etat.near; c.updateProjectionMatrix(); p.g.position.copy(V.etat.pos); p.g.rotation.y = V.etat.rot; p.g.visible = V.etat.vis; }
-      try { if (V.aud) V.aud.pause(); if (V.mus) V.mus.pause(); if (V.voix) V.voix.pause(); } catch (e) {} p.cible = null; p.chemin = []; try { placerCamera(true); } catch (e) {} window.__libV = null; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000); };
+      try { if (V.aud) V.aud.pause(); if (V.mus) V.mus.pause(); if (V.voix) V.voix.pause(); } catch (e) {} if (V.ui) { V.ui.remove(); V.ui = null; } if (V.kd) { removeEventListener("keydown", V.kd, true); removeEventListener("keyup", V.kd, true); } p.cible = null; p.chemin = []; try { placerCamera(true); } catch (e) {} window.__libV = null; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000); };
     if (erreur) { term(); return; } voile.style.opacity = "1"; setTimeout(term, 950); }
 }
 ({ voyageLiberation })
