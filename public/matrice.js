@@ -9467,7 +9467,7 @@ export async function ouvrir(ctx) {
     if (M.course && MD.course) MD.course.majCourse(t, dt);
     if (M.lieu === "hv1955" && !M.L.kingston && !M.cine && M.L.delorean && M.L.delorean.visible && !M.gens.has(DOC) && MD.bttf) MD.bttf.ajouterDoc(-8.7, 15.6);   // (Doc attend près de la DeLorean)
     if (M.L.placerCour) M.L.placerCour(M.camera.position.z);
-    try { majBoussole(); } catch (e) {} try { majCarnet(); } catch (e) {}   // (10.273 : la boussole de Jules Verne)
+    try { majBoussole(); } catch (e) {} try { majCarnet(); } catch (e) {} try { majPorcheChoix(); } catch (e) {}   // (10.273 : la boussole de Jules Verne)
     if (!M.cine && M.armeGB) M.armeGB.visible = false;
     try { fusionVivante(performance.now()); } catch (e) { if (M) M.fusV = { fini: true, err: String(e) }; }
     seg("cinématique"); const prog0 = rendu.info.programs ? rendu.info.programs.length : 0, tex0 = rendu.info.memory.textures; if (M.trace1) trace("avant 1re image " + M.lieu);
@@ -14150,6 +14150,34 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       if (n !== V.plan) { V.plan = n; c.position.copy(cp); c.userData.cvB = cv.clone(); } else { c.position.lerp(cp, vite); c.userData.cvB.lerp(cv, vite); } c.lookAt(c.userData.cvB); } }; }
 /* la boussole : le bouton (pour qui a déjà voyagé avec Jules Verne), et l'appel du ballon, où qu'on soit */
 const LIEUX_BALLON = new Set(["grande", "notredame", "vosges", "tertre", "rex", "corbier"]);
+/* (10.346) la voûte de l'entrée : arrivé devant (depuis la rue, à la grille noire ; depuis la cour d'honneur, à l'entrée du porche), on s'arrête et l'on choisit :
+   le poste de police, ou l'autre côté (sortir de la caserne / la cour d'honneur) ; le bonhomme fait le chemin tout seul. Au doigt, à la souris, au clavier ou à la manette. */
+const PORCHE_CHOIX = { rue: { ligne: -12.3, sens: -1, bande: [-14.5, -12.3], choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
+  grande: { ligne: 15.3, sens: 1, bande: [15.3, 17.5], choix: [["🚔 Poste de police", "poste"], ["🚪 Sortir de la caserne", "sortir"]] } };
+function majPorcheChoix() { if (!M || !M.L) return; const C = PORCHE_CHOIX[M.lieu], moi = M.moiNum && M.gens.get(M.moiNum), PC = M.porcheC || (M.porcheC = {});
+  if (!C || !moi || M.cine || M.L.apo || modeRE() || M.voyageB || window.__libV) { fermerPorcheChoix(); PC.prev = null; return; }
+  const q = moi.g.position, av = PC.prev; PC.prev = { x: q.x, z: q.z, lieu: M.lieu };
+  if (PC.auto) { const A = PC.auto; if (A.lieu !== M.lieu) { PC.auto = null; return; } const d = Math.hypot(q.x - A.x, q.z - A.z); if (d < .45 || performance.now() > A.fin) { PC.auto = null; changerLieu(A.vers, A.arrivee, A.yaw); } else if (!moi.cible) allerVers(A.x, A.z, true); return; }
+  const dans = Math.abs(q.x) < 2.6 && q.z * C.sens > C.ligne * C.sens && q.z * C.sens < (C.ligne + C.sens * 2.2) * C.sens, venait = av && av.lieu === M.lieu && av.z * C.sens <= C.ligne * C.sens + .01;
+  if (dans && venait) { q.z = C.ligne; moi.cible = null; moi.chemin = []; moi.vit = 0; try { envoyerWS({ t: "aller", x: q.x, z: q.z }); } catch (e) {} ouvrirPorcheChoix(C); PC.prev.z = q.z; }
+  else if (PC.el && Math.hypot(q.x, q.z - C.ligne) > 3.5) fermerPorcheChoix();
+  if (PC.el) manettePorche(); }
+function fermerPorcheChoix() { const PC = M && M.porcheC; if (PC && PC.el) { PC.el.remove(); PC.el = null; removeEventListener("keydown", PC.kd, true); } }
+function ouvrirPorcheChoix(C) { const PC = M.porcheC; if (PC.el) return; const C0 = (M.ctx && M.ctx.conteneur) || document.body, d = document.createElement("div");
+  d.style.cssText = "position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:56;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;pointer-events:auto";
+  PC.sel = 0; PC.btns = C.choix.map(([t, k], i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = "border:3px solid #e8c878;border-radius:16px;padding:14px 22px;background:rgba(40,28,14,.88);color:#fff4dc;font:700 19px Lato,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:transform .15s";
+    for (const e2 of ["pointerdown", "touchstart", "mousedown"]) b.addEventListener(e2, e => e.stopPropagation()); b.onclick = (e) => { e.stopPropagation(); choisirPorche(k); }; b.onmouseenter = () => { PC.sel = i; majSelPorche(); }; d.appendChild(b); return b; });
+  C0.appendChild(d); PC.el = d; majSelPorche();
+  PC.kd = (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowUp") { PC.sel = 0; majSelPorche(); } else if (e.key === "ArrowRight" || e.key === "ArrowDown") { PC.sel = PC.btns.length - 1; majSelPorche(); } else if (e.key === "Enter" || e.key === " ") { choisirPorche(C.choix[PC.sel][1]); } else return; e.preventDefault(); e.stopPropagation(); };
+  addEventListener("keydown", PC.kd, true); PC.mT = performance.now() + 400; }
+function majSelPorche() { const PC = M.porcheC; (PC.btns || []).forEach((b, i) => { b.style.transform = i === PC.sel ? "scale(1.1)" : "scale(1)"; b.style.borderColor = i === PC.sel ? "#ffd860" : "#8a6a3a"; }); }
+function manettePorche() { const PC = M.porcheC; let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (!g || performance.now() < (PC.mT || 0)) return;
+  const B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0; if (B(14) || ax < -.5) { PC.sel = 0; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(15) || ax > .5) { PC.sel = PC.btns.length - 1; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(0)) { PC.mT = performance.now() + 800; choisirPorche(PORCHE_CHOIX[M.lieu].choix[PC.sel][1]); } }
+function choisirPorche(k) { const PC = M.porcheC, rue = M.lieu === "rue"; fermerPorcheChoix(); const now = performance.now();
+  if (k === "poste") PC.auto = rue ? { lieu: "rue", x: -1.55, z: -18.2, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, fin: now + 12000 } : { lieu: "grande", x: -1.5, z: 22.3, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, fin: now + 12000 };
+  else if (k === "cour") PC.auto = { lieu: "rue", x: 0, z: -18.9, vers: "grande", arrivee: [0, 13.2], yaw: 0, fin: now + 12000 };
+  else PC.auto = { lieu: "grande", x: 0, z: 22.3, vers: "rue", arrivee: [0, -9.5], yaw: Math.PI, fin: now + 12000 };
+  allerVers(PC.auto.x, PC.auto.z, true); }
 function majBoussole() { if (!M || !M.ctx) return; if (M.boussole === undefined && !M.boussoleCh) { M.boussoleCh = true; try { if (localStorage.getItem("boussoleJV") === "1") M.boussole = true; } catch (e) {} try { fetch("/api/boussole", { headers: { Authorization: "Bearer " + M.ctx.token } }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.raz) { M.boussole = false; try { localStorage.removeItem("boussoleJV"); } catch (e) {} } else if (j && j.a) { M.boussole = true; try { localStorage.setItem("boussoleJV", "1"); } catch (e) {} } })   /* (10.277 : la boussole remise à zéro, une fois, pour refaire l'aventure) */.catch(() => {}); } catch (e) {} }
   let b = M.boussoleEl; if (M.boussole && !b) { b = M.boussoleEl = document.createElement("button"); b.type = "button"; b.className = "mx-plein"; b.title = "La boussole de Jules Verne : appeler le ballon"; b.textContent = "🧭"; b.style.cssText = "top:148px;font-size:19px;background:rgba(90,58,20,.8)"; b.onclick = (e) => { e.stopPropagation(); appelerBallon(); }; ((M.ctx && M.ctx.conteneur) || document.body).append(b); }
   if (b) { const ok = M.boussole && !M.cine && LIEUX_BALLON.has(M.lieu); b.hidden = !ok; b.style.display = ok ? "" : "none"; } }
