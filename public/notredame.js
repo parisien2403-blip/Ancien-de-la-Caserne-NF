@@ -897,6 +897,12 @@ function construireNotreDame(A, L, scene) {
           quitterLieu.add(() => { arrT = 0; dedT = 0; if (enCine) { enCine = false; L.cineND = false; effets(false); } arme = true; }); } }
       /* (10.329) la grande croix de bois et son Christ, au centre derrière le prêtre et l'autel */
       { const tx = new THREE.TextureLoader().load("images/croix-nd.webp?v=1"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const H = 7.2, W = H * 324 / 976, cr = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 })); cr.position.set(CXI, H / 2, -130.4); scene.add(cr); IOBS.push([CXI - .5, CXI + .5, -130.8, -130]); }
+      /* (10.333) le chemin de tapis rouge bordé d'or, du bénitier de l'entrée jusqu'à la chorale, dans l'allée centrale */
+      { const Z0T = -87.75, Z1T = -118.65, W = 2.2, LT = Z0T - Z1T, tx = tT(256, 512, (c, w, h) => { c.fillStyle = "#8e0f16"; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? "40,0,0" : "200,40,50"},${Math.random() * .12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+          const or = c.createLinearGradient(0, 0, 0, h); or.addColorStop(0, "#f2d27a"); or.addColorStop(.5, "#c89a32"); or.addColorStop(1, "#f2d27a"); c.fillStyle = or; c.fillRect(0, 0, 22, h); c.fillRect(w - 22, 0, 22, h); c.fillStyle = "#5a0a0e"; c.fillRect(22, 0, 4, h); c.fillRect(w - 26, 0, 4, h);
+          c.strokeStyle = "#d8b048"; c.lineWidth = 3; c.fillStyle = "#d8b048"; for (let y = 64; y < h; y += 128) { c.beginPath(); c.moveTo(w / 2, y - 34); c.lineTo(w / 2 + 26, y); c.lineTo(w / 2, y + 34); c.lineTo(w / 2 - 26, y); c.closePath(); c.stroke(); c.beginPath(); c.arc(w / 2, y, 6, 0, 7); c.fill(); for (const sx of [-1, 1]) { c.beginPath(); c.arc(w / 2 + sx * 58, y + 64, 4, 0, 7); c.fill(); } } });
+        tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, LT / (W * 2)); const tap = new THREE.Mesh(new THREE.BoxGeometry(W, .025, LT), mat({ map: tx, roughness: .95 })); tap.position.set(CXI, .05, (Z0T + Z1T) / 2); scene.add(tap);
+        const frange = mat({ color: 0xe0b848, metalness: .5, roughness: .4 }); for (const z of [Z0T, Z1T]) { const fr = new THREE.Mesh(new THREE.BoxGeometry(W, .02, .09), frange); fr.position.set(CXI, .052, z + (z === Z0T ? .045 : -.045)); scene.add(fr); } }
       // à la croisée : l'autel de bronze sur ses trois marches
       box(7, .25, 6, blanc, CXI, .125, -126); box(5.6, .25, 4.8, blanc, CXI, .375, -126); box(4.2, .25, 3.6, blanc, CXI, .625, -126);
       add(new THREE.LatheGeometry([[.3, 0], [.6, .15], [1.0, .55], [1.15, .95], [1.1, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)), 28), bronze, CXI, .75, -126); add(new THREE.CylinderGeometry(1.1, 1.1, .04, 28), mat({ color: 0x8a4a22, metalness: .5, roughness: .4 }), CXI, 1.74, -126); IOBS.push([CXI - 3.6, CXI + 3.6, -129.1, -122.9]);
@@ -916,6 +922,7 @@ function construireNotreDame(A, L, scene) {
     if (z > -82.8) return Math.abs(u) < 6.4 && libre();   // (le narthex)
     if (z > -187.6) return x > -15.8 && x < 13.8 && libre();
     return Math.hypot(u, z + 188) < 6.2 && libre(); };
+  L.premiereIci = (x, z) => !L.enHaut && !L.enBalade && z < -72 && z > -200 && Math.abs(x - CXI) < 17;   /* (10.333 : dans la cathédrale, la vue passe d'elle-même à la première personne ; en sortant, la vue normale revient) */
   AMB.push(() => { const p = M && M.moiNum && M.gens.get(M.moiNum); L.dedans = !!(p && !L.enHaut && p.g.position.z < -71 && p.g.position.z > -200 && Math.abs(p.g.position.x - CXI) < 17); });
   const FAC = { x: -1, z: -69 };   // (le milieu de la façade, après le quart de tour)
   // le parvis : la statue de Charlemagne à cheval, le point zéro
