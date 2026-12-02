@@ -413,7 +413,7 @@ function voyageLiberation() {
     "lib-05": "Là, en tête, ce grand homme à pied : le général de Gaulle. Il descend l'avenue au milieu de son peuple.", "lib-06": "Les drapeaux sortent des fenêtres, on chante, on pleure, on s'embrasse… Je n'ai jamais rien imaginé d'aussi beau dans mes romans.",
     "lib-07": "Sous l'Arc de Triomphe, la flamme du Soldat inconnu. Elle n'a jamais cessé de brûler, même pendant la guerre.", "lib-09": "À vous de piloter, mon ami ! Menez le ballon jusqu'à l'Arc de Triomphe… flèche du haut pour avancer.", "lib-08": "N'oubliez jamais ce jour, mon ami. La liberté est le plus précieux des trésors… et il faut toujours veiller sur elle." };
   const dits = new Set(); let finParole = 0; const dire = (k) => { if (dits.has(k)) return; dits.add(k); try { if (V.voix) V.voix.pause(); V.voix = new Audio("sons/voix/lib/" + k + ".mp3"); V.voix.play().catch(() => {}); } catch (e) {} const d = DUR_LIB[k] || 9.5; sousTitreNom("Jules Verne", TX[k], d * 1000 + 300); finParole = performance.now() + d * 1000 + 600; };
-  const DUR_LIB = { "lib-01": 8.96, "lib-02": 7.0, "lib-03": 7.63, "lib-04": 9.4, "lib-05": 9.01, "lib-06": 10.37, "lib-09": 7.24 };
+  const DUR_LIB = { "lib-01": 8.96, "lib-02": 7.0, "lib-03": 7.63, "lib-04": 9.4, "lib-05": 9.01, "lib-06": 10.37, "lib-07": 8.28, "lib-08": 10.37, "lib-09": 7.24 };
   const lisse = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, Vx = (x, y, z) => new THREE.Vector3(x, y, z);
   const INTRO = 31, PB = Vx(0, 31, 60); let cap = Math.PI, vit = 0, lat = 0, t0 = 0, tp = 0, tFin = 0, phase = "intro", ui = null; const K = {}; V.K = K; V.voix = null;
   /* les commandes du ballon, dans le coin en bas à gauche : elles ne cachent pas le ballon */
@@ -426,7 +426,7 @@ function voyageLiberation() {
   const maj = () => { if (V.fini) return; const now = performance.now(); if (!t0) t0 = tp = now; const t = (now - t0) / 1000, dt = Math.min(.1, (now - tp) / 1000); tp = now;
     if (!(V.nc = (V.nc || 0) + 1) || V.nc % 20 === 1) for (const o of SC.children) if (o !== G && o !== p.g && o.visible) { o.visible = false; if (!V.cache.includes(o)) V.cache.push(o); }   // (le lieu quitté peut se rallumer : on le recache)
     SC.fog.near = 160; SC.background = ciel; const tf = phase === "fin" ? t - tFin : 0;
-    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (24 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
+    { const parle = V.voix && !V.voix.paused && !V.voix.ended, f = Math.min(1, t / 4, phase === "fin" ? Math.max(0, (26 - tf) / 3) : 1); if (V.aud) V.aud.volume = Math.max(0, .3 * f * (parle ? .5 : 1)); if (V.mus) V.mus.volume = Math.max(0, .7 * f * (parle ? .4 : 1) * (M.volumeGeneral ?? 1)); }
     /* le ballon : il glisse doucement pendant la cinématique ; puis c'est nous qui le menons */
     if (phase === "intro") { PB.z = 60 - lisse(t / INTRO) * 30; PB.x = Math.sin(t * .1) * 2; if (t > 1) dire("lib-01"); if (t > 10.5) dire("lib-02"); if (t > 21) dire("lib-03");
       if (t > INTRO) { phase = "pilote"; commandes(); dire("lib-09"); finParole = now + 8000; } }
@@ -436,7 +436,7 @@ function voyageLiberation() {
       PB.z -= vit * dt; PB.x = Math.max(-26, Math.min(26, PB.x + lat * dt)); PB.z = Math.min(70, PB.z); PB.y = 31 + Math.max(0, Math.min(1, (30 - PB.z) / 340)) * 9;
       const libre = now > finParole; if (libre && PB.z < 0) dire("lib-04"); else if (libre && dits.has("lib-04") && Math.abs(PB.z - DEF[0].position.z) < 60) dire("lib-05"); else if (libre && dits.has("lib-05") && PB.z < -180) dire("lib-06");
       if (PB.z < ZA + RE + 20) { phase = "fin"; tFin = t; if (ui) { ui.remove(); ui = null; } V.pFin = PB.clone(); } }
-    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 12) dire("lib-08"); if (tf > 24) { fin(); return; } }
+    else { const u = lisse(tf / 6), a = tf * .06; PB.copy(V.pFin.clone().lerp(Vx(Math.sin(a) * 62, 42 + tf * .4, ZA + Math.cos(a) * 62 * .95 + 8), u)); if (tf > 1) dire("lib-07"); if (tf > 10) dire("lib-08"); if (tf > 26) { fin(); return; }   /* (après la dernière réplique, le voyage s'achève : fondu au noir, et l'on revient là où l'on était) */ }
     { const dir = phase === "pilote" ? Math.atan2(lat * .6, -Math.max(1.5, vit)) : Math.PI; cap += (((dir - cap + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 1.5); }
     BB.B.position.set(PB.x, PB.y + Math.sin(t * .5) * .4, PB.z); BB.B.rotation.y = cap; if (BB.anime) try { BB.anime(t, 1 + vit / 8); } catch (e) {}
     BB.B.updateMatrixWorld(true); const pj = Vx(.55, BB.pont, 1.5).applyMatrix4(BB.B.matrixWorld), pm = Vx(-.55, BB.pont, 1.7).applyMatrix4(BB.B.matrixWorld); JVv.position.copy(pj); JVv.rotation.y = BB.B.rotation.y + Math.sin(t * .5) * .3; JVv.userData.poser && JVv.userData.poser("debout", now); p.g.position.copy(pm); p.g.rotation.y = BB.B.rotation.y; p.g.visible = true;
@@ -452,7 +452,7 @@ function voyageLiberation() {
     else if (phase === "pilote") { const ar = Vx(-Math.sin(cap) * 24, 11, -Math.cos(cap) * 24), dv = Vx(Math.sin(cap) * 70, -14, Math.cos(cap) * 70); cp = B0.clone().add(ar); cv = B0.clone().add(dv); if (V.camP) cp = V.camP.lerp(cp, Math.min(1, dt * 3)); V.camP = cp.clone(); }
     else { const a = tf * .09 - .4; cp = Vx(Math.sin(a) * 70, 26 + tf * .3, ZA + Math.cos(a) * 70); cv = Vx(0, 22, ZA); if (tf < 4 && V.camP) cp = V.camP.clone().lerp(cp, lisse(tf / 4)); }
     cam.position.copy(cp); cam.lookAt(cv);
-    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 22.8 ? String(Math.min(1, (tf - 22.8) / 1.2)) : "0"; };
+    voile.style.opacity = t < 1.2 ? String(1 - t / 1.2) : phase === "fin" && tf > 24.8 ? String(Math.min(1, (tf - 24.8) / 1.2)) : "0"; };
   M.cine = { gel: true, fov: [50, 62], maj }; M.passerBtn = boutonPasser(() => fin()); V.G = G; }
 
   function fin(erreur) { if (V.fini) return; V.fini = true; const term = () => { try { finCine(); } catch (e) {} const SC = M.scene;
