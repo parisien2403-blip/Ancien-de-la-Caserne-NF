@@ -869,7 +869,7 @@ function construireNotreDame(A, L, scene) {
           const finir = (pq) => { if (!enCine) return; enCine = false; L.cineND = false; finCine(); effets(false); const p = M.moiNum && M.gens.get(M.moiNum); if (p) p.g.visible = true; placerCamera(true); };
           const lancer = () => { try { if (L.noel) { L.noel.currentTime = 0; } } catch (e) {} enCine = true;   /* (10.331 : « O Holy Night » repart du début, avec la cinématique) */
              L.cineND = true; t0 = tPrec = L.cineT0 = performance.now(); effets(true); M.passerBtn = boutonPasser(finir);
-            M.cine = { gel: true, fov: [52, 60], maj: () => { if (!M || M.L !== L) { finir('lieu'); return; } const now = performance.now(), t = window.__ndT ?? (now - t0) / 1000, dt = Math.min(.05, (now - tPrec) / 1000); tPrec = now; if (t >= DUR) { finir('dur'); return; }
+            M.cine = { gel: true, fov: [52, 60], maj: () => { if (!M || M.L !== L) { finir('lieu'); return; } const now = performance.now(), t = (now - t0) / 1000, dt = Math.min(.05, (now - tPrec) / 1000); tPrec = now; if (t >= DUR) { finir('dur'); return; }
               const e = uCam(t), c = M.camera; c.position.copy(cP.getPoint(e)); c.lookAt(cV.getPoint(e)); feerie(t);
               const f = Math.min(1, t / 3, (DUR - t) / 2.5); matE.opacity = .9 * f; matR.opacity = (.07 + Math.sin(t * .7) * .025) * f; halo.material.opacity = (.55 + Math.sin(t * 1.3) * .15) * f; matE.size = .3 + Math.sin(t * 3) * .06;
               colombe(t); for (let i = 0; i < NS; i++) { pos[i * 3 + 1] -= VIT[i] * dt; pos[i * 3] += Math.sin(t * .8 + i) * dt * .15; if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 24; } geoE.attributes.position.needsUpdate = true; } }; };
