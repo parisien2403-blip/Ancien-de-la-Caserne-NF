@@ -847,7 +847,7 @@ function construireNotreDame(A, L, scene) {
             cPrec.copy(COL.position); COL.position.copy(p); const v = p.clone().sub(cPrec); if (v.lengthSq() > 1e-6) { cCib.copy(p).add(v.normalize()); COL.lookAt(cCib); }
             const plane = Math.sin(t * .6) > .55, b = plane ? .15 + Math.sin(t * 2) * .05 : Math.sin(t * 13) * .75; COL.userData.ailes[0].rotation.z = -b; COL.userData.ailes[1].rotation.z = b; };
           const effets = (on) => { etoiles.visible = on; RAIS.visible = on; halo.visible = on; COL.visible = on; MIR.visible = on; if (!on) { matE.opacity = 0; matR.opacity = 0; halo.material.opacity = 0; lumC.intensity = 0; } };
-          const finir = (pq) => { if (!enCine) return; window.__ndFin = (pq || '?') + ' ' + ((performance.now() - t0) / 1000).toFixed(1); enCine = false; L.cineND = false; finCine(); effets(false); const p = M.moiNum && M.gens.get(M.moiNum); if (p) p.g.visible = true; placerCamera(true); };
+          const finir = (pq) => { if (!enCine) return; enCine = false; L.cineND = false; finCine(); effets(false); const p = M.moiNum && M.gens.get(M.moiNum); if (p) p.g.visible = true; placerCamera(true); };
           const lancer = () => { enCine = true; L.cineND = true; t0 = tPrec = L.cineT0 = performance.now(); effets(true); M.passerBtn = boutonPasser(finir);
             M.cine = { gel: true, fov: [52, 60], maj: () => { if (!M || M.L !== L) { finir('lieu'); return; } const now = performance.now(), t = window.__ndT ?? (now - t0) / 1000, dt = Math.min(.05, (now - tPrec) / 1000); tPrec = now; if (t >= DUR) { finir('dur'); return; }
               const e = uCam(t), c = M.camera; c.position.copy(cP.getPoint(e)); c.lookAt(cV.getPoint(e)); feerie(t);
@@ -855,7 +855,7 @@ function construireNotreDame(A, L, scene) {
               colombe(t); for (let i = 0; i < NS; i++) { pos[i * 3 + 1] -= VIT[i] * dt; pos[i * 3] += Math.sin(t * .8 + i) * dt * .15; if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 24; } geoE.attributes.position.needsUpdate = true; } }; };
           AMB.push(() => { if (!M || M.L !== L) return; const now = performance.now(); if (!arrT) arrT = now; if (enCine) return; if (!L.dedans || L.enBalade || L.enHaut) { dedT = 0; if (horsT > 1e8) horsT = now; if (now - horsT > 4000) arme = true; return; } horsT = 1e9; if (!dedT) dedT = now;
             if (arme && !M.cine && now - dedT > 1200 && now - arrT > 9000) { arme = false; lancer(); } });   /* (à l'arrivée dans le lieu, on laisse d'abord apparaître tout le monde) */
-          quitterLieu.add(() => { arrT = 0; dedT = 0; if (enCine) { window.__ndFin = 'quitter'; enCine = false; L.cineND = false; effets(false); } arme = true; }); } }
+          quitterLieu.add(() => { arrT = 0; dedT = 0; if (enCine) { enCine = false; L.cineND = false; effets(false); } arme = true; }); } }
       /* (10.329) la grande croix de bois et son Christ, au centre derrière le prêtre et l'autel */
       { const tx = new THREE.TextureLoader().load("images/croix-nd.webp?v=1"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const H = 7.2, W = H * 324 / 976, cr = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tx, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 })); cr.position.set(CXI, H / 2, -130.4); scene.add(cr); IOBS.push([CXI - .5, CXI + .5, -130.8, -130]); }
       // à la croisée : l'autel de bronze sur ses trois marches
