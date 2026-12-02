@@ -2122,7 +2122,7 @@ function decorPassage(A, T, L, scene, FZ) {
   porteMur(-1, FZ - 6.2, "POSTE DE POLICE");
   /* (10.320) le poste de police s'ouvre : un cercle jaune devant sa porte, sous la voûte ; on entre dans les locaux de la gendarmerie (un lieu à part) */
   L.portails.push({ dans: (x, z) => x < -1.72 && Math.abs(z - (FZ - 6.2)) < .55 && Math.abs(x) < 2.3, vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, indice: [-1.75, FZ - 6.2], seuil: [-1.75, FZ - 6.2] });
-  raccourci(L, scene, [.6, 2.5, 1.4], [-(PL - .2), 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.7], yaw: 0 });
+  raccourci(L, scene, [.9, 2.8, 1.8], [-(PL - .2), 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.7], yaw: 0, direct: true });   /* (10.345 : on touche la porte du poste, on entre — sous la voûte, au doigt, le cercle était presque impossible à atteindre) */
   // sur le mur de droite (face à la cour), sous vitrine : l'affiche du garde républicain de 1887 (Jeanniot), grandeur nature, de la largeur d'une porte
   const imgA = new Image(), tA = new THREE.Texture(imgA); tA.colorSpace = THREE.SRGBColorSpace; imgA.onload = () => { tA.needsUpdate = true; }; imgA.src = "images/affiche-1887.jpg";
   const garde1887 = (z) => { const vit = new THREE.Group(); vit.position.set(PL - .02, 1.38, z); vit.rotation.y = -Math.PI / 2; scene.add(vit);
@@ -7471,8 +7471,8 @@ function construirePoste(A, L, scene) {
   { const sl = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshBasicMaterial({ visible: false })); sl.rotation.x = -Math.PI / 2; sl.position.set(RX, .02, RZ); scene.add(sl); L.sol = sl; L.solsPlus = []; }
   L.limites = (x, z) => x > x0 + .3 && x < x1 - .3 && z > z0 + .3 && z < z1 - .2 && !OBST.some(o => x > o[0] && x < o[1] && z > o[2] && z < o[3]);
   // la porte : le cercle jaune, pour ressortir sous la voûte
-  L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
-  raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-1.5, -18.2], yaw: -Math.PI / 2 });
+  L.portails.push({ dans: (x, z) => Math.abs(x - (RX - 2.5)) < .6 && z > z1 - .7, vers: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2, indice: [RX - 2.5, z1 - .45], seuil: [RX - 2.5, z1 - .45] });
+  raccourci(L, scene, [1.1, 2.4, .3], [RX - 2.5, 1.2, z1 - .1], { vers: "rue", arrivee: [-.3, -18.2], yaw: -Math.PI / 2 });
   L.cam = { pos: [RX + 2.5, 2.8, z1 - .6], vise: [RX - 1, 1, z0 + 1] };
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
   /* (10.325) Gerber assis à son bureau, près de la porte ; les quatre en rang devant la carte ; Cruchot un peu à l'écart, qui les passe en revue */
@@ -9116,6 +9116,8 @@ export async function ouvrir(ctx) {
       return; }
     if (rc && rc.siApo && !M.L.apo) return;   // (la porte fermée : on va jusqu'au cadenas)
     if (rc && rc.marche) { allerVers(rc.marche[0], rc.marche[1], true); return; }
+    if (rc && rc.direct) { const moi = M.moiNum && M.gens.get(M.moiNum), w = rc.obj.getWorldPosition(new THREE.Vector3());   /* (10.345) une porte qu'on touche : assez près, on entre tout de suite ; de loin, on s'en approche */
+      if (moi && Math.hypot(moi.g.position.x - w.x, moi.g.position.z - w.z) < 9) { changerLieu(rc.vers, rc.arrivee, rc.yaw); return; } if (moi) { const dx = moi.g.position.x - w.x, dz = moi.g.position.z - w.z, l = Math.hypot(dx, dz) || 1; allerVers(w.x + dx / l * 2, w.z + dz / l * 2, true); } return; }
     if (rc) {
       // la porte touchée : on marche jusqu'à son cercle lumineux ; on n'entre qu'une fois dessus
       const w = rc.obj.getWorldPosition(new THREE.Vector3());
@@ -17603,6 +17605,7 @@ function jumelerPorche() {
   else { for (const o of LG.porcheJ) masquerJ(o, true, "lumieres"); for (const o of LR.porcheJ) masquerJ(o, true, "maillages"); }   /* (dans la cour : la sienne, la même, éclairée pareil) */
   if (q.L.setNuit) try { q.L.setNuit(!!M.L.nuit); } catch (e) {}
   M.jumeauJ = { L: q.L, r }; M.loinScene = null; M.lampes = null; M.lampesT = 0;
+  if (M.lieu !== "rue" && !M.L.porteJ) for (const rc of LR.raccourcis || []) if (rc.direct) { const o = rc.obj.clone(); o.position.z += J[1]; M.scene.add(o); M.L.porteJ = o; (M.L.raccourcis = M.L.raccourcis || []).push({ ...rc, obj: o }); }   /* (10.345 : la porte du poste, touchée depuis la cour) */
   if (M.rendu.compileAsync) compiler(M.scene).catch(() => {});
 }
 function rentrerJumeau() {
