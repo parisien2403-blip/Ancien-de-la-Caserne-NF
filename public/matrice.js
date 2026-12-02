@@ -7483,7 +7483,7 @@ function construirePoste(A, L, scene) {
     fougasse: [103, "Fougasse", { k: 1, dx: 0, dy: 0, r: 0, l: .9, h: 1.06 }], berlicot: [104, "Berlicot", { k: 1, dx: 0, dy: 0, r: 0, l: 1, h: 1 }], tricard: [105, "Tricard", { k: 1, dx: 0, dy: 0, r: 0, l: .98, h: 1.02 }] };
   for (const [n, x, z] of GEND) if (n !== "gerber" && n !== "cruchot") OBST.push([x - .28, x + .28, z - .25, z + .25]);
   L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
-      ajouterAncien({ numero: num, nom: P.nom || nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
+      ajouterAncien({ numero: num, nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
   /* (10.342) Cruchot passe et repasse devant les quatre, sans s'arrêter : il les passe en revue */
   { const a0 = L.anim; let sens = 1; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste" || L.revue) return; const q = M.gens.get(-1100); if (!q) return; q.info.allure = .6; const zr = z0 + 1.45, xa = RX - 3.25, xb = RX - .2;
       if (!q.cible || q.cible.distanceTo(q.g.position) < .2) { sens = -sens; q.cible = new THREE.Vector3(sens > 0 ? xb : xa, 0, zr); q.chemin = []; } }; }
@@ -7493,28 +7493,29 @@ function construirePoste(A, L, scene) {
     const POS = { [ME]: RX - 2.85, [-1103]: RX - 2.1, [BE]: RX - 1.35, [TR]: RX - .6 };
     const pm = () => { if (L.pmPivot) return L.pmPivot; const piv = new THREE.Group(); piv.position.set(PMx, 0, PMz); G.add(piv); piv.updateMatrixWorld(true); const pris = []; G.traverse(o => { if (o === piv || o.parent !== G) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - PMx, w.z - PMz) < .3) pris.push(o); }); for (const o of pris) piv.attach(o); return (L.pmPivot = piv); };
     const va = (n, x, z, al = 1) => { const q = M.gens.get(n); if (!q) return; q.info.allure = al; q.cible = V3(x, z); q.chemin = []; };
-    const lancerRevue = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; L.revue = true; try { localStorage.setItem("revueGend", "1"); } catch (e) {} const piv = pm(), t0 = performance.now(), fait = new Set(), une = (k, t, f) => { if (t >= k && !fait.has(k)) { fait.add(k); f(); } };
+    /* (10.352) la scène : Cruchot parle à ses hommes, sur la bande son ; à chaque phrase, il passe devant celui à qui il s'adresse, qui sursaute ; entre deux phrases, les quatre se regardent */
+    const PAROLE = [[0, 2.94], [3.48, 4.2], [5.48, 5.98], [8.31, 9.32], [10.29, 12.32], [13.85, 15.18], [16.22, 17.75], [18.12, 24.16], [25.84, 27.24], [27.82, 32.56], [33.5, 34.7], [35.13, 36.38], [37.49, 40.5], [41.69, 44.39], [44.71, 46.43], [50.19, 50.78], [51.94, 55.99], [56.39, 59.66]], DUREE = 62.7;
+    const lancerRevue = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; L.revue = true; try { localStorage.setItem("revueGend2", "1"); } catch (e) {} const t0 = performance.now(), RANG = [ME, -1103, BE, TR];
+      let aud = null; try { aud = new Audio("sons/gendarmes-poule.mp3"); aud.volume = .95 * (M.volumeGeneral ?? 1); aud.play().catch(() => {}); } catch (e) {} let seg = -1;
       const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
-      const fin = () => { L.revue = false; piv.rotation.z = 0; finCine(); placerCamera(true); for (const n of [ME, BE, TR]) { const q = M.gens.get(n); if (q) { q.g.position.set(POS[n], 0, zr); q.cible = null; q.leve = 0; } } };
-      M.cine = { gel: true, fov: [52, 62], maj: () => { const t = (performance.now() - t0) / 1000, c = M.camera, cr = M.gens.get(CR);
-        une(.2, t, () => va(CR, RX - 1.7, zc, 1.1)); une(1.8, t, () => dire(CR, "Garde-à-vous !"));
-        une(3, t, () => { va(BE, RX - 1.35, zr + .75, .7); va(TR, RX - .6, zr - .25, .5); }); if (t > 3.2 && t < 6.5) { const q = M.gens.get(ME); if (q) q.leve = Math.abs(Math.sin((t - 3.2) * 6)) * .25; } une(6.5, t, () => { const q = M.gens.get(ME); if (q) q.leve = 0; });
-        une(4.3, t, () => va(CR, RX - 1.35, zr + 1.25, 1.2)); une(5.8, t, () => dire(CR, "Berlicot ! On ne dépasse pas ! On s'aligne !")); une(8.2, t, () => va(BE, RX - 1.35, zr, .6));
-        une(9, t, () => va(CR, RX - .6, zr + .55, 1.2)); une(10.3, t, () => dire(CR, "Tricard ! En avant, marche ! Un pas, pas deux !")); une(12, t, () => va(TR, RX - .6, zr, .6));
-        une(12.8, t, () => va(CR, RX - 1.7, zc, 1.1)); une(14, t, () => dire(CR, "Voilà ! Ça, c'est une brigade !"));
-        une(16.2, t, () => va(CR, PMx - .45, PMz - .35, .75));   // (il recule fièrement, sans regarder derrière lui)
-        if (t > 21.5 && t < 23) piv.rotation.z = Math.min(1.35, (t - 21.5) * 2.4) + (t > 22 ? Math.sin((t - 22) * 18) * .04 * (23 - t) : 0);
-        une(22.2, t, () => dire(GB, "Cruchot !!!")); une(24.2, t, () => dire(CR, "Oui, mon adjudant !"));
-        /* les plans : tout le rang, depuis la porte ; puis Cruchot qui recule vers le portemanteau */
-        if (t < 16.5) { c.position.set(RX + 2.6, 2.1, z1 - .7); c.lookAt(RX - 1.6, 1.1, z0 + 1.1); }
-        else { const w = cr ? cr.g.position : V3(PMx, PMz), u = Math.min(1, (t - 16.5) / 3); c.position.set(RX + .6 + u * .4, 1.7, RX - .2 + u * .6); c.lookAt(w.x * (1 - u) + PMx * u, 1.1, w.z * (1 - u) + PMz * u); }
-        if (t > 27) fin(); } };
+      const fin = () => { if (!L.revue) return; L.revue = false; try { aud && aud.pause(); } catch (e) {} finCine(); placerCamera(true); for (const n of [CR, ...RANG]) { const q = M.gens.get(n); if (q) { q.leve = 0; if (n !== CR) { q.g.position.set(POS[n], 0, zr); q.cible = null; } } } };
+      va(CR, RX - 1.7, zc, 1.1);
+      M.cine = { gel: true, fov: [50, 60], maj: () => { const t = aud && !aud.paused && aud.currentTime > 0 ? aud.currentTime : (performance.now() - t0) / 1000, c = M.camera, cr = M.gens.get(CR);
+        const i = PAROLE.findIndex(([a2, b2]) => t >= a2 && t < b2), parle = i >= 0;
+        if (parle && i !== seg) { seg = i; const n = RANG[i % 4]; va(CR, POS[n], zr + 1.0, 1.2); const q = M.gens.get(n); if (q) q.sursaut = performance.now(); }
+        if (cr) cr.leve = parle ? Math.abs(Math.sin(t * 11)) * .05 : 0;   // (il parle : il s'agite)
+        for (const n of RANG) { const q = M.gens.get(n); if (!q) continue; const ds = (performance.now() - (q.sursaut || 0)) / 1000; q.leve = ds < .5 ? Math.sin(ds / .5 * Math.PI) * .22 : 0; }
+        /* les plans : le rang et Cruchot de profil ; de temps en temps, plus près, face à celui qu'il sermonne */
+        const proche = Math.floor(t / 7) % 2 === 1;
+        if (!proche) { c.position.set(RX + .7, 1.8, RZ + .4); c.lookAt(RX - 1.8, 1.15, z0 + 1.0); }   // (de trois quarts : le rang et Cruchot devant)
+        else { const w = cr ? cr.g.position : V3(RX - 1.7, zc); c.position.set(w.x + .35, 2.35, z0 + .25); c.lookAt(w.x, 1.35, w.z + .5); }   // (derrière le rang : Cruchot de face, qui sermonne)
+        if (t > DUREE - .2 || (aud && aud.ended)) fin(); } };
       M.cineSeul = null; M.passerBtn = boutonPasser(fin); };
-    L.lancerRevue = lancerRevue; pm();   /* (le portemanteau, mis à part dès maintenant : il ne sera pas fondu avec le décor) */
-    const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); let deja = false; try { deja = localStorage.getItem("revueGend") === "1"; } catch (e) {} if (!deja && !L.revue && performance.now() - vu > 1800 && !M.cine) lancerRevue(); };
-    L.actionLieu = (x, z) => Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.6 && !L.revue ? { type: "lieu", id: "revue", label: "🎺 Garde-à-vous !", faire: lancerRevue } : null; }
+    L.lancerRevue = lancerRevue;
+    const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); let deja = false; try { deja = localStorage.getItem("revueGend2") === "1"; } catch (e) {} if (!deja && !L.revue && performance.now() - vu > 1800 && !M.cine) lancerRevue(); };
+    L.actionLieu = (x, z) => Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.8 && !L.revue ? { type: "lieu", id: "revue", label: "🎬 Cruchot et ses hommes", faire: lancerRevue } : null; }
   /* (10.328) au poste : la marche des gendarmes, doucement, qui se coupe en sortant */
-  { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
+  { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden && !L.revue, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
       if (!mus) { if (!cible) return; mus = window.__marcheGend = new Audio("sons/gendarmes-marche.mp3"); mus.loop = true; mus.volume = 0; } if (cible && mus.paused) mus.play().catch(() => {});
       mus.volume = Math.max(0, Math.min(1, mus.volume + (cible - mus.volume) * .05)); if (!cible && mus.volume < .01 && !mus.paused) mus.pause(); };
     quitterLieu.add(() => { const m = window.__marcheGend; if (m) { try { m.pause(); m.volume = 0; } catch (e) {} } }); }
