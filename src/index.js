@@ -67,6 +67,8 @@ const PNJ_DEFAUT = {
   65: { nom: "Gendarme Moreau", tenue: "garde", couleur: "#1c2541", bas: "#26324e", pieds: "#111111" }, 66: { nom: "Gendarme Fabre", tenue: "garde", couleur: "#1c2541", bas: "#26324e", pieds: "#111111" }, 67: { nom: "Gendarme Girard", tenue: "garde", couleur: "#1c2541", bas: "#26324e", pieds: "#111111" },
   1: { nom: "Le chef de poste", tenue: "garde", couleur: "#1c2541", bas: null }, 2: { nom: "Manu", tenue: "polo", couleur: "#e8e2d6", bas: "#c8b48a" },
   3: { nom: "Mr Miner", tenue: "barman", couleur: "#efe8d2", bas: "#4a4636" },
+  // (10.362) les trois sœurs de Sister Act, à Notre-Dame : la soliste, la petite rousse, la sœur du duo (leur tête et leur silhouette sur leur corps en 3D)
+  106: { nom: "La soliste", tenue: "robelongue", couleur: "#141418", bas: "#141418", pieds: "#3a2414" }, 107: { nom: "La petite rousse", tenue: "jupe", couleur: "#f4f2ec", bas: "#141418", pieds: "#3a2414" }, 108: { nom: "La sœur du duo", tenue: "robelongue", couleur: "#141418", bas: "#141418", pieds: "#3a2414" },
   114: { nom: "Docteur Loomis", tenue: "loomis", couleur: "#c9b07a", bas: "#5a3a22", pieds: "#3a2414" },   // (Halloween)
   115: { nom: "Le chef de poste", tenue: "tshirt", couleur: "#6b7a3a", bas: "#d8c49a", pieds: "#f4f4f2" },   // (10.138 : le chef de poste en vacances, au Corbier)
   112: { nom: "Le serveur Paulo", tenue: "barman", couleur: "#efe8d2", bas: "#4a4636", pieds: "#1a1a1a" }, 113: { nom: "Le serveur Momo", tenue: "barman", couleur: "#efe8d2", bas: "#4a4636", pieds: "#1a1a1a" },   // (les serveurs du mess)
