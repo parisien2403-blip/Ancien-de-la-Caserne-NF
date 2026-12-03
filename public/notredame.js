@@ -732,13 +732,21 @@ function construireNotreDame(A, L, scene) {
       const legs = []; for (const [x, z] of CH) for (const [dx, dz] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) legs.push([x + dx, .23, z + dz]); inst(new THREE.BoxGeometry(.035, .46, .035), legs);
       /* (10.329 : on circule entre les rangs, pour aller s'asseoir où l'on veut) */
       // quelques fidèles assis, recueillis
-      const PEI = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], FG = new THREE.Group(); scene.add(FG); for (let k = 0; k < (PEU ? 50 : 130); k++) { const [x, z] = CH[(k * 37 + 11) % CH.length],   /* (10.326 : bien plus de fidèles ; 10.328 : l'église pleine) */ f = k % 2 === 1, m = personne3D({ taille: f ? 1.62 : 1.74, peau: PEI[k % 5], ch: ["#2a1a12", "#8a8a8a", "#5a3a22", "#141010"][k % 4], haut: ["#2a2a3a", "#5a2a2a", "#3a4a5a", "#e8e2d6"][k % 4], bas: "#26324e", chaussures: "#1a1a1a", coif: f ? "long" : "court", pantalon: !f, robe: f });
+      const PEI = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], NFID = PEU ? 50 : 130, fid = (k) => { const [x, z] = CH[(k * 37 + 11) % CH.length], f = k % 2 === 1; return [x, z, personne3D({ taille: f ? 1.62 : 1.74, peau: PEI[k % 5], ch: ["#2a1a12", "#8a8a8a", "#5a3a22", "#141010"][k % 4], haut: ["#2a2a3a", "#5a2a2a", "#3a4a5a", "#e8e2d6"][k % 4], bas: "#26324e", chaussures: "#1a1a1a", coif: f ? "long" : "court", pantalon: !f, robe: f })]; };   /* (10.326 : bien plus de fidèles ; 10.328 : l'église pleine) */
+      const FG = new THREE.Group(); scene.add(FG); for (let k = 0; k < NFID; k++) { const [x, z, m] = fid(k);
         m.position.set(x, .48 - m.userData.hipY, z); m.rotation.y = Math.PI; m.userData.poser("assis", 0); m.userData.parts.tete.rotation.x = .3; FG.add(m); }
       /* (10.342) les fidèles ne bougent pas : on les fond en quelques maillages, par couleur — des milliers de petites pièces en moins à dessiner, on n'avance plus par à-coups */
-      { FG.updateMatrixWorld(true); const par = new Map(), out = []; FG.traverse(o => { if (!o.isMesh || !o.material || o.material.map || o.material.transparent || Array.isArray(o.material)) return; const k = o.material.color.getHexString() + (o.material.side || 0); if (!par.has(k)) par.set(k, { m: o.material, l: [] }); par.get(k).l.push(o); });
+      const fondre = (FG) => { FG.updateMatrixWorld(true); const par = new Map(), out = []; FG.traverse(o => { if (!o.isMesh || !o.material || o.material.map || o.material.transparent || Array.isArray(o.material)) return; const k = o.material.color.getHexString() + (o.material.side || 0); if (!par.has(k)) par.set(k, { m: o.material, l: [] }); par.get(k).l.push(o); });
         for (const { m, l } of par.values()) { const gs = l.map(o => { const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); q.applyMatrix4(o.matrixWorld); if (!q.attributes.normal) q.computeVertexNormals(); return q; }), n = gs.reduce((a, q) => a + q.attributes.position.count, 0), P = new Float32Array(n * 3), N = new Float32Array(n * 3); let o2 = 0;
           for (const q of gs) { P.set(q.attributes.position.array, o2 * 3); N.set(q.attributes.normal.array, o2 * 3); o2 += q.attributes.position.count; q.dispose(); } const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.BufferAttribute(P, 3)); g2.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g2.computeBoundingSphere(); out.push(new THREE.Mesh(g2, m)); for (const o of l) o.parent.remove(o); }
-        const reste = []; FG.traverse(o => { if (o.isMesh) reste.push(o); }); scene.remove(FG); const FG2 = new THREE.Group(); for (const o of out) FG2.add(o); for (const o of reste) { o.updateMatrixWorld(true); const w = o.matrixWorld.clone(); o.parent.remove(o); o.matrix.copy(w); o.matrix.decompose(o.position, o.quaternion, o.scale); FG2.add(o); } scene.add(FG2); L.fideles = FG2; }
+        const reste = []; FG.traverse(o => { if (o.isMesh) reste.push(o); }); scene.remove(FG); const FG2 = new THREE.Group(); for (const o of out) FG2.add(o); for (const o of reste) { o.updateMatrixWorld(true); const w = o.matrixWorld.clone(); o.parent.remove(o); o.matrix.copy(w); o.matrix.decompose(o.position, o.quaternion, o.scale); FG2.add(o); } return FG2; };
+      { const FG2 = fondre(FG); scene.add(FG2); L.fideles = FG2; }
+      /* (10.361) à la fin de Sister Act, toute l'église se lève et applaudit : les fidèles debout devant leur chaise, en deux poses (mains ouvertes, mains jointes) qu'on alterne ;
+         on les fabrique peu à peu pendant la chanson, quelques-uns par image, pour ne pas faire d'à-coup */
+      { let k = 0, A = null, B = null; L.debout = null; L.preparerDebout = () => { if (!A && !L.debout) { A = new THREE.Group(); B = new THREE.Group(); } };
+        AMB.push(() => { if (!A) return; for (let n = 0; n < 3 && k < NFID; n++, k++) for (const [G, ph] of [[A, 0], [B, 1]]) { const [x, z, m] = fid(k); m.position.set(x, 0, z - .34); m.rotation.y = Math.PI; m.userData.poser("debout", 0); const P = m.userData.parts, ouv = (k + ph) % 2 === 0;
+            if (P && P.bras) { P.bras[0].e.rotation.set(-1.15, 0, ouv ? .55 : -.12); P.bras[1].e.rotation.set(-1.15, 0, ouv ? -.55 : .12); P.bras[0].c.rotation.set(-.7, 0, 0); P.bras[1].c.rotation.set(-.7, 0, 0); } G.add(m); }
+          if (k >= NFID) { const a = fondre(A), b = fondre(B); a.visible = b.visible = false; scene.add(a, b); L.debout = [a, b]; A = B = null; } }); }
       /* (10.329) toutes les chaises libres : on peut s'y asseoir, face à l'autel */ { const PRIS = new Set(); for (let k = 0; k < (PEU ? 50 : 130); k++) PRIS.add((k * 37 + 11) % CH.length); L.tabourets = L.tabourets || []; CH.forEach(([x, z], i) => { if (!PRIS.has(i)) L.tabourets.push([x, z, 0, .46]); }); } }
     // (10.160) les grands tableaux religieux dans leurs cadres dorés, sur les murs nus : la Crucifixion, l'Assomption, l'ange dans la nuée
     { const fig = (c, x, y, s, robe, manteau, peau = "#e8c4a0", bras = 0) => { c.fillStyle = robe; c.beginPath(); c.moveTo(x - s * .5, y + s * 2.2); c.quadraticCurveTo(x - s * .55, y + s * .6, x, y + s * .3); c.quadraticCurveTo(x + s * .55, y + s * .6, x + s * .5, y + s * 2.2); c.fill();
@@ -833,19 +841,41 @@ function construireNotreDame(A, L, scene) {
         SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.y = 0; so.userData.poser("debout", 0); scene.add(so); });
         IOBS.push([CXI + 4.0, CXI + 7.0, -118.9, -117.2]);
         let sonS = null; L.phaseChoeur = "enfants";
+        const V = (x, z) => new THREE.Vector3(CXI + x, .07, z), SOL0 = V(0, -118.6), SOL1 = V(0, -118.2), SOLC = V(2.1, -118.9), DUO1 = V(.9, -118.35), DUO2 = V(-.8, -118.35), SOLO = V(0, -118.15);
+        const assis = () => { if (L.debout) { L.debout[0].visible = L.debout[1].visible = false; } if (L.fideles) L.fideles.visible = true; };
         const glisser = (o, cible, v) => { const d = cible.clone().sub(o.position); d.y = 0; const l = d.length(); if (l < .02) return true; o.position.addScaledVector(d, Math.min(1, v / l)); o.rotation.y = Math.atan2(d.x, d.z); return false; };
         let tPrecC = 0; AMB.push((tm) => { const now = performance.now(), ph = L.phaseChoeur, t = (now - (L.phaseT || now)) / 1000, ici = L.dedans && M && M.L === L && !document.hidden, dtc = Math.min(.1, tPrecC ? (now - tPrecC) / 1000 : .016); tPrecC = now;   /* (les déplacements, à la même vitesse quel que soit le téléphone) */
           // la pianiste joue toujours
           { const P = L.pianiste.userData.parts; if (P && P.bras) { P.bras[0].e.rotation.set(-1.25 + Math.sin(tm / 170) * .08, 0, .15); P.bras[1].e.rotation.set(-1.25 + Math.sin(tm / 190 + 1) * .08, 0, -.15); } L.pianiste.rotation.z = Math.sin(tm / 700) * .03; }
-          if (!ici) { if (ph !== "enfants") { L.phaseChoeur = "enfants"; KIDS.forEach(([e, p0]) => e.position.copy(p0)); SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.y = 0; }); try { sonS && sonS.pause(); } catch (e) {} } return; }
+          if (!ici) { if (ph !== "enfants") { L.phaseChoeur = "enfants"; KIDS.forEach(([e, p0]) => e.position.copy(p0)); SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.set(0, 0, 0); }); try { sonS && sonS.pause(); } catch (e) {} assis(); } return; }
           if (ph === "bascule") { let fini = true; KIDS.forEach(([e], i) => { if (!glisser(e, GAUCHE[i], 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); }); if (t > 1.2) SOEURS.forEach((so, i) => { if (!glisser(so, SCENE[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); });
-            if (fini && t > 2) { KIDS.forEach(([e]) => { e.rotation.y = 0; e.userData.poser("debout", tm); }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "soeurs"; L.phaseT = now;
+            if (fini && t > 2) { KIDS.forEach(([e]) => { e.rotation.y = 0; e.userData.poser("debout", tm); }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "soeurs"; L.phaseT = now; L.preparerDebout && L.preparerDebout();
               try { sonS = new Audio("sons/notredame-soeurs.mp3"); sonS.volume = (M.volumeGeneral ?? 1); sonS.play().catch(() => {}); sonS.addEventListener("ended", () => { L.phaseChoeur = "retour"; L.phaseT = performance.now(); }); sonS.addEventListener("error", () => { L.phaseChoeur = "retour"; L.phaseT = performance.now() + 4000; }); } catch (e) { L.phaseChoeur = "retour"; } } }
-          else if (ph === "soeurs") { SOEURS.forEach((so, i) => { so.userData.poser("debout", tm); so.rotation.z = Math.sin(tm / 420 + i) * .05; const P = so.userData.parts; if (P && P.bras) { const b = so === L.soliste ? -1.9 - Math.max(0, Math.sin(tm / 600)) * .9 : -.4 - Math.max(0, Math.sin(tm / 300 + i)) * .5; P.bras[0].e.rotation.set(b, 0, .4); P.bras[1].e.rotation.set(b, 0, -.4); } so.position.y = .07 + Math.abs(Math.sin(tm / 300 + i)) * .03; }); }   // (elles chantent, se balancent, frappent dans leurs mains ; la soliste lève les bras)
-          else if (ph === "retour" && t > 0) { let fini = true; SOEURS.forEach((so, i) => { so.rotation.z = 0; if (!glisser(so, ATT[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); }); if (t > 1) KIDS.forEach(([e, p0]) => { if (!glisser(e, p0, 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); });
+          else if (ph === "soeurs") { const s = L.sonForce != null ? L.sonForce : sonS && sonS.currentTime > 0 ? sonS.currentTime : t; L.sonST = s; if (t > 225) { L.phaseChoeur = "retour"; L.phaseT = now; }
+            /* (10.361) la chorégraphie, calée sur la chanson : jusqu'à 1:42, la soliste dirige les sœurs, dos aux fidèles, tout en douceur ; à 1:34 la musique bouge ;
+               à 1:42 elle se retourne et chante seule face à l'église ; à 1:58 la petite rousse et une autre sœur sortent des rangs et chantent en duo ;
+               à 2:16 la rousse chante seule, les sœurs derrière ; à 3:00 elles saluent, et toute l'église se lève et applaudit */
+            const iS = SOEURS.length - 1, iN = iS - 1, iA = 2, bouge = s >= 93.5, fin = s >= 180;
+            SOEURS.forEach((so, i) => { let c = SCENE[i], f = 0;
+              if (i === iS) { c = s < 102 ? SOL0 : s < 116 ? SOL1 : SOLC; f = s < 102 ? Math.PI : s < 116 ? 0 : -.35; }
+              else if (i === iN) c = s < 118 ? SCENE[i] : s < 136 ? DUO1 : SOLO;
+              else if (i === iA) c = s >= 118 && s < 136 ? DUO2 : SCENE[i];
+              if (!glisser(so, c, 1.1 * dtc)) { so.userData.poser("marche", tm); so.rotation.x = so.rotation.z = 0; so.position.y = .07; return; }
+              let da = f - so.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); so.rotation.y += da * Math.min(1, dtc * 3.5); so.userData.poser("debout", tm);
+              const P = so.userData.parts, vedette = (i === iS && s >= 102 && s < 116) || (i === iN && s >= 118 && s < 180) || (i === iA && s >= 118 && s < 136);
+              if (P && P.bras) { let b0, b1, z0 = .4;
+                if (i === iS && s < 102) { b0 = -1.0 + Math.sin(tm / 520) * .32; b1 = -1.0 + Math.sin(tm / 520 + .9) * .32; z0 = .22; }   // (elle dirige)
+                else if (vedette && !fin) b0 = b1 = i === iS ? -1.9 - Math.max(0, Math.sin(tm / 600)) * .9 : -.9 - Math.max(0, Math.sin(tm / 450 + i)) * .9;
+                else if (bouge) b0 = b1 = -.4 - Math.max(0, Math.sin(tm / 300 + i)) * .5;
+                else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
+                P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
+              so.rotation.z = Math.sin(tm / (bouge ? 420 : 950) + i) * (bouge || vedette ? .05 : .02); so.position.y = .07 + (bouge && !fin ? Math.abs(Math.sin(tm / 300 + i)) * .03 : 0);
+              so.rotation.x = fin ? Math.sin(Math.min(1, Math.max(0, (s - 180.5) / 3)) * Math.PI) * .38 : 0; });   // (le salut)
+            const D = L.debout; if (D && L.fideles) { const up = fin; L.fideles.visible = !up; const al = ((tm / 170) | 0) % 2 === 0; D[0].visible = up && al; D[1].visible = up && !al; } }
+          else if (ph === "retour" && t > 0) { assis(); let fini = true; SOEURS.forEach((so, i) => { so.rotation.z = 0; so.rotation.x = 0; if (!glisser(so, ATT[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); }); if (t > 1) KIDS.forEach(([e, p0]) => { if (!glisser(e, p0, 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); });
             if (fini && t > 2.5) { KIDS.forEach(([e]) => { e.rotation.y = 0; }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "enfants"; if (L.noel) { L.noel.currentTime = 0; L.noel.play().catch(() => {}); } } } });
         L.forcerSoeurs = () => { L.phaseChoeur = "bascule"; L.phaseT = performance.now(); };
-        L.chanterSoeurs = () => { try { sonS && sonS.pause(); } catch (e) {} KIDS.forEach(([e], i) => { e.position.copy(GAUCHE[i]); e.rotation.y = 0; }); SOEURS.forEach((so, i) => { so.position.copy(SCENE[i]); so.rotation.y = 0; }); L.phaseChoeur = "soeurs"; L.phaseT = performance.now();
+        L.chanterSoeurs = () => { try { sonS && sonS.pause(); } catch (e) {} KIDS.forEach(([e], i) => { e.position.copy(GAUCHE[i]); e.rotation.y = 0; }); SOEURS.forEach((so, i) => { so.position.copy(SCENE[i]); so.rotation.set(0, 0, 0); }); soliste.rotation.y = Math.PI; L.phaseChoeur = "soeurs"; L.phaseT = performance.now(); L.preparerDebout && L.preparerDebout();
           try { if (L.noel) L.noel.pause(); sonS = new Audio("sons/notredame-soeurs.mp3"); sonS.volume = (M.volumeGeneral ?? 1); sonS.play().catch(() => {}); sonS.addEventListener("ended", () => { L.phaseChoeur = "retour"; L.phaseT = performance.now(); }); } catch (e) {} return sonS; };   /* (10.361 : le choix « Sister Act » en entrant) */
         L.placerSoeurs = () => { KIDS.forEach(([e], i) => { e.position.copy(GAUCHE[i]); e.rotation.y = 0; }); SOEURS.forEach((so, i) => { so.position.copy(SCENE[i]); so.rotation.y = 0; }); L.phaseChoeur = "soeurs"; L.phaseT = performance.now(); };   /* (pour les essais) */
         AMB.push((tm) => { for (const [e, ph] of CHOEUR) { if ((L.phaseChoeur === "bascule" || L.phaseChoeur === "retour") && KIDS.some(q => q[0] === e)) continue; e.userData.poser("debout", tm); e.rotation.z = Math.sin(tm / (L.cineND ? 700 : 900) + ph) * (L.cineND ? .05 : .025); const Pe = e.userData.parts; if (Pe && Pe.bras) { Pe.bras[0].e.rotation.set(0, 0, -.06); Pe.bras[1].e.rotation.set(0, 0, .06); Pe.bras[0].c.rotation.set(0, 0, 0); Pe.bras[1].c.rotation.set(0, 0, 0); } } });   /* (10.329 : les bras le long du corps) */ }
@@ -951,11 +981,33 @@ function construireNotreDame(A, L, scene) {
             const fermer = () => { d.remove(); removeEventListener("keydown", kd, true); clearInterval(pad); L.choixND = null; };
             const choisir = (k) => { fermer(); if (k === "sister") lancerSister(); else { L.phaseChoeur = "enfants"; lancer(); } };
             addEventListener("keydown", kd, true); C0.appendChild(d); maj(); L.fermerChoixND = fermer; };
-          /* la cinématique Sister Act : les sœurs au centre, la soliste devant ; la caméra passe sur la chorale, la soliste, la vieille sœur au piano ; puis on reste libre, la chanson continue */
-          const lancerSister = () => { L.chanterSoeurs && L.chanterSoeurs(); const t0 = performance.now(), PLANS = [[0, [CXI, 3.4, -108], [CXI, 1.4, -119.5]], [5, [CXI + 1.6, 1.7, -116.4], [CXI, 1.55, -118.6]], [10, [CXI + 3.4, 1.6, -119.4], [CXI + 4.6, 1.0, -121.6]], [15, [CXI - 2.6, 1.8, -116.6], [CXI + .5, 1.3, -120]], [20, [CXI, 2.4, -113], [CXI, 1.6, -120]]], DUR = 25;
+          /* (10.361) la cinématique Sister Act, plan par plan, calée sur la chanson (3 min) : la vieille sœur au piano ; la soliste qui dirige, face aux sœurs ; les fidèles assis qui écoutent ;
+             1:34 retour au piano, ça bouge ; 1:42 la soliste face à l'église ; 1:58 le duo de la rousse et d'une sœur ; 2:16 le solo de la rousse ; 3:00 l'église debout qui applaudit */
+          const lancerSister = () => { L.chanterSoeurs && L.chanterSoeurs(); const t0 = performance.now(), X = CXI, PX = CXI + 5.6;
+            const PLANS = [   // [début (s), caméra au début, caméra à la fin, regard]
+              [0, [PX - .1, 1.45, -120.2], [PX - .4, 1.35, -120.5], [PX - .95, 1.1, -121.6]],
+              [9, [X, 3.4, -103], [X, 2.7, -109], [X, 1.3, -119.5]],
+              [22, [X + .45, 2.15, -120.7], [X - .35, 2.1, -120.7], [X, 1.45, -118.6]],
+              [34, [X - 1.4, 1.9, -117.3], [X - .4, 1.9, -117.3], [X - 3.2, 1.0, -106]],
+              [46, [X + .7, 1.75, -117.1], [X - .5, 1.75, -117.1], [X, 1.4, -120]],
+              [58, [X - 3.3, 1.6, -118.5], [X - 3.0, 1.6, -119.6], [X + .3, 1.3, -119.3]],
+              [70, [X + 1.4, 2.0, -117.3], [X + .4, 2.0, -117.3], [X + 3.4, 1.0, -104]],
+              [82, [X - 1.5, 4.2, -124], [X + 1.5, 4.2, -124], [X, 1.2, -113]],
+              [93.5, [PX - .45, 1.3, -120.5], [PX - .2, 1.6, -120.2], [PX - .95, 1.1, -121.6]],
+              [102, [X, 1.6, -116.1], [X, 1.55, -116.8], [X, 1.45, -118.3]],
+              [110, [X + 2.6, 1.5, -112.5], [X + 1.8, 1.5, -113.5], [X, 1.3, -119]],
+              [118, [X + .5, 1.5, -115.9], [X - .3, 1.5, -116.2], [X + .05, 1.3, -118.35]],
+              [127, [X - 3.6, 1.8, -115.6], [X - 3.2, 1.8, -116.6], [X, 1.3, -119]],
+              [136, [X, 1.4, -116.6], [X, 1.35, -117.1], [X, 1.22, -118.15]],
+              [148, [X - 1.2, 1.8, -117.0], [X - .2, 1.8, -117.0], [X - 2.6, 1.0, -105]],
+              [160, [X - .9, .85, -116.4], [X + .9, .85, -116.4], [X, 1.6, -119.5]],
+              [170, [X, 1.9, -115], [X, 5.2, -110.5], [X, 1.3, -119]],
+              [180, [X - 1, 3.6, -120.6], [X + 1, 3.3, -120.2], [X, 1.1, -104]],
+              [190, [X, 3.0, -107], [X, 3.6, -103], [X, 1.2, -118]]], FIN = 197;
             const finS = () => { finCine(); placerCamera(true); }; M.passerBtn = boutonPasser(finS);
-            M.cine = { gel: true, fov: [48, 58], maj: () => { const t = (performance.now() - t0) / 1000; if (t > DUR || !M || M.L !== L) { finS(); return; } let i = 0; while (i < PLANS.length - 1 && t >= PLANS[i + 1][0]) i++; const [ta, pa, va] = PLANS[i], u = Math.min(1, (t - ta) / 5), c = M.camera;
-              c.position.set(pa[0] + (i % 2 ? -1 : 1) * u * .8, pa[1], pa[2] - u * .6); c.lookAt(...va); } }; };
+            M.cine = { gel: true, fov: [48, 58], maj: () => { const tr = (performance.now() - t0) / 1000, t = L.phaseChoeur === "soeurs" ? (L.sonST || 0) : tr; if (t > FIN || tr > FIN + 20 || !M || M.L !== L || L.phaseChoeur === "retour") { finS(); return; }
+              let i = 0; while (i < PLANS.length - 1 && t >= PLANS[i + 1][0]) i++; const [ta, pa, pb, va] = PLANS[i], tb = i < PLANS.length - 1 ? PLANS[i + 1][0] : FIN, u = Math.min(1, Math.max(0, (t - ta) / (tb - ta))), e = u * u * (3 - 2 * u), c = M.camera;
+              c.position.set(pa[0] + (pb[0] - pa[0]) * e, pa[1] + (pb[1] - pa[1]) * e, pa[2] + (pb[2] - pa[2]) * e); c.lookAt(...va); } }; };
           L.choixEntree = choixEntree;
           const lancer = () => { try { if (L.noel) { L.noel.currentTime = 0; } } catch (e) {} enCine = true;   /* (10.331 : « O Holy Night » repart du début, avec la cinématique) */
              L.cineND = true; t0 = tPrec = L.cineT0 = performance.now(); effets(true); M.passerBtn = boutonPasser(finir);
