@@ -868,10 +868,10 @@ function construireNotreDame(A, L, scene) {
               let da = f - so.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); so.rotation.y += da * Math.min(1, dtc * 3.5); so.userData.poser("debout", tm);
               const P = so.userData.parts, vedette = (i === iS && s >= 102 && s < 116) || (i === iN && s >= 118 && s < 180) || (i === iA && s >= 118 && s < 136);
               if (P && P.bras) { let b0, b1, z0 = .4;
-                if (i === iS && s < 102) { b0 = -1.0 + Math.sin(tm / 520) * .32; b1 = -1.0 + Math.sin(tm / 520 + .9) * .32; z0 = .22; }   // (elle dirige)
-                else if (vedette && !fin) { b0 = -.15 - Math.max(0, Math.sin(tm / 700 + i)) * .35; b1 = -.15 - Math.max(0, Math.sin(tm / 700 + i + 2.2)) * .35; z0 = .08; }   // (10.362 : elles chantent les bras le long du corps, une main qui s'avance de temps en temps)
+                if (false) {}   // (10.364 : plus de bras levés pendant la chanson ; seulement les mains en l'air à la toute fin)
+                else if (vedette && !fin) { b0 = -.1 + Math.sin(tm / 700 + i) * .06; b1 = -.1 + Math.sin(tm / 700 + i + 2.2) * .06; z0 = .08; }   // (10.362 : elles chantent les bras le long du corps, une main qui s'avance de temps en temps)
                 else if (fin && s > 183.5) { b0 = -2.95 + Math.sin(tm / 260 + i) * .12; b1 = -2.95 + Math.sin(tm / 260 + i + 1.5) * .12; z0 = -.42; }   // (10.363 : à la toute fin, toutes lèvent les mains en l'air)
-                else if (bouge) b0 = b1 = -.4 - Math.max(0, Math.sin(tm / 300 + i)) * .5;
+                else if (bouge) { b0 = -.12 + Math.sin(tm / 300 + i) * .08; b1 = -.12 + Math.sin(tm / 300 + i + 2) * .08; z0 = .08; }
                 else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
                 P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
               so.rotation.z = Math.sin(tm / (bouge ? 420 : 950) + i) * (bouge || vedette ? .05 : .02); so.position.y = .07 + (bouge && !fin ? Math.abs(Math.sin(tm / 300 + i)) * .03 : 0);
