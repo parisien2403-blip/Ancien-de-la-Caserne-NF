@@ -7535,7 +7535,31 @@ function construirePoste(A, L, scene) {
     L.lancerRevue = lancerRevue;
     const a0 = L.anim; let vu = 0; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste") return; if (!M.gens.has(CR)) { vu = 0; return; } if (!vu) vu = performance.now(); if (!L.revueVue && !L.revue && performance.now() - vu > 1800 && !M.cine) { L.revueVue = true; lancerRevue(); } };   /* (10.355 : la scène se rejoue à chaque fois qu'on entre au poste) */
     quitterLieu.add((id) => { if (id !== "poste") { L.revueVue = false; vu = 0; } });
-    L.actionLieu = (x, z) => Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.8 && !L.revue ? { type: "lieu", id: "revue", label: "🎬 Cruchot et ses hommes", faire: lancerRevue } : null; }
+    /* (10.357) « Le nouveau » : on va parler à Cruchot ; il nous place dans le rang, à côté de Tricard, et nous passe en revue (sa voix) */
+    const CRU = [["cru-01", 5.22, "Halte ! Qui va là ?… Ah… c'est vous, le nouveau. Garde-à-vous !"], ["cru-02", 10.0, "Le menton plus haut. Plus haut ! Voilà… Un gendarme, ça se tient droit… même quand il dort."], ["cru-03", 9.01, "Ici, à Saint-Tropez, la mission est simple : l'ordre… la discipline… et surtout… ne jamais se faire remarquer."],
+      ["cru-04", 1.96, "Fougasse ! Silence dans les rangs !"], ["cru-05", 9.72, "Bon. Votre première mission : surveiller la cour. Vous ne laissez passer personne… sauf moi. Et l'adjudant. Et… enfin, vous avez compris."], ["cru-06", 1.4, "Rompez !"], ["cru-07", 9, "Mon adjudant… tout est en ordre, mon adjudant. Le nouveau est d'un dévouement… exemplaire. Un petit café, mon adjudant ? Bien serré, comme vous l'aimez ?"]];   /* (cru-07 : tout mielleux, à Gerber) */
+    const parlerCruchot = () => { if (!M || M.cine || L.revue || !M.gens.has(CR)) return; const moi = M.gens.get(M.moiNum); if (!moi) return; L.revue = true; const t0 = performance.now(), FO = -1103, XM = RX + .15, ZM = zr, cr = () => M.gens.get(CR);
+      moi.cible = null; moi.chemin = []; moi.g.position.set(XM, 0, ZM); moi.g.rotation.y = 0; try { envoyerWS({ t: "aller", x: XM, z: ZM }); } catch (e) {}   /* (on prend place dans le rang, à côté de Tricard) */
+      let k = -1, voix = null, tFin = 0, tDeb = 0, vaG = 0; const dire2 = (i) => { k = i; const [f2, d, tx] = CRU[i]; try { if (voix) voix.pause(); voix = new Audio("sons/voix/cru/" + f2 + ".mp3"); voix.play().catch(() => {}); } catch (e) {} sousTitreNom("Cruchot", tx, d * 1000 + 300); tDeb = performance.now(); tFin = tDeb + d * 1000 + 500; };
+      const fin = () => { if (!L.revue) return; L.revue = false; try { voix && voix.pause(); } catch (e) {} finCine(); placerCamera(true); const c2 = cr(); if (c2) { c2.leve = 0; c2.info.poseForcee = null; c2.cible = null; } const f = M.gens.get(FO); if (f) f.leve = 0; };
+      { const c2 = cr(); if (c2) { c2.info.allure = 1.2; c2.cible = new THREE.Vector3(XM, 0, ZM + .85); c2.chemin = []; } }
+      M.cine = { gel: true, fov: [50, 60], maj: () => { const now = performance.now(), t = (now - t0) / 1000, c = M.camera, c2 = cr(), libre = now > tFin, dt = (now - tDeb) / 1000;
+        if (k < 0 && t > 1.6) dire2(0); else if (k === 0 && libre) dire2(1); else if (k === 1 && libre) dire2(2); else if (k === 2 && libre) dire2(3); else if (k === 3 && libre) dire2(4); else if (k === 4 && libre) dire2(5); else if (k === 5 && libre && !vaG) { vaG = now; const c3 = cr(); if (c3) { c3.info.allure = 1; c3.cible = new THREE.Vector3(RX + .3, 0, z1 - 1.35); c3.chemin = []; } }
+        else if (k === 5 && vaG && (() => { const c3 = cr(); return !c3 || !c3.cible || c3.g.position.distanceTo(c3.cible) < .3 || now - vaG > 7000; })()) dire2(6); else if (k === 6 && libre) { fin(); return; }   /* (puis il file vers Gerber, tout sucre) */
+        if (c2) { if (k === 1) c2.leve = dt > 1.5 && dt < 3.2 ? .08 : 0;   // (il se hisse pour nous relever le menton)
+          if (k === 2) { const u = Math.sin(dt / 9 * Math.PI * 2); c2.g.position.x = XM - 1.6 + u * 1.7; c2.g.position.z = ZM + 1.0; c2.cible = null; }   // (il fait les cent pas devant le rang)
+          if (k === 3) { c2.cible = null; c2.g.position.x += (POS[FO] - c2.g.position.x) * .25; }
+          if (k === 4 || (k === 5 && !vaG)) { c2.cible = null; c2.g.position.x += (XM - c2.g.position.x) * .08; c2.g.position.z += (ZM + .85 - c2.g.position.z) * .08; }
+          c2.info.poseForcee = k === 5 ? "salut" in (c2.poses || {}) ? "salut" : null : null; }
+        { const f = M.gens.get(FO); if (f) f.leve = k === 2 && dt > 7.6 ? Math.abs(Math.sin((dt - 7.6) * 14)) * .15 : 0; }   // (Fougasse éternue : il sursaute)
+        if (c2 && k === 6) c2.leve = Math.abs(Math.sin(dt * 3)) * .03;   // (il se dandine, obséquieux)
+        const w = c2 ? c2.g.position : new THREE.Vector3(XM, 0, ZM + .85);
+        if (k === 6 || (k === 5 && vaG)) { c.position.set(RX - 1.2, 1.7, z1 - 2.4); c.lookAt(RX + .3, 1.15, z1 - .9); } else
+        if (k === 2 || k === 3) { c.position.set(RX + 1.9, 1.75, RZ + .6); c.lookAt(RX - 1.4, 1.2, ZM + .3); }   // (tout le rang, et Cruchot qui va et vient)
+        else { c.position.set(w.x + 1.6, 1.65, w.z + 1.0); c.lookAt((w.x + XM) / 2, 1.35, (w.z + ZM) / 2); } } };   // (près de nous : Cruchot, face à nous)
+      M.cineSeul = null; M.passerBtn = boutonPasser(fin); };
+    L.parlerCruchot = parlerCruchot;
+    L.actionLieu = (x, z) => { if (L.revue) return null; const c2 = M.gens.get(CR); if (c2 && Math.hypot(x - c2.g.position.x, z - c2.g.position.z) < 1.6) return { type: "lieu", id: "cruchot", label: "💬 Parler à Cruchot", faire: parlerCruchot }; return Math.hypot(x - (RX - 1.7), z - (z0 + 1.9)) < 1.8 ? { type: "lieu", id: "revue", label: "🎬 Cruchot et ses hommes", faire: lancerRevue } : null; }; }
   /* (10.328) au poste : la marche des gendarmes, doucement, qui se coupe en sortant */
   { const a0 = L.anim; let mus = window.__marcheGend; L.anim = (tm) => { a0 && a0(tm); const ici = !!M && M.lieu === "poste" && !document.hidden && !L.revue, cible = ici ? .3 * (M.volumeGeneral ?? 1) : 0;
       if (!mus) { if (!cible) return; mus = window.__marcheGend = new Audio("sons/gendarmes-marche.mp3"); mus.loop = true; mus.volume = 0; } if (cible && mus.paused) mus.play().catch(() => {});
