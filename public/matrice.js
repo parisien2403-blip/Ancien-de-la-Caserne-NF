@@ -12431,7 +12431,7 @@ function estNuit() {
   if (mode === "jour") return false; if (mode === "nuit") return true;
   const f = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", month: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
   const v = k => +f.find(p => p.type === k).value, h = v("hour") + v("minute") / 60, [lever, coucher] = SOLEIL_PARIS[v("month") - 1];
-  return h < lever - .6 || h >= coucher + .6;   /* (10.356 : la nuit tombe après le crépuscule, pas au coucher du soleil — en hiver, à 17 h, il fait encore clair) */
+  return h < lever || h >= coucher;
 }
 function majAmbiance() {
   if (!M || !M.L || !M.L.setNuit) { majHiver(); return; } const n = estNuit(); M.L.setNuit(n); if (M.jumeauJ && M.jumeauJ.L.setNuit) M.jumeauJ.L.setNuit(n);
