@@ -842,7 +842,7 @@ function construireNotreDame(A, L, scene) {
         SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.y = 0; so.userData.poser("debout", 0); scene.add(so); });
         IOBS.push([CXI + 4.0, CXI + 7.0, -118.9, -117.2]);
         let sonS = null; L.phaseChoeur = "enfants";
-        const V = (x, z) => new THREE.Vector3(CXI + x, .07, z), SOL0 = V(0, -118.6), SOL1 = V(0, -118.2), SOLC = V(2.1, -118.9), DUO1 = V(.9, -118.35), DUO2 = V(-.8, -118.35), SOLO = V(0, -118.15);
+        const V = (x, z) => new THREE.Vector3(CXI + x, .07, z), SOL0 = V(0, -118.6), SOL1 = V(0, -118.2), SOLC = V(2.1, -118.9), DUO1 = V(.9, -118.35), DUO2 = V(-.8, -118.35), SOLO = V(0, -118.15), SOLV = V(.85, -118.5);
         const assis = () => { if (L.debout) { L.debout[0].visible = L.debout[1].visible = false; } if (L.fideles) L.fideles.visible = true; };
         const glisser = (o, cible, v) => { const d = cible.clone().sub(o.position); d.y = 0; const l = d.length(); if (l < .02) return true; o.position.addScaledVector(d, Math.min(1, v / l)); o.rotation.y = Math.atan2(d.x, d.z); return false; };
         let tPrecC = 0; AMB.push((tm) => { const now = performance.now(), ph = L.phaseChoeur, t = (now - (L.phaseT || now)) / 1000, ici = L.dedans && M && M.L === L && !document.hidden, dtc = Math.min(.1, tPrecC ? (now - tPrecC) / 1000 : .016); tPrecC = now;   /* (les déplacements, à la même vitesse quel que soit le téléphone) */
@@ -861,7 +861,7 @@ function construireNotreDame(A, L, scene) {
                à 2:16 la rousse chante seule, les sœurs derrière ; à 3:00 elles saluent, et toute l'église se lève et applaudit */
             const iS = SOEURS.length - 1, iN = iS - 1, iA = 2, bouge = s >= 93.5, fin = s >= 180;
             SOEURS.forEach((so, i) => { let c = SCENE[i], f = 0;
-              if (i === iS) { c = s < 102 ? SOL0 : s < 116 ? SOL1 : SOLC; f = s < 102 ? Math.PI : s < 116 ? 0 : -.35; }
+              if (i === iS) { c = s < 102 ? SOL0 : s < 116 ? SOL1 : s < 136 ? SOLC : SOLV; f = s < 102 ? Math.PI : s < 116 ? 0 : s < 136 ? -.35 : -.45; }   // (10.363 : pendant le solo de la rousse, la soliste reste près d'elle)
               else if (i === iN) c = s < 118 ? SCENE[i] : s < 136 ? DUO1 : SOLO;
               else if (i === iA) c = s >= 118 && s < 136 ? DUO2 : SCENE[i];
               if (!glisser(so, c, 1.1 * dtc)) { so.userData.poser("marche", tm); so.rotation.x = so.rotation.z = 0; so.position.y = .07; return; }
@@ -870,6 +870,7 @@ function construireNotreDame(A, L, scene) {
               if (P && P.bras) { let b0, b1, z0 = .4;
                 if (i === iS && s < 102) { b0 = -1.0 + Math.sin(tm / 520) * .32; b1 = -1.0 + Math.sin(tm / 520 + .9) * .32; z0 = .22; }   // (elle dirige)
                 else if (vedette && !fin) { b0 = -.15 - Math.max(0, Math.sin(tm / 700 + i)) * .35; b1 = -.15 - Math.max(0, Math.sin(tm / 700 + i + 2.2)) * .35; z0 = .08; }   // (10.362 : elles chantent les bras le long du corps, une main qui s'avance de temps en temps)
+                else if (fin && s > 183.5) { b0 = -2.95 + Math.sin(tm / 260 + i) * .12; b1 = -2.95 + Math.sin(tm / 260 + i + 1.5) * .12; z0 = -.42; }   // (10.363 : à la toute fin, toutes lèvent les mains en l'air)
                 else if (bouge) b0 = b1 = -.4 - Math.max(0, Math.sin(tm / 300 + i)) * .5;
                 else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
                 P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
@@ -1012,11 +1013,13 @@ function construireNotreDame(A, L, scene) {
               [118, [X + .5, 1.5, -115.9], [X - .3, 1.5, -116.2], [X + .05, 1.3, -118.35]],
               [127, [X - 3.6, 1.8, -115.6], [X - 3.2, 1.8, -116.6], [X, 1.3, -119]],
               [136, [X, 1.4, -116.6], [X, 1.35, -117.1], [X, 1.22, -118.15]],
-              [148, [X - 1.2, 1.8, -117.0], [X - .2, 1.8, -117.0], [X - 2.6, 1.0, -105]],
+              [148, [X - 1.2, 1.8, -117.0], [X - .6, 1.8, -117.0], [X - 2.6, 1.0, -105]],
+              [152, [X + 1.6, 1.5, -116.6], [X + .9, 1.5, -116.4], [X + .35, 1.3, -118.3]],   // (10.363 : le public, juste un instant ; puis la rousse et la soliste à côté d'elle)
               [160, [X - .9, .85, -116.4], [X + .9, .85, -116.4], [X, 1.6, -119.5]],
               [170, [X, 1.9, -115], [X, 5.2, -110.5], [X, 1.3, -119]],
-              [180, [X - 1, 3.6, -120.6], [X + 1, 3.3, -120.2], [X, 1.1, -104]],
-              [190, [X, 3.0, -107], [X, 3.6, -103], [X, 1.2, -118]]], FIN = 197;
+              [180, [X, 2.3, -112.5], [X, 2.1, -114.5], [X, 1.5, -119]],   // (10.363 : le salut, puis toutes les mains en l'air)
+              [188, [X - 1, 3.6, -120.6], [X + 1, 3.3, -120.2], [X, 1.1, -104]],   // (l'église debout qui applaudit)
+              [193, [X, 3.0, -107], [X, 3.6, -103], [X, 1.4, -118]]], FIN = 197;
             const moi = () => M.moiNum && M.gens.get(M.moiNum), finS = () => { finCine(); const p = moi(); if (p) p.g.visible = true; placerCamera(true); }; M.passerBtn = boutonPasser(finS);   /* (pendant la cinématique, on ne se voit pas dans l'allée) */
             M.cine = { gel: true, fov: [48, 58], maj: () => { const tr = (performance.now() - t0) / 1000, t = L.phaseChoeur === "soeurs" ? (L.sonST || 0) : tr; if (t > FIN || tr > FIN + 100 || !M || M.L !== L || L.phaseChoeur === "retour") { finS(); return; }
               { const p = moi(); if (p) p.g.visible = false; } let i = 0; while (i < PLANS.length - 1 && t >= PLANS[i + 1][0]) i++; const [ta, pa, pb, va] = PLANS[i], tb = i < PLANS.length - 1 ? PLANS[i + 1][0] : FIN, u = Math.min(1, Math.max(0, (t - ta) / (tb - ta))), e = u * u * (3 - 2 * u), c = M.camera;
