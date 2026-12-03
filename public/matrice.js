@@ -7477,7 +7477,7 @@ function construirePoste(A, L, scene) {
   /* (10.321) les six gendarmes : l'adjudant Gerber derrière son bureau, Cruchot au garde-à-vous devant lui, Merlot, Fougasse, Berlicot et Tricard en rang (images sans tête : on y mettra les visages) */
   /* (10.325) Gerber assis à son bureau, près de la porte ; les quatre en rang devant la carte ; Cruchot un peu à l'écart, qui les passe en revue */
   L.tabourets = [[RX + .3, z1 - .55, 0, .46], [RX - 1.5, RZ - 1.05, Math.PI, .46], [RX + 1.5, RZ - 1.05, Math.PI, .46], [RX + 2.2, z0 + 1.45, 0, .46]];
-  const GEND = [["gerber", RX + .3, z1 - .55], ["cruchot", RX + .75, z0 + 1.65], ["merlot", RX - 2.85, z0 + .65], ["fougasse", RX - 2.1, z0 + .65], ["berlicot", RX - 1.35, z0 + .65], ["tricard", RX - .6, z0 + .65]];
+  const GEND = [["gerber", RX + .3, z1 - .55], ["cruchot", RX + .75, z0 + 2.0], ["merlot", RX - 2.85, z0 + 1.0], ["fougasse", RX - 2.1, z0 + 1.0], ["berlicot", RX - 1.35, z0 + 1.0], ["tricard", RX - .6, z0 + 1.0]];
   /* (10.322) des personnages réglables, comme les autres : leur tête, leur taille, leur nom, depuis la liste de l'administrateur ; la tenue d'été des années 60 */
   const GID = { cruchot: [100, "Cruchot", { k: 1, dx: 0, dy: 0, r: 0, l: .92, h: .95 }], gerber: [101, "Gerber", { k: 1, dx: 0, dy: 0, r: 0, l: 1.15, h: 1 }], merlot: [102, "Merlot", { k: 1, dx: 0, dy: 0, r: 0, l: 1.08, h: .98 }],
     fougasse: [103, "Fougasse", { k: 1, dx: 0, dy: 0, r: 0, l: .9, h: 1.06 }], berlicot: [104, "Berlicot", { k: 1, dx: 0, dy: 0, r: 0, l: 1, h: 1 }], tricard: [105, "Tricard", { k: 1, dx: 0, dy: 0, r: 0, l: .98, h: 1.02 }] };
@@ -7485,11 +7485,11 @@ function construirePoste(A, L, scene) {
   L.anim = () => { if (!M || M.lieu !== "poste") return; for (const [n, x, z] of GEND) { const [id, nom, reg] = GID[n], num = -1000 - id; if (M.gens.has(num)) continue; const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(id)) || {};
       ajouterAncien({ numero: num, nom, tenue: P.tenue || "gendarme60", couleur: P.couleur || "#c9b48e", bas: P.bas || "#c4ae86", pieds: P.pieds || "#141414", reglage: P.reglage || reg, initiales: "G", teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, id) : undefined, pnj: true, x, z }); const q = M.gens.get(num); if (q && n === "gerber") try { asseoir(q, 0); } catch (e) {} } };
   /* (10.342) Cruchot passe et repasse devant les quatre, sans s'arrêter : il les passe en revue */
-  { const a0 = L.anim; let sens = 1; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste" || L.revue) return; const q = M.gens.get(-1100); if (!q) return; q.info.allure = .6; const zr = z0 + 1.45, xa = RX - 2.95, xb = RX - .2;
+  { const a0 = L.anim; let sens = 1; L.anim = (tm) => { a0 && a0(tm); if (!M || M.lieu !== "poste" || L.revue) return; const q = M.gens.get(-1100); if (!q) return; q.info.allure = .6; const zr = z0 + 1.8, xa = RX - 2.95, xb = RX - .2;
       if (!q.cible || q.cible.distanceTo(q.g.position) < .2) { sens = -sens; q.cible = new THREE.Vector3(sens > 0 ? xb : xa, 0, zr); q.chemin = []; } }; }
   /* (10.351) la cinématique du garde-à-vous raté : Cruchot ordonne le garde-à-vous ; Berlicot s'avance trop, Tricard recule, Merlot saute sur place ;
      Cruchot va les corriger un par un, nez à nez ; satisfait, il recule fièrement… et renverse le portemanteau, qui lui tombe dessus. « Cruchot ! » — « Oui, mon adjudant ! » */
-  { const CR = -1100, GB = -1101, ME = -1102, BE = -1104, TR = -1105, V3 = (x, z) => new THREE.Vector3(x, 0, z), zr = z0 + .65, zc = z0 + 1.65, PMx = x1 - .4, PMz = z1 - .5;
+  { const CR = -1100, GB = -1101, ME = -1102, BE = -1104, TR = -1105, V3 = (x, z) => new THREE.Vector3(x, 0, z), zr = z0 + 1.0, zc = z0 + 2.0, PMx = x1 - .4, PMz = z1 - .5;
     const POS = { [ME]: RX - 2.85, [-1103]: RX - 2.1, [BE]: RX - 1.35, [TR]: RX - .6 };
     const pm = () => { if (L.pmPivot) return L.pmPivot; const piv = new THREE.Group(); piv.position.set(PMx, 0, PMz); G.add(piv); piv.updateMatrixWorld(true); const pris = []; G.traverse(o => { if (o === piv || o.parent !== G) return; const w = o.getWorldPosition(new THREE.Vector3()); if (Math.hypot(w.x - PMx, w.z - PMz) < .3) pris.push(o); }); for (const o of pris) piv.attach(o); return (L.pmPivot = piv); };
     const va = (n, x, z, al = 1) => { const q = M.gens.get(n); if (!q) return; q.info.allure = al; q.cible = V3(x, z); q.chemin = []; };
@@ -7504,14 +7504,14 @@ function construirePoste(A, L, scene) {
       const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
       const pose = (n, k) => { const q = M.gens.get(n); if (q) q.info.poseForcee = k || null; }, place = (n, dz) => { const q = M.gens.get(n); if (q) q.g.position.set(POS[n], 0, zr + dz); };
       const fin = () => { if (!L.revue) return; L.revue = false; try { aud && aud.pause(); } catch (e) {} finCine(); placerCamera(true); for (const n of [CR, ...RANG]) { const q = M.gens.get(n); if (q) { q.leve = 0; q.info.poseForcee = null; q.rompu = false; q.g.visible = true; if (n !== CR) { q.g.position.set(POS[n], 0, zr); q.cible = null; } } } };
-      const XC = RX - 1.7, ZC = zr + 1.25; { const q = M.gens.get(CR); if (q) { q.cible = null; q.chemin = []; q.g.position.set(XC, 0, ZC); } }
+      const XC = RX - 1.7, ZC = zr + .95; { const q = M.gens.get(CR); if (q) { q.cible = null; q.chemin = []; q.g.position.set(XC, 0, ZC); } }
       M.cine = { gel: true, fov: [50, 60], maj: () => { const t = aud && !aud.paused && aud.currentTime > 0 ? aud.currentTime : (performance.now() - t0) / 1000, c = M.camera, cr = M.gens.get(CR);
         const parle = PAROLE.some(([a2, b2]) => t >= a2 && t < b2); if (cr) cr.leve = parle ? Math.abs(Math.sin(t * 11)) * .04 : 0;
         // la montre : tous, le bras levé, en un éclair
         const mo = t >= SEQ.montre[0] && t < SEQ.montre[1]; for (const n of [CR, ...RANG]) pose(n, mo ? "mi" : null);
         // le volontaire : un pas en avant… puis un pas en arrière
-        const pas = t < SEQ.volont ? 0 : t < SEQ.volont + .35 ? (t - SEQ.volont) / .35 * .55 : t < SEQ.arriere ? .55 : t < SEQ.arriere + .35 ? .55 - (t - SEQ.arriere) / .35 * .8 : -.25;
-        if (t < SEQ.rompez + 1) for (const n of RANG) place(n, Math.max(-.25, pas));
+        const pas = t < SEQ.volont ? 0 : t < SEQ.volont + .35 ? (t - SEQ.volont) / .35 * .55 : t < SEQ.arriere ? .55 : t < SEQ.arriere + .35 ? .55 - (t - SEQ.arriere) / .35 * .75 : -.2;   /* (10.356 : le rang plus loin du mur : les képis n'y passent plus) */
+        if (t < SEQ.rompez + 1) for (const n of RANG) place(n, Math.max(-.2, pas));
         // la comptine : Cruchot pointe chacun, une syllabe sur deux ; la première fois, elle finit sur lui
         let vise = null; const comptine = (a2, b2, finit) => { if (t < a2 || t >= b2) return false; const k = Math.floor((t - a2) / .42), CIBLES = [ME, FO, BE, TR], dernier = b2 - t < .5; vise = dernier ? finit : CIBLES[k % 4]; return true; };
         const c1 = comptine(SEQ.plouf1[0], SEQ.plouf1[1], CR), c2 = comptine(SEQ.plouf2[0], SEQ.plouf2[1], FO);
