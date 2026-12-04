@@ -12276,7 +12276,7 @@ function animerNeige(t) { if (M && M.scene) tracesNeige(t); const P = NEIGE.pts;
   P.position.set(Math.floor(c.x / 50) * 50, 0, Math.floor(c.z / 50) * 50); const ox = P.position.x, oz = P.position.z, y0 = c.y - 10;
   const B = NEIGE.dehors;
   for (let i = 0; i < n; i++) { const k = i * 3; v[k + 1] -= dt * (.9 + (i % 7) * .08);
-    if (B && (B.length < 5 || v[k + 1] < B[4])) { const x = v[k] + ox, z = v[k + 2] + oz; if (x > B[0] && x < B[1] && z > B[2] && z < B[3]) { const g = x - B[0] < B[1] - x ? -(x - B[0]) - 1 - (i % 9) : (B[1] - x) + 1 + (i % 9); v[k] += g; } }   // (pas de flocons dans l'appartement) v[k] += Math.sin(t / 900 + i) * dt * .25;
+    if (B && (B.length < 5 || v[k + 1] < B[4])) { const x = v[k] + ox, z = v[k + 2] + oz; if (x > B[0] && x < B[1] && z > B[2] && z < B[3]) { let ok = false; for (let e = 0; e < 4 && !ok; e++) { const nx = c.x + (Math.random() - .5) * 50, nz = c.z + (Math.random() - .5) * 50; if (!(nx > B[0] && nx < B[1] && nz > B[2] && nz < B[3])) { v[k] = nx - ox; v[k + 2] = nz - oz; ok = true; } } if (!ok) v[k + 1] = y0 - 1; } }   /* (10.373 : le flocon repart ailleurs, au hasard — avant, on le poussait au bord, et ils s'entassaient tous du même côté) */   // (pas de flocons dans l'appartement) v[k] += Math.sin(t / 900 + i) * dt * .25;
     if (v[k + 1] < y0) v[k + 1] += 24; else if (v[k + 1] > y0 + 24) v[k + 1] -= 24;
     let x = v[k] + ox; if (x < c.x - 25) v[k] += 50; else if (x > c.x + 25) v[k] -= 50; let z = v[k + 2] + oz; if (z < c.z - 25) v[k + 2] += 50; else if (z > c.z + 25) v[k + 2] -= 50; }
   a.needsUpdate = true; }
