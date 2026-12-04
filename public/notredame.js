@@ -3912,7 +3912,7 @@ function construireNotreDame(A, L, scene) {
       if (seg.length) { const cg = new THREE.CylinderGeometry(.6, 1, 1, 5); cg.translate(0, .5, 0); const im = new THREE.InstancedMesh(cg, mat({ color: 0x9a907a, roughness: .95 }), seg.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0);
         seg.forEach(([a, b, r], i) => { const d = b.clone().sub(a), l = d.length(); q.setFromUnitVectors(up, d.normalize()); m4.compose(a, q, new V3(r, l, r)); im.setMatrixAt(i, m4); }); im.userData.perso = true; scene.add(im); HIVER.push(im); }
       // les festons : d'un arbre à l'autre, dans chaque rangée, une guirlande qui pend
-      for (const A of PL) { let best = null; for (const B of PL) { if (B === A) continue; const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz); if (d < 12 || d > 44 || !((Math.abs(dz) < .6 && dx > 0) || (Math.abs(dx) < .6 && dz > 0))) continue; if (!best || d < best[1]) best = [B, d]; }
+      for (const A of PL) { let best = null; if (A.k < .8) continue; for (const B of PL) { if (B === A || B.k < .8) continue;   /* (10.372 : pas de feston entre les deux petits arbres de la place du bistrot — il traînait par terre, en travers de la fontaine) */ const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz); if (d < 12 || d > 44 || !((Math.abs(dz) < .6 && dx > 0) || (Math.abs(dx) < .6 && dz > 0))) continue; if (!best || d < best[1]) best = [B, d]; }
         if (!best) continue; const [B, d] = best, y0 = 4.6 * A.k, y1 = 4.6 * B.k, sag = .5 + d * .045, n = Math.round(d / .3);
         for (let i = 0; i <= n; i++) { const t = i / n; push(A.x + (B.x - A.x) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * sag, A.z + (B.z - A.z) * t); } }
       if (lp2.length) { const G = points(lp2, lc2, PEU ? .3 : .27, true); scene.add(G); HIVER.push(G); } }
@@ -4001,26 +4001,105 @@ function construireNotreDame(A, L, scene) {
     { const NOMS = { Hips: "Hips", Spine: "Spine", Spine2: "Spine2", Neck: "Neck", Head: "Head", Shoulder_R: "RightShoulder", Arm_R: "RightArm", Forearm_R: "RightForeArm", Hand_R: "RightHand",
         Shoulder_L: "LeftShoulder", Arm_L: "LeftArm", Forearm_L: "LeftForeArm", Hand_L: "LeftHand", Thigh_R: "RightUpLeg", Calf_R: "RightLeg", Foot_R: "RightFoot", Toe_R: "RightToeBase",
         Thigh_L: "LeftUpLeg", Calf_L: "LeftLeg", Foot_L: "LeftFoot", Toe_L: "LeftToeBase" }, nomOs = n => NOMS[n.replace(/_\d+$/, "")] || n;
-      const CH = courbe([[-13, 0, -37], [-18, 0, -47], [-14, 0, -60], [-4, 0, -65], [6, 0, -64], [10.5, 0, -52], [12.5, 0, -39], [4, 0, -35.5]], true), LG = CH.getLength();
+      const CH = courbe([[-10, 0, -36], [-10.2, 0, -47], [-11.5, 0, -58], [-4, 0, -65], [6, 0, -64], [10.5, 0, -52], [12.5, 0, -39], [3, 0, -34]], true), LG = CH.getLength();
       const PNG = new THREE.Group(); scene.add(PNG); HIVER.push(PNG); L.pereNoelND = PNG;
       const PEAUX = ["#f2cfb0", "#e8bd95", "#c78f62", "#f6d6bc", "#8d5a3b", "#efc7a4"], CHV = ["#5a3a22", "#e2c27a", "#1d1410", "#a5532a", "#2a1a12", "#d9a35a"], HAUTS = ["#c8202a", "#2a5ac8", "#f0c020", "#3ab04a", "#e86a2a", "#7a3a8a"];
       const ENF = []; for (let k = 0; k < (PEU ? 4 : 7); k++) { const m = personne3D({ enfant: true, taille: 1.02 + (k % 3) * .1, peau: PEAUX[k % 6], ch: CHV[(k * 5) % 6], haut: HAUTS[k % 6], bas: k % 3 === 1 ? HAUTS[(k + 2) % 6] : "#2a3248", chaussures: "#3a2414", coif: k % 2 ? "queue" : "court", robe: k % 3 === 1, pantalon: k % 3 !== 1 });
         scene.add(m); HIVER.push(m); ENF.push(m); }
-      let mix = null, marche = null, repos = null, charge = false, u = 0, pause = 0, tPause = 0, tp = 0, wR = 0;
+      let mix = null, marche = null, repos = null, brasM = null, charge = false, u = 0, pause = 0, tPause = 0, tp = 0, wR = 0;
       const nrm = new V3();
       AMB.push((tm) => { if (!PNG.visible) return; const now = performance.now(), dt = Math.min(.1, (now - (tp || now)) / 1000); tp = now; if (!tPause) tPause = now + 25000;
         if (!charge) { charge = true; (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const [G, AM] = await Promise.all([new gltfMod.GLTFLoader().loadAsync("avatars/kingston/perenoel.glb?v=1"), chargerAnimsMX("anims/re-heros.json?v=4")]);
           const sc = G.scene, bb = new THREE.Box3().setFromObject(sc), k = 1.82 / (bb.max.y - bb.min.y), inner = new THREE.Group(); inner.add(sc); sc.position.y = -bb.min.y; inner.scale.setScalar(k); PNG.add(inner);
           sc.traverse(o => { o.userData.perso = true; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); mix = new THREE.AnimationMixer(sc); const clip = n => { const c = clipMXcible(AM, n, sc, nomOs); return c && mix.clipAction(c); };
-          marche = clip("h-marche"); repos = clip("h-idle"); if (marche) marche.play(); if (repos) { repos.play(); repos.setEffectiveWeight(0); } })().catch(e => console.warn("père Noël ND", e)); }
+          const BR = /shoulder|arm|hand/i, cm = clipMXcible(AM, "h-marche", sc, nomOs), ci = clipMXcible(AM, "h-idle", sc, nomOs);   /* (10.372 : la marche des héros a les bras d'un tireur — on ne garde que les jambes, et les bras se balancent le long du corps, comme au repos) */
+          if (cm) { cm.tracks = cm.tracks.filter(t => !BR.test(t.name)); marche = mix.clipAction(cm); marche.play(); } if (ci) { const cb = ci.clone(); cb.tracks = cb.tracks.filter(t => BR.test(t.name)); brasM = mix.clipAction(cb); brasM.play(); }
+          if (ci) { repos = mix.clipAction(ci); repos.play(); repos.setEffectiveWeight(0); } })().catch(e => console.warn("père Noël ND", e)); }
         if (pause > 0) pause -= dt; else { u = (u + 1.15 * dt / LG) % 1; if (now > tPause) { pause = 6; tPause = now + 28000 + RNG() * 14000; } }
         const p = CH.getPointAt(u), tg = CH.getTangentAt(u); PNG.position.set(p.x, 0, p.z); let d = Math.atan2(tg.x, tg.z) - PNG.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); PNG.rotation.y += d * Math.min(1, dt * 4);
-        if (mix) { wR += ((pause > 0 ? 1 : 0) - wR) * Math.min(1, dt * 4); if (marche) marche.setEffectiveWeight(1 - wR); if (repos) repos.setEffectiveWeight(wR); mix.update(dt); }
+        if (mix) { wR += ((pause > 0 ? 1 : 0) - wR) * Math.min(1, dt * 4); if (marche) marche.setEffectiveWeight(1 - wR); if (brasM) brasM.setEffectiveWeight(1 - wR); if (repos) repos.setEffectiveWeight(wR); mix.update(dt); }
         ENF.forEach((e, i) => { const P = e.userData.parts, lag = (1.5 + i * .8) / LG, uk = (u - lag + 1) % 1, q = CH.getPointAt(uk), tq = CH.getTangentAt(uk), sd = (i % 2 ? 1 : -1) * (.35 + (i % 3) * .12);
           nrm.set(tq.z, 0, -tq.x); const x = q.x + nrm.x * sd, z = q.z + nrm.z * sd; e.position.x += (x - e.position.x) * Math.min(1, dt * 6); e.position.z += (z - e.position.z) * Math.min(1, dt * 6);
           if (pause > 0) { e.userData.poser("debout", tm); e.rotation.y = Math.atan2(PNG.position.x - e.position.x, PNG.position.z - e.position.z); const s = Math.abs(Math.sin(now / 190 + i * 1.7)); e.position.y = s * .28;   // (ils sautent de joie, les bras en l'air)
             if (P && P.bras) { P.bras[0].e.rotation.set(-2.7 - s * .3, 0, -.3); P.bras[1].e.rotation.set(-2.7 - s * .3, 0, .3); P.bras[0].c.rotation.set(0, 0, 0); P.bras[1].c.rotation.set(0, 0, 0); } }
           else { e.userData.poser("marche", now * 1.35 + i * 120); e.rotation.y = Math.atan2(tq.x, tq.z); e.position.y = Math.abs(Math.sin(now / 160 + i)) * .05; } }); }); }
+    // ——— (10.372) le marché de Noël du parvis : des chalets de bois (vin chaud, chocolat chaud, crêpes, pain d'épices, marrons, sucreries…), un vendeur ou une vendeuse dans chacun ———
+    { const uvS = (g, w, h, d, s = 1) => { const uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * dims[f][0] / s, uv.getY(i) * dims[f][1] / s); } uv.needsUpdate = true; return g; };
+      // le bois : des madriers horizontaux, chacun bombé (clair au milieu, sombre aux joints), le fil du bois, quelques nœuds
+      const boisT = (base, fonce) => tT(256, 256, (c, w, h) => { const n = 8, ph = h / n; for (let i = 0; i < n; i++) { const y = i * ph, g = c.createLinearGradient(0, y, 0, y + ph); g.addColorStop(0, fonce); g.addColorStop(.18, base); g.addColorStop(.55, base); g.addColorStop(.9, fonce); g.addColorStop(1, "#2a1608"); c.fillStyle = g; c.fillRect(0, y, w, ph);
+          c.strokeStyle = "rgba(60,30,10,.18)"; c.lineWidth = 1; for (let k = 0; k < 5; k++) { const yy = y + 4 + RNG() * (ph - 8); c.beginPath(); c.moveTo(0, yy); for (let x = 0; x <= w; x += 32) c.lineTo(x, yy + Math.sin(x * .05 + k) * 1.4); c.stroke(); }
+          if (RNG() < .6) { const nx = RNG() * w, ny = y + ph * (.3 + RNG() * .4); c.fillStyle = "rgba(70,35,12,.55)"; c.beginPath(); c.ellipse(nx, ny, 5, 2.5, 0, 0, 7); c.fill(); } } }, 1, 1);
+      const bT = boisT("#d29a5c", "#8a5426"), bT2 = boisT("#c48848", "#7a4a1e"); bT.wrapS = bT.wrapT = bT2.wrapS = bT2.wrapT = THREE.RepeatWrapping;
+      const boisM = new THREE.MeshStandardMaterial({ map: bT, roughness: .85 }), boisI = new THREE.MeshStandardMaterial({ map: bT2, roughness: .9, color: 0xf0d0a8, emissive: 0x4a2a10, emissiveMap: bT2, emissiveIntensity: .9 }), boisF = mat({ color: 0x6a3e1c, roughness: .8 });
+      const neigeM = mat({ color: 0xf4f8ff, roughness: .95 }), toitM = mat({ color: 0x5a3418, roughness: .9 }), sapM = mat({ color: 0x1f4a2a, roughness: 1 }), rougeM = mat({ color: 0xb0141e, roughness: .55 }), nappe = mat({ color: 0x8a1018, roughness: .9 });
+      const lumM = new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }), fondM = new THREE.MeshBasicMaterial({ color: 0x6a4224 });
+      // les enseignes peintes, en lettres crème sur bois sombre
+      const enseigne = (txt) => tT(512, 128, (c, w, h) => { c.fillStyle = "#3a1e0c"; c.fillRect(0, 0, w, h); c.strokeStyle = "#e8c070"; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = "#fbecc8"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `italic bold 62px Georgia, "Times New Roman", serif`; c.fillText(txt, w / 2, h / 2 + 3); });
+      const TYPES = [["Vin chaud", "vin"], ["Chocolat chaud", "choco"], ["Crêpes & gaufres", "crepe"], ["Pain d'épices", "epice"], ["Marrons chauds", "marron"], ["Sucreries", "bonbon"], ["Vin chaud", "vin"], ["Nougats & guimauves", "bonbon"]];
+      const VEND = [{ taille: 1.62, peau: "#f0c8a8", ch: "#a8522a", haut: "#7a1a20", bas: "#2a2a3a", coif: "long", robe: false, pantalon: true }, { taille: 1.78, peau: "#d8a888", ch: "#2a1a12", haut: "#2a4a3a", bas: "#2a2a30", coif: "court", pantalon: true },
+        { taille: 1.66, peau: "#8d5a3b", ch: "#1d1410", haut: "#c8a050", bas: "#3a2a20", coif: "queue", pantalon: true }, { taille: 1.74, peau: "#f2cfb0", ch: "#8a8a8a", haut: "#5a2a1a", bas: "#2a2a30", coif: "court", pantalon: true }];
+      const W = 3.0, D = 2.3, H = 2.25, HR = 3.15, E = .09, CMP = 1.05;   // (largeur, profondeur, hauteur des murs, du faîte ; épaisseur ; le comptoir)
+      const CHS = [], OBS2 = [];
+      const chalet = (cx, cz, ry, k) => { const [nom, typ] = TYPES[k % TYPES.length], G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; scene.add(G); HIVER.push(G); CHS.push(G); const LP = [], LC = [];
+        const B = (w, h, d, m, x, y, z, s = 1) => { const o = new THREE.Mesh(uvS(new THREE.BoxGeometry(w, h, d), w, h, d, s), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; G.add(o); return o; };
+        B(W + .1, .16, D + .1, boisF, 0, .08, 0);   // (le plancher, sur ses cales)
+        B(W, H, E, boisM, 0, .16 + H / 2, -D / 2 + E / 2, 2);   // (le mur du fond)
+        // les murs de côté, avec leur pignon : une forme extrudée (le profil de la maison) — le toit à deux pentes est perpendiculaire à la façade
+        for (const sg of [-1, 1]) B(E, H, D, boisM, sg * (W / 2 - E / 2), .16 + H / 2, 0, 2);
+        { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(0, HR - H); sh.closePath(); for (const z of [-D / 2 + E / 2, D / 2 - E / 2]) { const gg = new THREE.ExtrudeGeometry(sh, { depth: E, bevelEnabled: false }); gg.translate(0, 0, -E / 2); const uv = gg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2, uv.getY(i) / 2); const o = new THREE.Mesh(gg, boisM); o.position.set(0, .16 + H, z); o.castShadow = true; G.add(o); } }
+        // la façade : le bas du comptoir (en madriers), la planche du comptoir qui avance, les deux montants ; le haut est ouvert
+        B(W, CMP - .16, E, boisM, 0, .16 + (CMP - .16) / 2, D / 2 - E / 2, 2); B(W + .1, .07, .55, boisF, 0, CMP + .035, D / 2 + .12);
+        for (const sg of [-1, 1]) B(.16, H, .16, boisF, sg * (W / 2 - .08), .16 + H / 2, D / 2 - .08);
+        B(W, .22, .16, boisF, 0, .16 + H - .11, D / 2 - .08);   // (le linteau)
+        // le volet relevé, qui fait auvent au-dessus du comptoir
+        { const v = B(W - .1, .06, 1.0, boisM, 0, 0, 0, 2); v.position.set(0, .16 + H + .02 - Math.sin(.42) * .5, D / 2 + Math.cos(.42) * .5); v.rotation.x = .42; for (const sg of [-1, 1]) { const t = B(.03, .03, 1.05, boisF, sg * (W / 2 - .2), .16 + H - .45, D / 2 + .42); t.rotation.x = -.62; } }
+        // le toit : deux pans qui débordent, couverts d'une épaisse couche de neige, et la neige qui déborde aux rives
+        { const pente = Math.atan2(HR - H, W / 2), lp = Math.hypot(W / 2, HR - H) + .45; for (const sg of [-1, 1]) { const p = new THREE.Group(); p.position.set(0, .16 + HR + .02, 0); p.rotation.z = -sg * pente; G.add(p);
+            const t = new THREE.Mesh(new THREE.BoxGeometry(lp, .08, D + .8), toitM); t.position.set(sg * lp / 2, 0, .1); t.castShadow = true; p.add(t); const n = new THREE.Mesh(new THREE.BoxGeometry(lp - .05, .16, D + .76), neigeM); n.position.set(sg * lp / 2, .11, .1); p.add(n);
+            const bo = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, D + .76, 8), neigeM); bo.rotation.x = Math.PI / 2; bo.position.set(sg * (lp - .04), .1, .1); bo.scale.y = 1; p.add(bo); }
+          const fa = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, D + .8, 8), neigeM); fa.rotation.x = Math.PI / 2; fa.position.set(0, .16 + HR + .12, .1); G.add(fa); }
+        // l'intérieur : la lumière chaude des ampoules, les étagères du fond garnies, le plan de travail
+        B(W - 2 * E, .04, D - 2 * E, boisI, 0, .19, 0); B(W - 2 * E, H - .1, .02, boisI, 0, .16 + H / 2, -D / 2 + E + .01, 1.5);
+        const it = new THREE.Mesh(new THREE.PlaneGeometry(W - .3, HR - H - .05), boisI); it.position.set(0, .16 + H + (HR - H) / 2 - .1, -D / 2 + E + .03); G.add(it);
+        B(W - .3, .9, .5, boisI, 0, .61, -D / 2 + .38);   // (le plan de travail, contre le fond)
+        for (const y of [1.45, 1.85]) B(W - .4, .04, .26, boisF, 0, y, -D / 2 + E + .14);
+        const pl = new THREE.PointLight(0xffb060, PEU ? 0 : 4.5, 4.2, 1.6); pl.position.set(0, 2.0, .1); if (!PEU) G.add(pl);
+        // la marchandise, selon le chalet
+        const objets = new THREE.Group(); G.add(objets); const coul = typ === "vin" ? [0x7a1020, 0xa01828, 0x501018] : typ === "choco" ? [0x5a2e14, 0xe8d8c0, 0xb02020] : typ === "bonbon" ? [0xe83a7a, 0x3ab0e8, 0xf0d020, 0x50c050, 0xffffff] : typ === "epice" ? [0xb06a28, 0x8a4a18, 0xd0a050] : typ === "crepe" ? [0xe0b060, 0xf0d090, 0x7a3a14] : [0x6a3a1a, 0x8a5020, 0x3a2010];
+        for (const y of [1.47, 1.87]) for (let i = 0; i < 11; i++) { const x = -W / 2 + .4 + i * (W - .8) / 10, c = coul[(i + (y > 1.6 ? 1 : 0)) % coul.length];
+          const o = typ === "vin" ? new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, .3, 8), mat({ color: c, roughness: .25, metalness: .1 })) : typ === "bonbon" ? new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .16, 10), new THREE.MeshStandardMaterial({ color: c, roughness: .2, transparent: true, opacity: .85 })) : new THREE.Mesh(new THREE.BoxGeometry(.14, .12 + (i % 3) * .04, .1), mat({ color: c, roughness: .7 }));
+          o.geometry.computeBoundingBox(); o.position.set(x, y + .02 - o.geometry.boundingBox.min.y, -D / 2 + E + .14); objets.add(o); }
+        // sur le comptoir : selon le chalet, la marmite de vin chaud qui fume, les tasses, les pains d'épices, les cornets de marrons, les bocaux de bonbons
+        const yc = CMP + .07;
+        if (typ === "vin" || typ === "choco") { const ma = new THREE.Mesh(new THREE.CylinderGeometry(.24, .2, .32, 18), mat({ color: 0x9a9aa2, metalness: .8, roughness: .3 })); ma.position.set(-1.05, yc + .16, D / 2 - .05); G.add(ma); const li = new THREE.Mesh(new THREE.CircleGeometry(.22, 18), mat({ color: typ === "vin" ? 0x5a0a14 : 0x4a2410, roughness: .2 })); li.rotation.x = -Math.PI / 2; li.position.set(-1.05, yc + .3, D / 2 - .05); G.add(li); G.userData.fumee = new V3(-1.05, yc + .34, D / 2 - .05);
+          for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.045, .038, .1, 10), mat({ color: [0xb01818, 0xf4f0e8, 0x1a5a2a][i % 3], roughness: .4 })); t.position.set(-.2 + (i % 3) * .14, yc + .05, D / 2 + .02 + Math.floor(i / 3) * .13); G.add(t); } }
+        else if (typ === "crepe") { for (const x of [-.6, .1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .05, 20), mat({ color: 0x2a2a2a, metalness: .6, roughness: .4 })); p.position.set(x, yc + .03, D / 2 - .02); G.add(p); const c = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .01, 20), mat({ color: 0xe8b060, roughness: .8 })); c.position.set(x, yc + .06, D / 2 - .02); G.add(c); } G.userData.fumee = new V3(-.6, yc + .1, D / 2 - .02); }
+        else for (let i = 0; i < 4; i++) { const pa = new THREE.Mesh(new THREE.CylinderGeometry(.2, .16, .12, 14, 1, true), mat({ color: 0x9a6a32, roughness: 1, side: THREE.DoubleSide })); pa.position.set(-.9 + i * .5, yc + .06, D / 2); G.add(pa);
+          for (let j = 0; j < 5; j++) { const o = typ === "bonbon" ? new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), mat({ color: coul[(i + j) % coul.length], roughness: .3 })) : typ === "marron" ? new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), mat({ color: 0x4a2410, roughness: .6 })) : new THREE.Mesh(new THREE.BoxGeometry(.09, .025, .12), mat({ color: 0xa86428, roughness: .9 })); o.position.set(-.9 + i * .5 + (RNG() - .5) * .18, yc + .12 + j * .02, D / 2 + (RNG() - .5) * .16); o.rotation.set(RNG(), RNG(), RNG()); G.add(o); } }
+        if (typ === "marron") { const br = new THREE.Mesh(new THREE.CylinderGeometry(.32, .26, .7, 14), mat({ color: 0x2a2a2a, metalness: .6, roughness: .5 })); br.position.set(W / 2 + .45, .35, D / 2 - .3); G.add(br); const fe = new THREE.Mesh(new THREE.CircleGeometry(.24, 14), new THREE.MeshBasicMaterial({ color: 0xff6a20, toneMapped: false })); fe.position.set(W / 2 + .45, .4, D / 2 + .03 - .3 + .29); G.add(fe); G.userData.fumee = new V3(W / 2 + .45, .75, D / 2 - .3); }
+        // l'enseigne, au-dessus du volet, et l'ardoise des prix
+        { const en = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .48), new THREE.MeshStandardMaterial({ map: enseigne(nom), roughness: .7 })); en.position.set(0, .16 + HR - .32, D / 2 + .02); G.add(en);
+          const ar = new THREE.Mesh(new THREE.BoxGeometry(.5, .66, .03), mat({ color: 0x1a1a1a, roughness: .9 })); ar.position.set(W / 2 + .05, .36, D / 2 + .3); ar.rotation.set(-.2, -.5, 0); G.add(ar); }
+        // la guirlande de sapin, avec ses nœuds rouges et ses ampoules, tout le long du bord du toit et autour du volet
+        { const cu = new THREE.CatmullRomCurve3([new V3(-W / 2 - .3, .16 + H + .05, D / 2 + .55), new V3(0, .16 + HR - .05, D / 2 + .55), new V3(W / 2 + .3, .16 + H + .05, D / 2 + .55)]);
+          const tb = new THREE.Mesh(new THREE.TubeGeometry(cu, 40, .1, 7), sapM); G.add(tb); for (let i = 0; i <= 26; i++) { const p = cu.getPoint(i / 26); LP.push(p.x, p.y - .06, p.z + .06); LC.push(1, .82, .5); }
+          for (const t of [.2, .5, .8]) { const p = cu.getPoint(t), n = new THREE.Mesh(new THREE.TorusGeometry(.07, .03, 6, 12), rougeM); n.position.set(p.x, p.y - .1, p.z + .1); n.scale.set(1.4, 1, 1); G.add(n); }
+          const cu2 = new THREE.CatmullRomCurve3([new V3(-W / 2 + .1, .16 + H - .05, D / 2 + .02), new V3(-W / 4, .16 + H - .3, D / 2 + .04), new V3(0, .16 + H - .12, D / 2 + .04), new V3(W / 4, .16 + H - .3, D / 2 + .04), new V3(W / 2 - .1, .16 + H - .05, D / 2 + .02)]);
+          G.add(new THREE.Mesh(new THREE.TubeGeometry(cu2, 40, .07, 6), rougeM)); for (let i = 0; i <= 18; i++) { const p = cu2.getPoint(i / 18); LP.push(p.x, p.y - .04, p.z + .05); LC.push(1, .9, .65); } }
+        // dedans, le vendeur ou la vendeuse, derrière le comptoir
+        { const v = personne3D(VEND[k % VEND.length]); v.position.set(cx, .2, cz); v.rotation.y = ry; scene.add(v); HIVER.push(v); v.userData.poser("debout", 0); v.userData.anime = true; const lo = new V3(.25 * (k % 2 ? 1 : -1), 0, .15).applyAxisAngle(new V3(0, 1, 0), ry); v.position.add(lo); G.userData.vend = v; }
+        // les lumières, dans le repère de la place
+        G.add(points(LP, LC, PEU ? .2 : .16, true)); G.traverse(o => { o.userData.perso = true; }); OBS2.push([cx, cz, ry]); };
+      // la disposition : deux rangées de chalets qui se font face, de part et d'autre d'une allée
+      for (let i = 0; i < 5; i++) { chalet(-20, -37 - i * 3.4, Math.PI / 2, i * 2); chalet(-13, -37 - i * 3.4, -Math.PI / 2, i * 2 + 1); }
+      // on ne traverse pas les chalets (le comptoir compris), seulement quand ils sont là
+      { const l0 = L.limites; L.limites = (x, z) => { if (!l0(x, z)) return false; if (!CHS[0] || !CHS[0].visible) return true; for (const [cx, cz, ry] of OBS2) { const dx = x - cx, dz = z - cz, c = Math.cos(ry), s = Math.sin(ry), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < W / 2 + .45 && lz > -D / 2 - .35 && lz < D / 2 + .7) return false; } return true; }; }
+      // la vapeur au-dessus des marmites et du brasero, et les vendeurs qui s'affairent
+      { const vap = tT(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }), vm = new THREE.SpriteMaterial({ map: vap, transparent: true, depthWrite: false });
+        const VP = []; for (const G of CHS) if (G.userData.fumee) for (let i = 0; i < 4; i++) { const s = new THREE.Sprite(vm); s.userData.pasNuage = true; G.add(s); VP.push({ s, o: G.userData.fumee, p: i / 4 }); }
+        AMB.push((tm) => { const vu = !!M.hiver && !L.feteActive; for (const G of CHS) { G.visible = vu; G.userData.vend.visible = vu; } if (!vu) return; const t = tm / 1000; for (const V of VP) { const k = (t * .35 + V.p) % 1; V.s.position.set(V.o.x + Math.sin(t + V.p * 6) * .06 * k, V.o.y + k * .9, V.o.z); V.s.scale.setScalar(.15 + k * .45); V.s.material.opacity = 1; }
+          CHS.forEach((G, i) => { const v = G.userData.vend, P = v && v.userData.parts; if (P && P.bras) { const a = Math.sin(t * 1.3 + i * 2); P.bras[0].e.rotation.set(-.5 - a * .25, 0, -.05); P.bras[0].c.rotation.set(-.6 - Math.max(0, a) * .4, 0, 0); P.bras[1].e.rotation.set(-.3 + a * .1, 0, .05); P.bras[1].c.rotation.set(-.4, 0, 0); } }); }); }
+    }
 
     // ——— les passants s'habillent pour l'hiver : manteau long, écharpe, bonnet à pompon ———
     const MANT = ["#7a5a3c", "#23304a", "#3a3a40", "#5e1e28", "#2a4434", "#1c1c20", "#8a6a4a", "#4a2a3a", "#6a6a70"], ECHA = ["#c8202a", "#e8dcc0", "#d89a2a", "#2a5aa0", "#a01e3a", "#f2f2ee", "#3a6a4a"], BONN = ["#c8202a", "#1c2a4a", "#e8e2d6", "#3a3a3a", "#d86a2a", "#2a6a5a", "#8a2a5a"];
