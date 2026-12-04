@@ -3995,6 +3995,32 @@ function construireNotreDame(A, L, scene) {
         const ha = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: 0xffd890, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); ha.scale.set(2.4, 2.4, 1); et.add(ha);
         for (const o of [LR, LS, et]) o.traverse(x => { x.userData.perso = true; }); } }
 
+    // ——— (10.370) le père Noël (celui de Kingston Falls, mais en pleine forme : il marche d'un bon pas) fait le tour du parvis, une ribambelle d'enfants sur ses talons ;
+    //      de temps en temps il s'arrête, et les enfants sautent de joie autour de lui en levant les bras ———
+    { const NOMS = { Hips: "Hips", Spine: "Spine", Spine2: "Spine2", Neck: "Neck", Head: "Head", Shoulder_R: "RightShoulder", Arm_R: "RightArm", Forearm_R: "RightForeArm", Hand_R: "RightHand",
+        Shoulder_L: "LeftShoulder", Arm_L: "LeftArm", Forearm_L: "LeftForeArm", Hand_L: "LeftHand", Thigh_R: "RightUpLeg", Calf_R: "RightLeg", Foot_R: "RightFoot", Toe_R: "RightToeBase",
+        Thigh_L: "LeftUpLeg", Calf_L: "LeftLeg", Foot_L: "LeftFoot", Toe_L: "LeftToeBase" }, nomOs = n => NOMS[n.replace(/_\d+$/, "")] || n;
+      const CH = courbe([[-13, 0, -37], [-18, 0, -47], [-14, 0, -60], [-4, 0, -65], [6, 0, -64], [10.5, 0, -52], [12.5, 0, -39], [4, 0, -35.5]], true), LG = CH.getLength();
+      const PNG = new THREE.Group(); scene.add(PNG); HIVER.push(PNG); L.pereNoelND = PNG;
+      const PEAUX = ["#f2cfb0", "#e8bd95", "#c78f62", "#f6d6bc", "#8d5a3b", "#efc7a4"], CHV = ["#5a3a22", "#e2c27a", "#1d1410", "#a5532a", "#2a1a12", "#d9a35a"], HAUTS = ["#c8202a", "#2a5ac8", "#f0c020", "#3ab04a", "#e86a2a", "#7a3a8a"];
+      const ENF = []; for (let k = 0; k < (PEU ? 4 : 7); k++) { const m = personne3D({ enfant: true, taille: 1.02 + (k % 3) * .1, peau: PEAUX[k % 6], ch: CHV[(k * 5) % 6], haut: HAUTS[k % 6], bas: k % 3 === 1 ? HAUTS[(k + 2) % 6] : "#2a3248", chaussures: "#3a2414", coif: k % 2 ? "queue" : "court", robe: k % 3 === 1, pantalon: k % 3 !== 1 });
+        scene.add(m); HIVER.push(m); ENF.push(m); }
+      let mix = null, marche = null, repos = null, charge = false, u = 0, pause = 0, tPause = 0, tp = 0, wR = 0;
+      const nrm = new V3();
+      AMB.push((tm) => { if (!PNG.visible) return; const now = performance.now(), dt = Math.min(.1, (now - (tp || now)) / 1000); tp = now; if (!tPause) tPause = now + 25000;
+        if (!charge) { charge = true; (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const [G, AM] = await Promise.all([new gltfMod.GLTFLoader().loadAsync("avatars/kingston/perenoel.glb?v=1"), chargerAnimsMX("anims/re-heros.json?v=4")]);
+          const sc = G.scene, bb = new THREE.Box3().setFromObject(sc), k = 1.82 / (bb.max.y - bb.min.y), inner = new THREE.Group(); inner.add(sc); sc.position.y = -bb.min.y; inner.scale.setScalar(k); PNG.add(inner);
+          sc.traverse(o => { o.userData.perso = true; if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); mix = new THREE.AnimationMixer(sc); const clip = n => { const c = clipMXcible(AM, n, sc, nomOs); return c && mix.clipAction(c); };
+          marche = clip("h-marche"); repos = clip("h-idle"); if (marche) marche.play(); if (repos) { repos.play(); repos.setEffectiveWeight(0); } })().catch(e => console.warn("père Noël ND", e)); }
+        if (pause > 0) pause -= dt; else { u = (u + 1.15 * dt / LG) % 1; if (now > tPause) { pause = 6; tPause = now + 28000 + RNG() * 14000; } }
+        const p = CH.getPointAt(u), tg = CH.getTangentAt(u); PNG.position.set(p.x, 0, p.z); let d = Math.atan2(tg.x, tg.z) - PNG.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); PNG.rotation.y += d * Math.min(1, dt * 4);
+        if (mix) { wR += ((pause > 0 ? 1 : 0) - wR) * Math.min(1, dt * 4); if (marche) marche.setEffectiveWeight(1 - wR); if (repos) repos.setEffectiveWeight(wR); mix.update(dt); }
+        ENF.forEach((e, i) => { const P = e.userData.parts, lag = (1.5 + i * .8) / LG, uk = (u - lag + 1) % 1, q = CH.getPointAt(uk), tq = CH.getTangentAt(uk), sd = (i % 2 ? 1 : -1) * (.35 + (i % 3) * .12);
+          nrm.set(tq.z, 0, -tq.x); const x = q.x + nrm.x * sd, z = q.z + nrm.z * sd; e.position.x += (x - e.position.x) * Math.min(1, dt * 6); e.position.z += (z - e.position.z) * Math.min(1, dt * 6);
+          if (pause > 0) { e.userData.poser("debout", tm); e.rotation.y = Math.atan2(PNG.position.x - e.position.x, PNG.position.z - e.position.z); const s = Math.abs(Math.sin(now / 190 + i * 1.7)); e.position.y = s * .28;   // (ils sautent de joie, les bras en l'air)
+            if (P && P.bras) { P.bras[0].e.rotation.set(-2.7 - s * .3, 0, -.3); P.bras[1].e.rotation.set(-2.7 - s * .3, 0, .3); P.bras[0].c.rotation.set(0, 0, 0); P.bras[1].c.rotation.set(0, 0, 0); } }
+          else { e.userData.poser("marche", now * 1.35 + i * 120); e.rotation.y = Math.atan2(tq.x, tq.z); e.position.y = Math.abs(Math.sin(now / 160 + i)) * .05; } }); }); }
+
     // ——— les passants s'habillent pour l'hiver : manteau long, écharpe, bonnet à pompon ———
     const MANT = ["#7a5a3c", "#23304a", "#3a3a40", "#5e1e28", "#2a4434", "#1c1c20", "#8a6a4a", "#4a2a3a", "#6a6a70"], ECHA = ["#c8202a", "#e8dcc0", "#d89a2a", "#2a5aa0", "#a01e3a", "#f2f2ee", "#3a6a4a"], BONN = ["#c8202a", "#1c2a4a", "#e8e2d6", "#3a3a3a", "#d86a2a", "#2a6a5a", "#8a2a5a"];
     const MC = new Map(), M_ = (c) => { if (!MC.has(c)) MC.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: .88 })); return MC.get(c); }; let nH = 0;
