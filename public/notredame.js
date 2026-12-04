@@ -871,7 +871,7 @@ function construireNotreDame(A, L, scene) {
         SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.y = 0; so.userData.poser("debout", 0); scene.add(so); });
         IOBS.push([CXI + 4.0, CXI + 7.0, -118.9, -117.2]);
         let sonS = null; L.phaseChoeur = "enfants";
-        const V = (x, z) => new THREE.Vector3(CXI + x, .07, z), SOL0 = V(0, -118.6), SOL1 = V(0, -118.2), SOLC = V(2.1, -118.9), DUO1 = V(.9, -118.35), DUO2 = V(-.8, -118.35), SOLO = V(0, -118.15), SOLV = V(.85, -118.5);
+        const V = (x, z) => new THREE.Vector3(CXI + x, .07, z), SOL0 = V(0, -118.6), SOL1 = V(0, -118.2), SOLC = V(2.1, -118.9), DUO1 = V(.35, -118.35), DUO2 = V(-.35, -118.35), SOLO = V(0, -118.15), SOLV = V(.85, -118.5);
         const assis = () => { if (L.debout) { L.debout[0].visible = L.debout[1].visible = false; } if (L.fideles) L.fideles.visible = true; };
         const glisser = (o, cible, v) => { const d = cible.clone().sub(o.position); d.y = 0; const l = d.length(); if (l < .02) return true; o.position.addScaledVector(d, Math.min(1, v / l)); o.rotation.y = Math.atan2(d.x, d.z); return false; };
         let tPrecC = 0; AMB.push((tm) => { const now = performance.now(), ph = L.phaseChoeur, t = (now - (L.phaseT || now)) / 1000, ici = L.dedans && M && M.L === L && !document.hidden, dtc = Math.min(.1, tPrecC ? (now - tPrecC) / 1000 : .016); tPrecC = now;   /* (les déplacements, à la même vitesse quel que soit le téléphone) */
@@ -903,6 +903,8 @@ function construireNotreDame(A, L, scene) {
                 else if (bouge) { b0 = -.12 + Math.sin(tm / 300 + i) * .08; b1 = -.12 + Math.sin(tm / 300 + i + 2) * .08; z0 = .08; }
                 else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
                 P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
+              if (P && P.bras && s >= 118 && s < 136 && (i === iN || i === iA)) { const k = i === iN ? 1 : 0, sg = k ? 1 : -1, bt = .5 + .5 * Math.sin((s - 118) / .8 * Math.PI * 2), b = -2.35 - bt * .55;   /* (10.369) le duo, côte à côte : chacune lève un seul bras, le bras du dehors, qui bat la mesure */
+                P.bras[k].e.rotation.set(b, 0, sg * .3); P.bras[k].c.rotation.set(-.15 * bt, 0, 0); P.bras[1 - k].c.rotation.set(0, 0, 0); } else if (P && P.bras && (i === iN || i === iA)) for (const A of P.bras) A.c.rotation.set(0, 0, 0);
               so.rotation.z = Math.sin(tm / (bouge ? 420 : 950) + i) * (bouge || vedette ? .05 : .02); so.position.y = .07 + (bouge && !fin ? Math.abs(Math.sin(tm / 300 + i)) * .03 : 0);
               so.rotation.x = fin ? Math.sin(Math.min(1, Math.max(0, (s - 180.5) / 3)) * Math.PI) * .38 : 0;   // (le salut)
               /* (10.366) à 2:15, pendant le solo de la rousse, les sœurs derrière et la soliste dansent : elles piétinent en rythme, roulent des hanches, se dandinent, les bras qui balancent le long du corps */
