@@ -3864,17 +3864,17 @@ function construireNotreDame(A, L, scene) {
     // ——— le grand sapin du parvis ———
     const TX = CXI, TZ = -43, TH = 22, TR = 5.3, SAP = new THREE.Group(); SAP.position.set(TX, 0, TZ); scene.add(SAP); HIVER.push(SAP); L.sapinND = SAP;
     { const t = new THREE.Mesh(new THREE.CylinderGeometry(.22, .5, TH * .92, 10), mat({ color: 0x4a3222, roughness: .95 })); t.position.y = TH * .46; SAP.add(t);
-      const coeur = new THREE.Mesh(new THREE.ConeGeometry(TR * .78, TH - 1.6, 20), mat({ color: 0x0c2414, roughness: 1 })); coeur.position.y = 1.4 + (TH - 1.6) / 2; SAP.add(coeur); }
-    const rayon = (y) => TR * Math.max(0, 1 - (y - 1.3) / (TH - 1.1)) ** 1.02;
+      const coeur = new THREE.Mesh(new THREE.ConeGeometry(TR * .8, TH - 1.4, 24), mat({ color: 0x0c2414, roughness: 1 })); coeur.position.y = 1.4 + (TH - 1.4) / 2; SAP.add(coeur); }
+    const rayon = (y) => TR * Math.max(0, 1 - (y - 1.8) / (TH - 1.6)) ** 1.02;   /* (10.370 : les branches du bas, bien à plat, au-dessus des cadeaux) */
     { const bg = new THREE.ConeGeometry(.36, 1, 6); bg.rotateZ(-Math.PI / 2); bg.translate(.5, 0, 0); bg.scale(1, .5, 1);   // (une branche : un éventail d'aiguilles, posé à plat, qui part du tronc)
-      const L1 = []; for (const [dy, lk, k0] of PEU ? [[0, 1, 0]] : [[0, 1, 0], [.21, .78, .5]]) for (let y = 1.3 + dy; y < TH - .9; y += .42) { const r = rayon(y), n = Math.max(5, Math.round(Math.PI * 2 * r / .72)), dr = .4 - .22 * (y / TH);
-          for (let i = 0; i < n; i++) L1.push([y, (i + k0 + RNG() * .35) / n * Math.PI * 2 + y * 1.7, r * lk * (.92 + RNG() * .18) + .15, dr + (RNG() - .5) * .14]); }
+      const L1 = []; for (const [dy, lk, k0] of PEU ? [[0, 1, 0]] : [[0, 1, 0], [.21, .78, .5]]) for (let y = 1.8 + dy; y < TH - .9; y += .42) { const r = rayon(y), n = Math.max(5, Math.round(Math.PI * 2 * r / .72));
+          for (let i = 0; i < n; i++) { const l = r * lk * (.94 + RNG() * .12) + .15, dr = Math.min(.36 - .2 * (y / TH) + (RNG() - .5) * .1, Math.asin(Math.min(1, (.22 + (y - 1.8) * .12) / l))); L1.push([y, (i + k0 + RNG() * .35) / n * Math.PI * 2 + y * 1.7, l, dr]); } }
       const bm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }), im = new THREE.InstancedMesh(bg, bm, L1.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cc = new THREE.Color(), VERTS = [0x1d4a2a, 0x24573a, 0x173f24, 0x2b6040, 0x1f5034, 0x22533e];
       L1.forEach(([y, an, l, dr], i) => { e.set(0, -an, -dr, "YXZ"); q.setFromEuler(e); m4.compose(new V3(0, y, 0), q, new V3(l, 1 + l * .25, 1 + l * .25)); im.setMatrixAt(i, m4); im.setColorAt(i, cc.setHex(VERTS[(RNG() * VERTS.length) | 0]).multiplyScalar(.85 + RNG() * .3)); });
       im.userData.perso = true; SAP.add(im); }
     // les lumières : des milliers, de toutes les couleurs, qui scintillent
     const NL = PEU ? 2200 : 5000, lp = [], lc = [], COLS = [0xff2a2a, 0x2aff5a, 0x3a6aff, 0xffd020, 0xff8a1a, 0xff3ac8, 0xffe6b0, 0xffe6b0], cc = new THREE.Color();
-    for (let i = 0; i < NL; i++) { const u = 1 - Math.sqrt(1 - RNG() * .985), y = 1.4 + u * (TH - 2.2), r = rayon(y) * (.9 + RNG() * .16) + .12, an = RNG() * Math.PI * 2;
+    for (let i = 0; i < NL; i++) { const u = 1 - Math.sqrt(1 - RNG() * .985), y = 1.9 + u * (TH - 2.7), r = rayon(y) * (.9 + RNG() * .16) + .12, an = RNG() * Math.PI * 2;
       lp.push(Math.cos(an) * r, y, Math.sin(an) * r); cc.setHex(COLS[(RNG() * COLS.length) | 0]); lc.push(cc.r, cc.g, cc.b); }
     const LUM = points(lp, lc, PEU ? .34 : .3, true); SAP.add(LUM); const C0 = Float32Array.from(lc), CA = LUM.children[0].geometry.attributes.color;
     // l'étoile de cristal, tout en haut : le cœur, une gerbe de pointes, le halo qui respire
@@ -3890,14 +3890,15 @@ function construireNotreDame(A, L, scene) {
       ETO.traverse(o => { o.userData.perso = true; }); }
     // le pied : l'estrade octogonale rouge et or, et les gros cadeaux enrubannés
     { const rouge = mat({ color: 0x8a1420, roughness: .6 }), or = new THREE.MeshStandardMaterial({ color: 0xd8a830, metalness: .7, roughness: .3 });
-      const es = new THREE.Mesh(new THREE.CylinderGeometry(TR * .92, TR * 1.0, .45, 8), rouge); es.position.y = .22; SAP.add(es); const bo = new THREE.Mesh(new THREE.TorusGeometry(TR * .93, .05, 6, 8), or); bo.rotation.x = Math.PI / 2; bo.rotation.z = Math.PI / 8; bo.position.y = .45; SAP.add(bo);
+      const RE = TR + 1.3, es = new THREE.Mesh(new THREE.CylinderGeometry(RE, RE + .08, .4, 64), rouge); es.position.y = .2; SAP.add(es); for (const y of [.4, .03]) { const bo = new THREE.Mesh(new THREE.TorusGeometry(RE + (y > .2 ? 0 : .08), .055, 8, 96), or); bo.rotation.x = Math.PI / 2; bo.position.y = y; SAP.add(bo); }
+      { const p = [], c = []; for (let i = 0; i < 260; i++) { const a = i / 260 * Math.PI * 2; p.push(Math.cos(a) * (RE + .06), .3, Math.sin(a) * (RE + .06)); c.push(1, .82, .45); } SAP.add(points(p, c, .2, true)); }   // (une rangée d'ampoules dorées tout autour de l'estrade)
       const PAP = [[0xc8202a, 0xf2d060], [0xf2f0ea, 0xc8202a], [0x1a5a3a, 0xf2d060], [0x2a4ab0, 0xf2f0ea], [0xd8a830, 0x8a1420], [0x8a1a5a, 0xf2d060]];
-      for (let i = 0; i < (PEU ? 9 : 16); i++) { const a = i / (PEU ? 9 : 16) * Math.PI * 2 + RNG() * .2, s = .5 + RNG() * .55, h = .4 + RNG() * .5, r = TR * .62 + RNG() * .5, [c1, c2] = PAP[i % PAP.length], m1 = mat({ color: c1, roughness: .5 }), m2 = mat({ color: c2, roughness: .4, metalness: .3 });
-        const G = new THREE.Group(); G.position.set(Math.cos(a) * r, .45 + h / 2, Math.sin(a) * r); G.rotation.y = RNG() * 6.3; SAP.add(G);
+      for (let i = 0; i < (PEU ? 9 : 16); i++) { const a = i / (PEU ? 9 : 16) * Math.PI * 2 + RNG() * .2, s = .45 + RNG() * .45, h = .3 + RNG() * .38, r = TR + .45 + RNG() * .5, [c1, c2] = PAP[i % PAP.length], m1 = mat({ color: c1, roughness: .5 }), m2 = mat({ color: c2, roughness: .4, metalness: .3 });
+        const G = new THREE.Group(); G.position.set(Math.cos(a) * r, .4 + h / 2, Math.sin(a) * r); G.rotation.y = RNG() * 6.3; SAP.add(G);
         G.add(new THREE.Mesh(new THREE.BoxGeometry(s, h, s * (.8 + RNG() * .4)), m1)); const r1 = new THREE.Mesh(new THREE.BoxGeometry(s * 1.02, h * 1.02, .08), m2), r2 = new THREE.Mesh(new THREE.BoxGeometry(.08, h * 1.02, s * 1.3), m2); G.add(r1, r2);
         for (const sg of [-1, 1]) { const n = new THREE.Mesh(new THREE.TorusGeometry(.09 + s * .06, .025, 5, 10), m2); n.position.set(sg * .08, h / 2 + .06, 0); n.rotation.set(0, Math.PI / 2, sg * .5); G.add(n); } } }
     SAP.traverse(o => { o.userData.perso = true; });
-    { const l0 = L.limites; L.limites = (x, z) => l0(x, z) && !(SAP.visible && Math.hypot(x - TX, z - TZ) < TR + 1.4); }   // (on en fait le tour)
+    { const l0 = L.limites; L.limites = (x, z) => l0(x, z) && !(SAP.visible && Math.hypot(x - TX, z - TZ) < TR + 1.6); }   // (on en fait le tour)
 
     // ——— les platanes : l'hiver, plus de feuilles ; des rameaux nus, et des guirlandes d'or le long du tronc et des branches ———
     { const PL = L.platanes || [], seg = [], lp2 = [], lc2 = [], OR = [[1, .78, .42], [1, .86, .55], [1, .7, .32]], push = (x, y, z) => { lp2.push(x, y, z); const c = OR[(RNG() * 3) | 0]; lc2.push(c[0], c[1], c[2]); };
@@ -3923,6 +3924,76 @@ function construireNotreDame(A, L, scene) {
       const fm = new THREE.SpriteMaterial({ map: floT, transparent: true, depthWrite: false, toneMapped: false }), G = new THREE.Group(); G.userData.perso = true;
       for (const [x, y, z] of LAMPES) { if (z < -70 && Math.abs(x - CXI) < 18) continue; const s = new THREE.Sprite(fm); s.position.set(x, y - 1.15, z); s.scale.set(1.05, 1.05, 1); s.userData.pasNuage = true; G.add(s); }
       scene.add(G); HIVER.push(G); }
+
+    // ——— (10.370) les illuminations de la ville, comme à Paris en décembre ———
+    const OR3 = [1, .8, .42], courbe = (pts, ferme) => new THREE.CatmullRomCurve3(pts.map(p => new V3(p[0], p[1], p[2] || 0)), !!ferme, "centripetal");
+    const semer = (cu, pas, P, C, col, jit = 0) => { const n = Math.max(2, Math.round(cu.getLength() / pas)); for (let i = 0; i <= n; i++) { const p = cu.getPoint(i / n); P.push(p.x + (RNG() - .5) * jit, p.y + (RNG() - .5) * jit, p.z + (RNG() - .5) * jit); C.push(col[0], col[1], col[2]); } };
+    const chaine = (a, b, sag) => new THREE.QuadraticBezierCurve3(new V3(...a), new V3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sag * 2, (a[2] + b[2]) / 2), new V3(...b));
+    const cable = (a, b, sag, G) => { const cu = chaine(a, b, sag), t = new THREE.Mesh(new THREE.TubeGeometry(cu, 24, .018, 4), cableM); G.add(t); return cu; };
+    const cableM = mat({ color: 0x1a1a1a, roughness: .6 }), orLum = new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84a, emissiveIntensity: 1.1, metalness: .5, roughness: .35, toneMapped: false });
+    const PAS = PEU ? 1.6 : 1;   // (sur téléphone : moins d'ampoules)
+
+    // 1) le grand nœud de lumières dorées, suspendu au-dessus de la rue, et ses guirlandes qui retombent en éventail jusqu'aux façades
+    const noeud = (cx, cy, cz, ry, xa, xb, e = 1.55) => { const G = new THREE.Group(); G.position.set(cx, cy, cz); G.rotation.y = ry; scene.add(G); HIVER.push(G); const P = [], C = [];
+      const boucle = [[0, 0], [-.55, .5], [-1.35, .98], [-1.95, .78], [-2.08, .08], [-1.55, -.36], [-.72, -.22]], queue = [[-.12, -.18], [-.5, -.85], [-.38, -1.55], [-.82, -2.25], [-.62, -2.7]];
+      for (const sg of [-1, 1]) { for (const k of [1, .8]) { const cu = courbe(boucle.map(([x, y]) => [-sg * x * e * k, y * e * k, (1 - k) * .3]), true); G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 80, .07 * e, 8, true), orLum)); semer(cu, .065 * PAS, P, C, OR3, .05); }
+        for (const dx of [0, .32]) { const cu = courbe(queue.map(([x, y]) => [-sg * (x - dx * (1 + y * .15)) * e, y * e, 0])); G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 60, .06 * e, 8), orLum)); semer(cu, .065 * PAS, P, C, OR3, .05); } }
+      { const nk = new THREE.Mesh(new THREE.TorusGeometry(.26 * e, .13 * e, 12, 28), orLum); nk.scale.set(1, .8, .7); G.add(nk); const cu = new THREE.EllipseCurve(0, 0, .3 * e, .24 * e); for (let i = 0; i < 40; i++) { const p = cu.getPoint(i / 40); P.push(p.x, p.y, .1); C.push(...OR3); } }
+      // les guirlandes : de chaque côté, sept brins qui partent du nœud et s'ouvrent jusqu'aux façades, en pendant doucement
+      for (const [sg, xf] of [[-1, xa], [1, xb]]) { const lx = Math.abs(xf); cable([0, .2, 0], [sg * lx, 1.4, 0], .5, G); for (let j = 0; j < 7; j++) { const yf = -1.6 + j * .62, cu = chaine([sg * 1.6 * e, .2 - j * .06, 0], [sg * lx, 1.2 + yf * .55 + 1.2, (j - 3) * .25], .55 + j * .18); semer(cu, .11 * PAS, P, C, j % 3 === 1 ? [1, .9, .62] : OR3, .03); } }
+      const L3 = points(P, C, PEU ? .2 : .16, true); G.add(L3); G.traverse(o => { o.userData.perso = true; }); return G; };
+
+    // 2) « Joyeuses Fêtes » : l'arche de néon bleu, le cartouche à volutes, l'éventail de lumières au-dessus ; tendue d'une façade à l'autre
+    const texteT = tT(1024, 220, (c, w, h) => { c.clearRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `italic bold 128px "Brush Script MT", "Segoe Script", "Lucida Handwriting", "Snell Roundhand", cursive`;
+      for (const [lw, col, bl] of [[22, "rgba(40,120,255,.35)", 40], [12, "rgba(90,170,255,.8)", 22], [5, "#e8f4ff", 8]]) { c.shadowColor = "#3a8cff"; c.shadowBlur = bl; c.lineWidth = lw; c.strokeStyle = col; c.lineJoin = "round"; c.strokeText("Joyeuses Fêtes", w / 2, h / 2 + 6); }
+      c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.18)"; c.fillText("Joyeuses Fêtes", w / 2, h / 2 + 6); });
+    const neonM = new THREE.MeshBasicMaterial({ color: 0x9ad2ff, toneMapped: false }), neonH = new THREE.MeshBasicMaterial({ color: 0x2a7aff, transparent: true, opacity: .28, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const neon = (cu, G, r = .05, ferme = false) => { G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 90, r, 6, ferme), neonM)); G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 90, r * 3.2, 6, ferme), neonH)); };
+    const volute = (x0, y0, sg, s) => { const p = []; for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 3.2, r = s * (1 - t * .82); p.push([x0 + sg * (Math.sin(a) * r), y0 + Math.cos(a) * r - s, 0]); } return courbe(p); };
+    const arche = (cx, cy, cz, xa, xb) => { const G = new THREE.Group(); G.position.set(cx, cy, cz); scene.add(G); HIVER.push(G); const P = [], C = [];
+      neon(courbe([[-4.6, .55], [-2.6, 1.25], [0, 1.55], [2.6, 1.25], [4.6, .55]]), G, .06); neon(courbe([[-4.3, -.72], [-2, -.5], [0, -.44], [2, -.5], [4.3, -.72]]), G, .05);
+      for (const sg of [-1, 1]) { neon(volute(sg * 4.6, .55, sg, .55), G, .05); neon(volute(sg * 4.3, -.72, -sg, .38), G, .04); neon(courbe([[sg * 4.6, .55], [sg * 4.95, -.1], [sg * 4.3, -.72]]), G, .045); }
+      neon(courbe([[-1.3, -.95], [-.6, -1.15], [0, -.98], [.6, -1.15], [1.3, -.95]]), G, .035);   // (la petite arabesque sous le texte)
+      for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.8), new THREE.MeshBasicMaterial({ map: texteT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); pl.rotation.y = ry; pl.position.set(0, .05, ry ? -.02 : .02); G.add(pl); }
+      // l'éventail de rayons blancs et dorés au-dessus du cartouche
+      for (let i = 0; i < 15; i++) { const a = Math.PI * (.12 + i / 14 * .76), l = (i % 2 ? 1.6 : 2.4), x0 = Math.cos(a) * .5, y0 = 1.5 + Math.sin(a) * .3; const cu = courbe([[x0, y0], [x0 + Math.cos(a) * l * .5, y0 + Math.sin(a) * l * .5], [x0 + Math.cos(a) * l, y0 + Math.sin(a) * l]]);
+        G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 8, .022, 4), neonM)); semer(cu, .09 * PAS, P, C, i % 3 ? [1, .97, .9] : [1, .85, .5]); }
+      cable([-4.95, .2, 0], [xa - cx, 2.6, 0], .4, G); cable([4.95, .2, 0], [xb - cx, 2.6, 0], .4, G);
+      G.add(points(P, C, PEU ? .19 : .15, true)); G.traverse(o => { o.userData.perso = true; }); return G; };
+
+    // la rue du Petit-Pont, qui file vers le sud : les arches de « Joyeuses Fêtes » en enfilade, et entre elles, les grands nœuds dorés
+    for (const z of [66, 88, 110]) arche(PP[0] + (PP[1] - PP[0]) / 2, 8.2, z, PP[0] - 4, PP[1] + 4);
+    for (const z of [77, 99, 121]) noeud(PP[0] + (PP[1] - PP[0]) / 2, 8.6, z, 0, PP[0] - 4 - (PP[0] + PP[1]) / 2, PP[1] + 4 - (PP[0] + PP[1]) / 2);
+    // la petite place du bistrot : deux nœuds tendus d'une façade à l'autre
+    for (const x of [-50.5, -64]) noeud(x, 8.4, -54, Math.PI / 2, -9.6, 9.6, 1.35);
+
+    // 3) des petits sapins illuminés dans leurs bacs noirs, le long des façades (le quai, la rue du Petit-Pont, la petite place)
+    { const S = []; const pas = PEU ? 12 : 6.5;
+      for (const sg of [-1, 1]) for (let x = sg < 0 ? PP[0] - 7 : PP[1] + 7; Math.abs(x) < XS - 14; x += sg * pas) if (Math.abs(x - MX) > 5) S.push([x, 45.0]);   /* (pas devant la bouche de métro) */   // (le quai, rive gauche : devant les cafés et les boutiques)
+      for (let z = 63; z < 127; z += pas + 1) { S.push([PP[0] - 2.9, z]); S.push([PP[1] + 2.9, z]); }
+      for (let x = -41; x > -76; x -= PEU ? 9 : 5.5) { S.push([x, -45.5]); S.push([x, -62.5]); }
+      const N = S.length, etages = [[.55, .62, .55], [.44, .55, .95], [.31, .48, 1.32], [.17, .42, 1.66]], vertS = mat({ color: 0x1e4a2c, roughness: .9 }), noirB = mat({ color: 0x141416, roughness: .45, metalness: .3 });
+      const ims = etages.map(([r, h]) => new THREE.InstancedMesh(new THREE.ConeGeometry(r, h, 16), vertS, N)), bac = new THREE.InstancedMesh(new THREE.BoxGeometry(.62, .55, .62), noirB, N), rebord = new THREE.InstancedMesh(new THREE.BoxGeometry(.7, .06, .7), noirB, N), m4 = new THREE.Matrix4(), P = [], C = [], HASH = new Set();
+      S.forEach(([x, z], i) => { etages.forEach(([r, h, y], k) => { m4.makeRotationY(i * 1.3 + k); m4.setPosition(x, .55 + y - h * .3, z); ims[k].setMatrixAt(i, m4); }); m4.makeTranslation(x, .275, z); bac.setMatrixAt(i, m4); m4.makeTranslation(x, .56, z); rebord.setMatrixAt(i, m4);
+        for (let j = 0; j < (PEU ? 70 : 130); j++) { const u = RNG(), y = .7 + u * 1.55, r = (.6 * (1 - u * .88)) * (.9 + RNG() * .15), a = RNG() * Math.PI * 2; P.push(x + Math.cos(a) * r, y, z + Math.sin(a) * r); C.push(1, .86 + RNG() * .08, .55 + RNG() * .12); }
+        HASH.add(Math.round(x) + "," + Math.round(z)); });
+      const G = new THREE.Group(); G.add(...ims, bac, rebord, points(P, C, PEU ? .19 : .16, true)); G.traverse(o => { o.userData.perso = true; }); scene.add(G); HIVER.push(G);
+      { const l0 = L.limites; L.limites = (x, z) => { if (!l0(x, z)) return false; if (!G.visible) return true; const rx = Math.round(x), rz = Math.round(z); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (HASH.has((rx + dx) + "," + (rz + dz))) { for (const [sx, sz] of S) if (Math.abs(sx - x) < .55 && Math.abs(sz - z) < .55) return false; return true; } return true; }; } }
+
+    // 4) le manège du parvis, illuminé : des rangées d'ampoules dorées le long des rayons du toit, des festons sous le chapiteau, le tour du plancher ; une étoile au sommet
+    { const MG = scene.children.find(o => o.isGroup && Math.abs(o.position.x - 17) < .1 && Math.abs(o.position.z + 57) < .1), ROT = MG && MG.children.find(o => o.isGroup);
+      if (MG && ROT) { const R = 4.4, P = [], C = [], P2 = [], C2 = [], RB = R + .7;
+        for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; semer(new THREE.LineCurve3(new V3(0, 6.42, 0), new V3(Math.cos(a) * RB, 4.08, Math.sin(a) * RB)), .13 * PAS, P, C, OR3);
+          const a2 = (i + 1) / 16 * Math.PI * 2; semer(new THREE.QuadraticBezierCurve3(new V3(Math.cos(a) * RB, 4.02, Math.sin(a) * RB), new V3(Math.cos((a + a2) / 2) * (RB + .05), 3.55, Math.sin((a + a2) / 2) * (RB + .05)), new V3(Math.cos(a2) * RB, 4.02, Math.sin(a2) * RB)), .12 * PAS, P, C, [1, .9, .62]); }
+        for (const [r, y] of [[RB + .02, 4.08], [R + .6, 3.12]]) for (let i = 0; i < 180 / PAS; i++) { const a = i / (180 / PAS) * Math.PI * 2; P.push(Math.cos(a) * r, y, Math.sin(a) * r); C.push(...OR3); }
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; for (let y = .5; y < 3.2; y += .16 * PAS) { P.push(Math.cos(a) * .95, y, Math.sin(a) * .95); C.push(1, .9, .6); } }   // (des rangs d'ampoules sur la colonne du milieu)
+        for (let i = 0; i < 200 / PAS; i++) { const a = i / (200 / PAS) * Math.PI * 2; P2.push(Math.cos(a) * (R + .52), .38, Math.sin(a) * (R + .52)); C2.push(...OR3); }
+        const LR = points(P, C, PEU ? .2 : .16, true); ROT.add(LR); HIVER.push(LR); const LS = points(P2, C2, .18, true); MG.add(LS); HIVER.push(LS);
+        const sh = new THREE.Shape(); for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + i * Math.PI / 4, r = i % 2 ? .2 : .55; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
+        const et = new THREE.Group(); et.position.y = 7.55; ROT.add(et); HIVER.push(et); et.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .1, bevelEnabled: true, bevelSize: .04, bevelThickness: .05, bevelSegments: 1 }), orLum));
+        const pe = []; for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + i * Math.PI / 4, r = i % 2 ? .2 : .55; pe.push(Math.cos(a) * r, Math.sin(a) * r, .12); } et.add(points(pe, Array.from({ length: pe.length }, (v, i) => [1, .85, .5][i % 3]), .2, true));
+        const ha = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color: 0xffd890, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); ha.scale.set(2.4, 2.4, 1); et.add(ha);
+        for (const o of [LR, LS, et]) o.traverse(x => { x.userData.perso = true; }); } }
 
     // ——— les passants s'habillent pour l'hiver : manteau long, écharpe, bonnet à pompon ———
     const MANT = ["#7a5a3c", "#23304a", "#3a3a40", "#5e1e28", "#2a4434", "#1c1c20", "#8a6a4a", "#4a2a3a", "#6a6a70"], ECHA = ["#c8202a", "#e8dcc0", "#d89a2a", "#2a5aa0", "#a01e3a", "#f2f2ee", "#3a6a4a"], BONN = ["#c8202a", "#1c2a4a", "#e8e2d6", "#3a3a3a", "#d86a2a", "#2a6a5a", "#8a2a5a"];
