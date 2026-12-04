@@ -876,7 +876,11 @@ function construireNotreDame(A, L, scene) {
                 else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
                 P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
               so.rotation.z = Math.sin(tm / (bouge ? 420 : 950) + i) * (bouge || vedette ? .05 : .02); so.position.y = .07 + (bouge && !fin ? Math.abs(Math.sin(tm / 300 + i)) * .03 : 0);
-              so.rotation.x = fin ? Math.sin(Math.min(1, Math.max(0, (s - 180.5) / 3)) * Math.PI) * .38 : 0; });   // (le salut)
+              so.rotation.x = fin ? Math.sin(Math.min(1, Math.max(0, (s - 180.5) / 3)) * Math.PI) * .38 : 0;   // (le salut)
+              /* (10.366) à 2:15, pendant le solo de la rousse, les sœurs derrière et la soliste dansent : elles piétinent en rythme, roulent des hanches, se dandinent, les bras qui balancent le long du corps */
+              if (s >= 135 && s < 180 && i !== iN && !(i === iA && s < 137)) { const ph2 = tm / 210 + i * .9, d = Math.min(1, (s - 135) / 1.5); so.userData.poser("marche", tm * .9 + i * 140);
+                so.rotation.y = f + Math.sin(tm / 420 + i) * .38 * d; so.rotation.z = Math.sin(ph2) * .11 * d; so.position.y = .07 + Math.abs(Math.sin(ph2)) * .07 * d;
+                if (P && P.bras) { const bb = Math.sin(ph2) * .45 * d; P.bras[0].e.rotation.set(-.15 + bb, 0, .14); P.bras[1].e.rotation.set(-.15 - bb, 0, -.14); } } });
             const D = L.debout; if (D && L.fideles) { const up = fin; L.fideles.visible = !up; const al = ((tm / 170) | 0) % 2 === 0; D[0].visible = up && al; D[1].visible = up && !al; } }
           else if (ph === "retour" && t > 0) { assis(); let fini = true; SOEURS.forEach((so, i) => { so.rotation.z = 0; so.rotation.x = 0; if (!glisser(so, ATT[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); }); if (t > 1) KIDS.forEach(([e, p0]) => { if (!glisser(e, p0, 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); });
             if (fini && t > 2.5) { KIDS.forEach(([e]) => { e.rotation.y = 0; }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "enfants"; if (L.noel) { L.noel.currentTime = 0; L.noel.play().catch(() => {}); } } } });
