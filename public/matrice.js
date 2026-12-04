@@ -12102,7 +12102,7 @@ function construireScene(id) {
       const hv = !!(M && M.hiver && NEIGE.lieux.has(id) && !L.cielPerso); L.hiverCiel = hv;   // (9.98, l'hiver : un ciel bas et gris, une lumière blanche et douce, la brume de neige)
       if (hv && !n) { scene.background = L.cielHiver || (L.cielHiver = new THREE.Color(0xc4cbd3)); scene.fog.color.setHex(0xc4cbd3); hemi.intensity = 1.25; hemi.color.setHex(0xeef3fa); soleil.intensity = 1.1; soleil.color.setHex(0xe8eef6); }
       if (hv && n) { scene.fog.color.setHex(0x1a2235); }
-      clair.intensity = n ? .32 : 0; lune.visible = n && !L.sansLune && !hv; nuages.forEach(o => o.visible = !n && !hv); if (dome) dome.visible = !n && !hv;
+      clair.intensity = n ? .32 : 0; lune.visible = n && !L.sansLune && (!hv || L.luneHiver); nuages.forEach(o => o.visible = !n && !hv); if (dome) dome.visible = !n && !hv;
       if (L.messVitres) L.messVitres.opacity = (M && M.lumiereMess != null ? M.lumiereMess : 1) * (n ? .85 : .28);
       (L.nuitObjets || []).forEach(o => o.visible = n); (L.jourObjets || []).forEach(o => o.visible = !n); if (L.nuitGrille !== n) { L.grille = L.grilleAdmin = null; L.nuitGrille = n; }   /* (la carte des passages : refaite seulement si le jour ou la nuit change — pas toutes les minutes) */   // (le camion-benne : le jour seulement ; ses passages changent)
       if (L.lumiereJour) L.lumiereJour.visible = !n; if (L.vueCour) L.vueCour(n);
@@ -12200,7 +12200,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
 /* ===================== (9.98) l'hiver : la neige — sur le sol, les toits des voitures, les rebords (tout ce qui est à plat), et qui tombe ; ni camion-benne, ni rollers, ni deli-delo :
    une bataille de boules de neige dans la cour sous les fenêtres de l'appartement Z, et sur la terrasse. L'administrateur l'allume (❄️), en plus du jour et de la nuit ===================== */
 let SAPIN = [10.5, -10];   // (le grand sapin de Noël : dans la cour d'honneur, à droite en regardant l'horloge)
-const NEIGE = { u: { value: 0 }, boites: { value: null }, hauts: { value: [1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4] }, pts: null, lieux: new Set(["grande", "rue", "appart", "rex", "corbier"]), dehors: null };   // (les boîtes : créées au premier hiver — THREE n'est pas encore chargé ici)
+const NEIGE = { u: { value: 0 }, boites: { value: null }, hauts: { value: [1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4] }, pts: null, lieux: new Set(["grande", "rue", "appart", "rex", "corbier", "notredame"]), dehors: null };   // (les boîtes : créées au premier hiver — THREE n'est pas encore chargé ici)
 function neigerMateriau(m) {   // le blanc de la neige sur les faces tournées vers le ciel (un seul calcul par matière ; ensuite, un simple réglage)
   if (!m || m.userData.neige || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial)) return; m.userData.neige = true;
   const avant = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { avant && avant.call(m, sh, r); sh.uniforms.uNeige = NEIGE.u; sh.uniforms.uNeigeB = NEIGE.boites; sh.uniforms.uNeigeH = NEIGE.hauts;
@@ -12217,8 +12217,9 @@ function majHiver() {
   if (on && M.L.solsAppart && !M.L.boiteAppart && M.L.solsAppart.length) { const bx = new THREE.Box3(); for (const o of M.L.solsAppart) bx.expandByObject(o); M.L.boiteAppart = [bx.min.x - .4, bx.max.x + .4, bx.min.z - .4, bx.max.z + .4]; }   // (l'emprise de l'appartement : ses sols, et l'épaisseur des murs)
   if (on) { M.scene.traverse(o => { if (o.isMesh && !o.userData.perso) for (const m of [].concat(o.material)) neigerMateriau(m); });
     const b = NEIGE.boites.value, d = typeof C3 !== "undefined" && C3.dojo; b.forEach(v => v.set(0, 0, 0, 0)); if (d && M.lieu === "grande") { b[0].set(d.X0, d.X1, d.Z0, d.Z1); NEIGE.hauts.value[0] = C3.hp + C3.NT * C3.HT2 - .3; }   // (sous le toit-terrasse : la salle de judo)
-    if (M.L.boiteAppart) { const B = M.L.boiteAppart; b[0].set(B[0], B[1], B[2], B[3]); NEIGE.hauts.value[0] = 1e4; } }   // (l'appartement : pas de neige dedans ; elle tombe dehors, devant les fenêtres)
-  NEIGE.dehors = on && M.L.boiteAppart ? M.L.boiteAppart : null;
+    if (M.L.boiteAppart) { const B = M.L.boiteAppart; b[0].set(B[0], B[1], B[2], B[3]); NEIGE.hauts.value[0] = 1e4; }
+    if (M.L.boitesNeige) M.L.boitesNeige.forEach((B, i) => { if (i < 7) { b[i + 1].set(B[0], B[1], B[2], B[3]); NEIGE.hauts.value[i + 1] = B[4]; } }); }   // (10.370 : sous un grand toit — la cathédrale — pas de neige)   // (l'appartement : pas de neige dedans ; elle tombe dehors, devant les fenêtres)
+  NEIGE.dehors = on && (M.L.boiteAppart || M.L.dehorsNeige) || null;
   { const p = M.gens && M.gens.get(PNJ); if (p && p.info.tenue !== hiverTenue((M.ctx.pnj && M.ctx.pnj() || {}).tenue || "garde")) { const q = p.g.position.clone(); retirerAncien(PNJ); ajouterPNJ(); const p2 = M.gens.get(PNJ); if (p2) p2.g.position.copy(q); } }   // (le chef de poste se change : manteau l'hiver)
   NEIGE.u.value = on ? 1 : 0; if (M.L.setNuit && !!M.L.hiverCiel !== on && !M.L.cielPerso) M.L.setNuit(!!M.L.nuit);   // (le ciel d'hiver, ou le ciel d'avant)
   if (M.L.camionBenne) M.L.camionBenne.visible = !on && !M.L.nuit;
@@ -12275,7 +12276,7 @@ function animerNeige(t) { if (M && M.scene) tracesNeige(t); const P = NEIGE.pts;
   P.position.set(Math.floor(c.x / 50) * 50, 0, Math.floor(c.z / 50) * 50); const ox = P.position.x, oz = P.position.z, y0 = c.y - 10;
   const B = NEIGE.dehors;
   for (let i = 0; i < n; i++) { const k = i * 3; v[k + 1] -= dt * (.9 + (i % 7) * .08);
-    if (B) { const x = v[k] + ox, z = v[k + 2] + oz; if (x > B[0] && x < B[1] && z > B[2] && z < B[3]) { const g = x - B[0] < B[1] - x ? -(x - B[0]) - 1 - (i % 9) : (B[1] - x) + 1 + (i % 9); v[k] += g; } }   // (pas de flocons dans l'appartement) v[k] += Math.sin(t / 900 + i) * dt * .25;
+    if (B && (B.length < 5 || v[k + 1] < B[4])) { const x = v[k] + ox, z = v[k + 2] + oz; if (x > B[0] && x < B[1] && z > B[2] && z < B[3]) { const g = x - B[0] < B[1] - x ? -(x - B[0]) - 1 - (i % 9) : (B[1] - x) + 1 + (i % 9); v[k] += g; } }   // (pas de flocons dans l'appartement) v[k] += Math.sin(t / 900 + i) * dt * .25;
     if (v[k + 1] < y0) v[k + 1] += 24; else if (v[k + 1] > y0 + 24) v[k + 1] -= 24;
     let x = v[k] + ox; if (x < c.x - 25) v[k] += 50; else if (x > c.x + 25) v[k] -= 50; let z = v[k + 2] + oz; if (z < c.z - 25) v[k + 2] += 50; else if (z > c.z + 25) v[k + 2] -= 50; }
   a.needsUpdate = true; }

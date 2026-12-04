@@ -115,8 +115,8 @@ function construireNotreDame(A, L, scene) {
   const brancheM = tronc;
   const platane = (x, z, k = 1) => { cyl(.2 * k, .34 * k, 5.2 * k, tronc, x, 2.6 * k, z, 10); cyl(.3 * k, .45 * k, .5 * k, tronc, x, .25 * k, z, 10);
     const tete = []; for (let b = 0; b < 4; b++) { const an = b / 4 * Math.PI * 2 + al(), l = (2.6 + al() * 1.2) * k, inc = .55 + al() * .25, br = add(new THREE.CylinderGeometry(.07 * k, .16 * k, l, 7), brancheM, x + Math.cos(an) * Math.sin(inc) * l / 2, 5.1 * k + Math.cos(inc) * l / 2, z + Math.sin(an) * Math.sin(inc) * l / 2); br.rotation.set(Math.sin(an) * inc, 0, -Math.cos(an) * inc); tete.push([x + Math.cos(an) * Math.sin(inc) * l, 5.1 * k + Math.cos(inc) * l, z + Math.sin(an) * Math.sin(inc) * l]); }
-    const cx = x, cy = 8.2 * k, R0 = 2.8 * k; for (let i = 0; i < 16; i++) { const t = i / 16, ph = Math.acos(1 - 1.6 * t), th = i * 2.4, px = cx + Math.sin(ph) * Math.cos(th) * R0, pz = z + Math.sin(ph) * Math.sin(th) * R0, py = cy + Math.cos(ph) * R0 * .75, s = (2.3 + al() * .8) * k, m = feuilM[py > cy + .6 * k ? 2 : py < cy - .5 * k ? 1 : 0];
-      for (const r of [0, Math.PI / 3, -Math.PI / 3]) { const q = add(new THREE.PlaneGeometry(s, s), m, px, py, pz, th + r); q.rotation.x = (al() - .5) * .6; } } OBS.push([x - .45, x + .45, z - .45, z + .45]); };
+    const F = [], cx = x, cy = 8.2 * k, R0 = 2.8 * k; for (let i = 0; i < 16; i++) { const t = i / 16, ph = Math.acos(1 - 1.6 * t), th = i * 2.4, px = cx + Math.sin(ph) * Math.cos(th) * R0, pz = z + Math.sin(ph) * Math.sin(th) * R0, py = cy + Math.cos(ph) * R0 * .75, s = (2.3 + al() * .8) * k, m = feuilM[py > cy + .6 * k ? 2 : py < cy - .5 * k ? 1 : 0];
+      for (const r of [0, Math.PI / 3, -Math.PI / 3]) { const q = add(new THREE.PlaneGeometry(s, s), m, px, py, pz, th + r); q.rotation.x = (al() - .5) * .6; F.push(q); } } OBS.push([x - .45, x + .45, z - .45, z + .45]); (L.platanes = L.platanes || []).push({ x, z, k, tete, feuilles: F }); };   /* (10.370 : l'hiver, on enlève les feuilles) */
   const reverbere = (x, z, y = 0) => { cyl(.06, .11, 4.2, fonteR, x, y + 2.1, z, 8); cyl(.13, .13, .5, fonteR, x, y + .25, z, 8); const lan = new THREE.Mesh(new THREE.CylinderGeometry(.2, .12, .5, 6), new THREE.MeshStandardMaterial({ color: 0xf2e6c4, emissive: 0xffd590, emissiveIntensity: .05 })); lan.position.set(x, y + 4.5, z); scene.add(lan); NUIT.push([lan.material, .05, 1.2]);
     cyl(.22, .05, .18, fonteR, x, y + 4.82, z, 6); LAMPES.push([x, y + 4.3, z]);   /* (10.156 : plus une lumière par réverbère — un petit lot de lumières suit le joueur) */ OBS.push([x - .2, x + .2, z - .2, z + .2]); };
   const banc = (x, z, ry, y = 0, assis = true) => { const v = mat({ color: 0x2e5a3a }), T = new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z), P = (w, h, d, m, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(px, py, pz); o.applyMatrix4(T); scene.add(o); };
@@ -2643,11 +2643,11 @@ function construireNotreDame(A, L, scene) {
   { const cielT = tT(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#3a6ab0"); g.addColorStop(.18, "#5a8ac8"); g.addColorStop(.32, "#8aa8d8"); g.addColorStop(.40, "#d8b0c4"); g.addColorStop(.45, "#f2b090"); g.addColorStop(.49, "#f8a868"); g.addColorStop(.5, "#ffd59a"); g.addColorStop(1, "#e8b890"); c.fillStyle = g; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 90; i++) { const x = al() * w, y = h * (.33 + al() * .15), rw = 30 + al() * 110, rh = 3 + al() * 8; for (const dx of [-w, 0, w]) { const gg = c.createRadialGradient(x + dx, y, 1, x + dx, y, rw); gg.addColorStop(0, `rgba(255,${210 + (al() * 30) | 0},${200 + (al() * 30) | 0},${.18 + al() * .22})`); gg.addColorStop(1, "rgba(255,220,210,0)"); c.fillStyle = gg; c.beginPath(); c.ellipse(x + dx, y, rw, rh, 0, 0, 7); c.fill(); } } });   /* (10.157 : un vrai ciel tout autour, accroché au monde — l'orangé à l'horizon, le bleu au zénith ; plus de traînées d'avion) */
     cielT.mapping = THREE.EquirectangularReflectionMapping;
-    const cielC = new THREE.Color(0xf0b892), lum = { s: null, h: null }; let jourV = null;
+    const cielC = new THREE.Color(0xf0b892), cielHC = new THREE.Color(0xd2d0d8), lum = { s: null, h: null }; let jourV = null;
     const a13 = L.anim; L.anim = (tm) => { try { a13 && a13(tm); } catch (e) {} if (!M || M.L !== L) return; const n = !!L.nuit;
       if (!lum.s) for (const o of scene.children) { if (o.isDirectionalLight && !lum.s) lum.s = o; if (o.isHemisphereLight && !lum.h) lum.h = o; }
-      if (!n) { if (scene.background !== cielT) scene.background = cielT; if (scene.fog) scene.fog.color.copy(cielC);
-        if (lum.s) { lum.s.color.setHex(0xffb878); lum.s.intensity = 2.4 * (L.cineND ? L.cineLum ?? 1 : 1); lum.s.position.set(-46, 20, 26); } if (lum.h) { lum.h.color.setHex(0xffd8c0); lum.h.groundColor.setHex(0x7a5a5a); lum.h.intensity = 1.05 * (L.cineND ? L.cineLum ?? 1 : 1); } }
+      if (!n) { const hv = !!(M.hiver && L.cielHiverND), bgT = hv ? L.cielHiverND() : cielT; if (scene.background !== bgT) scene.background = bgT; if (scene.fog) scene.fog.color.copy(hv ? cielHC : cielC);   /* (10.370 : l'hiver, un ciel bas, gris perle et rosé) */
+        if (lum.s) { lum.s.color.setHex(hv ? 0xffe2cc : 0xffb878); lum.s.intensity = (hv ? 1.6 : 2.4) * (L.cineND ? L.cineLum ?? 1 : 1); lum.s.position.set(-46, 20, 26); } if (lum.h) { lum.h.color.setHex(hv ? 0xe6ecf6 : 0xffd8c0); lum.h.groundColor.setHex(hv ? 0x8a8a96 : 0x7a5a5a); lum.h.intensity = (hv ? 1.2 : 1.05) * (L.cineND ? L.cineLum ?? 1 : 1); } }
       if (n) { if (!lum.nuitT) { lum.nuitT = tT(2048, 1024, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#040814"); g.addColorStop(.42, "#0e1a3a"); g.addColorStop(.5, "#1e2a4e"); g.addColorStop(1, "#141a2a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
           for (let i = 0; i < 900; i++) { const x = al() * w, y = Math.pow(al(), 1.3) * h * .47, b = al(), r = b < .06 ? 2.2 : b < .25 ? 1.3 : .7;   /* (des points brillants, avec leur petit halo) */
             const gg = c.createRadialGradient(x, y, 0, x, y, r * 3); gg.addColorStop(0, `rgba(255,255,${235 + (al() * 20) | 0},1)`); gg.addColorStop(.35, `rgba(220,230,255,${.35 + b * .3})`); gg.addColorStop(1, "rgba(200,210,255,0)"); c.fillStyle = gg; c.fillRect(x - r * 3, y - r * 3, r * 6, r * 6); } }); lum.nuitT.mapping = THREE.EquirectangularReflectionMapping; }
@@ -3849,6 +3849,107 @@ function construireNotreDame(A, L, scene) {
     const a14 = L.anim; L.anim = (tm) => { try { a14 && a14(tm); } catch (e) {} if (!M || M.L !== L || !M.camera) return; if (!ombres) { ombres = []; scene.traverse(o => { if (o.isLight && o.castShadow) { o.castShadow = false; ombres.push(o); } }); }
       if (f++ % 8) return; const c = M.camera.position, RR = M.cine && L.dedans ? 6400 : R2; for (const o of PERS) { o.getWorldPosition(v); o.visible = !o.userData.masque && (v.x - c.x) ** 2 + (v.z - c.z) ** 2 < RR; } };   /* (10.368 : pendant la cinématique de la cathédrale, on voit jusqu'à 80 m — du balcon du pape, la chorale) */
     quitterLieu.add(() => { if (ombres) for (const o of ombres) o.castShadow = true; ombres = null; }); }
+  /* (10.370) l'hiver à Notre-Dame (le bouton ❄️) : la neige sur les toits, les quais et le parvis, et qui tombe — mais pas dans la cathédrale ;
+     sur le parvis, un immense sapin de Noël, comme celui de New York : vingt-deux mètres de branches serrées, des milliers de lumières de toutes les couleurs qui scintillent,
+     la grande étoile de cristal tout en haut, les cadeaux au pied ; les platanes perdent leurs feuilles et s'habillent de guirlandes d'or, des festons de lumières courent
+     d'un arbre à l'autre, un flocon lumineux sur chaque réverbère ; et les passants mettent manteau, écharpe et bonnet */
+  { const RNG = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242), V3 = THREE.Vector3;
+    L.boitesNeige = [[CXI - 18, CXI + 18, -201, -70.6, 32]]; L.dehorsNeige = [CXI - 18, CXI + 18, -201, -70.6, 33]; L.luneHiver = true;   // (dans la cathédrale : ni neige au sol, ni flocons ; la lune reste au ciel, pour la pêche et la valse)
+    const glowT = tT(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.22, "rgba(255,255,255,.85)"); g.addColorStop(.5, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    const points = (pos, col, taille, halo) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const G = new THREE.Group(); for (const [s, op] of halo ? [[taille, 1], [taille * 3.2, .3]] : [[taille, 1]]) { const p = new THREE.Points(g, new THREE.PointsMaterial({ map: glowT, size: s, vertexColors: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+        p.frustumCulled = false; p.userData.perso = true; G.add(p); } G.userData.perso = true; return G; };
+    const HIVER = [], ETE = [];   // (ce qui n'apparaît que l'hiver ; ce qui disparaît l'hiver)
+
+    // ——— le grand sapin du parvis ———
+    const TX = CXI, TZ = -43, TH = 22, TR = 5.3, SAP = new THREE.Group(); SAP.position.set(TX, 0, TZ); scene.add(SAP); HIVER.push(SAP); L.sapinND = SAP;
+    { const t = new THREE.Mesh(new THREE.CylinderGeometry(.22, .5, TH * .92, 10), mat({ color: 0x4a3222, roughness: .95 })); t.position.y = TH * .46; SAP.add(t);
+      const coeur = new THREE.Mesh(new THREE.ConeGeometry(TR * .78, TH - 1.6, 20), mat({ color: 0x0c2414, roughness: 1 })); coeur.position.y = 1.4 + (TH - 1.6) / 2; SAP.add(coeur); }
+    const rayon = (y) => TR * Math.max(0, 1 - (y - 1.3) / (TH - 1.1)) ** 1.02;
+    { const bg = new THREE.ConeGeometry(.36, 1, 6); bg.rotateZ(-Math.PI / 2); bg.translate(.5, 0, 0); bg.scale(1, .5, 1);   // (une branche : un éventail d'aiguilles, posé à plat, qui part du tronc)
+      const L1 = []; for (const [dy, lk, k0] of PEU ? [[0, 1, 0]] : [[0, 1, 0], [.21, .78, .5]]) for (let y = 1.3 + dy; y < TH - .9; y += .42) { const r = rayon(y), n = Math.max(5, Math.round(Math.PI * 2 * r / .72)), dr = .4 - .22 * (y / TH);
+          for (let i = 0; i < n; i++) L1.push([y, (i + k0 + RNG() * .35) / n * Math.PI * 2 + y * 1.7, r * lk * (.92 + RNG() * .18) + .15, dr + (RNG() - .5) * .14]); }
+      const bm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }), im = new THREE.InstancedMesh(bg, bm, L1.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cc = new THREE.Color(), VERTS = [0x1d4a2a, 0x24573a, 0x173f24, 0x2b6040, 0x1f5034, 0x22533e];
+      L1.forEach(([y, an, l, dr], i) => { e.set(0, -an, -dr, "YXZ"); q.setFromEuler(e); m4.compose(new V3(0, y, 0), q, new V3(l, 1 + l * .25, 1 + l * .25)); im.setMatrixAt(i, m4); im.setColorAt(i, cc.setHex(VERTS[(RNG() * VERTS.length) | 0]).multiplyScalar(.85 + RNG() * .3)); });
+      im.userData.perso = true; SAP.add(im); }
+    // les lumières : des milliers, de toutes les couleurs, qui scintillent
+    const NL = PEU ? 2200 : 5000, lp = [], lc = [], COLS = [0xff2a2a, 0x2aff5a, 0x3a6aff, 0xffd020, 0xff8a1a, 0xff3ac8, 0xffe6b0, 0xffe6b0], cc = new THREE.Color();
+    for (let i = 0; i < NL; i++) { const u = 1 - Math.sqrt(1 - RNG() * .985), y = 1.4 + u * (TH - 2.2), r = rayon(y) * (.9 + RNG() * .16) + .12, an = RNG() * Math.PI * 2;
+      lp.push(Math.cos(an) * r, y, Math.sin(an) * r); cc.setHex(COLS[(RNG() * COLS.length) | 0]); lc.push(cc.r, cc.g, cc.b); }
+    const LUM = points(lp, lc, PEU ? .34 : .3, true); SAP.add(LUM); const C0 = Float32Array.from(lc), CA = LUM.children[0].geometry.attributes.color;
+    // l'étoile de cristal, tout en haut : le cœur, une gerbe de pointes, le halo qui respire
+    const ETO = new THREE.Group(); ETO.position.y = TH + .55; SAP.add(ETO);
+    { const cm = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffd870, emissiveIntensity: 1.8, metalness: .4, roughness: .25, toneMapped: false });
+      const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .42 : 1.05; sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } sh.closePath();
+      const st = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .22, bevelEnabled: true, bevelSize: .08, bevelThickness: .12, bevelSegments: 1 }), cm); st.position.z = -.11; ETO.add(st);
+      const pg = new THREE.ConeGeometry(.07, 1, 5); pg.translate(0, .5, 0); for (let i = 0; i < (PEU ? 16 : 28); i++) { const a = i / (PEU ? 16 : 28) * Math.PI * 2, l = (i % 2 ? .9 : 1.6) * (.85 + RNG() * .3), p = new THREE.Mesh(pg, cm); p.scale.set(1, l, 1); p.rotation.set((RNG() - .5) * .6, 0, a); ETO.add(p); }
+      for (let i = 0; i < 10; i++) { const p = new THREE.Mesh(pg, cm); p.scale.set(.8, .7 + RNG() * .5, .8); p.rotation.set(Math.PI / 2 * (i % 2 ? 1 : -1) + (RNG() - .5), 0, RNG() * 6.3); ETO.add(p); }
+      const haloT = tT(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,248,220,1)"); g.addColorStop(.15, "rgba(255,230,160,.7)"); g.addColorStop(.45, "rgba(255,210,120,.18)"); g.addColorStop(1, "rgba(255,200,100,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        c.strokeStyle = "rgba(255,250,230,.55)"; c.lineWidth = 1.5; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(w / 2 - Math.cos(a) * w * .48, h / 2 - Math.sin(a) * h * .48); c.lineTo(w / 2 + Math.cos(a) * w * .48, h / 2 + Math.sin(a) * h * .48); c.stroke(); } });
+      const ha = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); ha.scale.set(7, 7, 1); ETO.add(ha); ETO.userData.halo = ha;
+      ETO.traverse(o => { o.userData.perso = true; }); }
+    // le pied : l'estrade octogonale rouge et or, et les gros cadeaux enrubannés
+    { const rouge = mat({ color: 0x8a1420, roughness: .6 }), or = new THREE.MeshStandardMaterial({ color: 0xd8a830, metalness: .7, roughness: .3 });
+      const es = new THREE.Mesh(new THREE.CylinderGeometry(TR * .92, TR * 1.0, .45, 8), rouge); es.position.y = .22; SAP.add(es); const bo = new THREE.Mesh(new THREE.TorusGeometry(TR * .93, .05, 6, 8), or); bo.rotation.x = Math.PI / 2; bo.rotation.z = Math.PI / 8; bo.position.y = .45; SAP.add(bo);
+      const PAP = [[0xc8202a, 0xf2d060], [0xf2f0ea, 0xc8202a], [0x1a5a3a, 0xf2d060], [0x2a4ab0, 0xf2f0ea], [0xd8a830, 0x8a1420], [0x8a1a5a, 0xf2d060]];
+      for (let i = 0; i < (PEU ? 9 : 16); i++) { const a = i / (PEU ? 9 : 16) * Math.PI * 2 + RNG() * .2, s = .5 + RNG() * .55, h = .4 + RNG() * .5, r = TR * .62 + RNG() * .5, [c1, c2] = PAP[i % PAP.length], m1 = mat({ color: c1, roughness: .5 }), m2 = mat({ color: c2, roughness: .4, metalness: .3 });
+        const G = new THREE.Group(); G.position.set(Math.cos(a) * r, .45 + h / 2, Math.sin(a) * r); G.rotation.y = RNG() * 6.3; SAP.add(G);
+        G.add(new THREE.Mesh(new THREE.BoxGeometry(s, h, s * (.8 + RNG() * .4)), m1)); const r1 = new THREE.Mesh(new THREE.BoxGeometry(s * 1.02, h * 1.02, .08), m2), r2 = new THREE.Mesh(new THREE.BoxGeometry(.08, h * 1.02, s * 1.3), m2); G.add(r1, r2);
+        for (const sg of [-1, 1]) { const n = new THREE.Mesh(new THREE.TorusGeometry(.09 + s * .06, .025, 5, 10), m2); n.position.set(sg * .08, h / 2 + .06, 0); n.rotation.set(0, Math.PI / 2, sg * .5); G.add(n); } } }
+    SAP.traverse(o => { o.userData.perso = true; });
+    { const l0 = L.limites; L.limites = (x, z) => l0(x, z) && !(SAP.visible && Math.hypot(x - TX, z - TZ) < TR + 1.4); }   // (on en fait le tour)
+
+    // ——— les platanes : l'hiver, plus de feuilles ; des rameaux nus, et des guirlandes d'or le long du tronc et des branches ———
+    { const PL = L.platanes || [], seg = [], lp2 = [], lc2 = [], OR = [[1, .78, .42], [1, .86, .55], [1, .7, .32]], push = (x, y, z) => { lp2.push(x, y, z); const c = OR[(RNG() * 3) | 0]; lc2.push(c[0], c[1], c[2]); };
+      const ligne = (a, b, pas) => { const d = a.distanceTo(b), n = Math.max(2, Math.round(d / pas)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); push(p.x + (RNG() - .5) * .08, p.y + (RNG() - .5) * .08, p.z + (RNG() - .5) * .08); } };
+      for (const P of PL) { for (const f of P.feuilles) ETE.push(f); const k = P.k, base = new V3(P.x, 5.1 * k, P.z);
+        for (let i = 0; i < (PEU ? 26 : 44); i++) { const t = i / (PEU ? 26 : 44), an = t * Math.PI * 2 * 4, y = .8 + t * 4.4 * k, r = (.36 - t * .14) * k; push(P.x + Math.cos(an) * r, y, P.z + Math.sin(an) * r); }   // (la guirlande enroulée autour du tronc)
+        for (const [ex, ey, ez] of P.tete) { const bt = new V3(ex, ey, ez); ligne(base, bt, .22); const dir = bt.clone().sub(base).normalize();
+          for (let j = 0; j < (PEU ? 2 : 3); j++) { const d2 = dir.clone().add(new V3((RNG() - .5) * 1.4, .35 + RNG() * .5, (RNG() - .5) * 1.4)).normalize(), l = (1.3 + RNG() * 1.1) * k, b2 = bt.clone().addScaledVector(d2, l); seg.push([bt, b2, .05 * k]); ligne(bt, b2, .22);
+            if (!PEU) for (let m = 0; m < 2; m++) { const d3 = d2.clone().add(new V3((RNG() - .5) * 1.2, .3 + RNG() * .4, (RNG() - .5) * 1.2)).normalize(), b3 = b2.clone().addScaledVector(d3, (.7 + RNG() * .6) * k); seg.push([b2, b3, .028 * k]); ligne(b2, b3, .24); } } } }
+      if (seg.length) { const cg = new THREE.CylinderGeometry(.6, 1, 1, 5); cg.translate(0, .5, 0); const im = new THREE.InstancedMesh(cg, mat({ color: 0x9a907a, roughness: .95 }), seg.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0);
+        seg.forEach(([a, b, r], i) => { const d = b.clone().sub(a), l = d.length(); q.setFromUnitVectors(up, d.normalize()); m4.compose(a, q, new V3(r, l, r)); im.setMatrixAt(i, m4); }); im.userData.perso = true; scene.add(im); HIVER.push(im); }
+      // les festons : d'un arbre à l'autre, dans chaque rangée, une guirlande qui pend
+      for (const A of PL) { let best = null; for (const B of PL) { if (B === A) continue; const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz); if (d < 12 || d > 44 || !((Math.abs(dz) < .6 && dx > 0) || (Math.abs(dx) < .6 && dz > 0))) continue; if (!best || d < best[1]) best = [B, d]; }
+        if (!best) continue; const [B, d] = best, y0 = 4.6 * A.k, y1 = 4.6 * B.k, sag = .5 + d * .045, n = Math.round(d / .3);
+        for (let i = 0; i <= n; i++) { const t = i / n; push(A.x + (B.x - A.x) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * sag, A.z + (B.z - A.z) * t); } }
+      if (lp2.length) { const G = points(lp2, lc2, PEU ? .3 : .27, true); scene.add(G); HIVER.push(G); } }
+
+    // ——— un flocon de lumière sur chaque réverbère du dehors ———
+    { const floT = tT(128, 128, (c, w, h) => { c.translate(w / 2, h / 2); const g = c.createRadialGradient(0, 0, 0, 0, 0, w / 2); g.addColorStop(0, "rgba(200,230,255,.55)"); g.addColorStop(1, "rgba(200,230,255,0)"); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h);
+        c.strokeStyle = "#f4fbff"; c.lineCap = "round"; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -50); c.stroke(); c.lineWidth = 3.5;
+          for (const [y, l] of [[-20, 12], [-34, 10], [-45, 6]]) { c.beginPath(); c.moveTo(0, y); c.lineTo(-l, y - l); c.moveTo(0, y); c.lineTo(l, y - l); c.stroke(); } c.restore(); }
+        c.fillStyle = "#ffffff"; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); });
+      const fm = new THREE.SpriteMaterial({ map: floT, transparent: true, depthWrite: false, toneMapped: false }), G = new THREE.Group(); G.userData.perso = true;
+      for (const [x, y, z] of LAMPES) { if (z < -70 && Math.abs(x - CXI) < 18) continue; const s = new THREE.Sprite(fm); s.position.set(x, y - 1.15, z); s.scale.set(1.05, 1.05, 1); s.userData.pasNuage = true; G.add(s); }
+      scene.add(G); HIVER.push(G); }
+
+    // ——— les passants s'habillent pour l'hiver : manteau long, écharpe, bonnet à pompon ———
+    const MANT = ["#7a5a3c", "#23304a", "#3a3a40", "#5e1e28", "#2a4434", "#1c1c20", "#8a6a4a", "#4a2a3a", "#6a6a70"], ECHA = ["#c8202a", "#e8dcc0", "#d89a2a", "#2a5aa0", "#a01e3a", "#f2f2ee", "#3a6a4a"], BONN = ["#c8202a", "#1c2a4a", "#e8e2d6", "#3a3a3a", "#d86a2a", "#2a6a5a", "#8a2a5a"];
+    const MC = new Map(), M_ = (c) => { if (!MC.has(c)) MC.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: .88 })); return MC.get(c); }; let nH = 0;
+    const habiller = (g) => { const P = g.userData.parts; if (!P || !P.buste || !P.tete || !P.bras || g.userData.hivND) return; const t0 = P.tete.children[0]; if (!P.tete.visible || !t0 || !t0.visible || (t0.material && (t0.material.transparent || t0.material.opacity < 1))) return;   /* (pas ceux dont la tête est une image, ni les silhouettes de lumière) */ const k = nH++, h = g.userData.hipY || .8, rT = (P.tete.children[0] && P.tete.children[0].geometry.parameters.radius) || .1, enf = rT / h > .17, T = h / (enf ? .42 : .5), tr = T * (enf ? .26 : .3);
+      const L2 = [], mm = M_(MANT[k % MANT.length]), haut = tr * .9, bas = -T * (enf ? .11 : .17);
+      const ma = new THREE.Mesh(new THREE.CylinderGeometry(T * .084, T * .118, haut - bas, 14, 1, true), mm); ma.material.side = THREE.DoubleSide; ma.position.y = (haut + bas) / 2; ma.scale.z = .74; P.buste.add(ma); L2.push(ma);
+      const ep = new THREE.Mesh(new THREE.SphereGeometry(T * .084, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), mm); ep.position.y = haut; ep.scale.set(1, .45, .74); P.buste.add(ep); L2.push(ep);
+      if (!PEU) for (const A of P.bras) { const s = new THREE.Mesh(new THREE.CapsuleGeometry(T * .031, T * .12, 3, 8), mm); s.position.y = -T * .07; A.e.add(s); L2.push(s); }
+      const ec = M_(ECHA[(k * 3 + 1) % ECHA.length]), to = new THREE.Mesh(new THREE.TorusGeometry(T * .05, T * .021, 6, 14), ec); to.rotation.x = Math.PI / 2; to.position.y = tr * .98; to.scale.y = .8; P.buste.add(to); L2.push(to);
+      const pan = new THREE.Mesh(new THREE.BoxGeometry(T * .045, T * .17, T * .016), ec); pan.position.set(T * .03, tr * .86 - T * .06, T * .066); pan.rotation.z = .12; P.buste.add(pan); L2.push(pan);
+      if (k % 10 < 7) { const bm = M_(BONN[(k * 5 + 2) % BONN.length]), bo = new THREE.Mesh(new THREE.SphereGeometry(rT * 1.14, 14, 8, 0, Math.PI * 2, 0, Math.PI * .52), bm); bo.position.y = rT * .1; bo.rotation.x = -.18; P.tete.add(bo); L2.push(bo);
+        const re = new THREE.Mesh(new THREE.TorusGeometry(rT * 1.08, rT * .17, 6, 16), bm); re.rotation.x = Math.PI / 2; re.position.y = -rT * .02; bo.add(re); if (!PEU) { const po = new THREE.Mesh(new THREE.SphereGeometry(rT * .3, 8, 6), M_("#f4f2ee")); po.position.y = rT * 1.2; bo.add(po); } }
+      for (const o of L2) o.traverse(x => { x.userData.perso = true; x.castShadow = false; }); g.userData.hivND = L2; };
+    const dedansND = (o) => o.position.z < -70.6 && Math.abs(o.position.x - CXI) < 18;
+    const passants = () => { const J = new Set(M.gens ? [...M.gens.values()].map(q => q.g) : []); return scene.children.filter(o => o.isGroup && o.userData.parts && o.userData.poser && !J.has(o) && !dedansND(o) && !o.userData.pasHiver); };
+
+    // ——— le ciel d'hiver, le jour : bas, doux, gris perle et rosé au couchant (la nuit, les étoiles et la lune restent) ———
+    L.cielHiverND = () => { if (L._cielHND) return L._cielHND; L._cielHND = tT(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7d8ba3"); g.addColorStop(.25, "#9eaabd"); g.addColorStop(.42, "#c3c6d2"); g.addColorStop(.48, "#e2cfcd"); g.addColorStop(.5, "#ecd6c8"); g.addColorStop(.56, "#cfcdd4"); g.addColorStop(1, "#b8bac2"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { const x = RNG() * w, y = h * (.12 + RNG() * .32), rw = 60 + RNG() * 160; const gg = c.createRadialGradient(x, y, 1, x, y, rw); gg.addColorStop(0, "rgba(235,236,242,.35)"); gg.addColorStop(1, "rgba(235,236,242,0)"); c.fillStyle = gg; c.fillRect(x - rw, y - rw, rw * 2, rw * 2); } }); L._cielHND.mapping = THREE.EquirectangularReflectionMapping; return L._cielHND; };
+
+    let etat = null, tScan = 0;
+    AMB.push((tm) => { const hv = !!(M && M.hiver); if (hv !== etat) { etat = hv; for (const o of HIVER) o.visible = hv; for (const o of ETE) o.visible = !hv; L.grille = L.grilleAdmin = null; tScan = 0; if (!hv) for (const g of scene.children) if (g.userData.hivND) for (const o of g.userData.hivND) o.visible = false; }
+      if (hv && tm > tScan) { tScan = tm + 4000; for (const g of passants()) { habiller(g); if (g.userData.hivND) for (const o of g.userData.hivND) o.visible = true; } }
+      SAP.visible = hv && !L.feteActive; if (!hv || !SAP.visible) return;   // (pendant la Fête des Fous, la place est à la fête) const c = M.camera && M.camera.position; if (c && (c.x - TX) ** 2 + (c.z - TZ) ** 2 > 140 ** 2) return;
+      if (((tm / 90) | 0) !== SAP.userData.f) { SAP.userData.f = (tm / 90) | 0; const a = CA.array; for (let j = 0; j < 60; j++) { const i = (RNG() * NL) | 0, k = .25 + RNG() * .75; a[i * 3] = C0[i * 3] * k; a[i * 3 + 1] = C0[i * 3 + 1] * k; a[i * 3 + 2] = C0[i * 3 + 2] * k; } CA.needsUpdate = true; }   // (elles scintillent)
+      const s = 1 + Math.sin(tm / 700) * .08; ETO.userData.halo.scale.set(7 * s, 7 * s, 1); ETO.rotation.y = Math.sin(tm / 2600) * .25; }); }
   /* (10.200) la calèche volante, venue de la place des Vosges : elle arrive au-dessus de la Seine, traverse le fleuve, descend et se pose sur la chaussée du quai de l'île, à gauche du parvis ;
      on en descend, redevenu soi-même */
   { const a5 = L.anim; L.anim = (tm) => { try { a5 && a5(tm); } catch (e) {} const A3 = window.__arriveeCaleche; if (!A3 || !M || M.L !== L || !M.moiNum || !M.gens.get(M.moiNum)) return; window.__arriveeCaleche = null;
