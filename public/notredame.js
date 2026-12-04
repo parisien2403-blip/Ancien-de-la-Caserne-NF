@@ -830,9 +830,9 @@ function construireNotreDame(A, L, scene) {
         { const bois = mat({ color: 0x3a2214, roughness: .45 }), PX = CXI + 5.6, PZ = -121.6, g = new THREE.Group(); g.position.set(PX, 0, PZ); g.rotation.y = -Math.PI / 2; scene.add(g);
           const B = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
           B(1.5, 1.25, .55, bois, 0, .62, 0); B(1.42, .05, .3, bois, 0, .76, .38); B(1.36, .03, .16, mat({ color: 0xf6f2e8, roughness: .4 }), 0, .79, .38); for (let i = 0; i < 26; i++) if ([1, 2, 4, 5, 6][i % 7 % 5] && i % 7 !== 2 && i % 7 !== 6) B(.025, .03, .09, noir, -.62 + i * .05, .81, .35);
-          B(1.5, .05, .6, bois, 0, 1.27, 0); B(.6, .4, .03, mat({ color: 0xf4efe2 }), 0, 1.1, .29).rotation.x = -.2; for (const sx of [-.7, .7]) B(.06, .76, .5, bois, sx, .38, .3); B(.7, .05, .35, bois, 0, .48, 1.0); for (const sx of [-.3, .3]) B(.05, .46, .05, bois, sx, .23, 1.0);
+          B(1.5, .05, .6, bois, 0, 1.27, 0); B(.6, .4, .03, mat({ color: 0xf4efe2 }), 0, 1.1, .29).rotation.x = -.2; for (const sx of [-.7, .7]) B(.06, .76, .5, bois, sx, .38, .3); B(.7, .05, .35, bois, 0, .48, .9); for (const sx of [-.3, .3]) B(.05, .46, .05, bois, sx, .23, .9);
           IOBS.push([PX - .55, PX + .55, PZ - .8, PZ + .8], [PX - 1.4, PX - .7, PZ - .4, PZ + .4]);
-          PIX = PX; PIZ = PZ; const pianiste = soeur(1, { taille: 1.58, peau: "#f0d4bc", assise: true }); pianiste.position.set(PX - 1.0, .02, PZ); pianiste.rotation.y = Math.PI / 2; pianiste.userData.poser("assis", 0); pianiste.position.y = .48 - pianiste.userData.hipY; scene.add(pianiste); L.pianiste = pianiste; }
+          PIX = PX; PIZ = PZ; const pianiste = soeur(1, { taille: 1.58, peau: "#f0d4bc", assise: true }); pianiste.position.set(PX - .86, .02, PZ); pianiste.rotation.y = Math.PI / 2; pianiste.userData.poser("assis", 0); pianiste.position.y = .48 - pianiste.userData.hipY; scene.add(pianiste); L.pianiste = pianiste; }
         /* (10.367) le balcon au-dessus de la porte d'entrée, sous l'orgue : le pape, en blanc, entre quatre cardinaux en rouge, qui regardent le concert des sœurs ;
            ils se balancent quand la musique bouge, applaudissent à la fin, et le pape bénit l'église */
         { const XB = CXI, ZB = -73.45, YB = 10.0, pierreB = mat({ color: 0xddd3bf, roughness: .85 }), orB = mat({ color: 0xc89a32, metalness: .8, roughness: .3 }), B = new THREE.Group(); scene.add(B);
@@ -877,9 +877,9 @@ function construireNotreDame(A, L, scene) {
         let tPrecC = 0; AMB.push((tm) => { const now = performance.now(), ph = L.phaseChoeur, t = (now - (L.phaseT || now)) / 1000, ici = L.dedans && M && M.L === L && !document.hidden, dtc = Math.min(.1, tPrecC ? (now - tPrecC) / 1000 : .016); tPrecC = now;   /* (les déplacements, à la même vitesse quel que soit le téléphone) */
           // la pianiste joue toujours
           { const pi = L.pianiste, P = pi.userData.parts, sS = ph === "soeurs" ? (L.sonST || 0) : 0, vif = sS >= 93.5 && sS < 102;   /* (10.362) au 2e passage de piano, elle se lève et joue debout, très vive */
-            if (vif !== !!pi.userData.vif) { pi.userData.vif = vif; if (vif) { pi.position.set(PIX - .62, .02, PIZ); pi.userData.poser("debout", tm); } else { pi.position.set(PIX - 1.0, .48 - pi.userData.hipY, PIZ); pi.userData.poser("assis", tm); } if (pi.userData.cuisses) pi.userData.cuisses.visible = !vif; }
-            if (vif) { pi.userData.poser("debout", tm); if (P && P.bras) { P.bras[0].e.rotation.set(-.95 + Math.sin(tm / 55) * .22, 0, .2 + Math.sin(tm / 90) * .12); P.bras[1].e.rotation.set(-.95 + Math.sin(tm / 61 + 1) * .22, 0, -.2 - Math.sin(tm / 83) * .12); P.bras[0].c.rotation.set(-.5, 0, 0); P.bras[1].c.rotation.set(-.5, 0, 0); } pi.rotation.z = Math.sin(tm / 160) * .07; pi.position.y = .02 + Math.abs(Math.sin(tm / 140)) * .05; if (P && P.tete) P.tete.rotation.y = Math.sin(tm / 300) * .3; }
-            else { if (P && P.bras) { P.bras[0].e.rotation.set(-1.25 + Math.sin(tm / 170) * .08, 0, .15); P.bras[1].e.rotation.set(-1.25 + Math.sin(tm / 190 + 1) * .08, 0, -.15); P.bras[0].c.rotation.set(0, 0, 0); P.bras[1].c.rotation.set(0, 0, 0); } pi.rotation.z = Math.sin(tm / 700) * .03; } }
+            if (vif !== !!pi.userData.vif) { pi.userData.vif = vif; if (vif) { pi.position.set(PIX - .62, .02, PIZ); pi.userData.poser("debout", tm); } else { pi.position.set(PIX - .86, .48 - pi.userData.hipY, PIZ); pi.userData.poser("assis", tm); } if (pi.userData.cuisses) pi.userData.cuisses.visible = !vif; }
+            if (vif) { pi.userData.poser("debout", tm); if (P && P.bras) { P.bras[0].e.rotation.set(Math.sin(tm / 55) * .08, 0, -.15 + Math.sin(tm / 90) * .12); P.bras[1].e.rotation.set(Math.sin(tm / 61 + 1) * .08, 0, .15 - Math.sin(tm / 83) * .12); P.bras[0].c.rotation.set(-1.04 + Math.abs(Math.sin(tm / 45)) * .14, 0, 0); P.bras[1].c.rotation.set(-1.04 + Math.abs(Math.sin(tm / 50 + 1)) * .14, 0, 0);   /* (10.368 : debout, les mains sur les touches, qui tapent) */ } pi.rotation.z = Math.sin(tm / 160) * .07; pi.position.y = .02 + Math.abs(Math.sin(tm / 140)) * .05; if (P && P.tete) P.tete.rotation.y = Math.sin(tm / 300) * .3; }
+            else { if (P && P.bras) { P.bras[0].e.rotation.set(-1.0 + Math.sin(tm / 170) * .05, 0, -.1 + Math.sin(tm / 240) * .08); P.bras[1].e.rotation.set(-1.0 + Math.sin(tm / 190 + 1) * .05, 0, .1 - Math.sin(tm / 260 + 2) * .08); P.bras[0].c.rotation.set(-.96 + Math.abs(Math.sin(tm / 95)) * .1, 0, 0); P.bras[1].c.rotation.set(-.96 + Math.abs(Math.sin(tm / 105 + 1)) * .1, 0, 0); }   /* (10.368 : les mains posées sur les touches) */ pi.rotation.z = Math.sin(tm / 700) * .03; } }
           if (!ici) { if (ph !== "enfants") { L.phaseChoeur = "enfants"; KIDS.forEach(([e, p0]) => e.position.copy(p0)); SOEURS.forEach((so, i) => { so.position.copy(ATT[i]); so.rotation.set(0, 0, 0); }); try { sonS && sonS.pause(); } catch (e) {} assis(); } return; }
           if (ph === "bascule") { let fini = true; KIDS.forEach(([e], i) => { if (!glisser(e, GAUCHE[i], 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); }); if (t > 1.2) SOEURS.forEach((so, i) => { if (!glisser(so, SCENE[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); });
             if (fini && t > 2) { KIDS.forEach(([e]) => { e.rotation.y = 0; e.userData.poser("debout", tm); }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "soeurs"; L.phaseT = now; L.preparerDebout && L.preparerDebout();
@@ -1038,39 +1038,39 @@ function construireNotreDame(A, L, scene) {
           const lancerSister = () => { L.chanterSoeurs && L.chanterSoeurs(); const t0 = performance.now(), X = CXI, PX = CXI + 5.6, XB = CXI, YP = 11.45, ZP = -74.0;
             const SO = () => L.soliste, NO = () => L.novice, H = (f, y) => () => { const o = f(); return o ? [o.position.x, y, o.position.z] : [X, y, -118.4]; };
             const PLANS = [   // { t: début (s), a → b : la caméra, v (→ v2) : le regard, o : un tour autour d'un point, fov : [paysage, portrait] }
-              { t: 0, a: [PX - .2, 1.35, -120.3], b: [PX - .45, 1.25, -120.6], v: [PX - 1.0, 1.1, -121.6], fov: [34, 44] },   // la vieille sœur au piano, tout en douceur
+              { t: 0, a: [PX - .2, 1.35, -120.3], b: [PX - .45, 1.25, -120.6], v: [PX - .86, 1.1, -121.6], fov: [34, 44] },   // la vieille sœur au piano, tout en douceur
               { t: 8, a: [X, 15, -99], b: [X, 5.5, -110.5], v: [X, 1.4, -119.4], fov: [50, 60] },   // la grue qui descend des voûtes sur le chœur
-              { t: 17, a: [X + .5, 1.95, -120.78], b: [X - .4, 1.95, -120.78], v: H(SO, 1.5), fov: [40, 50] },   // par-dessus les sœurs : le visage de la soliste qui dirige
-              { t: 26, a: [XB + 1.9, YP + .3, ZP - 2.3], b: [XB + 1.2, YP + .25, ZP - 1.9], v: [XB, YP - .05, ZP + .55], fov: [32, 42] },   // au balcon : le pape, recueilli
-              { t: 31, a: [XB + .8, YP + .75, ZP + 1.35], b: [XB + .55, YP + .5, ZP + 1.3], v: [X, 1.4, -118.5], fov: [26, 36] },   // ce que voit le pape, par-dessus son épaule
+              { t: 17, a: [X - 2.2, 3.0, -114.2], b: [X + 2.0, 2.6, -115.0], v: [X, 1.3, -119.4], fov: [46, 56] },   // (10.368 : plus de gros plans sur les visages) toute la chorale, et la soliste qui dirige
+              { t: 26, a: [XB + .45, YP + .6, ZP + 1.55], b: [XB + .25, YP + .45, ZP + 1.05], v: [XB - .2, YP - .6, ZP - 6], fov: [40, 50] },   // au balcon : le pape, de dos — le mystère
+              { t: 31, a: [XB + .55, YP + .5, ZP + 1.3], b: [XB + .5, YP + .45, ZP + 1.25], v: [X, 1.3, -119.2], fov: [40, 50], fov2: [9, 12] },   // ce que voit le pape, par-dessus son épaule : on zoome jusqu'à la chorale
               { t: 37, a: [X - 2.6, 1.5, -117.4], b: [X + 2.6, 1.5, -117.4], v: [X - 2.4, 1.45, -120], v2: [X + 2.4, 1.45, -120], fov: [42, 52] },   // travelling le long des visages des sœurs
               { t: 46, a: [X - 5.3, 1.15, -117.05], b: [X - 2.5, 1.15, -117.05], v: [X - 5.3, 1.0, -111], v2: [X - 2.5, 1.0, -111], fov: [44, 54] },   // les fidèles du premier rang, émus
               { t: 53, o: { c: H(SO, 0), r: 1.8, y: 1.7, a0: -.9, a1: .9 }, v: H(SO, 1.4), fov: [46, 56] },   // un tour derrière la soliste : les sœurs face à elle
               { t: 63, a: [XB - 1.1, YP + .6, ZP + 1.3], b: [XB - .7, YP + 1.0, ZP + 1.45], v: [X, 1.2, -117], fov: [44, 54] },   // le balcon, de dos : toute la nef jusqu'au chœur
               { t: 70, a: [X + .9, .45, -116.4], b: [X + .3, .5, -117.0], v: [X, 1.9, -120], fov: [50, 60] },   // contre-plongée sur le chœur
-              { t: 79, a: [X + .33, 1.62, -119.45], b: [X + .2, 1.55, -119.12], v: H(SO, 1.48), fov: [32, 42] },   // la caméra se resserre sur son visage
+              { t: 79, a: [X + 2.6, 1.8, -115.2], b: [X + 1.6, 1.7, -115.8], v: [X, 1.3, -119.2], fov: [46, 56] },   // la soliste et les sœurs, en plan large
               { t: 88, a: [X, 2.6, -107.5], b: [X, 1.8, -113.5], v: [X, 1.45, -118.6], fov: [38, 48] },   // l'attente : on s'approche lentement…
               { t: 93.5, a: [PX - .25, 1.5, -120.45], b: [PX - .35, 1.45, -120.6], v: [PX - .62, 1.25, -121.6], fov: [36, 46], shake: 1 },   // BAM : la vieille sœur se lève et attaque le piano
               { t: 96, a: [PX - .62, 2.45, -120.95], b: [PX - .62, 2.25, -121.15], v: [PX - .3, .85, -121.6], fov: [40, 50], shake: 1 },   // ses mains sur les touches
               { t: 98.5, a: [PX - .3, .7, -119.95], b: [PX - .4, .75, -120.2], v: [PX - .62, 1.5, -121.6], fov: [44, 54], shake: 1 },   // contre-plongée sur elle, déchaînée
-              { t: 102, a: [X, 1.7, -112], b: [X, 1.55, -116.4], v: H(SO, 1.45), fov: [40, 50], shake: 1 },   // la soliste se retourne : la caméra fonce sur elle
+              { t: 102, a: [X, 1.8, -109], b: [X, 1.6, -114.4], v: H(SO, 1.3), fov: [48, 58], shake: 1 },   // la soliste se retourne : la caméra fonce sur elle
               { t: 106, a: [X - 3, 2, -104], b: [X - 1, 7.5, -98], v: [X, 1.3, -118.5], fov: [50, 60] },   // la grue s'élève au-dessus des fidèles
-              { t: 110, o: { c: H(SO, 0), r: 1.6, y: 1.5, a0: -.8, a1: .8 }, v: H(SO, 1.45), fov: [42, 52], shake: 1 },   // un tour devant la soliste
-              { t: 115.5, a: [XB - 2.3, YP + .3, ZP - 2.1], b: [XB - 1.9, YP + .25, ZP - 1.8], v: [XB - 1.1, YP - .05, ZP + .55], fov: [34, 44] },   // les cardinaux, le pape : ravis
-              { t: 118, a: [X + 1.6, 1.0, -116.4], b: [X + 1.0, 1.1, -116.6], v: H(NO, 1.25), fov: [44, 54], shake: 1 },   // la petite rousse sort des rangs
-              { t: 123, a: [X + .05, 1.45, -116.3], b: [X + .05, 1.45, -116.8], v: [X + .05, 1.32, -118.35], fov: [38, 48], shake: 1 },   // le duo
-              { t: 128, o: { c: () => [X + .05, 0, -118.35], r: 2.0, y: 1.4, a0: .9, a1: -.9 }, v: [X + .05, 1.3, -118.35], fov: [44, 54], shake: 1 },   // on tourne autour du duo
-              { t: 136, a: [X, 1.35, -116.2], b: [X, 1.3, -117.2], v: H(NO, 1.22), fov: [32, 42], shake: 1 },   // le solo de la rousse : la caméra se resserre
+              { t: 110, o: { c: H(SO, 0), r: 3.4, y: 1.7, a0: -.8, a1: .8 }, v: H(SO, 1.2), fov: [48, 58], shake: 1 },   // un tour devant la soliste
+              { t: 115.5, a: [XB - 3.7, YP + .2, ZP - 1.3], b: [XB - 3.5, YP + .18, ZP - 1.15], v: [XB - 2.6, YP - .05, ZP + .3], fov: [26, 30] },   // deux cardinaux, ravis (le pape, lui, hors champ)
+              { t: 118, a: [X + 3.2, 1.3, -114.6], b: [X + 2.4, 1.3, -115.0], v: H(NO, 1.1), fov: [48, 58], shake: 1 },   // la petite rousse sort des rangs
+              { t: 123, a: [X + .05, 1.6, -113.8], b: [X + .05, 1.55, -114.6], v: [X + .05, 1.15, -118.35], fov: [48, 58], shake: 1 },   // le duo
+              { t: 128, o: { c: () => [X + .05, 0, -118.35], r: 3.4, y: 1.6, a0: .9, a1: -.9 }, v: [X + .05, 1.3, -118.35], fov: [44, 54], shake: 1 },   // on tourne autour du duo
+              { t: 136, a: [X - .6, 1.7, -113.2], b: [X + .4, 1.6, -114.4], v: H(NO, 1.1), fov: [48, 58], shake: 1 },   // le solo de la rousse, les sœurs derrière
               { t: 142, a: [X - 1.4, 1.7, -117.2], b: [X - .8, 1.7, -117.2], v: [X - 2.8, 1.0, -106], fov: [46, 56], shake: 1 },   // les fidèles, un instant
-              { t: 146, a: [X + 1.7, 1.45, -116.5], b: [X + 1.1, 1.45, -116.3], v: [X + .4, 1.3, -118.3], fov: [40, 50], shake: 1 },   // la rousse, la soliste à côté
+              { t: 146, a: [X + 3.0, 1.6, -114.4], b: [X + 2.2, 1.6, -114.6], v: [X + .4, 1.2, -118.3], fov: [48, 58], shake: 1 },   // la rousse, la soliste à côté
               { t: 153, a: [X - 2.8, .8, -117.3], b: [X + 2.8, .8, -117.3], v: [X - 2.4, 1.5, -120], v2: [X + 2.4, 1.5, -120], fov: [46, 56], shake: 1 },   // travelling au ras du sol : les sœurs qui dansent
-              { t: 160, a: [X + .85, 1.5, -116.8], b: [X + .85, 1.5, -117.3], v: H(SO, 1.45), fov: [34, 44], shake: 1 },   // « hou hou hou hou » : la soliste
-              { t: 166, a: [XB + 1.7, YP + .3, ZP - 2.2], b: [XB + 1.3, YP + .25, ZP - 1.9], v: [XB, YP - .05, ZP + .55], fov: [36, 46], shake: 1 },   // le pape se balance et applaudit
+              { t: 160, a: [X + 3.0, 1.7, -114.6], b: [X + 2.4, 1.65, -115.0], v: H(SO, 1.2), fov: [46, 56], shake: 1 },   // « hou hou hou hou » : la soliste
+              { t: 166, a: [XB + 3.7, YP + .2, ZP - 1.3], b: [XB + 3.5, YP + .18, ZP - 1.15], v: [XB + 2.6, YP - .05, ZP + .3], fov: [26, 30], shake: 1 },   // les cardinaux se balancent et applaudissent
               { t: 170, a: [X, 1.0, -115.5], b: [X, 4.5, -111], v: [X, 1.8, -119.2], fov: [48, 58], shake: 1 },   // les bras en l'air : la grue s'envole
-              { t: 176, a: [X + .1, 1.35, -116.8], b: [X + .05, 1.32, -117.3], v: H(NO, 1.24), fov: [30, 40], shake: 1 },   // la dernière note de la rousse
+              { t: 176, a: [X + .1, 1.8, -113.4], b: [X + .05, 1.7, -114.4], v: H(NO, 1.1), fov: [46, 56], shake: 1 },   // la dernière note de la rousse
               { t: 180, a: [X, 2.3, -112.5], b: [X, 2.1, -114.5], v: [X, 1.5, -119], fov: [48, 58] },   // le salut, les mains en l'air
-              { t: 185, a: [XB + 2.2, YP + .35, ZP - 2.6], b: [XB + 1.6, YP + .3, ZP - 2.1], v: [XB, YP - .1, ZP + .55], fov: [40, 50] },   // au balcon, le pape et les cardinaux applaudissent
-              { t: 189, a: [X - 1, 3.6, -120.6], b: [X + 1, 3.3, -120.2], v: [X, 1.1, -104], fov: [52, 60] },   // l'église debout
+              { t: 185, a: [XB - 1.6, YP + .75, ZP + 1.45], b: [XB + 1.6, YP + .75, ZP + 1.45], v: [X, 1.0, -110], v2: [X, 1.0, -110], fov: [50, 60] },   // au balcon, de dos : le pape et les cardinaux applaudissent
+              { t: 189, a: [X - 1, 3.6, -120.6], b: [X + 1, 3.3, -120.2], v: [X, -.6, -109], fov: [44, 52] },   // l'église debout
               { t: 193, a: [X, 3, -107], b: [X, 7.5, -99], v: [X, 1.6, -118], fov: [52, 60] }], FIN = 197;   // la grue s'éloigne : le pape bénit
             const moi = () => M.moiNum && M.gens.get(M.moiNum), finS = () => { finCine(); const p = moi(); if (p) p.g.visible = true; placerCamera(true); }; M.passerBtn = boutonPasser(finS);   /* (pendant la cinématique, on ne se voit pas dans l'allée) */
             const val = (q) => typeof q === "function" ? q() : q, mix = (p, q, e) => [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, p[2] + (q[2] - p[2]) * e];
@@ -1078,7 +1078,7 @@ function construireNotreDame(A, L, scene) {
               { const p = moi(); if (p) p.g.visible = false; } let i = 0; while (i < PLANS.length - 1 && t >= PLANS[i + 1].t) i++; const P = PLANS[i], tb = i < PLANS.length - 1 ? PLANS[i + 1].t : FIN, u = Math.min(1, Math.max(0, (t - P.t) / (tb - P.t))), e = u * u * (3 - 2 * u), c = M.camera;
               let pos; if (P.o) { const cc = val(P.o.c), an = P.o.a0 + (P.o.a1 - P.o.a0) * e; pos = [cc[0] + Math.sin(an) * P.o.r, P.o.y, cc[2] + Math.cos(an) * P.o.r]; } else pos = mix(P.a, P.b, e);
               const v = P.v2 ? mix(val(P.v), val(P.v2), e) : val(P.v), tm = performance.now(), sh = P.shake ? 1 : 0;   // (caméra à l'épaule quand la musique bouge)
-              c.position.set(pos[0] + Math.sin(tm / 170) * .012 * sh, pos[1] + Math.sin(tm / 130 + 1) * .01 * sh, pos[2] + Math.sin(tm / 210 + 2) * .01 * sh); c.lookAt(v[0], v[1], v[2]); M.cine.fov = P.fov || [48, 58]; } }; };
+              c.position.set(pos[0] + Math.sin(tm / 170) * .012 * sh, pos[1] + Math.sin(tm / 130 + 1) * .01 * sh, pos[2] + Math.sin(tm / 210 + 2) * .01 * sh); c.lookAt(v[0], v[1], v[2]); M.cine.fov = P.fov2 ? [0, 1].map(k => P.fov[k] + (P.fov2[k] - P.fov[k]) * e) : P.fov || [48, 58]; } }; };
           L.choixEntree = choixEntree;
           const lancer = () => { try { if (L.noel) { L.noel.currentTime = 0; } } catch (e) {} enCine = true;   /* (10.331 : « O Holy Night » repart du début, avec la cinématique) */
              L.cineND = true; t0 = tPrec = L.cineT0 = performance.now(); effets(true); M.passerBtn = boutonPasser(finir);
@@ -3845,7 +3845,7 @@ function construireNotreDame(A, L, scene) {
   /* (10.154, fluidité) les gens loin de la caméra ne sont plus dessinés ; les ombres portées, coupées (beaucoup trop de décor à ombrer) */
   { const PERS = []; scene.traverse(o => { if (o.userData && o.userData.parts && o.parent === scene && o.visible && o !== L.garconT) PERS.push(o); });   /* (10.170 : pas ceux qu'on cache exprès — le garçon de café attend dans l'ombre qu'on commande) */ let f = 0, ombres = null; const R2 = (MOBILE || GPU_MODESTE ? 35 : 50) ** 2, v = new THREE.Vector3();
     const a14 = L.anim; L.anim = (tm) => { try { a14 && a14(tm); } catch (e) {} if (!M || M.L !== L || !M.camera) return; if (!ombres) { ombres = []; scene.traverse(o => { if (o.isLight && o.castShadow) { o.castShadow = false; ombres.push(o); } }); }
-      if (f++ % 8) return; const c = M.camera.position; for (const o of PERS) { o.getWorldPosition(v); o.visible = !o.userData.masque && (v.x - c.x) ** 2 + (v.z - c.z) ** 2 < R2; } };
+      if (f++ % 8) return; const c = M.camera.position, RR = M.cine && L.dedans ? 6400 : R2; for (const o of PERS) { o.getWorldPosition(v); o.visible = !o.userData.masque && (v.x - c.x) ** 2 + (v.z - c.z) ** 2 < RR; } };   /* (10.368 : pendant la cinématique de la cathédrale, on voit jusqu'à 80 m — du balcon du pape, la chorale) */
     quitterLieu.add(() => { if (ombres) for (const o of ombres) o.castShadow = true; ombres = null; }); }
   /* (10.200) la calèche volante, venue de la place des Vosges : elle arrive au-dessus de la Seine, traverse le fleuve, descend et se pose sur la chaussée du quai de l'île, à gauche du parvis ;
      on en descend, redevenu soi-même */
