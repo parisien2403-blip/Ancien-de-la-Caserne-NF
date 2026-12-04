@@ -868,10 +868,10 @@ function construireNotreDame(A, L, scene) {
               if (!glisser(so, c, 1.1 * dtc)) { so.userData.poser("marche", tm); so.rotation.x = so.rotation.z = 0; so.position.y = .07; return; }
               let da = f - so.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); so.rotation.y += da * Math.min(1, dtc * 3.5); so.userData.poser("debout", tm);
               const P = so.userData.parts, vedette = (i === iS && s >= 102 && s < 116) || (i === iN && s >= 118 && s < 180) || (i === iA && s >= 118 && s < 136);
+              const mainsHaut = (s >= 170 && s < 180.5) || s > 183.5;
               if (P && P.bras) { let b0, b1, z0 = .4;
-                if (false) {}   // (10.364 : plus de bras levés pendant la chanson ; seulement les mains en l'air à la toute fin)
+                if (mainsHaut) { b0 = -2.95 + Math.sin(tm / 260 + i) * .12; b1 = -2.95 + Math.sin(tm / 260 + i + 1.5) * .12; z0 = -.42; }   // (10.366 : à 2:50, puis après le salut, toutes lèvent les bras en l'air)
                 else if (vedette && !fin) { b0 = -.1 + Math.sin(tm / 700 + i) * .06; b1 = -.1 + Math.sin(tm / 700 + i + 2.2) * .06; z0 = .08; }   // (10.362 : elles chantent les bras le long du corps, une main qui s'avance de temps en temps)
-                else if (fin && s > 183.5) { b0 = -2.95 + Math.sin(tm / 260 + i) * .12; b1 = -2.95 + Math.sin(tm / 260 + i + 1.5) * .12; z0 = -.42; }   // (10.363 : à la toute fin, toutes lèvent les mains en l'air)
                 else if (bouge) { b0 = -.12 + Math.sin(tm / 300 + i) * .08; b1 = -.12 + Math.sin(tm / 300 + i + 2) * .08; z0 = .08; }
                 else { b0 = b1 = -.1 - Math.sin(tm / 900 + i) * .06; z0 = .1; }
                 P.bras[0].e.rotation.set(b0, 0, z0); P.bras[1].e.rotation.set(b1, 0, -z0); }
@@ -880,7 +880,9 @@ function construireNotreDame(A, L, scene) {
               /* (10.366) à 2:15, pendant le solo de la rousse, les sœurs derrière et la soliste dansent : elles piétinent en rythme, roulent des hanches, se dandinent, les bras qui balancent le long du corps */
               if (s >= 135 && s < 180 && i !== iN && !(i === iA && s < 137)) { const ph2 = tm / 210 + i * .9, d = Math.min(1, (s - 135) / 1.5); so.userData.poser("marche", tm * .9 + i * 140);
                 so.rotation.y = f + Math.sin(tm / 420 + i) * .38 * d; so.rotation.z = Math.sin(ph2) * .11 * d; so.position.y = .07 + Math.abs(Math.sin(ph2)) * .07 * d;
-                if (P && P.bras) { const bb = Math.sin(ph2) * .45 * d; P.bras[0].e.rotation.set(-.15 + bb, 0, .14); P.bras[1].e.rotation.set(-.15 - bb, 0, -.14); } } });
+                if (P && P.bras && !mainsHaut) { const bb = Math.sin(ph2) * .45 * d; P.bras[0].e.rotation.set(-.15 + bb, 0, .14); P.bras[1].e.rotation.set(-.15 - bb, 0, -.14);
+                  if (i === iS && s >= 160 && s < 165.5) { const u = (s - 160) % 1.35 / 1.35, pq = Math.sin(Math.min(1, u * 2.2) * Math.PI);   /* (10.366) à 2:40, « hou hou hou hou » : la soliste lance les deux bras en avant, quatre fois, en rythme */
+                    P.bras[0].e.rotation.set(-.3 - pq * 1.3, 0, .35); P.bras[1].e.rotation.set(-.3 - pq * 1.3, 0, -.35); } } } });
             const D = L.debout; if (D && L.fideles) { const up = fin; L.fideles.visible = !up; const al = ((tm / 170) | 0) % 2 === 0; D[0].visible = up && al; D[1].visible = up && !al; } }
           else if (ph === "retour" && t > 0) { assis(); let fini = true; SOEURS.forEach((so, i) => { so.rotation.z = 0; so.rotation.x = 0; if (!glisser(so, ATT[i], 1.4 * dtc)) fini = false; so.userData.poser("marche", tm); }); if (t > 1) KIDS.forEach(([e, p0]) => { if (!glisser(e, p0, 1.3 * dtc)) fini = false; e.userData.poser("marche", tm); });
             if (fini && t > 2.5) { KIDS.forEach(([e]) => { e.rotation.y = 0; }); SOEURS.forEach(so => { so.rotation.y = 0; so.userData.poser("debout", tm); }); L.phaseChoeur = "enfants"; if (L.noel) { L.noel.currentTime = 0; L.noel.play().catch(() => {}); } } } });
