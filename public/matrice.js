@@ -11926,7 +11926,7 @@ function petitTrain(scene, x, z, rot) { const g = new THREE.Group(); g.position.
   g.userData.train = true; return g; }
 /* (10.157) les lignes, comme sur le réseau parisien : le numéro de bus de chaque arrêt, ses couleurs ; les lignes de métro de chaque station */
 const LIGNES_BUS = { rue: ["39", "Faubourg-Poissonnière", "#2a8a5a"], grande: ["48", "Hauteville", "#c8202a"], rex: ["20", "Bonne-Nouvelle", "#3a6ab0"], notredame: ["47", "Notre-Dame", "#8a2a7a"], corbier: ["S1", "Le Corbier", "#f08a1a"] };
-const LIGNES_METRO = { rex: [["8", "#e19bdf", "#000"], ["9", "#b6bd00", "#000"]], tertre: [["12", "#007852", "#fff"]], vosges: [["1", "#ffcd00", "#000"], ["5", "#ff7e2e", "#000"], ["8", "#e19bdf", "#000"]], notredame: [["4", "#a0006e", "#fff"], ["B", "#5091cb", "#fff"], ["C", "#f3d311", "#000"]], corbier: [["Car 61", "#f08a1a", "#fff"]], champs: [["1", "#ffcd00", "#000"]] };
+const LIGNES_METRO = { rex: [["8", "#e19bdf", "#000"], ["9", "#b6bd00", "#000"]], tertre: [["12", "#007852", "#fff"]], vosges: [["1", "#ffcd00", "#000"], ["5", "#ff7e2e", "#000"], ["8", "#e19bdf", "#000"]], notredame: [["4", "#a0006e", "#fff"], ["B", "#5091cb", "#fff"], ["C", "#f3d311", "#000"]], corbier: [["Car 61", "#f08a1a", "#fff"]], champs: [["1", "#ffcd00", "#000"], ["2", "#003ca6", "#fff"], ["6", "#6eca97", "#000"]] };
 const pastille = (t, fond, txt, rond) => `<span style="display:inline-block;min-width:26px;padding:2px 6px;margin-right:9px;border-radius:${rond ? "50%" : "5px"};background:${fond};color:${txt};font:800 14px Arial,sans-serif;text-align:center;vertical-align:middle">${t}</span>`;
 let GIROU = null;   // (le numéro et la destination à afficher sur le prochain bus fabriqué)
 function busCaserne(scene, modele, x, z, rot) { const giro = GIROU; GIROU = null;
@@ -13514,13 +13514,13 @@ const METRO_STATIONS = { rex: { nom: "Bonne Nouvelle", ligne: "8 · 9", lieu: "r
   tertre: { nom: "Abbesses", ligne: "12", lieu: "tertre", arrivee: [-83, 35.3], yaw: 0, libelle: "Abbesses — Montmartre, la place du Tertre" },
   notredame: { nom: "Saint-Michel – Notre-Dame", ligne: "4 · RER B C", lieu: "notredame", arrivee: [-66.2, 41.9], yaw: Math.PI / 2, libelle: "Saint-Michel – Notre-Dame — les quais de Seine, Notre-Dame" },
   /* (10.192 : pas de station pour la place des Vosges — on n'y va que par le livre des Misérables ; on en repart en métro) */
-  champs: { nom: "George V", ligne: "1", lieu: "champs", arrivee: [24, -146.6], yaw: 0, libelle: "George V — les Champs-Élysées, la Concorde" },
+  champs: { nom: "Charles de Gaulle – Étoile", ligne: "1 · 2 · 6", lieu: "champs", arrivee: [24, -208.6], yaw: 0, libelle: "Charles de Gaulle – Étoile — les Champs-Élysées, la Concorde" },
   corbier: { nom: "Le Corbier", lieu: "corbier", arrivee: [-26, 13.8], yaw: Math.PI, libelle: "🚌 Le Corbier — en car, jusqu'à la station (Savoie)", car: true } };
 function metroProche(x, z) { if (!M || !M.L || M.L.apo || M.L.sh) return false; if (M.lieu === "rex") return [[-70.5, 9.8], [-43.6, -10.4]].some(([a, b]) => Math.hypot(x - a, z - b) < 3.4);
   if (M.lieu === "tertre" && M.L.metroAbbesses) return Math.hypot(x - M.L.metroAbbesses.x, z - M.L.metroAbbesses.z) < 3;
   if (M.lieu === "notredame" && M.L.metroND) return Math.hypot(x - M.L.metroND.x, z - M.L.metroND.z) < 3;
   if (M.lieu === "vosges" && M.L.metroVosges) return Math.hypot(x - M.L.metroVosges.x, z - M.L.metroVosges.z) < 3.4;
-  if (M.lieu === "champs" && M.L.metroCE) return Math.hypot(x - M.L.metroCE.x, z - M.L.metroCE.z) < 3.4;
+  if (M.lieu === "champs" && M.L.metroCE) return M.L.metroCE.some(m => Math.hypot(x - m.x, z - m.z) < 3.4);   // (10.375 : quatre bouches)
   return false; }
 /* ===================== (10.273) le ballon de Jules Verne : le ballon à vapeur (bandes vert d'eau et crème, grand soleil doré, nacelle-bateau, chaudière, roues rouges, hélice),
    le ciel du coucher de soleil (les tours qui dépassent des nuages, les dirigeables, la lune), les constellations pour choisir où aller ; la boussole offerte, et l'échelle qui descend du ciel ===================== */
@@ -15759,8 +15759,8 @@ immeubleAngle(8, 14, 1, 1, { R: 3.5, la: 36, lb: 36, pierreC: 0xd8ccb4, A: { pie
     F.forEach((c, k) => { entree(-19 - k * pas, 13.95, Math.PI, c); entree(-7.95, 28 + k * pas, Math.PI / 2, c); }); } }
 /* ===================== le mobilier urbain ===================== */
 const tronc = mat({ color: 0x6a5a4a }), feuil = mat({ color: 0x5f7a44, roughness: 1, flatShading: true }), branche = mat({ color: 0x4a3c30 });
-const platane = (x, z, nu) => { add(new THREE.CylinderGeometry(.22, .3, 6, 8), tronc, x, 3, z); if (nu) { for (let i = 0; i < 6; i++) { const b = add(new THREE.CylinderGeometry(.05, .1, 3.5, 5), branche, x, 6.5, z); b.rotation.z = (al() - .5) * 1.4; b.rotation.x = (al() - .5) * 1.4; } return; }
-  for (let i = 0; i < 3; i++) { const f = add(new THREE.IcosahedronGeometry(2.2 + al(), 0), feuil, x + (al() - .5) * 2, 7.5 + al() * 1.5, z + (al() - .5) * 2); f.scale.y = .75; } };
+const platane = (x, z, nu) => { const PQ = { x, z, f: [] }; (L.plRex = L.plRex || []).push(PQ); add(new THREE.CylinderGeometry(.22, .3, 6, 8), tronc, x, 3, z); if (nu) { for (let i = 0; i < 6; i++) { const b = add(new THREE.CylinderGeometry(.05, .1, 3.5, 5), branche, x, 6.5, z); b.rotation.z = (al() - .5) * 1.4; b.rotation.x = (al() - .5) * 1.4; } return; }
+  for (let i = 0; i < 3; i++) { const f = add(new THREE.IcosahedronGeometry(2.2 + al(), 0), feuil, x + (al() - .5) * 2, 7.5 + al() * 1.5, z + (al() - .5) * 2); f.scale.y = .75; PQ.f.push(f); } };
 for (let x = -125; x <= 125; x += 8.5) { if (Math.abs(x) < 16) continue; if (x !== -91 && x !== -108 && x !== -99.5) platane(x, -12.2, false); platane(x, 12.2, Math.abs(x) < 30); }
 // les feux tricolores : à chaque passage piéton, un pour les voitures, un petit pour les piétons
 /* (10.13) les feux tricolores : sur les trottoirs ; pour les piétons, le bonhomme rouge (arrêté) et le bonhomme vert (qui marche), comme les vrais.
@@ -16109,6 +16109,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
         if (axe === "x" && f === 14 && t === -81) { starbucks(lg, px, pz, ry); continue; }
         if (axe === "x" && f === -14 && t === -99) continue;
         if (axe === "x" && f === -14 && t === -117) { devanture(scene, 9.6, -112.2, pz, ry, { fond: "#c8a050", bandeau: "#c09848", pasV: 3.2, vitre: "rgba(255,214,140,.92)", store: null, enseigne: (c, w2) => { c.fillStyle = "#5a3a1a"; c.font = "bold 30px Georgia"; c.textAlign = "center"; c.fillText("LA CURE GOURMANDE", w2 / 2, 38); } }); continue; }   // (10.25 : à gauche de l'entrée du passage Jouffroy)   // (10.17) ici, le Hard Rock Café (plus haut)
+        (L.boutRex = L.boutRex || []).push([axe, f, sens, t, lg, n]);   // (10.375 : pour les lumières de Noël)
         devanture(scene, lg, px, pz, ry, { fond: fc, bandeau: fc, pasV: 3.2, store: n % 2 ? [fc, "#f2efe6"] : null, enseigne: (c, w2) => { c.fillStyle = "#f2e8c8"; c.font = "bold 30px Georgia"; c.textAlign = "center"; c.fillText(nom, w2 / 2, 38); } }); } };
     rangee(-117, -50, -14, "x", 1); rangee(49, 117, -14, "x", 1); rangee(48, 117, 14, "x", -1); rangee(-117, -55, 14, "x", -1);
     rangee(-117, -51, -9, "z", 1); rangee(-117, -51, 9, "z", -1); rangee(51, 117, 8, "z", -1); rangee(62, 117, -8, "z", 1); }
@@ -16253,6 +16254,63 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
       const b = Math.sin(tm / 170 + P.x0); g.userData.J.forEach((j, k) => j.rotation.x = (k ? 1 : -1) * b * .45); g.userData.B.forEach((a, k) => a.rotation.x = (k ? -1 : 1) * b * .35); } };
   // (10.20) sur téléphone : pas de lampes ponctuelles (une trentaine : chaque pixel les calcule toutes) — les enseignes et les vitrines restent lumineuses d'elles-mêmes
   if (MOBILE || GPU_MODESTE) { const enl = []; scene.traverse(o => { if (o.isPointLight || o.isSpotLight) enl.push(o); }); for (const o of enl) o.parent && o.parent.remove(o); }
+  /* (10.375) Noël sur les Grands Boulevards (le bouton ❄️), comme sur les quais de Seine : les platanes perdent leurs feuilles et s'habillent de guirlandes d'or, des festons courent
+     d'un arbre à l'autre ; une frange de lumières dorées sous chaque enseigne ; devant une boutique sur deux, deux petits sapins en bac, leurs lumières et leur étoile ;
+     les grands nœuds de lumière suspendus au-dessus du boulevard ; un flocon lumineux sur chaque réverbère */
+  { const RNG = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7331), V3 = THREE.Vector3, PEU = MOBILE || GPU_MODESTE, HIVER = [], OBSN = [];
+    const glowT = tT(64, 64, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.22, "rgba(255,255,255,.85)"); g.addColorStop(.5, "rgba(255,255,255,.22)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+    const points = (pos, col, taille, halo) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      const G = new THREE.Group(); for (const [s, op] of halo ? [[taille, 1], [taille * 3.2, .3]] : [[taille, 1]]) { const p = new THREE.Points(g, new THREE.PointsMaterial({ map: glowT, size: s, vertexColors: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); p.frustumCulled = false; G.add(p); } return G; };
+    const OR = [[1, .78, .42], [1, .86, .55], [1, .7, .32]], lp = [], lc = [], push = (x, y, z, c) => { lp.push(x, y, z); c = c || OR[(RNG() * 3) | 0]; lc.push(c[0], c[1], c[2]); };
+    const ligne = (a, b, pas) => { const n = Math.max(2, Math.round(a.distanceTo(b) / pas)); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); push(p.x + (RNG() - .5) * .08, p.y + (RNG() - .5) * .08, p.z + (RNG() - .5) * .08); } };
+    // ——— les platanes : plus de feuilles, des rameaux nus ; la guirlande enroulée au tronc, l'or le long des branches ———
+    const PL = L.plRex || [], seg = [];
+    for (const P of PL) { const base = new V3(P.x, 5.4, P.z);
+      for (let i = 0; i < (PEU ? 26 : 44); i++) { const t = i / (PEU ? 26 : 44), an = t * Math.PI * 8, r = .34 - t * .1; push(P.x + Math.cos(an) * r, .9 + t * 4.6, P.z + Math.sin(an) * r); }
+      for (let b = 0; b < 5; b++) { const a = b / 5 * Math.PI * 2 + RNG() * .8, d = new V3(Math.cos(a) * .7, .75 + RNG() * .3, Math.sin(a) * .7).normalize(), bt = base.clone().addScaledVector(d, 2.2 + RNG() * .8); seg.push([base, bt, .1]); ligne(base, bt, .22);
+        for (let j = 0; j < (PEU ? 2 : 3); j++) { const d2 = d.clone().add(new V3((RNG() - .5) * 1.4, .35 + RNG() * .5, (RNG() - .5) * 1.4)).normalize(), b2 = bt.clone().addScaledVector(d2, 1.2 + RNG()); seg.push([bt, b2, .05]); ligne(bt, b2, .22);
+          if (!PEU) { const d3 = d2.clone().add(new V3((RNG() - .5) * 1.2, .3 + RNG() * .4, (RNG() - .5) * 1.2)).normalize(), b3 = b2.clone().addScaledVector(d3, .7 + RNG() * .6); seg.push([b2, b3, .028]); ligne(b2, b3, .24); } } } }
+    if (seg.length) { const cg = new THREE.CylinderGeometry(.6, 1, 1, 5); cg.translate(0, .5, 0); const im = new THREE.InstancedMesh(cg, mat({ color: 0x8a8070, roughness: .95 }), seg.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0);
+      seg.forEach(([a, b, r], i) => { const d = b.clone().sub(a), l = d.length(); q.setFromUnitVectors(up, d.normalize()); m4.compose(a, q, new V3(r, l, r)); im.setMatrixAt(i, m4); }); scene.add(im); HIVER.push(im); }
+    // les festons, d'un arbre au suivant le long du trottoir
+    for (const A of PL) { const B = PL.filter(B => B.z === A.z && B.x > A.x && B.x - A.x < 9.5).sort((p, q) => p.x - q.x)[0]; if (!B) continue; const d = B.x - A.x, n = Math.round(d / .3);
+      for (let i = 0; i <= n; i++) { const t = i / n; push(A.x + d * t, 4.7 - Math.sin(t * Math.PI) * (.5 + d * .05), A.z); } }
+    // ——— les boutiques : une frange de lumières sous l'enseigne ; devant une sur deux, deux petits sapins ———
+    const pt = (B, u, d) => B[0] === "x" ? [u, B[1] + B[2] * d] : [B[1] + B[2] * d, u];
+    const SAPS = [];
+    for (const B of L.boutRex || []) { const [, , , t, lg, n] = B, blanc = n % 3 === 0, col = blanc ? [1, .95, .85] : null;
+      for (let u = t + .15; u <= t + lg - .15; u += .16) { const k = ((u - t) / 1.5) % 1, [x, z] = pt(B, u, .34); push(x, RDC + .14 - Math.sin(k * Math.PI) * .28, z, col); }
+      if (n % 2 === 0) for (const u of [t + 1.3, t + lg - 1.3]) SAPS.push(pt(B, u, .8)); }
+    { const vertS = [0x1d4a2a, 0x24573a, 0x173f24], potM = mat({ color: 0x5a3a22, roughness: .8 }), cercM = new THREE.MeshStandardMaterial({ color: 0xd8a830, metalness: .7, roughness: .3 }), etoM = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffd870, emissiveIntensity: 1.6, toneMapped: false });
+      const potG = new THREE.CylinderGeometry(.36, .3, .5, 12), cerG = new THREE.TorusGeometry(.36, .025, 6, 24), etG = new THREE.OctahedronGeometry(.12, 0), coneG = [0, 1, 2].map(k => new THREE.ConeGeometry(.62 - k * .16, .7, 10));
+      const SG = new THREE.Group(); scene.add(SG); HIVER.push(SG); const CL = [[1, .3, .25], [1, .85, .4], [1, .95, .85], [.4, .6, 1]];
+      for (const [x, z] of SAPS) { add(potG, potM, x, .37, z, SG); for (const y of [.55, .2]) { const c = new THREE.Mesh(cerG, cercM); c.rotation.x = Math.PI / 2; c.position.set(x, y + .12, z); SG.add(c); }
+        coneG.forEach((g, k) => add(g, mat({ color: vertS[k], roughness: 1, flatShading: true }), x, 1.0 + k * .42, z, SG)); add(etG, etoM, x, 2.12, z, SG);
+        for (let i = 0; i < (PEU ? 22 : 40); i++) { const h = RNG(), y = .7 + h * 1.35, r = (1 - h) * .58 + .04, a = RNG() * 6.3; push(x + Math.cos(a) * r, y, z + Math.sin(a) * r, CL[(RNG() * 4) | 0]); } OBSN.push([x, z]); } }
+    // ——— les grands nœuds dorés, suspendus au-dessus du boulevard, d'une façade à l'autre ———
+    const OR3 = [1, .8, .42], courbe = (p, f) => new THREE.CatmullRomCurve3(p.map(q => new V3(q[0], q[1], q[2] || 0)), !!f, "centripetal");
+    const semer = (cu, pas, c3, jit) => { const n = Math.max(2, Math.round(cu.getLength() / pas)); for (let i = 0; i <= n; i++) { const p = cu.getPoint(i / n); NP.push(p.x + (RNG() - .5) * jit, p.y + (RNG() - .5) * jit, p.z + (RNG() - .5) * jit); NC.push(...c3); } };
+    const chaine = (a, b, sag) => new THREE.QuadraticBezierCurve3(new V3(...a), new V3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sag * 2, (a[2] + b[2]) / 2), new V3(...b));
+    const cableM = mat({ color: 0x1a1a1a, roughness: .6 }), orLum = new THREE.MeshStandardMaterial({ color: 0xffd98a, emissive: 0xffb84a, emissiveIntensity: 1.1, metalness: .5, roughness: .35, toneMapped: false }), PAS = PEU ? 1.6 : 1;
+    let NP, NC; const noeud = (cx, cy, cz, lx, e = 1.55) => { const G = new THREE.Group(); G.position.set(cx, cy, cz); G.rotation.y = Math.PI / 2; scene.add(G); HIVER.push(G); NP = []; NC = [];
+      const boucle = [[0, 0], [-.55, .5], [-1.35, .98], [-1.95, .78], [-2.08, .08], [-1.55, -.36], [-.72, -.22]], queue = [[-.12, -.18], [-.5, -.85], [-.38, -1.55], [-.82, -2.25], [-.62, -2.7]];
+      for (const sg of [-1, 1]) { for (const k of [1, .8]) { const cu = courbe(boucle.map(([x, y]) => [-sg * x * e * k, y * e * k, (1 - k) * .3]), true); G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 80, .07 * e, 8, true), orLum)); semer(cu, .065 * PAS, OR3, .05); }
+        for (const dx of [0, .32]) { const cu = courbe(queue.map(([x, y]) => [-sg * (x - dx * (1 + y * .15)) * e, y * e, 0])); G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 60, .06 * e, 8), orLum)); semer(cu, .065 * PAS, OR3, .05); }
+        G.add(new THREE.Mesh(new THREE.TubeGeometry(chaine([0, .2, 0], [sg * lx, 1.4, 0], .5), 24, .018, 4), cableM));
+        for (let j = 0; j < 7; j++) semer(chaine([sg * 1.6 * e, .2 - j * .06, 0], [sg * lx, 1.2 + (-1.6 + j * .62) * .55 + 1.2, (j - 3) * .25], .55 + j * .18), .11 * PAS, j % 3 === 1 ? [1, .9, .62] : OR3, .03); }
+      { const nk = new THREE.Mesh(new THREE.TorusGeometry(.26 * e, .13 * e, 12, 28), orLum); nk.scale.set(1, .8, .7); G.add(nk); }
+      G.add(points(NP, NC, PEU ? .2 : .16, true)); };
+    for (const x of [-104, -78, -52, 52, 78, 104]) noeud(x, 8.6, 0, 13.6);
+    // ——— un flocon de lumière sur chaque réverbère ———
+    { const floT = tT(128, 128, (c, w, h) => { c.translate(w / 2, h / 2); const g = c.createRadialGradient(0, 0, 0, 0, 0, w / 2); g.addColorStop(0, "rgba(200,230,255,.55)"); g.addColorStop(1, "rgba(200,230,255,0)"); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h);
+        c.strokeStyle = "#f4fbff"; c.lineCap = "round"; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -50); c.stroke(); c.lineWidth = 3.5;
+          for (const [y, l] of [[-20, 12], [-34, 10], [-45, 6]]) { c.beginPath(); c.moveTo(0, y); c.lineTo(-l, y - l); c.moveTo(0, y); c.lineTo(l, y - l); c.stroke(); } c.restore(); } c.fillStyle = "#ffffff"; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); });
+      const fm = new THREE.SpriteMaterial({ map: floT, transparent: true, depthWrite: false, toneMapped: false }), G = new THREE.Group(); scene.add(G); HIVER.push(G);
+      for (const [x, z] of [[-14, -9.5], [14, -9.5], [-14, 9.5], [14, 9.5], [-6.5, -20], [6.5, -22], [-5.5, 22], [5.5, 24], [-40, -9.5], [40, 9.5], [-40, 9.5], [40, -9.5]]) { const s = new THREE.Sprite(fm); s.position.set(x, 5.7, z); s.scale.set(1.05, 1.05, 1); G.add(s); } }
+    if (lp.length) { const G = points(lp, lc, PEU ? .3 : .27, true); scene.add(G); HIVER.push(G); }
+    for (const o of HIVER) { o.visible = false; o.traverse(q => { q.userData.perso = true; }); }
+    { const l0 = L.limites; L.limites = (x, z) => l0(x, z) && !(M.hiver && OBSN.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < .55)); }
+    let hv0 = null; const a0 = L.anim; L.anim = (tm) => { a0 && a0(tm); const hv = !!(M && M.hiver); if (hv === hv0) return; hv0 = hv; for (const o of HIVER) o.visible = hv; for (const P of PL) for (const f of P.f) f.visible = !hv; }; }
   L.depart = [-20, -10.5]; L.taille = 1.85; L.suivi = { d: 7.5, h: 6.5, av: 3, vy: 2 }; L.fov = [60, 72];
   L.zone = [-117, 117, -117, 117]; L.cam = { pos: [-20, 7, 0], vise: [-20, 2, -12] };
 }
