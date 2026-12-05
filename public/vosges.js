@@ -23,9 +23,7 @@ function construireVosges(A, L, scene) { const THREE = __T3V();
   const plan = (x0, x1, z0, z1, m, y) => { const s = add(new THREE.PlaneGeometry(x1 - x0, z1 - z0), m, (x0 + x1) / 2, y, (z0 + z1) / 2); s.rotation.x = -Math.PI / 2; return s; };
   L.nuitObjets = L.nuitObjets || []; L.silhouettes = L.silhouettes || []; const NUIT = [], AMB = [], LAMPES = [], OBS = [];
   const haloG = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,240,200,1)"); r.addColorStop(.3, "rgba(255,200,110,.5)"); r.addColorStop(1, "rgba(255,170,60,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-  const sousTitre = (nom, texte, ms = 4000) => { const C = (M && M.ctx && M.ctx.conteneur) || document.body; if (L.stEl) L.stEl.remove(); const d = document.createElement("div"); L.stEl = d;
-    d.style.cssText = "position:absolute;left:50%;bottom:17%;transform:translateX(-50%);z-index:58;width:min(88vw,760px);text-align:center;pointer-events:none;color:#ffb627;font:700 20px/1.35 Lato,Arial,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6)";
-    d.innerHTML = (nom ? `<span style="color:#ffe08a">${nom} :</span> ` : "") + texte; C.appendChild(d); setTimeout(() => { if (d.parentNode) d.remove(); if (L.stEl === d) L.stEl = null; }, ms); return d; };
+  const sousTitre = (nom, texte, ms = 4000) => { const d = stFilm(texte, ms, nom); L.stEl = d; return d; };   /* (10.384 : les sous-titres de cinéma) */
   L.sousTitre = sousTitre;
   const serif = "Georgia, 'Times New Roman', serif";
   // les repères : la façade des arcades à 56 m du centre ; la grille du square à 40 m ; la chaussée pavée entre les deux

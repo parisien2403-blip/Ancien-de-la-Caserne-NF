@@ -13919,10 +13919,30 @@ function vuesImage(dossier, vues, HT, natifGauche, opts = {}) { const TX = {}; f
 const VUES_FRANZ = [["face", .7767, .499], ["profil", .3583, .737], ["dos", .7783, .499]];   /* (10.300 : Franz Reichelt, d'après tes images) */
 const VUES_VIEUX = [["face", .385, .55], ["profil", .33, .71], ["dos", .4217, .47]], VUES_JEANNE = [["face", .4633, .5], ["profil", .4067, .203], ["dos", .4333, .527]];
 try { window.vuesImage = vuesImage; } catch (e) {}
-function sousTitreNom(nom, texte, ms) { try { if (M.stJV) { M.stJV.remove(); clearTimeout(M.stJVt); } const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:52;max-width:min(92vw,760px);text-align:center;pointer-events:none;background:rgba(20,14,30,.62);color:#fff4dc;border-radius:12px;padding:8px 16px;font:500 17px/1.35 Lato,Arial,sans-serif;text-shadow:0 1px 3px #000";
-  const b = document.createElement("b"); b.style.color = "#f2c870"; b.textContent = nom; d.append(b, " — " + texte); ((M.ctx && M.ctx.conteneur) || document.body).appendChild(d); M.stJV = d; M.stJVt = setTimeout(() => { if (M.stJV === d) { d.remove(); M.stJV = null; } }, ms); } catch (e) {} }
-function sousTitreJV(texte, ms) { try { if (M.stJV) { M.stJV.remove(); clearTimeout(M.stJVt); } if (!texte) return; const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:52;max-width:min(92vw,760px);text-align:center;pointer-events:none;background:rgba(20,14,30,.62);color:#fff4dc;border-radius:12px;padding:8px 16px;font:500 17px/1.35 Lato,Arial,sans-serif;text-shadow:0 1px 3px #000";
-  d.innerHTML = "<b style='color:#f2c870'>Jules Verne</b> — "; d.appendChild(document.createTextNode(texte)); ((M.ctx && M.ctx.conteneur) || document.body).appendChild(d); M.stJV = d; M.stJVt = setTimeout(() => { if (M.stJV === d) { d.remove(); M.stJV = null; } }, ms); } catch (e) {} }
+/* (10.384) les sous-titres, comme au cinéma : en blanc cerné de noir, sans cadre, en bas de l'image, deux lignes au plus ; le nom de qui parle en petit au-dessus ;
+   les longues répliques découpées phrase après phrase, chacune le temps qu'il faut pour la lire */
+function stFilm(texte, ms, nom) { if (!M) return null; const C = (M.ctx && M.ctx.conteneur) || document.body;
+  if (!document.getElementById("styleStFilm")) { const st = document.createElement("style"); st.id = "styleStFilm";
+    st.textContent = ".st-film{position:absolute;left:50%;bottom:max(8vh,64px);transform:translateX(-50%);z-index:58;width:min(92vw,920px);text-align:center;pointer-events:none;opacity:0;transition:opacity .22s}.st-film.on{opacity:1}" +
+      ".st-film .st-n{display:block;font:700 clamp(10px,1.4vw,13px)/1.2 Lato,'Helvetica Neue',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f1d68a;margin-bottom:5px;text-shadow:0 0 2px #000,0 0 4px #000,0 1px 3px #000}" +
+      ".st-film .st-t{display:block;font:600 clamp(17px,2.5vw,27px)/1.3 Lato,'Helvetica Neue',Arial,sans-serif;color:#fff;letter-spacing:.005em;text-wrap:balance;transition:opacity .12s;" +
+      "text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 5px rgba(0,0,0,.95),0 2px 10px rgba(0,0,0,.75)}" +
+      ".st-film .st-t i{font-style:italic}.st-film .st-t small{display:block;font-size:.62em;font-weight:500;opacity:.85;margin-top:3px}.st-film .st-t b{font-weight:800}";
+    document.head.appendChild(st); }
+  const S = M.stF || (M.stF = { t: [] }); S.t.forEach(clearTimeout); S.t = []; if (S.el) S.el.remove(); S.el = null; M.stJV = null; if (!texte) return null;
+  let h = String(texte), n = nom || ""; const m = h.match(/^\s*<b[^>]*>([\s\S]*?)<\/b>\s*[:—–-]?\s*/); if (m) { if (!n) n = m[1].replace(/<[^>]*>/g, ""); h = h.slice(m[0].length); }
+  h = h.replace(/^\s*<span[^>]*>([^<]*?)\s*:?\s*<\/span>\s*/, (x, a) => { if (!n) n = a; return ""; });
+  h = h.replace(/^\s*(?:\p{Extended_Pictographic}|️|‍)+\s*/u, "").replace(/^\s*«\s*/, "").replace(/\s*»\s*$/, "").trim(); n = String(n).replace(/\s*:\s*$/, "").trim();
+  const lon = (p) => p.replace(/<[^>]*>/g, "").length; let parts = [h];
+  if (ms && !/<(?!\/?i>)[a-z\/]/i.test(h) && lon(h) > 96) { const ph = h.match(/[^.!?…]+(?:[.!?…]+[»"”)]*\s*|$)/g) || [h]; parts = []; let cur = "";
+    for (const p of ph) { if (cur && lon(cur + p) > 96) { parts.push(cur.trim()); cur = p; } else cur += p; } if (cur.trim()) parts.push(cur.trim()); }
+  const d = document.createElement("div"); d.className = "st-film"; d.innerHTML = (n ? `<span class="st-n"></span>` : "") + `<span class="st-t"></span>`; if (n) d.firstChild.textContent = n; const T = d.querySelector(".st-t");
+  C.appendChild(d); S.el = d; M.stJV = d; requestAnimationFrame(() => d.classList.add("on"));
+  const tot = parts.reduce((a, p) => a + lon(p), 0) || 1; let t0 = 0; parts.forEach((p, i) => { const f = () => { if (S.el !== d) return; T.innerHTML = p; }; if (i === 0) f(); else S.t.push(setTimeout(f, t0)); t0 += ms * lon(p) / tot; });
+  if (ms) S.t.push(setTimeout(() => { if (S.el !== d) return; d.classList.remove("on"); setTimeout(() => { d.remove(); if (S.el === d) { S.el = null; M.stJV = null; } }, 240); }, ms));
+  return d; }
+function sousTitreNom(nom, texte, ms) { try { stFilm(texte, ms, nom); } catch (e) {} }
+function sousTitreJV(texte, ms) { try { stFilm(texte, ms, "Jules Verne"); } catch (e) {} }
 function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p = M.gens.get(M.moiNum); if (!p) return; const scene = M.scene, c = M.camera, fov0 = c.fov, far0 = c.far, near0 = c.near, fog0 = scene.fog, bg0 = scene.background, L0 = M.L, lieu0 = M.lieu;
   p.cible = null; p.chemin = []; try { envoyerWS({ t: "aller", x: p.g.position.x, z: p.g.position.z }); } catch (e) {}
   const V = VOYAGE_B = M.voyageB = { t0: performance.now(), phase: opts.sol ? "sol" : "echelle", choix: null, tChoix: 0, plan: -1, cache: [], fini: false };
@@ -17954,34 +17974,9 @@ function combinePend(ms) { if (!M || !M.L.cabineTel) return; const scene = M.sce
   const pas = () => { if (!M || M.scene !== scene) return fin(); const t = (performance.now() - t0) / 1000; if (t * 1000 > ms) return fin(); const a = .55 * Math.exp(-t * .3);
     piv.rotation.z = a * Math.sin(t * 4); piv.rotation.x = a * .35 * Math.sin(t * 2.9 + 1); c.rotation.y = Math.sin(t * 1.2) * .9; requestAnimationFrame(pas); };
   pas(); }
-function sousTitreSH(texte, ms) { if (M.bulleEl) M.bulleEl.remove(); if (!texte) { M.bulleEl = null; return; }
-  if (!document.getElementById("styleSousTitreSH")) { const st = document.createElement("style"); st.id = "styleSousTitreSH";
-    st.textContent = ".st-sh{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:9;width:min(88%,720px);padding:14px 18px 12px;text-align:center;pointer-events:none;" +
-      "font:400 clamp(15px,2.3vw,19px)/1.45 Georgia,'Times New Roman',serif;color:#e6e0d2;letter-spacing:.01em;text-shadow:0 0 3px #000,0 0 8px #000,0 2px 2px #000;" +
-      "background:radial-gradient(ellipse at center,rgba(0,0,0,.42) 0%,rgba(0,0,0,.18) 55%,rgba(0,0,0,0) 78%);opacity:0;transition:opacity .45s}" +
-      ".st-sh.on{opacity:1}.st-sh b{display:block;font:600 .72em/1.2 Georgia,serif;font-variant:small-caps;letter-spacing:.16em;color:#a9987a !important;margin-bottom:3px}.st-sh i{color:#cfc8b8}";
-    document.head.appendChild(st); }
-  const d = document.createElement("div"); d.className = "st-sh"; d.innerHTML = texte.replace(/^(<b[^>]*>[^<]*<\/b>)\s*:\s*/, "$1"); M.ctx.conteneur.appendChild(d); M.bulleEl = d;
-  requestAnimationFrame(() => d.classList.add("on"));
-  if (ms) setTimeout(() => { if (M && M.bulleEl === d) { d.classList.remove("on"); setTimeout(() => { d.remove(); if (M && M.bulleEl === d) M.bulleEl = null; }, 460); } }, ms); }
-function sousTitreRE(texte, ms) { if (M.bulleEl) M.bulleEl.remove(); clearInterval(M.reFrappe); if (!texte) { M.bulleEl = null; return; }
-  if (!document.getElementById("styleSousTitreRE")) { const st = document.createElement("style"); st.id = "styleSousTitreRE";
-    st.textContent = ".st-re{position:absolute;left:0;right:0;bottom:6%;z-index:9;padding:12px 6% 13px;text-align:center;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.78) 14%,rgba(0,0,0,.78) 86%,rgba(0,0,0,0));" +
-      "border-top:1px solid rgba(150,20,14,.55);border-bottom:1px solid rgba(150,20,14,.55);font:600 clamp(14px,2.2vw,18px)/1.45 'Lato',Arial,sans-serif;color:#f1ece4;letter-spacing:.02em;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .25s}" +
-      ".st-re.on{opacity:1}.st-re b{display:block;font:800 .74em/1.2 'Lato',Arial,sans-serif;text-transform:uppercase;letter-spacing:.22em;color:#d42a1e !important;margin-bottom:4px}.st-re i{color:#cfc6b6}";
-    document.head.appendChild(st); }
-  const d = document.createElement("div"); d.className = "st-re"; const m = texte.match(/^(<b[^>]*>[^<]*<\/b>)\s*:?\s*([\s\S]*)$/), tete = m ? m[1] : "", corps = m ? m[2] : texte;
-  d.innerHTML = tete + "<span></span>"; M.ctx.conteneur.appendChild(d); M.bulleEl = d; requestAnimationFrame(() => d.classList.add("on"));
-  const sp = d.querySelector("span"), tmp = document.createElement("div"); tmp.innerHTML = corps; const plein = tmp.textContent; let n = 0;   /* (lettre après lettre, comme la machine à écrire du jeu) */
-  if (/<[a-z]/i.test(corps)) sp.innerHTML = corps; else M.reFrappe = setInterval(() => { n = Math.min(plein.length, n + 2); sp.textContent = plein.slice(0, n); if (n >= plein.length) clearInterval(M.reFrappe); }, 30);
-  if (ms) setTimeout(() => { if (M && M.bulleEl === d) { d.classList.remove("on"); setTimeout(() => { d.remove(); if (M && M.bulleEl === d) M.bulleEl = null; }, 260); } }, ms); }
-function bulle(texte, ms) { if (!M) return; if (M.L && M.L.sh) { bulle3D(null); sousTitreSH(texte, ms); return; } if (M.L && M.L.apo) { bulle3D(null); sousTitreRE(texte, ms); return; } bulle3D(texte, ms); if (M.bulleEl) M.bulleEl.remove(); if (!texte) { M.bulleEl = null; return; }
-  const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:9;max-width:84%;padding:12px 16px;border-radius:16px;background:#fffef6;color:#1a1a1a;border:3px solid #111;font:800 17px/1.3 'Lato',sans-serif;text-align:center;box-shadow:4px 5px 0 rgba(0,0,0,.45);pointer-events:none";
-  d.innerHTML = texte; M.ctx.conteneur.appendChild(d); M.bulleEl = d; if (ms) setTimeout(() => { if (M && M.bulleEl === d) { d.remove(); M.bulleEl = null; } }, ms); }
-function boutonPasser(fn) { if (!M) return; const b = document.createElement("button"); b.type = "button"; b.textContent = "Passer ⏭";
-  b.style.cssText = "position:absolute;right:12px;bottom:14px;z-index:10;border:0;border-radius:99px;padding:8px 14px;background:rgba(20,20,24,.75);color:#fff;font:700 13px 'Lato',sans-serif;cursor:pointer";
-  if (M.ctx.conteneur.classList.contains("plein-css") || document.fullscreenElement) b.style.bottom = "calc(var(--dire-h, 56px) + 26px)";   /* (en plein écran : au-dessus de la barre « Dire quelque chose », pas dessus) */
-  b.onclick = () => { b.remove(); fn(); }; M.ctx.conteneur.appendChild(b); return b; }
+function sousTitreSH(texte, ms) { stFilm(texte, ms); }   /* (10.384 : les sous-titres de cinéma partout) */
+function sousTitreRE(texte, ms) { stFilm(texte, ms); }
+function bulle(texte, ms) { if (!M) return; bulle3D(M.L && (M.L.sh || M.L.apo) ? null : texte, ms); stFilm(texte, ms); }   /* (10.384 : plus de bulle de bande dessinée en haut — des sous-titres de cinéma) */
 function finCine() { if (!M) return; M.cine = null; M.cineSeul = null; bulle(null); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } }
 let envReflets = null;
 function reflets() { if (envReflets) return envReflets;

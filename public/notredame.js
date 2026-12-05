@@ -15,10 +15,7 @@ function construireNotreDame(A, L, scene) {
   const sol = (x0, x1, z0, z1, m, y) => { const s = add(new THREE.PlaneGeometry(x1 - x0, z1 - z0), m, (x0 + x1) / 2, y, (z0 + z1) / 2); s.rotation.x = -Math.PI / 2; return s; };
   L.nuitObjets = L.nuitObjets || []; L.silhouettes = L.silhouettes || []; const NUIT = [];
   /* (10.183) les dialogues en sous-titres : texte jaune orangé, en gras, sans cadre, le nom de qui parle devant ; un seul à la fois */
-  const sousTitre = (nom, texte, ms = 4000) => { const C = (M && M.ctx && M.ctx.conteneur) || document.body; if (L.stEl) L.stEl.remove(); const d = document.createElement("div"); L.stEl = d;
-    const t = String(texte).replace(/^\s*(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u, "").replace(/^«\s*/, "").replace(/\s*»\s*$/, "");
-    d.style.cssText = "position:absolute;left:50%;bottom:17%;transform:translateX(-50%);z-index:58;width:min(88vw,760px);text-align:center;pointer-events:none;color:#ffb627;font:700 20px/1.35 Lato,Arial,sans-serif;text-shadow:0 0 3px #000,0 2px 4px #000,0 0 10px rgba(0,0,0,.8)";
-    d.innerHTML = (nom ? `<span style="color:#ffe08a">${nom} :</span> ` : "") + t; C.appendChild(d); setTimeout(() => { if (d.parentNode) d.remove(); if (L.stEl === d) L.stEl = null; }, ms); return d; };
+  const sousTitre = (nom, texte, ms = 4000) => { const d = stFilm(texte, ms, nom); L.stEl = d; return d; };   /* (10.384 : les sous-titres de cinéma) */
   L.sousTitre = sousTitre;
   /* (10.265) une tête dessinée (image) posée sur un corps en volume : on l'avance un peu vers la caméra au moment de la dessiner — le menton ne passe plus derrière le corps */
   const teteDevant = (sp) => { sp.userData.base = sp.position.clone(); const w = new THREE.Vector3(), d = new THREE.Vector3();
