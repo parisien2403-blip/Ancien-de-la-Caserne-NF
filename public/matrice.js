@@ -18079,7 +18079,19 @@ function combinePend(ms) { if (!M || !M.L.cabineTel) return; const scene = M.sce
   pas(); }
 function sousTitreSH(texte, ms) { stFilm(texte, ms); }   /* (10.384 : les sous-titres de cinéma partout) */
 function sousTitreRE(texte, ms) { stFilm(texte, ms); }
-function bulle(texte, ms) { if (!M) return; bulle3D(M.L && (M.L.sh || M.L.apo) ? null : texte, ms); stFilm(texte, ms); }   /* (10.384 : plus de bulle de bande dessinée en haut — des sous-titres de cinéma) */
+/* --- 10.385 : les voix de Silent Hill (sons/voix/sh/<fichier>.mp3) — on reconnaît la réplique à son texte --- */
+const VOIX_SH = {
+  "…la sirène…": "moi-p01",
+  "… Encore ce brouillard… Où suis-je, cette fois ?": "moi-p02",
+  "La route s'est effondrée…": "moi-p03",
+  "C'est fermé à clé… Maria a dit": "moi-p04",
+  "Verrouillée. Il me faut la clé…": "moi-p05",
+};
+let voixSHa = null, voixSHk = "";
+function voixSH(texte) { if (!M || !M.L || !M.L.sh) return; const t = String(texte).replace(/<[^>]*>/g, "").replace(/[«»]/g, "").replace(/^[^:]{1,40} : /, "").trim();
+  for (const k in VOIX_SH) if (t.startsWith(k)) { const f = VOIX_SH[k]; if (f === voixSHk && voixSHa && !voixSHa.paused && !voixSHa.ended) return; try { if (voixSHa) voixSHa.pause(); } catch (e) {} voixSHk = f;
+    try { voixSHa = new Audio("sons/voix/sh/" + f + ".mp3"); voixSHa.volume = .95; voixSHa.play().catch(() => {}); } catch (e) {} return; } }
+function bulle(texte, ms) { if (!M) return; try { voixSH(texte); } catch (e) {} bulle3D(M.L && (M.L.sh || M.L.apo) ? null : texte, ms); stFilm(texte, ms); }   /* (10.384 : plus de bulle de bande dessinée en haut — des sous-titres de cinéma) */
 function finCine() { if (!M) return; M.cine = null; M.cineSeul = null; bulle(null); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } }
 let envReflets = null;
 function reflets() { if (envReflets) return envReflets;
