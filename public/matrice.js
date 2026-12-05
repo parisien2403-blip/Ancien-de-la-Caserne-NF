@@ -14237,7 +14237,7 @@ function voyageBallon(opts = {}) { if (VOYAGE_B || !M || M.cine) return; const p
       else { cp = Vx(P.x - Math.sin(ry) * 14 + 4, P.y + 6, P.z - Math.cos(ry) * 14); cv = Vx(P.x, P.y + 4, P.z); vite = .06; }
       if (n !== V.plan) { V.plan = n; c.position.copy(cp); c.userData.cvB = cv.clone(); } else { c.position.lerp(cp, vite); c.userData.cvB.lerp(cv, vite); } c.lookAt(c.userData.cvB); } }; }
 /* la boussole : le bouton (pour qui a déjà voyagé avec Jules Verne), et l'appel du ballon, où qu'on soit */
-const LIEUX_BALLON = new Set(["grande", "notredame", "vosges", "tertre", "rex", "corbier"]);
+const LIEUX_BALLON = new Set(["grande", "notredame", "vosges", "tertre", "rex", "corbier", "champs"]);
 /* (10.346) la voûte de l'entrée : arrivé devant (depuis la rue, à la grille noire ; depuis la cour d'honneur, à l'entrée du porche), on s'arrête et l'on choisit :
    le poste de police, ou l'autre côté (sortir de la caserne / la cour d'honneur) ; le bonhomme fait le chemin tout seul. Au doigt, à la souris, au clavier ou à la manette. */
 const PORCHE_CHOIX = { poste: { x: -2.5, lx: .9, ligne: 2.55, sens: 1, choix: [["🏛️ Cour d'honneur", "cour"], ["🚪 Sortir de la caserne", "sortir"]] },   /* (10.347 : en quittant le poste, le même choix) */
