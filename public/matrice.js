@@ -18080,6 +18080,10 @@ function combinePend(ms) { if (!M || !M.L.cabineTel) return; const scene = M.sce
 function sousTitreSH(texte, ms) { stFilm(texte, ms); }   /* (10.384 : les sous-titres de cinéma partout) */
 function sousTitreRE(texte, ms) { stFilm(texte, ms); }
 function bulle(texte, ms) { if (!M) return; bulle3D(M.L && (M.L.sh || M.L.apo) ? null : texte, ms); stFilm(texte, ms); }   /* (10.384 : plus de bulle de bande dessinée en haut — des sous-titres de cinéma) */
+function boutonPasser(fn) { if (!M) return; const b = document.createElement("button"); b.type = "button"; b.textContent = "Passer ⏭";
+  b.style.cssText = "position:absolute;right:12px;bottom:14px;z-index:10;border:0;border-radius:99px;padding:8px 14px;background:rgba(20,20,24,.75);color:#fff;font:700 13px 'Lato',sans-serif;cursor:pointer";
+  if (M.ctx.conteneur.classList.contains("plein-css") || document.fullscreenElement) b.style.bottom = "calc(var(--dire-h, 56px) + 26px)";   /* (en plein écran : au-dessus de la barre « Dire quelque chose », pas dessus) */
+  b.onclick = () => { b.remove(); fn(); }; M.ctx.conteneur.appendChild(b); return b; }   /* (10.386 : remis — effacé par erreur en 10.384) */
 function finCine() { if (!M) return; M.cine = null; M.cineSeul = null; bulle(null); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } }
 let envReflets = null;
 function reflets() { if (envReflets) return envReflets;
