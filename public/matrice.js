@@ -16554,7 +16554,7 @@ function animerPigeons(t) {
 }
 function animerSonRue() {
   if (!M || !M.L) { if (sonRue) sonRue.pause(); return; } const moi = M.moiNum && M.gens.get(M.moiNum), p = moi && moi.g.position;
-  const dehors = !!p && (!M.cine || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
+  const dehors = !!p && (!M.cine || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || (M.lieu === "champs" && !M.hiver) || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
   const cible = dehors && !M.halloween ? Math.min(1, (M.rueVol ?? .5) * 1.4) : 0;   // (10.19 : un peu plus fort, quel que soit le réglage de la table de mixage)
   if (!sonRue) { if (!cible) return; sonRue = new Audio("sons/ville-paris.mp3"); sonRue.loop = true; sonRue.volume = 0; }
   if (cible > 0 && sonRue.paused) sonRue.play().catch(() => {});
