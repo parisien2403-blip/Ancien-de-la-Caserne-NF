@@ -604,9 +604,9 @@ function construireChamps(A0, L, scene) { const THREE = __T3V();
       const mq = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, Z1 - Z0 - .02), K.masque); mq.rotation.x = -Math.PI / 2; mq.position.set(0, .012, (Z0 + Z1) / 2); mq.renderOrder = -1; G.add(mq);
       for (let i = 0; i < NM; i++) { const zt = Z1 - i * RUN, y = -(i + 1) * RISE + RISE; bx(2 * X, y - BAS + .3, RUN, K.marche, 0, (y + BAS - .3) / 2, zt - RUN / 2); bx(2 * X, .03, .05, K.nez, 0, y + .015, zt - .03); }
       bx(2 * X, .3, Z0 - ZF + .1, K.marche, 0, BAS - .15, (Z0 + ZF) / 2);
-      for (const sx of [-1, 1]) bx(.08, .3 - BAS, Z1 - ZF, K.carreau, sx * (X + .04), (BAS - .3) / 2, (Z1 + ZF) / 2);
-      bx(2 * X + .16, .3 - BAS, .08, K.fond, 0, (BAS - .3) / 2, ZF - .04); bx(2 * X + .16, .08, Z0 - ZF, K.carreau, 0, -.04, (Z0 + ZF) / 2);
-      for (const z of [Z0 - .6, Z0 - 1.9]) bx(.9, .05, .18, K.lampe, 0, -.1, z);
+      for (const sx of [-1, 1]) bx(.08, .22 - BAS, Z1 - ZF, K.carreau, sx * (X + .04), (BAS - .3) / 2 - .04, (Z1 + ZF) / 2);
+      bx(2 * X + .16, .22 - BAS, .08, K.fond, 0, (BAS - .3) / 2 - .04, ZF - .04); bx(2 * X + .16, .08, Z0 - ZF, K.carreau, 0, -.14, (Z0 + ZF) / 2);   /* (10.383 : le plafond et les murs un peu sous le sol — ils clignotaient à travers) */
+      for (const z of [Z0 - .6, Z0 - 1.9]) bx(.9, .05, .18, K.lampe, 0, -.21, z);
       P.traverse(o => { o.userData.perso = true; }); }
     // les panneaux de fonte décorés, en bas ; les vitres au-dessus, et leurs meneaux
     const panT = tT(128, 96, (c, w, h) => { c.fillStyle = "#2e4a3a"; c.fillRect(0, 0, w, h); c.strokeStyle = "#5a7a5a"; c.lineWidth = 3; for (let x = 6; x < w; x += 40) { c.strokeRect(x, 8, 32, h - 16); c.beginPath(); c.moveTo(x + 16, 14); c.bezierCurveTo(x + 4, 40, x + 28, 56, x + 16, h - 14); c.stroke(); c.beginPath(); c.arc(x + 16, 30, 6, 0, 7); c.stroke(); } }, 1, 1);
