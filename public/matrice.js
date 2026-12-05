@@ -13528,7 +13528,6 @@ function metroProche(x, z) { if (!M || !M.L || M.L.apo || M.L.sh) return false; 
 const DEST_BALLON = [
   { nom: "Notre-Dame", voix: 9, lieu: "notredame", arrivee: [2, -36], yaw: Math.PI, coul: 0x8cc8ff, forme: [[[-3, 0], [-3, 6], [-1.5, 6], [-1.5, 0]], [[1.5, 0], [1.5, 6], [3, 6], [3, 0]], [[-1.5, 3.5], [1.5, 3.5]], [[-1.5, 0], [1.5, 0]]] },
   { nom: "La caserne", voix: 10, lieu: "grande", arrivee: [-6.4, -38.5], yaw: Math.PI / 2, coul: 0xffaa78, forme: [[[-4, 0], [3, 0], [3, 2], [1.5, 2], [1, 3.2], [-1, 3.2], [-1, 2], [-4, 2], [-4, 0]], [[-3.5, 2.4], [2.5, 4.5]]] },
-  { nom: "La place des Vosges", voix: 12, lieu: "vosges", arrivee: [0, 30], yaw: 0, coul: 0xffdc8c, forme: [[[-4, 0], [-4, 2], [-3, 3], [-2, 2], [-1, 3], [0, 2], [1, 3], [2, 2], [3, 3], [4, 2], [4, 0]], [[-4, 4], [4, 4]]] },
   { nom: "Le Grand Rex", voix: 13, lieu: "rex", arrivee: [-66.6, 9.8], yaw: -Math.PI / 2, coul: 0xff8cb4, forme: [[[-3, 0], [3, 0], [3, 3], [-3, 3], [-3, 0]], [[-3, 3], [-2.4, 4.6], [3.4, 4.2], [3, 3]]] },
   { nom: "Montmartre", voix: 15, lieu: "tertre", arrivee: [-10, -13], yaw: 0, coul: 0xc8a0ff, forme: [[[-3, 0], [-3, 2.5], [-1.6, 4], [0, 4.6], [1.6, 4], [3, 2.5], [3, 0]], [[0, 4.6], [0, 6]]] },
   { nom: "Le Corbier", voix: 14, lieu: "corbier", arrivee: [-26, 13.8], yaw: Math.PI, coul: 0xb4e8ff, forme: [[[-4, 0], [-1.5, 4], [0, 2], [1.8, 5], [4, 0]]] },
