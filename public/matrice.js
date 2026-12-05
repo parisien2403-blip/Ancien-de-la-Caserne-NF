@@ -9510,7 +9510,7 @@ export async function ouvrir(ctx) {
     if (GBm && M.lieu === "grande" && M.L.ecto1) { GBm.garerGB(); if (M.gbGare) gyroEcto(M.L.ecto1, true, performance.now()); }
     if (GBm) { GBm.animerGB(dt); if (M.L.gbMess) { GBm.animerSlimer(Math.min(.05, dt), performance.now()); GBm.animerCombatGB(Math.min(.05, dt), performance.now()); } }
     if (GBm && M.gbCombat && M.gbCombat.sp) GBm.animerCombatSP(Math.min(.05, dt), performance.now());
-    animerNeige(t); animerPNJ(); animerMaman(); animerEboueurs(); animerGendarme(); animerGendarme2(); animerRondes(); animerProf(); animerDJ(t); animerBarman(t); animerBarmanSS(t); animerPromeneur(t); animerSonRue(); animerPassants(t); animerPigeons(t); animerHalloween(t); animerServeurs(); animerHwFete(); animerDanseur(); animerMJ(); animerHernandez(); animerBeeGees(); animerVillagePeople(); animerSmith(); animerGroupe(); animerEcran(Math.min(.1, (performance.now() - (M.ecranT || performance.now())) / 1000)); M.ecranT = performance.now(); (MD.bttf && MD.bttf.animerHV(performance.now())); M.L && M.L.parImage && M.L.parImage();
+    animerNeige(t); animerPNJ(); animerMaman(); animerEboueurs(); animerGendarme(); animerGendarme2(); animerRondes(); try { animerFille(); } catch (e) {} animerProf(); animerDJ(t); animerBarman(t); animerBarmanSS(t); animerPromeneur(t); animerSonRue(); animerPassants(t); animerPigeons(t); animerHalloween(t); animerServeurs(); animerHwFete(); animerDanseur(); animerMJ(); animerHernandez(); animerBeeGees(); animerVillagePeople(); animerSmith(); animerGroupe(); animerEcran(Math.min(.1, (performance.now() - (M.ecranT || performance.now())) / 1000)); M.ecranT = performance.now(); (MD.bttf && MD.bttf.animerHV(performance.now())); M.L && M.L.parImage && M.L.parImage();
     for (const p of M.gens.values()) if (p.av3) animerAvatar3D(p, dt); else if (p.corps && (herosSH(p.info.heros) || (p.av3T && !p.av3Rate && performance.now() - p.av3T < 8000))) p.corps.visible = false;   /* (en attendant son modèle 3D : pas l'ancien bonhomme, qui apparaissait puis disparaissait) */   // (Maria, Angela : pas de silhouette plate en attendant son modèle 3D)
     for (const p of M.gens.values()) if (p.corps && p.corps.droit) { const c = M.camera.position, gp = p.g.position, dx = c.x - gp.x, dz = c.z - gp.z;
       if (p.corps.rotation.order !== "YXZ") p.corps.rotation.order = "YXZ";   // (d'abord tourné vers la caméra, puis penché en arrière autour de son propre axe : dans l'autre ordre, le panneau basculait de côté dès qu'on prenait une direction)
@@ -12948,6 +12948,109 @@ function animerGendarme2() {
     if (q.g.position.distanceTo(g.g.position) < 2.4 && now - (vus.get(num) || 0) > 60000) { vus.set(num, now); g.info.salutT = performance.now(); direPNJ(GENDARME2, M.L.nuit ? "Bonsoir !" : "Bonjour !"); salutVoix(num); break; } } }
 /* --- les gendarmes de ronde (le jour) : quatre, chacun de son côté (jamais ensemble), dans les cours, les ruelles, la rue en pente et la place ;
        ni sur la terrasse, ni dans la fosse ; ils disent bonjour à ceux qu'ils croisent --- */
+/* (10.385) la fille au ciré jaune : le ciré sale à capuche, les cheveux noirs en bataille, les grands yeux cernés, le masque à oxygène, la bouteille sur son chariot */
+function filleCire(THREE) {
+  const tx = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: .8 }, o));
+  const salete = (base, n, a) => tx(256, 256, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 40, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(70,50,10,${a * Math.random()})`); g.addColorStop(1, "rgba(70,50,10,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } });
+  const cireM = M({ map: salete("#d6ad2c", 90, .45), roughness: .55 }), pullM = M({ color: 0x3e3a2c, roughness: 1 }), peauM = M({ color: 0xe6c2a6, roughness: .7 });
+  const jeanM = M({ map: tx(128, 128, (c, w, h) => { c.fillStyle = "#4a6a9a"; c.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? "255,255,255" : "20,30,60"},${Math.random() * .15})`; c.fillRect(Math.random() * w, Math.random() * h, 1, 4); } }), roughness: .9 });
+  const revM = M({ color: 0x7a96c0, roughness: .9 }), bascM = M({ map: salete("#e8e4da", 40, .3), roughness: .8 }), semM = M({ color: 0xcfc8b8 }), noirM = M({ color: 0x0c0c10, roughness: .6 });
+  const metM = M({ color: 0xd8dce0, metalness: .35, roughness: .28 }), roueM = M({ color: 0x1a1a1a, roughness: .7 }), verreM = new THREE.MeshPhysicalMaterial({ color: 0xb8e8d8, transparent: true, opacity: .55, roughness: .1, transmission: 0, depthWrite: false });
+  const g = new THREE.Group(), add = (p, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
+  const caps = (r, l, m) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 4, 10), m); o.position.y = -l / 2 - r * .3; return o; };
+  // les jambes : le jean retroussé, les baskets blanches usées
+  const bassin = new THREE.Group(); bassin.position.y = .74; g.add(bassin);
+  const J = [-1, 1].map(s => { const h = new THREE.Group(); h.position.x = s * .085; bassin.add(h); h.add(caps(.065, .26, jeanM)); const gen = new THREE.Group(); gen.position.y = -.37; h.add(gen); gen.add(caps(.058, .24, jeanM));
+    const rv = add(gen, new THREE.CylinderGeometry(.068, .066, .07, 14), revM, 0, -.3, 0);   // (le revers)
+    const p = new THREE.Group(); p.position.set(0, -.37, .03); gen.add(p); const sem = add(p, new THREE.BoxGeometry(.11, .035, .24), semM, 0, -.015, .02); const bs = add(p, new THREE.CapsuleGeometry(.05, .14, 4, 10), bascM, 0, .035, .02); bs.rotation.x = Math.PI / 2; bs.scale.set(1.05, 1, .8);
+    for (let k = 0; k < 3; k++) add(p, new THREE.BoxGeometry(.06, .006, .012), M({ color: 0xf0f0ea }), 0, .075 - k * .004, .04 + k * .03);
+    return { h, gen }; });
+  // le buste penché en avant, le ciré évasé jusqu'à mi-cuisse
+  const buste = new THREE.Group(); buste.rotation.x = .5; bassin.add(buste);
+  const pull = add(buste, new THREE.CylinderGeometry(.13, .15, .5, 16), pullM, 0, .26, .01); pull.scale.z = .75;
+  const pans = [-1, 1].map(s => { const geo = new THREE.CylinderGeometry(.2, .27, .74, 20, 4, true, s > 0 ? 0 : Math.PI, Math.PI * .93); const o = add(buste, geo, cireM, 0, .12, 0); o.material = cireM.clone(); o.material.side = THREE.DoubleSide; o.scale.z = .78; o.rotation.y = s > 0 ? .04 : -.04; return o; });
+  const dos = add(buste, new THREE.CylinderGeometry(.205, .21, .1, 20), cireM, 0, .47, 0); dos.scale.z = .78;   // (les épaules)
+  for (const s of [-1, 1]) { const po = add(buste, new THREE.BoxGeometry(.13, .14, .03), cireM, s * .13, -.06, .19); po.rotation.y = s * .45; add(buste, new THREE.BoxGeometry(.14, .045, .035), cireM, s * .13, .01, .2).rotation.y = s * .45; }   // (les poches à rabat)
+  for (let k = 0; k < 4; k++) add(buste, new THREE.SphereGeometry(.012, 8, 6), metM, .05, .38 - k * .14, .18 - k * .012);   // (les boutons-pression)
+  // les bras : les manches du ciré, le poignet de laine, les mains
+  const B = [-1, 1].map(s => { const ep = new THREE.Group(); ep.position.set(s * .215, .37, 0); buste.add(ep); ep.add(caps(.068, .22, cireM)); const co = new THREE.Group(); co.position.y = -.32; ep.add(co); co.add(caps(.065, .2, cireM));
+    add(co, new THREE.CylinderGeometry(.05, .05, .05, 12), pullM, 0, -.29, 0); const m = add(co, new THREE.SphereGeometry(.05, 12, 10), peauM, 0, -.34, .01); m.scale.set(.8, 1.1, .55);
+    for (let k = 0; k < 4; k++) { const d = add(co, new THREE.CapsuleGeometry(.009, .035, 3, 6), peauM, (k - 1.5) * .017, -.39, .03); d.rotation.x = -.7; }
+    return { ep, co }; });
+  // la tête : grosse, les grands yeux exorbités et cernés, les sourcils froncés
+  const cou = new THREE.Group(); cou.position.set(0, .54, .03); buste.add(cou); const teteG = new THREE.Group(); teteG.position.set(0, .14, .05); teteG.rotation.x = -.62; cou.add(teteG);
+  add(cou, new THREE.CylinderGeometry(.05, .06, .1, 10), peauM, 0, .04, 0);
+  const visage = tx(512, 256, (c, w, h) => { c.fillStyle = "#e6c2a6"; c.fillRect(0, 0, w, h); for (const x of [w * .405, w * .595]) { const g2 = c.createRadialGradient(x, h * .44, 4, x, h * .44, 46); g2.addColorStop(0, "rgba(90,40,40,.75)"); g2.addColorStop(1, "rgba(120,60,50,0)"); c.fillStyle = g2; c.fillRect(x - 60, h * .2, 120, 120); } });
+  const tete = add(teteG, new THREE.SphereGeometry(.14, 28, 22), M({ map: visage, roughness: .7 })); tete.scale.set(1, 1.08, 1); tete.rotation.y = -Math.PI / 2;
+  const oeilT = tx(128, 128, (c, w, h) => { c.fillStyle = "#f4efe4"; c.fillRect(0, 0, w, h); const g2 = c.createRadialGradient(64, 64, 6, 64, 64, 26); g2.addColorStop(0, "#1a0e08"); g2.addColorStop(.35, "#1a0e08"); g2.addColorStop(.4, "#6a3e1a"); g2.addColorStop(1, "#3a2210"); c.fillStyle = g2; c.beginPath(); c.arc(64, 64, 26, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(56, 56, 5, 0, 7); c.fill(); for (let i = 0; i < 14; i++) { c.strokeStyle = "rgba(200,40,40,.35)"; c.beginPath(); const a = Math.random() * 6.28; c.moveTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62); c.lineTo(64 + Math.cos(a + .2) * 38, 64 + Math.sin(a + .3) * 38); c.stroke(); } });
+  const yeux = [-1, 1].map(s => { const o = add(teteG, new THREE.SphereGeometry(.046, 18, 14), M({ map: oeilT, roughness: .25 }), s * .056, .025, .112); o.rotation.y = -Math.PI / 2 + s * .25; o.rotation.z = .1; return o; });
+  for (const s of [-1, 1]) { const p = add(teteG, new THREE.SphereGeometry(.046, 16, 10, 0, Math.PI * 2, 0, Math.PI * .32), peauM, s * .056, .03, .112); p.rotation.x = .3; p.rotation.z = s * .1;   // (les paupières lourdes)
+    const sc = add(teteG, new THREE.BoxGeometry(.085, .026, .03), M({ color: 0x1a1210 }), s * .056, .074, .128); sc.rotation.z = s * .42; sc.rotation.x = -.25; }   // (les sourcils en colère)
+  add(teteG, new THREE.SphereGeometry(.02, 10, 8), peauM, 0, -.02, .14);   // (le nez, sous le masque)
+  // les cheveux noirs en bataille, qui sortent de la capuche
+  const chM = M({ color: 0x0e0c0e, roughness: .5 });
+  for (let i = 0; i < 60; i++) { const s2 = i % 2 ? 1 : -1, k = (i >> 1) / 29, a = s2 * (.55 + k * 1.1), l = .1 + Math.random() * .12, o = new THREE.Mesh(new THREE.ConeGeometry(.013 + Math.random() * .008, l, 4), chM); teteG.add(o);   // (les mèches qui retombent de chaque côté du visage, en désordre)
+    o.position.set(Math.sin(a) * .14, .05 - k * .13 + Math.random() * .03, Math.cos(a) * .13); o.rotation.set((Math.random() - .5) * .5, 0, s2 * (.35 + Math.random() * .7)); o.rotateX(Math.PI); o.translateY(-l * .45); o.updateMatrix(); const pt = new THREE.Vector3(0, l / 2, 0).applyMatrix4(o.matrix), pb = new THREE.Vector3(0, -l / 2, 0).applyMatrix4(o.matrix); if (Math.max(pt.y, pb.y) > .11) teteG.remove(o); }   // (aucune mèche ne dépasse de la capuche)
+  for (let i = 0; i < 12; i++) { const l = .07 + Math.random() * .04, o = add(teteG, new THREE.ConeGeometry(.014, l, 4), chM, -.08 + i * .0145, .105 - Math.abs(i - 5.5) * .004, .118); o.rotation.set(Math.PI - .45 + (Math.random() - .5) * .2, 0, (i - 5.5) * .06 + (Math.random() - .5) * .25); o.translateY(-l * .4); }   // (la frange en bataille, qui retombe sur le front, toute sous la capuche)
+  // la capuche du ciré
+  const cap = add(teteG, new THREE.SphereGeometry(.2, 24, 18, Math.PI * .22, Math.PI * 1.56, 0, Math.PI * .72), cireM.clone(), 0, .02, -.02); cap.material.side = THREE.DoubleSide; cap.rotation.y = Math.PI / 2; cap.scale.set(.95, 1.02, 1.12); cap.position.z = -.035;
+  const bord = add(teteG, new THREE.TorusGeometry(.18, .018, 8, 26, Math.PI * 1.25), cireM, 0, .005, .085); bord.rotation.z = -Math.PI * .125; bord.scale.y = 1.08;
+  for (const s of [-1, 1]) { add(buste, new THREE.CylinderGeometry(.004, .004, .12, 5), M({ color: 0xd8cfa8 }), s * .06, .44, .17); add(buste, new THREE.CylinderGeometry(.008, .006, .02, 6), M({ color: 0xd8cfa8 }), s * .06, .38, .17); }   // (les cordons)
+  // le masque à oxygène, translucide, ses élastiques
+  const msq = add(teteG, new THREE.CylinderGeometry(.034, .075, .1, 18, 1, true), verreM, 0, -.06, .145); msq.rotation.x = Math.PI / 2 + .5; msq.scale.z = .8; msq.renderOrder = 3;
+  const fond = add(teteG, new THREE.CircleGeometry(.03, 14), verreM, 0, -.075, .18); fond.rotation.x = .9;
+  const elM = M({ color: 0x5aa088, roughness: .4 }); for (const y of [-.03, -.08]) { const e = add(teteG, new THREE.TorusGeometry(.148, .004, 4, 30, Math.PI * 1.1), elM, 0, y, .01); e.rotation.z = -Math.PI * .05; e.rotation.x = -Math.PI / 2; }
+  // le chariot et la bouteille, tenus par la main gauche
+  const ch = new THREE.Group(); g.add(ch);
+  const bo = add(ch, new THREE.CylinderGeometry(.085, .085, .4, 22), metM, 0, .3, 0); add(ch, new THREE.SphereGeometry(.085, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), metM, 0, .5, 0);
+  add(ch, new THREE.CylinderGeometry(.087, .087, .04, 22), M({ color: 0x8a8e92, metalness: .7, roughness: .4 }), 0, .32, 0);
+  add(ch, new THREE.CylinderGeometry(.022, .03, .06, 10), metM, 0, .6, 0); add(ch, new THREE.BoxGeometry(.06, .03, .03), metM, 0, .62, 0);
+  const man = add(ch, new THREE.CylinderGeometry(.032, .032, .016, 18), metM, -.05, .6, .02); man.rotation.z = Math.PI / 2;
+  const cad = add(ch, new THREE.CircleGeometry(.027, 18), M({ map: tx(64, 64, (c, w, h) => { c.fillStyle = "#f4f2ea"; c.fillRect(0, 0, w, h); c.strokeStyle = "#222"; c.lineWidth = 2; c.beginPath(); c.arc(32, 32, 26, 3.6, 5.8); c.stroke(); c.strokeStyle = "#c22"; c.lineWidth = 3; c.beginPath(); c.moveTo(32, 32); c.lineTo(44, 16); c.stroke(); }) }), -.059, .6, .02); cad.rotation.y = -Math.PI / 2;
+  const tM = M({ color: 0xb0b4b8, metalness: .4, roughness: .35 }), tige = (x0, y0, z0, x1, y1, z1, r = .009) => { const a = new THREE.Vector3(x0, y0, z0), b = new THREE.Vector3(x1, y1, z1), o = add(ch, new THREE.CylinderGeometry(r, r, a.distanceTo(b), 8), tM); o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); };
+  for (const s of [-1, 1]) { tige(s * .06, .07, -.09, s * .06, .62, -.09); tige(s * .06, .07, -.09, s * .06, .07, .08); } tige(-.06, .62, -.09, .06, .62, -.09); tige(-.03, .62, -.09, -.06, .78, -.13, .011); add(ch, new THREE.CylinderGeometry(.016, .016, .07, 8), roueM, -.08, .8, -.14).rotation.z = Math.PI / 2;   // (le cadre, la poignée)
+  for (const y of [.2, .45]) { const cl = add(ch, new THREE.TorusGeometry(.09, .008, 6, 22), tM, 0, y, 0); cl.rotation.x = Math.PI / 2; }
+  const roues = [-1, 1].map(s => { const r = add(ch, new THREE.CylinderGeometry(.055, .055, .03, 16), roueM, s * .095, .055, -.04); r.rotation.z = Math.PI / 2; add(r, new THREE.CylinderGeometry(.02, .02, .035, 10), tM); return r; }); tige(-.1, .055, -.04, .1, .055, -.04, .007);
+  // le tuyau du masque jusqu'au détendeur
+  const tuyM = new THREE.MeshPhysicalMaterial({ color: 0xd8f0ea, transparent: true, opacity: .6, roughness: .2, depthWrite: false });
+  const tuyau = new THREE.Mesh(new THREE.BufferGeometry(), tuyM); g.add(tuyau); tuyau.renderOrder = 3;
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+  g.userData.anime = (t, marche) => { const ph = t * 5.2, a = marche ? Math.sin(ph) : 0;
+    J[0].h.rotation.x = a * .38; J[1].h.rotation.x = -a * .38; J[0].gen.rotation.x = Math.max(0, -Math.cos(ph)) * .5 * (marche ? 1 : 0); J[1].gen.rotation.x = Math.max(0, Math.cos(ph)) * .5 * (marche ? 1 : 0);
+    bassin.position.y = .74 - (marche ? Math.abs(Math.sin(ph)) * .025 : 0) + Math.sin(t * 1.6) * .004; buste.rotation.x = .5 + Math.sin(t * 1.6) * .015; buste.rotation.y = a * .05;
+    B[0].ep.rotation.set(-.45 - a * .1, 0, .3); B[0].co.rotation.set(-1.15, .5, 0);   // (la main droite levée, crispée)
+    B[1].ep.rotation.set(.12 + a * .05, 0, .42); B[1].co.rotation.x = -.35;   // (le bras gauche tendu en arrière : elle tire son chariot)
+    teteG.rotation.y = Math.sin(t * .4) * .25; for (const r of roues) r.rotation.x = marche ? t * 8 : 0;
+    g.updateMatrixWorld(true); const main = new THREE.Vector3(0, -.34, .01).applyMatrix4(B[1].co.matrixWorld); g.worldToLocal(main);   // (le chariot suit la main : penché vers elle, les roues au sol)
+    const HG = (.8 - .055) * .82, th = Math.acos(Math.min(1, Math.max(.9, (main.y - .045) / HG))) + (marche ? .12 : 0); ch.position.set(0, 0, 0); ch.scale.setScalar(.82); ch.rotation.set(th, Math.PI, 0); ch.updateMatrixWorld(true);
+    const poi = new THREE.Vector3(-.08, .8, -.14).applyMatrix4(ch.matrix); ch.position.set(main.x - poi.x, 0, main.z - poi.z); g.updateMatrixWorld(true); vA.set(0, -.085, .19).applyMatrix4(teteG.matrixWorld); vB.set(-.07, .6, .02).applyMatrix4(ch.matrixWorld); g.worldToLocal(vA); g.worldToLocal(vB);
+    const P = [vA, vA.clone().add(new THREE.Vector3(0, -.18, .08)), new THREE.Vector3(.1, .55, .26), new THREE.Vector3(.2, .3, .24), vB.clone().add(new THREE.Vector3(-.05, -.12, .05)), vB];
+    if ((g.userData.nT = (g.userData.nT || 0) + 1) % 3 !== 1) return; tuyau.geometry.dispose(); tuyau.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 40, .008, 6, false); };
+  g.userData.tete = teteG; g.scale.setScalar(.76); g.userData.anime(0, false); return g; }   // (10.384 : petite, à l'épaule d'un gendarme… sous son coude)
+
+/* (10.385) elle suit les gendarmes de ronde dans la cour d'honneur : elle marche dans leurs pas, deux mètres derrière, s'arrête quand ils s'arrêtent et les fixe ;
+   de temps en temps elle en choisit un autre (s'il passe près d'elle) ; si l'on s'approche, elle tourne la tête vers nous */
+let FILLE = null;
+function animerFille() { if (!M || !M.L) return; const ici = M.lieu === "grande" && !M.L.apo && !M.halloween && M.scene;
+  if (!ici) { if (FILLE) { if (FILLE.g.parent) FILLE.g.parent.remove(FILLE.g); FILLE = null; } return; }
+  const now = performance.now();
+  if (!FILLE || FILLE.L !== M.L) { if (FILLE && FILLE.g.parent) FILLE.g.parent.remove(FILLE.g); const q0 = M.gens.get(-75) || RONDES.map(r => M.gens.get(r[0])).find(Boolean); if (!q0) return;
+    const g = filleCire(THREE); g.traverse(o => { o.userData.perso = true; }); M.scene.add(g); const p0 = q0.g.position; g.position.set(p0.x - Math.sin(q0.g.rotation.y) * 1.8, p0.y, p0.z - Math.cos(q0.g.rotation.y) * 1.8);
+    FILLE = { g, L: M.L, cible: q0.info.numero, trace: [], tp: now, tChg: now + 70000, ry: q0.g.rotation.y, marche: false }; }
+  const F = FILLE, g = F.g, dt = Math.min(.1, (now - F.tp) / 1000); F.tp = now; let q = M.gens.get(F.cible);
+  if (now > F.tChg || !q) { const P = g.position, proches = RONDES.map(r => M.gens.get(r[0])).filter(q2 => q2 && q2.info.numero !== F.cible && q2.g.position.distanceTo(P) < 8);
+    if (proches.length) { q = proches[Math.floor(Math.random() * proches.length)]; F.cible = q.info.numero; F.trace = []; F.tChg = now + 60000 + Math.random() * 60000; } else F.tChg = now + 5000; q = M.gens.get(F.cible); }
+  if (!q) { g.userData.anime(now / 1000, false); return; }
+  const Q = q.g.position, tr = F.trace, der = tr[tr.length - 1]; if (!der || Math.hypot(Q.x - der[0], Q.z - der[1]) > .3) tr.push([Q.x, Q.z]); if (tr.length > 400) tr.splice(0, tr.length - 400);
+  const P = g.position, dG = Math.hypot(Q.x - P.x, Q.z - P.z); let marche = false;
+  if (dG > 1.9) { while (tr.length > 1 && Math.hypot(tr[0][0] - P.x, tr[0][1] - P.z) < .3) tr.shift(); const [tx, tz] = tr.length ? tr[0] : [Q.x, Q.z], dx = tx - P.x, dz = tz - P.z, d = Math.hypot(dx, dz) || 1, v = (dG > 5 ? 2.2 : 1.25) * dt;
+    if (dG > 30) { P.set(Q.x - Math.sin(q.g.rotation.y) * 1.8, Q.y, Q.z - Math.cos(q.g.rotation.y) * 1.8); tr.length = 0; }   // (perdue de vue : elle réapparaît derrière lui)
+    else { P.x += dx / d * Math.min(v, d); P.z += dz / d * Math.min(v, d); marche = true; F.ry = Math.atan2(dx, dz); } }
+  else F.ry = Math.atan2(Q.x - P.x, Q.z - P.z);   // (arrêtée : elle le fixe)
+  P.y = M.L.hauteur ? M.L.hauteur(P.x, P.z) : 0; let da = F.ry - g.rotation.y; da = Math.atan2(Math.sin(da), Math.cos(da)); g.rotation.y += da * Math.min(1, dt * 5);
+  g.userData.anime(now / 1000, marche);
+  const moi = M.moiNum && M.gens.get(M.moiNum); if (moi) { const m = moi.g.position, dm = Math.hypot(m.x - P.x, m.z - P.z); if (dm < 3.5) { let a = Math.atan2(m.x - P.x, m.z - P.z) - g.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); F.tete = (F.tete || 0) + (Math.max(-1.1, Math.min(1.1, a)) - (F.tete || 0)) * .08; } else F.tete = (F.tete || 0) * .95; g.userData.tete.rotation.y = F.tete; } }
 const RONDES = [[-73, 2, "Gendarme Leclerc"], [-74, 3, "Gendarme Moreau"], [-75, 4, "Gendarme Fabre"], [-76, 5, "Gendarme Girard"]];
 const ZONES_RONDE = [[-10, 10, -16, 12], [-10, 10, -43, -31], [-19, 19, -71, -57], [15.5, 23, -116, -86], [-20, 23, -132, -118], [-25, -16, -116, -86]];   // (la cour d'honneur, la 2e, la 3e cour, la rue en pente, la place, la ruelle de gauche)
 function animerRondes() {
