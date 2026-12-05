@@ -2053,7 +2053,7 @@ function construireRue(A, T, L, scene) {
   L.horsPNJ = (x, z) => z > -8.2; L.departPNJ = [0, -10.5];
   // la circulation : de temps en temps une voiture des années 80-90, ou un bus parisien, descend la rue
   circulation(L, scene);
-  busLigne(L, scene, { ax: 10, az: -4.7, affiche: "orangina", ry: 0, voie: .55, sens: 1, x0: -70, x1: 74, dest: [{ vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: 0 }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }] });   // (10.07, l'arrêt de bus devant la caserne, rue du Faubourg-Poissonnière)
+  busLigne(L, scene, { ax: 10, az: -4.7, affiche: "orangina", ry: 0, voie: .55, sens: 1, x0: -70, x1: 74, dest: [{ vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: 0 }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] });   // (10.07, l'arrêt de bus devant la caserne, rue du Faubourg-Poissonnière)
   L.depart = [.8, -5.2]; L.taille = 1.85; L.suivi = { d: 7.5, h: 8.5, av: 3, vy: 2 }; L.fov = [60, 72];
   L.boite = [-55, 54, -11.8, 6.3]; L.zone = [-54.4, 53.4, -26, 6.4];
   L.cam = { pos: [.8, 8.5, 2.3], vise: [.8, 2, -8] };
@@ -3068,7 +3068,7 @@ function ruesDehors0(A, L, scene) {
     for (const [z0, z1] of [[ZS, -45], [-45, DH_.ZB]]) { quad(XR, XF, z0, z1, bitS, .012, 6); quad(XF, XO, z0, z1, troS, .12); bord(XF, z0, z1); }
     quad(XE, XR, ZS, DH_.ZJ, troS, .12); quad(DH_.XE2, XR, DH_.ZJ, -45, troS, .12); quad(DH_.XE2, XR, -45, DH_.ZB, troS, .12); bord(XR, ZS, -45); bord(XR, -45, DH_.ZB); }
   // la circulation de la rue d'Hauteville (sens unique) : voitures et bus sortent du fond de la rue, passent devant le carrefour, et repartent sous la porte cochère, à l'autre bout
-  { circulationRue(L, scene, { x0: XEst - .6, x1: XW + 6, z: (ZR + ZF) / 2, y: Y0, sens: -1, nom: "circH" }); livraisonRue(L, scene); busLigne(L, scene, { ax: -6, az: -154.6, affiche: "danone", ry: Math.PI, voie: (ZR + ZF) / 2, sens: -1, x0: XEst - .6, x1: XW + 6, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }] }); }   // (10.07, l'arrêt de bus d'en face, rue d'Hauteville, devant la supérette NRF)
+  { circulationRue(L, scene, { x0: XEst - .6, x1: XW + 6, z: (ZR + ZF) / 2, y: Y0, sens: -1, nom: "circH" }); livraisonRue(L, scene); busLigne(L, scene, { ax: -6, az: -154.6, affiche: "danone", ry: Math.PI, voie: (ZR + ZF) / 2, sens: -1, x0: XEst - .6, x1: XW + 6, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] }); }   // (10.07, l'arrêt de bus d'en face, rue d'Hauteville, devant la supérette NRF)
   clochard(L, scene, -12, ZN, true);   // (rue d'Hauteville : 10.282, assis sur un banc, son caddie à côté)
   eboueurCaniveau(L, scene, -30, 30, ZR);   // (l'éboueur qui balaie le caniveau, le long du trottoir de la caserne)
   arabeDuCoin(L, scene, -36, ZO);   // (en face : la supérette, son étalage de fruits et légumes, et son patron)
@@ -11925,7 +11925,7 @@ function petitTrain(scene, x, z, rot) { const g = new THREE.Group(); g.position.
     b(.5, .08, .1, noir, x0 + 1.6, .55, 0); }
   g.userData.train = true; return g; }
 /* (10.157) les lignes, comme sur le réseau parisien : le numéro de bus de chaque arrêt, ses couleurs ; les lignes de métro de chaque station */
-const LIGNES_BUS = { rue: ["39", "Faubourg-Poissonnière", "#2a8a5a"], grande: ["48", "Hauteville", "#c8202a"], rex: ["20", "Bonne-Nouvelle", "#3a6ab0"], notredame: ["47", "Notre-Dame", "#8a2a7a"], corbier: ["S1", "Le Corbier", "#f08a1a"] };
+const LIGNES_BUS = { champs: ["73", "Champs-Élysées", "#2f7a52"], rue: ["39", "Faubourg-Poissonnière", "#2a8a5a"], grande: ["48", "Hauteville", "#c8202a"], rex: ["20", "Bonne-Nouvelle", "#3a6ab0"], notredame: ["47", "Notre-Dame", "#8a2a7a"], corbier: ["S1", "Le Corbier", "#f08a1a"] };
 const LIGNES_METRO = { rex: [["8", "#e19bdf", "#000"], ["9", "#b6bd00", "#000"]], tertre: [["12", "#007852", "#fff"]], vosges: [["1", "#ffcd00", "#000"], ["5", "#ff7e2e", "#000"], ["8", "#e19bdf", "#000"]], notredame: [["4", "#a0006e", "#fff"], ["B", "#5091cb", "#fff"], ["C", "#f3d311", "#000"]], corbier: [["Car 61", "#f08a1a", "#fff"]], champs: [["1", "#ffcd00", "#000"], ["2", "#003ca6", "#fff"], ["6", "#6eca97", "#000"]] };
 const pastille = (t, fond, txt, rond) => `<span style="display:inline-block;min-width:26px;padding:2px 6px;margin-right:9px;border-radius:${rond ? "50%" : "5px"};background:${fond};color:${txt};font:800 14px Arial,sans-serif;text-align:center;vertical-align:middle">${t}</span>`;
 let GIROU = null;   // (le numéro et la destination à afficher sur le prochain bus fabriqué)
@@ -13445,10 +13445,11 @@ function interieurBus(g) {
   add(new THREE.BoxGeometry(.9, .9, 2.3), creme, 4.6, 1.07, -.3);   // (le poste du chauffeur)
   I.traverse(o => { if (o.isMesh) o.userData.perso = true; }); I.userData.sieges = sieges; return I; }
 function busLigne(L, scene, C) {
+  const AZ = !!C.axeZ, uA = AZ ? C.az : C.ax, vA = AZ ? C.ax : C.az, W2 = (u, v) => AZ ? [v, u] : [u, v], posG = (g, u) => { if (AZ) g.position.z = u; else g.position.x = u; };   // (10.376 : une ligne qui suit l'axe z — l'avenue des Champs-Élysées)
   const y0 = (() => { try { return L.hauteur ? L.hauteur(C.ax, C.az) : 0; } catch (e) { return 0; } })();
-  if (!C.poteau) abribus(scene, C.ax, y0, C.az - .3, 0, C.affiche);   // (le dos de l'abribus vers les façades)
-  if (L.limites && !C.poteau) { const lim0 = L.limites, z0 = C.az - 1.25, z1 = C.az - .1; L.limites = (a, b) => lim0(a, b) && !(Math.abs(a - C.ax) < 2.05 && b > z0 && b < z1) && !(Math.abs(a - C.ax - 2.4) < .25 && Math.abs(b - C.az - .2) < .25); L.grille = L.grilleAdmin = null; }   /* (10.156 : tout l'abribus, ses vitres et son poteau, ne se traverse plus ; la vitre laisse voir les bonshommes derrière) */   // (l'abribus : sa vitre, son banc — on ne passe pas au travers ; on le contourne par devant, côté rue, où l'on attend le bus)
-  const B = L.busL = { C, phase: "rien", g: null, x: C.x0, v: 0, t: 0 }, xs = C.ax - C.sens * 4.2, obst = { x: C.x0, z: C.voie, L: 11 };
+  if (!C.poteau && !AZ) abribus(scene, C.ax, y0, C.az - .3, 0, C.affiche); if (AZ && C.abri) abribus(scene, C.abri[0], y0, C.abri[1], C.abri[2], C.affiche);   // (le dos de l'abribus vers les façades)
+  if (L.limites && !C.poteau && !AZ) { const lim0 = L.limites, z0 = C.az - 1.25, z1 = C.az - .1; L.limites = (a, b) => lim0(a, b) && !(Math.abs(a - C.ax) < 2.05 && b > z0 && b < z1) && !(Math.abs(a - C.ax - 2.4) < .25 && Math.abs(b - C.az - .2) < .25); L.grille = L.grilleAdmin = null; }   /* (10.156 : tout l'abribus, ses vitres et son poteau, ne se traverse plus ; la vitre laisse voir les bonshommes derrière) */   // (l'abribus : sa vitre, son banc — on ne passe pas au travers ; on le contourne par devant, côté rue, où l'on attend le bus)
+  const B = L.busL = { C, phase: "rien", g: null, x: C.x0, v: 0, t: 0 }, xs = uA - C.sens * 4.2, obst = { x: C.x0, z: C.voie, L: 11 };
   const PLACE = [.45, .05];   // (notre place : debout dans le couloir, la main sur la barre jaune)
   let avant = 0;
   const moi = () => M && M.moiNum && M.gens.get(M.moiNum);
@@ -13460,7 +13461,7 @@ function busLigne(L, scene, C) {
   const cacher = (c) => { const p = moi(); if (p) { p.g.visible = !c; if (c) { p.cible = null; p.chemin = []; } } };
   const camInt = () => { if (B.train) { M.cine = { gel: true, fov: [60, 72], maj: () => { if (!B.g) return; cacher(true); const c = B.g.localToWorld(new THREE.Vector3(-9, 3.4, 4.2)), l = B.g.localToWorld(new THREE.Vector3(6, 1.2, 0)); M.camera.position.copy(c); M.camera.lookAt(l); } }; return; }
     M.cine = { gel: true, fov: [72, 84], maj: () => { if (!B.g) return; debout(true); const c = B.g.localToWorld(new THREE.Vector3(3.5, 2.05, .75)), l = B.g.localToWorld(new THREE.Vector3(PLACE[0], 1.35, PLACE[1])); M.camera.position.copy(c); M.camera.lookAt(l); } }; };   // (la vue de l'intérieur, pendant le trajet)
-  const camExt = (cache) => { const cp = new THREE.Vector3(C.ax + C.sens * 5.5, y0 + 2.4, C.az + .6), cl = new THREE.Vector3(C.ax - C.sens * 10, y0 + 1.1, C.voie);   // (sur le trottoir, à côté de l'abribus : on voit le bus arriver, s'arrêter)
+  const camExt = (cache) => { const [cpx, cpz] = W2(uA + C.sens * 5.5, vA + (AZ ? Math.sign(C.voie - vA) * .6 : .6)), [clx, clz] = W2(uA - C.sens * 10, C.voie), cp = new THREE.Vector3(cpx, y0 + 2.4, cpz), cl = new THREE.Vector3(clx, y0 + 1.1, clz);   // (sur le trottoir, à côté de l'abribus : on voit le bus arriver, s'arrêter)
     M.cine = { gel: true, fov: [62, 76], maj: () => { M.camera.position.copy(cp); M.camera.lookAt(cl); if (B.cache) cacher(true); const p = moi(); if (p && !B.cache) { p.cible = null; p.chemin = []; } } }; };
   const passagers = () => { const I = B.g.userData.int, S = I.userData.sieges.filter(([x, z]) => x < PLACE[0] - .4); const P = [];   // (les passagers derrière nous)
     const PEAUX = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], HAUTS = ["#3a3028", "#22324f", "#5a3a2a", "#6a5a4a", "#7a2a3a", "#2f5a4a"];
@@ -13471,7 +13472,7 @@ function busLigne(L, scene, C) {
   const creer = (x) => { const cc = L.circH || L.circR; if (cc) for (let i = cc.enRoute.length - 1; i >= 0; i--) { const o = cc.enRoute[i]; if (Math.abs(o.g.position.x - x) < 13 && Math.abs(o.g.position.z - C.voie) < 2) { scene.remove(o.g); cc.enRoute.splice(i, 1); } }   // (pas de voiture « dans » le bus quand il apparaît)
     B.train = !!(C.train || (B.dest && B.dest.train));
     if (B.train) { B.g = petitTrain(scene, x, C.voie, C.sens > 0 ? 0 : Math.PI); B.g.position.y = y0; B.g.userData.pass = []; }
-    else { { const v = B.phase === "amene" ? M.lieu : (B.dest && B.dest.vers), lg = LIGNES_BUS[v]; GIROU = lg ? [lg[0], lg[1]] : null; } B.g = busCaserne(scene, "ratp", x, C.voie, C.sens > 0 ? 0 : Math.PI); B.g.position.y = y0 - .12; B.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.FrontSide; });
+    else { { const v = B.phase === "amene" ? M.lieu : (B.dest && B.dest.vers), lg = LIGNES_BUS[v]; GIROU = lg ? [lg[0], lg[1]] : null; } B.g = AZ ? busCaserne(scene, "ratp", C.voie, x, C.sens > 0 ? -Math.PI / 2 : Math.PI / 2) : busCaserne(scene, "ratp", x, C.voie, C.sens > 0 ? 0 : Math.PI); B.g.position.y = y0 - .12; B.g.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m) m.side = THREE.FrontSide; });
       B.g.userData.int = interieurBus(B.g); passagers(); }
     B.x = x; B.v = 9; (L.obstRue = L.obstRue || []).push(obst); };
   const fin = () => { if (B.g) { scene.remove(B.g); B.g = null; } L.obstRue = (L.obstRue || []).filter(o => o !== obst); B.phase = "rien"; };
@@ -13492,11 +13493,11 @@ function busLigne(L, scene, C) {
     else if (B.phase === "descend") { if (tm - B.t > 1000 && B.cache) { B.cache = false; const p = moi(); if (p) { p.g.position.set(C.ax, y0, C.az); p.g.visible = true; envoyerWS({ t: "aller", x: C.ax, z: C.az }); } }   // (les portes s'ouvrent : on apparaît à l'arrêt)
       if (tm - B.t > 2600) { B.avecMoi = false; finCine(); placerCamera(true); B.phase = "repart"; B.t = tm; B.v = 0; } }
     else if (B.phase === "part" || B.phase === "repart") { B.v += (10 - B.v) * Math.min(1, dt * .7); freine(); B.x += C.sens * B.v * dt;
-      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && B.attendMonde) { B.g.position.x = B.x; return; }   /* (10.167 : on reste dans le bus, qui roule, tant que le monde d'arrivée se charge — plus de bonhomme seul à l'arrêt pendant 3 s) */
-      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && !B.mondePret) { const D0 = B.dest || C.dest[0]; if (mondesManquants(D0.vers).length) { B.attendMonde = true; chargerMondes(D0.vers).catch(() => {}).then(() => { B.attendMonde = false; B.mondePret = true; }); B.g.position.x = B.x; return; } }
+      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && B.attendMonde) { posG(B.g, B.x); return; }   /* (10.167 : on reste dans le bus, qui roule, tant que le monde d'arrivée se charge — plus de bonhomme seul à l'arrêt pendant 3 s) */
+      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && !B.mondePret) { const D0 = B.dest || C.dest[0]; if (mondesManquants(D0.vers).length) { B.attendMonde = true; chargerMondes(D0.vers).catch(() => {}).then(() => { B.attendMonde = false; B.mondePret = true; }); posG(B.g, B.x); return; } }
       if (B.phase === "part" && B.avecMoi && tm - B.t > 6000) { B.mondePret = false; const D = B.dest || C.dest[0]; M.busArrive = { vers: D.vers, train: !!(D.train || C.train) }; debout(false); finCine(); fin(); changerLieu(D.vers, D.arrivee, D.yawA || 0); return; }
       if ((B.x - C.x1) * C.sens > 0 && !(B.phase === "part" && B.avecMoi)) { fin(); return; } }
-    B.g.position.x = B.x; obst.x = B.x; if (C.suitSol && L.hauteur) { try { B.g.position.y = L.hauteur(B.x, C.voie); } catch (e) {} } for (const m of B.g.userData.pass || []) { const P = m.userData.parts; P.tete.rotation.y = Math.sin(tm / 1500 + m.id) * .3; } };
+    posG(B.g, B.x); obst.x = B.x; if (C.suitSol && L.hauteur) { try { B.g.position.y = L.hauteur(...W2(B.x, C.voie)); } catch (e) {} } for (const m of B.g.userData.pass || []) { const P = m.userData.parts; P.tete.rotation.y = Math.sin(tm / 1500 + m.id) * .3; } };
 }
 /* (10.11) le choix de la destination, à l'arrêt de bus : une petite fiche, une ligne par arrêt desservi */
 function choixBus(B) { if (M.choixBusEl) M.choixBusEl.remove(); const d = document.createElement("div"); M.choixBusEl = d;
@@ -16177,7 +16178,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
   circulationRue(L, scene, { x0: 118, x1: -118, z: -2.4, y: .12, sens: -1, nom: "circR", dense: true });
   circulationRue(L, scene, { x0: -118, x1: 118, z: 2.4, y: .12, sens: 1, nom: "circR2", dense: true });   // (10.18) plus de voitures sur le boulevard
   // l'arrêt de bus, devant le McDonald's : on repart vers la caserne, ou vers la rue d'Hauteville
-  busLigne(L, scene, { ax: -26, az: -10.2, affiche: "pere-noel", voie: -6.3, sens: -1, x0: 118, x1: -118, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }] });
+  busLigne(L, scene, { ax: -26, az: -10.2, affiche: "pere-noel", voie: -6.3, sens: -1, x0: 118, x1: -118, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] });
   { const TOUR = [[-11, -11], [11, -11], [11, 11], [-11, 11]];   // (le tour du carrefour, par les quatre passages piétons)
     const NO = [[-12, -13.1], [-80, -13.1], [-82, -9.5], [-100, -9.5]], SO = [[-12, 10.8], [-15, 9.3], [-57, 9.3], [-60, 10.8], [-67, 10.8], [-68.5, 11.6], [-72.5, 11.6], [-74, 10.8], [-100, 10.8]];   // (10.17) on contourne la terrasse du Hard Rock, la bouche de métro du Starbucks ; (10.18) côté Rex, au bord du trottoir : ni dans les files du cinéma, ni dans les barrières du Rex Club
     const LEGS = [NO, [[12, -9.4], [100, -9.4]], [[12, 9.4], [100, 9.4]], SO, [[-7, -12], [-7, -100]], [[5.4, -12], [5.4, -100]], [[-4.6, 12], [-4.6, 100]], [[4.6, 12], [4.6, 100]]];
@@ -16281,12 +16282,18 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
     for (const B of L.boutRex || []) { const [, , , t, lg, n] = B, blanc = n % 3 === 0, col = blanc ? [1, .95, .85] : null;
       for (let u = t + .15; u <= t + lg - .15; u += .16) { const k = ((u - t) / 1.5) % 1, [x, z] = pt(B, u, .34); push(x, RDC + .14 - Math.sin(k * Math.PI) * .28, z, col); }
       if (n % 2 === 0) for (const u of [t + 1.3, t + lg - 1.3]) SAPS.push(pt(B, u, .8)); }
-    { const vertS = [0x1d4a2a, 0x24573a, 0x173f24], potM = mat({ color: 0x5a3a22, roughness: .8 }), cercM = new THREE.MeshStandardMaterial({ color: 0xd8a830, metalness: .7, roughness: .3 }), etoM = new THREE.MeshStandardMaterial({ color: 0xfff4d0, emissive: 0xffd870, emissiveIntensity: 1.6, toneMapped: false });
-      const potG = new THREE.CylinderGeometry(.36, .3, .5, 12), cerG = new THREE.TorusGeometry(.36, .025, 6, 24), etG = new THREE.OctahedronGeometry(.12, 0), coneG = [0, 1, 2].map(k => new THREE.ConeGeometry(.62 - k * .16, .7, 10));
-      const SG = new THREE.Group(); scene.add(SG); HIVER.push(SG); const CL = [[1, .3, .25], [1, .85, .4], [1, .95, .85], [.4, .6, 1]];
-      for (const [x, z] of SAPS) { add(potG, potM, x, .37, z, SG); for (const y of [.55, .2]) { const c = new THREE.Mesh(cerG, cercM); c.rotation.x = Math.PI / 2; c.position.set(x, y + .12, z); SG.add(c); }
-        coneG.forEach((g, k) => add(g, mat({ color: vertS[k], roughness: 1, flatShading: true }), x, 1.0 + k * .42, z, SG)); add(etG, etoM, x, 2.12, z, SG);
-        for (let i = 0; i < (PEU ? 22 : 40); i++) { const h = RNG(), y = .7 + h * 1.35, r = (1 - h) * .58 + .04, a = RNG() * 6.3; push(x + Math.cos(a) * r, y, z + Math.sin(a) * r, CL[(RNG() * 4) | 0]); } OBSN.push([x, z]); } }
+    const sapinClasse = (() => { let K = null; return (par, x, y0, z, h, push) => {   /* (10.376) le petit sapin chic : la caisse de Versailles vert sombre et ses boules dorées, le sapin étagé bien taillé, des lumières blanc chaud, une petite étoile d'or */
+      if (!K) K = { caisse: new THREE.BoxGeometry(.92, .72, .92), mont: new THREE.BoxGeometry(.11, .86, .11), boule: new THREE.SphereGeometry(.075, 10, 8), cone: new THREE.ConeGeometry(1, 1, 14), tronc: new THREE.CylinderGeometry(.05, .07, .3, 6), eto: new THREE.OctahedronGeometry(.1, 0),
+        vC: mat({ color: 0x1c3628, roughness: .45, metalness: .1 }), vM: mat({ color: 0x14281d, roughness: .5 }), or: new THREE.MeshStandardMaterial({ color: 0xd2a84a, metalness: .75, roughness: .28 }), brun: mat({ color: 0x4a3222 }),
+        sap: [0x163a26, 0x1a4430, 0x13331f].map(c => mat({ color: c, roughness: .95 })), etoM: new THREE.MeshStandardMaterial({ color: 0xfff2c8, emissive: 0xffd070, emissiveIntensity: 1.4, metalness: .5, roughness: .3, toneMapped: false }) };
+      const g = new THREE.Group(); g.position.set(x, y0, z); par.add(g); const M3 = (geo, m, px, py, pz, s) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); if (s) o.scale.set(s[0], s[1], s[2]); g.add(o); return o; };
+      M3(K.caisse, K.vC, 0, .36, 0); for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { M3(K.mont, K.vM, sx * .46, .43, sz * .46); M3(K.boule, K.or, sx * .46, .93, sz * .46); }
+      M3(K.tronc, K.brun, 0, .87, 0); const n = 6; for (let i = 0; i < n; i++) { const t = i / n, r = h * .3 * (1 - t * .82), hh = h * .3; M3(K.cone, K.sap[i % 3], 0, 1.0 + t * h * .78 + hh / 2, 0, [r, hh, r]).rotation.y = i * .5; }
+      M3(K.eto, K.etoM, 0, 1.0 + h * .78 + h * .3 + .02, 0);
+      for (let i = 0; i < 80; i++) { const u = Math.random(), a = Math.random() * 6.283, r = (1 - u) * h * .29 + .04; push(x + Math.cos(a) * r, y0 + 1.05 + u * h * 1.02, z + Math.sin(a) * r, Math.random() < .3 ? [1, .97, .88] : [1, .86, .58]); }
+      return g; }; })();
+    
+    { const SG = new THREE.Group(); scene.add(SG); HIVER.push(SG); for (const [x, z] of SAPS) { sapinClasse(SG, x, .12, z, 1.9, (a, b, c, col) => push(a, b, c, col)); OBSN.push([x, z]); } }
     // ——— les grands nœuds dorés, suspendus au-dessus du boulevard, d'une façade à l'autre ———
     const OR3 = [1, .8, .42], courbe = (p, f) => new THREE.CatmullRomCurve3(p.map(q => new V3(q[0], q[1], q[2] || 0)), !!f, "centripetal");
     const semer = (cu, pas, c3, jit) => { const n = Math.max(2, Math.round(cu.getLength() / pas)); for (let i = 0; i <= n; i++) { const p = cu.getPoint(i / n); NP.push(p.x + (RNG() - .5) * jit, p.y + (RNG() - .5) * jit, p.z + (RNG() - .5) * jit); NC.push(...c3); } };
@@ -16300,7 +16307,17 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
         for (let j = 0; j < 7; j++) semer(chaine([sg * 1.6 * e, .2 - j * .06, 0], [sg * lx, 1.2 + (-1.6 + j * .62) * .55 + 1.2, (j - 3) * .25], .55 + j * .18), .11 * PAS, j % 3 === 1 ? [1, .9, .62] : OR3, .03); }
       { const nk = new THREE.Mesh(new THREE.TorusGeometry(.26 * e, .13 * e, 12, 28), orLum); nk.scale.set(1, .8, .7); G.add(nk); }
       G.add(points(NP, NC, PEU ? .2 : .16, true)); };
-    for (const x of [-104, -78, -52, 52, 78, 104]) noeud(x, 8.6, 0, 13.6);
+    // (10.376) les grandes arabesques dorées (d'après la photo) : l'éventail de rayons sous l'arc, le médaillon, les deux ailes en volutes qui s'enroulent, semées de lumières
+    const arabesque = (cx, cy, cz, lx) => { const G = new THREE.Group(); G.position.set(cx, cy, cz); G.rotation.y = Math.PI / 2; scene.add(G); HIVER.push(G); NP = []; NC = []; const tube = (cu, r) => G.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 80, r, 6), orLum));
+      const arc = courbe(Array.from({ length: 13 }, (_, i) => { const a = Math.PI * i / 12; return [Math.cos(a) * 2.2, .5 + Math.sin(a) * 1.5]; })); tube(arc, .07); semer(arc, .09 * PAS, OR3, .02);
+      for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12, cu = courbe([[Math.cos(a) * .55, .5 + Math.sin(a) * .4], [Math.cos(a) * 1.9, .5 + Math.sin(a) * 1.3]]); semer(cu, .1 * PAS, [1, .92, .7], .01); }
+      { const m = new THREE.Mesh(new THREE.TorusGeometry(.45, .07, 8, 32), orLum); G.add(m); const m2 = new THREE.Mesh(new THREE.TorusGeometry(.22, .05, 8, 24), orLum); G.add(m2); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; NP.push(Math.cos(a) * .45, Math.sin(a) * .45, .05); NC.push(...OR3); } }
+      for (const sg of [-1, 1]) { const P = [[.5, .1], [1.6, .55], [3.0, .8], [4.4, .55], [5.4, -.1], [5.5, -.7], [5.0, -1.0], [4.5, -.75], [4.6, -.35], [5.0, -.3]].map(([x, y]) => [sg * x, y]); const cu = courbe(P); tube(cu, .07); semer(cu, .08 * PAS, OR3, .02);
+        const Q = [[.45, -.25], [1.4, -.7], [2.6, -.85], [3.6, -.6], [3.9, -.1], [3.5, .15], [3.2, -.15]].map(([x, y]) => [sg * x, y]), cu2 = courbe(Q); tube(cu2, .06); semer(cu2, .08 * PAS, OR3, .02);
+        for (let i = 0; i < (PEU ? 60 : 140); i++) { const u = .1 + Math.random() * .8, a = cu.getPoint(u), b = cu2.getPoint(Math.min(1, u * 1.1)), t = Math.random(); NP.push(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, (Math.random() - .5) * .1); NC.push(1, .9 + Math.random() * .08, .7); }
+        G.add(new THREE.Mesh(new THREE.TubeGeometry(chaine([sg * 5.2, -.2, 0], [sg * lx, 1.6, 0], .3), 20, .018, 4), cableM)); }
+      G.add(points(NP, NC, PEU ? .2 : .16, true)); };
+    for (const x of [-104, -52, 52, 104]) noeud(x, 8.6, 0, 13.6); for (const x of [-78, 78]) arabesque(x, 9.2, 0, 13.6);
     // ——— un flocon de lumière sur chaque réverbère ———
     { const floT = tT(128, 128, (c, w, h) => { c.translate(w / 2, h / 2); const g = c.createRadialGradient(0, 0, 0, 0, 0, w / 2); g.addColorStop(0, "rgba(200,230,255,.55)"); g.addColorStop(1, "rgba(200,230,255,0)"); c.fillStyle = g; c.fillRect(-w / 2, -h / 2, w, h);
         c.strokeStyle = "#f4fbff"; c.lineCap = "round"; for (let i = 0; i < 6; i++) { c.save(); c.rotate(i * Math.PI / 3); c.lineWidth = 5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -50); c.stroke(); c.lineWidth = 3.5;

@@ -2553,7 +2553,7 @@ function construireNotreDame(A, L, scene) {
   L.dbgMarch = MARCH; L.depart = [MX + 3.8, MZ]; L.taille = 1.8; L.suivi = { d: 6.5, h: 3.6, av: 3, vy: 2 }; L.fov = [60, 74];
   L.zone = [-XS, XS, -232, 140]; L.cam = { pos: [MX + 6, 7, 40], vise: [FAC.x, 25, FAC.z] }; L.sansMusique = true;
   // l'abribus du quai de l'île, devant le parvis : on y arrive en bus, on y repart
-  try { busLigne(L, scene, { ax: 30, az: -31.8, affiche: "orangina", voie: -29.0, sens: 1, x0: -148, x1: 148, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }] }); } catch (e) { console.warn(e); }
+  try { busLigne(L, scene, { ax: 30, az: -31.8, affiche: "orangina", voie: -29.0, sens: 1, x0: -148, x1: 148, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] }); } catch (e) { console.warn(e); }
 
   /* ---------- l'animation : l'eau, les bateaux, les voitures, les promeneurs, la nuit ---------- */
   let nV = null, tp = 0;
