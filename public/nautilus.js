@@ -279,6 +279,11 @@ const nVOIX = {
   "Les abysses. J'allume le fanal.": 18,
   "Là… cette petite lumière… Une baudroie. Gardons nos distances.": 19,
   "Voici ce que la mer cache depuis dix mille ans…": 20,
+  "La gardienne au trident veille encore sur sa cité.": 21,
+  "Ses temples, ses jardins de pierre… Tout est resté comme les Atlantes l'ont laissé.": 22,
+  "Arrêtez les machines… Regardez la tour.": 23,
+  "Le Kraken !": 24,
+  "Tenez-vous bien… J'électrise la coque !": 25,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
