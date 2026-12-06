@@ -390,12 +390,12 @@ function sortieNautilus(L, o) {
     { t: 64, a: [-59.6, -3.72, 15.7], b: [-59.85, -3.76, 15.3], v: tete, fov: [30, 40] },   // Nemo, plus près
     { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] }], FIN = 177;   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
   let H1 = null; const fin = () => { if (fini) return; fini = true; try { mus.pause(); } catch (e) {} voile.style.opacity = "1";
-    setTimeout(() => { nCielRend(SC); if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
+    setTimeout(() => { if (PIL) { SC.remove(PIL); PIL = null; } p.g.visible = true; nCielRend(SC); if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
       try { fondsNautilus(L, o); } catch (e) { console.warn("nautilus fonds", e); } }, 950); };   /* (10.388 : la suite — on pilote le Nautilus) */
   /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
      108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
      144 s la musique éclate : la nuée de méduses, nous deux en ombres devant la baie ; 160 s « Prenez la barre » ; 172 s la barre, et l'on plonge vers la suite */
-  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false, caleR = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
+  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false, caleR = false, PIL = null; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const PL2 = [
     { t: 79.6, a: [-6.3, 4.4, .05], b: [-6.3, 1.75, .05], v: [-2, 1.2, -.3], fov: [56, 66] },   // on descend l'échelle
     { t: 86, a: [-5.6, 1.62, .4], b: [1.2, 1.7, .7], v: [6.5, 1.9, -.2], fov: [52, 62] },   // le salon se découvre : la voûte, la bibliothèque, l'orgue au fond
@@ -432,11 +432,14 @@ function sortieNautilus(L, o) {
     // (10.388) le poste de pilotage : la mer passe derrière la grande vitre ; on s'assoit, Nemo à gauche (le télégraphe), nous à droite (la roue)
     if (t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
       const assoir = (o, S) => { const hip = o.userData.parts ? o.userData.parts.bassin.position.y : .85; o.position.set(OFF.x + S.x, OFF.y + .5 - hip, OFF.z + CZ + S.z - .04); o.rotation.y = Math.PI; o.userData.poser && o.userData.poser("assis", now); };
-      NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); assoir(p.g, CU.SIEGES[1]);
+      NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); if (!PIL) { const I = p.info || {}; PIL = personne3D({ taille: 1.7, peau: I.peau || "#e8c09c", ch: "#3a2416", coif: "court", haut: I.couleur || "#2a4a8a", bas: I.bas || "#2a3346", chaussures: I.pieds || "#1a1410", pantalon: true }); SC.add(PIL);
+        // (notre visage : la tête dessinée de notre bonhomme, posée sur la tête du double en 3D)
+        try { const tx = p.poses && p.poses.repos; if (tx) { const t2 = tx.clone(); t2.needsUpdate = true; t2.repeat.set(1, .3); t2.offset.set(0, .7); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t2, transparent: true, alphaTest: .4 })); sp.scale.set(.42, .42 * .3 / .476 / 1.6 * 1.6, 1); sp.position.set(0, .02, .02); PIL.userData.parts.tete.add(sp); PIL.userData.parts.tete.children[0].visible = false; } } catch (e) {} }
+      p.g.visible = false; assoir(PIL, CU.SIEGES[1]);
       // (Nemo et nous : les deux mains posées sur sa roue ; la roue est calée une fois pour toutes sous les mains, et les mains la suivent quand elle tourne)
       const vir = t > 166 ? Math.sin((t - 166) * 1.1) * .22 : 0;
-      [NE, p.g].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; Pq.bras.forEach((b, i) => { const sg = i ? 1 : -1; b.e.rotation.set(-1.2 + sg * vir * .25, 0, sg * .32); if (b.c) b.c.rotation.set(-.45, 0, 0); }); });
-      if (!caleR) { caleR = true; CAB.updateMatrixWorld(true); [NE, p.g].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; o.updateMatrixWorld(true);
+      [NE, PIL].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; Pq.bras.forEach((b, i) => { const sg = i ? 1 : -1; b.e.rotation.set(-1.2 + sg * vir * .25, 0, sg * .32); if (b.c) b.c.rotation.set(-.45, 0, 0); }); });
+      if (!caleR) { caleR = true; CAB.updateMatrixWorld(true); [NE, PIL].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; o.updateMatrixWorld(true);
         const hs = Pq.bras.map(b => { const c = b.c || b.e, m = c.children[c.children.length - 1]; return CAB.worldToLocal(m.getWorldPosition(new THREE.Vector3())); });
         const R = CU.ROUES[k], mid = hs[0].clone().add(hs[1]).multiplyScalar(.5), d = hs[0].distanceTo(hs[1]); R.RO.position.copy(mid); R.RO.rotation.set(-.35, 0, 0); R.ROUE.scale.setScalar(Math.max(.6, Math.min(1.6, d / 2 / .26)));
         R.col.scale.y = Math.max(.2, (mid.y - .9) / Math.cos(.35)); R.col.position.y = -R.col.scale.y / 2; }); }
