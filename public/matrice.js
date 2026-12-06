@@ -19397,7 +19397,7 @@ function preparerLieu(id) { return new Promise(ok => { if (mondesManquants(id).l
   setTimeout(() => { try { if (!M || M.lieu !== lieu) return ok(); const q = M.prets[id] || construireScene(id); if (q.L.setNuit) q.L.setNuit(estNuit()); M.prets[id] = q;
     q.compile = M.rendu.compileAsync ? compiler(q.scene) : Promise.resolve(); q.compile.then(ok, ok); } catch (e) { ok(); } }, 30); }); }
 function preparerVoisin() {
-  const now = performance.now(); if (!M || !M.L || M.preparation || M.cine || now < (M.prepT || 0)) return; M.prepT = now + 700;   // (jamais pendant une cinématique)
+  const now = performance.now(); if (!M || !M.L || M.preparation || M.cine || M.L.cineNaut || now < (M.prepT || 0)) return;   /* (10.402 : jamais pendant le voyage du Nautilus) */ M.prepT = now + 700;   // (jamais pendant une cinématique)
   const moi = M.moiNum && M.gens.get(M.moiNum); if (!moi) return; M.prets = M.prets || {};
   let best = null, bd = 14;
   for (const q of [...(M.L.portails || []), ...(M.L.raccourcis || [])]) { if (!q.vers || q.vers === M.lieu || M.prets[q.vers] || !LIEUX[baseLieu(q.vers)]) continue; if (q.admin) continue;   /* (10.228 : les cercles violets de l'administrateur — Notre-Dame, Abbesses — jamais préparés d'avance : sinon, à l'arrivée dans la cour, tout Montmartre se construisait en coulisse, et l'image restait figée) */

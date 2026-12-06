@@ -511,6 +511,7 @@ function nRuissel(NA, PEU) {
 function nMusFondu(mus, ms) { const vg = M.volumeGeneral ?? 1, t0 = performance.now(); mus.volume = 0; const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); if (mus.volume < vg * .5 || k < 1) mus.volume = Math.max(mus.volume, vg * k * k); if (k < 1) requestAnimationFrame(f); }; f(); }
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
+  if (M.prets) for (const k of Object.keys(M.prets)) { const q = M.prets[k]; delete M.prets[k]; try { if (q && q.scene) libererScene(q.scene); } catch (e) {} }   /* (10.402 : le lieu voisin préparé d'avance est libéré : sur téléphone, la carte graphique saturait en montant à bord) */
   const PEU = PETIT || MOBILE || GPU_MODESTE, YE = o.YE, YB = o.YB, X0 = -61.6, Z0 = 13.4, YF = YE - .75, XH = X0 + 1.6, SC = M.scene, c = M.camera;
   const G = new THREE.Group(); SC.add(G); const NA = nautilus3D(); NA.visible = false; NA.position.set(X0, YE - 11, Z0); G.add(NA); const U = NA.userData; U.vitre.emissiveIntensity = 0; U.trou.material.emissiveIntensity = 0;
   const NE = fabNemo(); NE.visible = false; G.add(NE);
