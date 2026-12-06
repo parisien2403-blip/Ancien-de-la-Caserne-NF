@@ -207,9 +207,9 @@ function nSalonVictorien(g, o) {
   // --- les rideaux de velours rouge, de part et d'autre de la baie, retenus par une embrasse dorée ; la tringle
   { const rid = M({ color: 0x8a1018, roughness: .85, emissive: 0x200406, emissiveIntensity: .5, side: THREE.DoubleSide });
     for (const sx of [-1, 1]) { const ge = new THREE.PlaneGeometry(.9, 2.9, 24, 20), P = ge.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), u = (y + 1.45) / 2.9, f = u < .3 ? .55 + .45 * (1 - u / .3) * .7 : .3 + .7 * Math.pow((u - .3) / .7, .7); P.setX(i, x * f + sx * (1 - f) * .3); P.setZ(i, Math.sin(x * 22) * .05 * (u < .3 ? .6 : 1)); } ge.computeVertexNormals();
-      add(ge, rid, sx * (RB + .85), 1.55, -LZ + .2); add(new THREE.TorusGeometry(.12, .025, 6, 16), orT, sx * (RB + .85), 1.15, -LZ + .25, Math.PI / 2); }
-    add(new THREE.CylinderGeometry(.03, .03, (RB + 1.5) * 2, 10), orT, 0, 3.05, -LZ + .2, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) add(new THREE.SphereGeometry(.07, 10, 8), orT, sx * (RB + 1.5), 3.05, -LZ + .2);
-    const lam = new THREE.Mesh(new THREE.PlaneGeometry((RB + 1.4) * 2, .35, 40, 4), rid); { const P = lam.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setY(i, y - (y < 0 ? .12 * Math.abs(Math.sin(x * 2.2)) : 0)); P.setZ(i, Math.sin(x * 9) * .03); } lam.geometry.computeVertexNormals(); } lam.position.set(0, 2.92, -LZ + .23); g.add(lam); }
+      add(ge, rid, sx * (RB + 1.12), 1.55, -LZ + .3); add(new THREE.TorusGeometry(.12, .025, 6, 16), orT, sx * (RB + 1.12), 1.15, -LZ + .35, Math.PI / 2); }   /* (10.396 : écartés du cadre de laiton de la baie, et un peu devant : ils se mêlaient au hublot) */
+    add(new THREE.CylinderGeometry(.03, .03, (RB + 1.7) * 2, 10), orT, 0, 3.05, -LZ + .3, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) add(new THREE.SphereGeometry(.07, 10, 8), orT, sx * (RB + 1.7), 3.05, -LZ + .3);
+    const lam = new THREE.Mesh(new THREE.PlaneGeometry((RB + 1.65) * 2, .35, 40, 4), rid); { const P = lam.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setY(i, y - (y < 0 ? .12 * Math.abs(Math.sin(x * 2.2)) : 0)); P.setZ(i, Math.sin(x * 9) * .03); } lam.geometry.computeVertexNormals(); } lam.position.set(0, 2.92, -LZ + .33); g.add(lam); }
 
   // --- deux fauteuils de velours au dossier rond, devant la baie
   for (const sx of [-1, 1]) { const F = new THREE.Group(); F.position.set(sx * 1.9, 0, -LZ + 1.55); F.rotation.y = sx * .55 + Math.PI; g.add(F);
@@ -463,6 +463,10 @@ const nVOIX = {
   "Les mers sont immenses… et il me reste tant de merveilles à vous montrer.": 37,
   "Vous savez… pendant des années, j'ai fui les hommes.": 38,
   "Mais vous m'avez rappelé ce qu'est un ami.": 39,
+  "Voulez-vous marcher dans ses rues ? Les scaphandres sont prêts.": 43, "Le sas s'ouvre. Respirez lentement… et suivez-moi.": 44,
+  "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.": 45, "Des dauphins ! Ils viennent saluer les gardiens de la cité.": 46,
+  "Doucement près des méduses… Elles sont belles, mais elles piquent.": 47, "La gardienne vous regarde… Je crois qu'elle vous remercie.": 48,
+  "Ne vous éloignez pas trop, mon ami.": 49, "Notre air s'épuise. Retournons au Nautilus.": 50,
   "Ce n'est pas un adieu…": 40,
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
@@ -476,6 +480,30 @@ function nVoix(txt, mus) {
   const v = nVX, vg = M.volumeGeneral ?? 1, rend = () => { if (mus) mus.volume = vg; };
   try { v.pause(); } catch (e) {} v.muted = false; v.volume = Math.min(1, vg); v.src = "sons/nemo/nemo-" + String(n).padStart(2, "0") + ".mp3"; v.onended = rend; v.onerror = rend;
   if (mus) mus.volume = vg * .45; const pr = v.play(); if (pr) pr.catch(rend);
+}
+/* (10.396) l'eau qui ruisselle le long de la coque quand le Nautilus sort de l'eau : des filets qui suivent la courbe des tôles,
+   s'accélèrent, puis tombent en gouttes dans la Seine ; et des nappes qui débordent du pont et coulent sur les flancs */
+function nRuissel(NA, PEU) {
+  const L = 26, R = 2.3, rayon = (x) => { const u = x / L + .5; if (u <= 0 || u >= 1) return 0; let r = R * Math.pow(Math.sin(Math.PI * Math.pow(u, .92)), .62); if (u > .8) r *= 1 - (u - .8) * 1.2; return r; };
+  const G = new THREE.Group(); NA.add(G); const n = PEU ? 220 : 480, pos = new Float32Array(n * 6), col = new Float32Array(n * 6), geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const LS = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); LS.frustumCulled = false; G.add(LS);
+  const F = Array.from({ length: n }, () => ({ x: Math.random() * 21 - 11, s: Math.random() < .5 ? -1 : 1, th: Math.random() * 2, w: .5 + Math.random() * .7, ch: false, y: 0, z: 0, vy: 0, b: .5 + Math.random() * .5, tf: 1.75 + Math.random() * .5 }));
+  // les nappes : une bande qui épouse la coque puis tombe droit
+  const tx = new THREE.CanvasTexture(toile(64, 256, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const x = Math.random() * w, lw = 1 + Math.random() * 3, y0 = Math.random() * h, l = 40 + Math.random() * 140, g = c.createLinearGradient(0, y0, 0, y0 + l); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, "rgba(230,250,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x, y0, lw, l); c.fillRect(x, y0 - h, lw, l); } }));
+  tx.wrapS = tx.wrapT = THREE.RepeatWrapping; const mN = new THREE.MeshBasicMaterial({ map: tx, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  for (const x0 of [-8, -4.5, -1, 2.5, 6]) for (const s of [-1, 1]) { const W = .7 + Math.random() * .5, NS = 14, NV = NS + 6, vs = [], uv = [], ix = [];
+    for (let j = 0; j <= NV; j++) { const th = j <= NS ? .35 + 1.55 * j / NS : 1.9; for (let k = 0; k < 2; k++) { const x = x0 + (k - .5) * W, r = rayon(x) + .035; let y = r * Math.cos(th), z = s * r * Math.sin(th); if (j > NS) { y -= (j - NS) * .7; z += s * (j - NS) * .05; } vs.push(x, y, z); uv.push(k, -j / NV * 1.6); } }
+    for (let j = 0; j < NV; j++) { const a = j * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(vs, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, mN); m.frustumCulled = false; G.add(m); }
+  const maj = (dt, k, yEau) => { G.visible = k > .01; if (!G.visible) return; tx.offset.y += dt * 1.6; mN.opacity = .8 * k;
+    for (let i = 0; i < n; i++) { const f = F[i]; let hx, hy, hz, qx, qy, qz;
+      if (!f.ch) { f.w += dt * 1.6; f.th += dt * f.w * .55; const r = rayon(f.x) + .03; hx = f.x; hy = r * Math.cos(f.th); hz = f.s * r * Math.sin(f.th); const t2 = f.th - .1 - f.w * .05; qx = f.x; qy = r * Math.cos(t2); qz = f.s * r * Math.sin(t2);
+        if (f.th > f.tf) { f.ch = true; f.y = hy; f.z = hz; f.vy = -f.w * r * .6; } }
+      else { f.vy -= dt * 9.8; f.y += f.vy * dt; f.z += f.s * dt * .3; hx = qx = f.x; hy = f.y; hz = qz = f.z; qy = f.y - f.vy * .045;
+        if (f.y < yEau) { f.ch = false; f.th = Math.random() * .4; f.w = .4 + Math.random() * .6; f.x = Math.random() * 21 - 11; } }
+      if (rayon(f.x) < .4) { hy = qy = -999; } const a = (Math.random() < .5 ? 1 : .55) * f.b * k * (i / n < k ? 1 : 0); pos.set([hx, hy, hz, qx, qy, qz], i * 6); col.set([.85 * a, .96 * a, a, .2 * a, .26 * a, .3 * a], i * 6); }
+    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; };
+  return { G, maj };
 }
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
@@ -501,7 +529,7 @@ function sortieNautilus(L, o) {
   const ANN = []; for (let i = 0; i < 6; i++) { const a = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 64), new THREE.MeshBasicMaterial({ color: 0xe8fffc, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); a.rotation.x = -Math.PI / 2; a.position.set(X0 + (i - 2.5) * 3, YE + .05, Z0 + (i % 2 ? .8 : -.8)); a.renderOrder = 5; G.add(a); ANN.push(a); }
   // 4. la gerbe : des gouttes pailletées lancées en l'air ; 5. l'eau qui ruisselle de la coque ; 6. les paillettes magiques
   const GE = nuage(PEU ? 300 : 700, 5), geV = []; for (let i = 0; i < GE.n; i++) { geV.push([0, 0, 0, 0, 0, 0, -1]); GE.pos[i * 3 + 1] = -999; const k = i % 3 ? [.85, .97, 1] : COUL[i % 5]; GE.col.set(k, i * 3); }
-  const RU = nuage(PEU ? 160 : 360, 3), ruV = []; for (let i = 0; i < RU.n; i++) { ruV.push([Math.random() * 24 - 12, Math.random() < .5 ? -1 : 1, Math.random(), Math.random()]); RU.col.set([.75, .92, 1], i * 3); }
+  const RUI = nRuissel(NA, PEU), RU = nuage(PEU ? 160 : 360, 3), ruV = []; for (let i = 0; i < RU.n; i++) { ruV.push([Math.random() * 24 - 12, Math.random() < .5 ? -1 : 1, Math.random(), Math.random()]); RU.col.set([.75, .92, 1], i * 3); }
   const PA = nuage(PEU ? 120 : 260, 6), paP = []; for (let i = 0; i < PA.n; i++) { paP.push([X0 + (Math.random() - .5) * 30, YE + Math.random() * 9, Z0 + (Math.random() - .5) * 9, Math.random() * 6.3, .3 + Math.random()]); PA.col.set(COUL[(i * 7) % 5], i * 3); }
   const ecume = new THREE.Mesh(new THREE.RingGeometry(.9, 1.15, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); ecume.rotation.x = -Math.PI / 2; ecume.scale.set(12.6, 2.3, 1); ecume.position.set(X0, YE + .05, Z0); ecume.renderOrder = 5; G.add(ecume);
   // 7. le fanal : un faisceau doré vers l'avant ; 8. le rai de lumière de la trappe
@@ -641,7 +669,7 @@ function sortieNautilus(L, o) {
       GE.geo.attributes.position.needsUpdate = true;
       // l'eau qui ruisselle de la coque
       const ru = sm(33, 36, t) * (1 - sm(52, 60, t)); for (let i = 0; i < RU.n; i++) { const r = ruV[i]; r[2] += dt * (1.2 + r[3]); if (r[2] > 1) { r[2] = 0; r[0] = Math.random() * 24 - 12; } const on = r[3] < ru; const y0 = NA.position.y + 2.2, y = y0 - r[2] * (y0 - YE); RU.pos[i * 3] = X0 + r[0]; RU.pos[i * 3 + 1] = on ? y : -999; RU.pos[i * 3 + 2] = Z0 + r[1] * (2.0 + r[2] * .5); }
-      RU.geo.attributes.position.needsUpdate = true;
+      RU.geo.attributes.position.needsUpdate = true; RUI.maj(dt, sm(31, 34, t) * (1 - sm(56, 64, t)), YE - NA.position.y);
       // les paillettes magiques, qui scintillent
       const pa = sm(20, 30, t); for (let i = 0; i < PA.n; i++) { const q = paP[i], sc = Math.max(0, Math.sin(t * 3 * q[4] + q[3])); PA.pos[i * 3] = q[0] + Math.sin(t * .3 + q[3]) * .5; PA.pos[i * 3 + 1] = i / PA.n < pa ? q[1] + Math.sin(t * .4 + q[3]) * .4 : -999; PA.pos[i * 3 + 2] = q[2]; const k = COUL[(i * 7) % 5]; PA.geo.attributes.color.setXYZ(i, k[0] * sc, k[1] * sc, k[2] * sc); }
       PA.geo.attributes.position.needsUpdate = true; PA.geo.attributes.color.needsUpdate = true;
@@ -1246,7 +1274,7 @@ function fondsNautilus(L, o) {
   const eclair = (A, B, l) => { const P = l.geometry.attributes.position; for (let i = 0; i < 18; i++) { const u = i / 17, j = i && i < 17 ? 2.2 * Math.sin(u * Math.PI) : 0; P.setXYZ(i, A.x + (B.x - A.x) * u + (Math.random() - .5) * j * 2, A.y + (B.y - A.y) * u + (Math.random() - .5) * j * 2, A.z + (B.z - A.z) * u + (Math.random() - .5) * j * 2); } P.needsUpdate = true; };
   const fin = (suite = true) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 1200; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; for (const d of [chap, atl, flash]) d.remove(); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
-    setTimeout(() => { const X = { W, NA, spot, fais, hemi, sun, ATL, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH }; ECL.forEach(l => W.G.remove(l)); if (suite) retourNautilus(L, o, X); else nautFinTout(L, o, X, p); }, 950); };
+    setTimeout(() => { const X = { W, NA, spot, fais, hemi, sun, ATL, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH }; ECL.forEach(l => W.G.remove(l)); if (suite === "prom") nPromenade(L, o, X); else if (suite) retourNautilus(L, o, X); else nautFinTout(L, o, X, p); }, 950); };
   M.passerBtn = boutonPasser(() => fin(true));
   // les plans du film : [début, (t, u) => [caméra, regard], fov paysage, fov portrait]
   const R = (a, b, cc) => Wv.copy(N).addScaledVector(T, a).addScaledVector(UP, b).addScaledVector(SI, cc).clone(), V = (x, y, z) => new THREE.Vector3(x, y, z), oeil = () => KU.YE2[0].oe.getWorldPosition(Wv2).sub(OFF2).clone();
@@ -1284,7 +1312,7 @@ function fondsNautilus(L, o) {
     [158, (t) => [R(-6, -12, 5), R(0, 10, 0)], 60],
     [166, (t) => [V(1060, -42, -50), N.clone()], 52]];
   M.cine = { gel: true, fov: [56, 66], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__nautForceT2 != null ? window.__nautForceT2 : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now; window.__nautT2 = t;
-      if (t > 177.2 || (window.__nautForceT2 == null && tr > 200) || !M || M.L !== L) { fin(true); return; }
+      if (t > 161.2 && !window.__nautSansProm) { fin("prom"); return; } if (t > 177.2 || (window.__nautForceT2 == null && tr > 200) || !M || M.L !== L) { fin(true); return; }
       for (const ob of CACH) ob.visible = false; nCielMer(SC);   // (Notre-Dame, à chaque image, rallume certaines choses : on les garde éteintes)
       // l'eau
       nKc(FOGK, t, fogC); FOG.color.copy(fogC); FOG.far = nK(FARK, t); FOG.near = Math.min(10, FOG.far * .08); W.ciel.material.color.copy(fogC).multiplyScalar(1.6); hemi.intensity = nK(HEMK, t); sun.intensity = nK(SUNK, t); hemi.color.copy(fogC).lerp(new THREE.Color(0xffffff), .6); W.raiV = nK(RVK, t);
@@ -1337,7 +1365,7 @@ function fondsNautilus(L, o) {
       dire(135.5, t, "Encore !", 1800); dire(139.5, t, "Une dernière fois !", 2000);
       dire(145, t, "Il s'enfuit vers le large… Paris est sauvé.", 4600);
       dire(150.5, t, "L'Atlantide retrouve sa paix. Gardons son secret, voulez-vous ?", 5600);
-      dire(157.5, t, "Remontons vers la lumière.", 4000);
+      dire(155.6, t, "Voulez-vous marcher dans ses rues ? Les scaphandres sont prêts.", 4600);   /* (10.396 : Nemo propose la promenade en scaphandre) */
       // les titres
       chap.style.opacity = t > 2 && t < 8 ? "1" : "0"; atl.style.opacity = t > 100.5 && t < 107 ? "1" : "0"; if (t > 175.4) { voile.style.transition = "opacity 1.8s"; voile.style.opacity = "1"; }
       // la caméra : le plan du moment ; un léger mouvement d'épaule, comme une vraie caméra
@@ -1361,6 +1389,235 @@ function nautFinTout(L, o, X, p) {
    130 s : Nemo redescend, la trappe se ferme, le fanal clignote trois fois ; le Nautilus s'enfonce, sa lueur s'en va le long du fleuve ; 156 s : la caméra monte vers Notre-Dame et le ciel — « À bientôt… » */
 const nWarpK = [[0, 0], [12, 14], [36, 40], [56, 62], [69, 76], [112.5, 109.5], [124, 121.5], [127, 126], [131, 131.5], [136.5, 137], [140, 142], [145, 149], [148, 156], [155, 172], [156, 177], [200, 221]];
 const nWarp = (t) => { let i = 0; while (i < nWarpK.length - 2 && t >= nWarpK[i + 1][0]) i++; const a = nWarpK[i], b = nWarpK[i + 1]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); };   // (la fin suit la musique de 156 s : on garde la mise en scène, on règle son tempo)
+/* (10.396) LA PROMENADE EN SCAPHANDRE — après le Kraken, Nemo propose de marcher dans l'Atlantide.
+   Le Nautilus se pose au-dessus de la place ; une trappe ovale s'ouvre sous sa coque ; on descend en scaphandre de cuivre
+   (casque à trois hublots, corselet boulonné, réservoir Rouquayrol dans le dos, semelles de plomb, comme dans le roman).
+   Puis on joue : on avance à petits bonds, dans des bulles, entre les temples, parmi les méduses et les dauphins ;
+   le manomètre baisse avec la musique ; on remonte en revenant sous la trappe, ou quand l'air s'épuise. */
+function nScaphandre(o = {}) {
+  const g = new THREE.Group(), S = (c, x) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, ...x });
+  const tTo = toile(128, 128, (c, w, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 2) { c.fillStyle = "rgba(0,0,0,.07)"; c.fillRect(i, 0, 1, h); c.fillRect(0, i, w, 1); }
+    for (let k = 0; k < 14; k++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 18, gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(90,70,40,.22)"); gr.addColorStop(1, "rgba(90,70,40,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h); } });
+  const tx = new THREE.CanvasTexture(tTo); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(2, 2); tx.colorSpace = THREE.SRGBColorSpace;
+  const mT = S(o.toile ?? 0xd9c9a0, { map: tx, roughness: .95 }), mCu = S(o.cuivre ?? 0xc8743a, { metalness: .85, roughness: .3 }), mLa = S(0xdcb04a, { metalness: .9, roughness: .25 }),
+    mVe = S(0x0b1a20, { metalness: .4, roughness: .05, emissive: 0x0a3a44, emissiveIntensity: .35 }), mCuir = S(0x5a3a22, { roughness: .7 }), mPl = S(0x585e62, { metalness: .6, roughness: .45 }), mPe = S(o.peau ?? 0xd9ab86), mRe = S(o.reservoir ?? 0x4e6050, { metalness: .4, roughness: .5 });
+  const O = (geo, m, par, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.rotation.set(rx, ry, rz); e.scale.set(sx, sy, sz); par.add(e); return e; };
+  const P = (par, x, y, z) => { const q = new THREE.Group(); q.position.set(x, y, z); par.add(q); return q; };
+  const H = P(g, 0, .98, 0), T = P(H, 0, 0, 0);
+  // les jambes, les bottes à semelle de plomb et bout de laiton
+  const legs = [-1, 1].map(s => { const hip = P(H, s * .11, 0, 0); O(new THREE.CapsuleGeometry(.088, .34, 4, 12), mT, hip, 0, -.22, 0); const knee = P(hip, 0, -.45, 0); O(new THREE.SphereGeometry(.09, 12, 8), mT, knee);
+    O(new THREE.CapsuleGeometry(.078, .3, 4, 12), mT, knee, 0, -.2, 0); const ft = P(knee, 0, -.44, 0); O(new THREE.CylinderGeometry(.085, .09, .1, 14), mCuir, ft, 0, .04, 0); O(new THREE.BoxGeometry(.16, .1, .3), mCuir, ft, 0, -.02, .05);
+    O(new THREE.SphereGeometry(.085, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mLa, ft, 0, -.06, .17, Math.PI / 2, 0, 0, .95, .8, .7); O(new THREE.BoxGeometry(.19, .05, .36), mPl, ft, 0, -.085, .04); O(new THREE.TorusGeometry(.088, .012, 6, 16), mLa, ft, 0, .06, 0, Math.PI / 2);
+    return { hip, knee, ft }; });
+  // le corps de toile, la ceinture, le réservoir Rouquayrol dans le dos
+  O(new THREE.CapsuleGeometry(.2, .36, 6, 16), mT, T, 0, .33, 0, 0, 0, 0, 1.12, 1, .82); O(new THREE.CylinderGeometry(.215, .215, .07, 20), mCuir, T, 0, .06, 0, 0, 0, 0, 1.12, 1, .84); O(new THREE.BoxGeometry(.07, .06, .03), mLa, T, 0, .06, .18);
+  O(new THREE.BoxGeometry(.3, .38, .13), mRe, T, 0, .42, -.25); for (const y of [.26, .58]) O(new THREE.BoxGeometry(.31, .025, .14), mLa, T, 0, y, -.25); O(new THREE.CylinderGeometry(.03, .03, .08, 10), mLa, T, .1, .64, -.25);
+  { const cu = new THREE.CatmullRomCurve3([new THREE.Vector3(.1, .66, -.25), new THREE.Vector3(.2, .78, -.22), new THREE.Vector3(.2, .9, -.08)]); O(new THREE.TubeGeometry(cu, 12, .018, 6), S(0x2a2420), T); }
+  if (o.nemo) for (let k = 0; k < 3; k++) O(new THREE.SphereGeometry(.022, 8, 6), mLa, T, -.08 + k * .08, .18, .18);
+  // le corselet de cuivre, boulonné
+  { const pr = [[.12, .78], [.17, .74], [.25, .66], [.31, .56], [.32, .52]].map(([r, y]) => new THREE.Vector2(r, y)); O(new THREE.LatheGeometry(pr, 28), mCu, T, 0, 0, 0, 0, 0, 0, 1.08, 1, .86);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; O(new THREE.SphereGeometry(.024, 8, 6), mLa, T, Math.sin(a) * .335, .54, Math.cos(a) * .28); }
+    O(new THREE.BoxGeometry(.11, .05, .01), mLa, T, 0, .6, .25, -.6); if (o.nemo) { const c = toile(64, 64, (x) => { x.fillStyle = "#d8b048"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#3a2810"; x.font = "bold 50px Georgia"; x.textAlign = "center"; x.fillText("N", 32, 52); }); const t2 = new THREE.CanvasTexture(c); t2.colorSpace = THREE.SRGBColorSpace; O(new THREE.CircleGeometry(.065, 20), S(0xffffff, { map: t2, metalness: .6, roughness: .35 }), T, 0, .64, .262, -.62); } }
+  // le casque : la sphère de cuivre, le hublot de face, les deux hublots de côté, celui du dessus, la soupape
+  const K = P(T, 0, .9, 0); O(new THREE.SphereGeometry(.205, 28, 20), mCu, K, 0, 0, 0, 0, 0, 0, 1, 1.04, 1); O(new THREE.CylinderGeometry(.16, .17, .08, 24), mLa, K, 0, -.17, 0); O(new THREE.TorusGeometry(.162, .02, 8, 28), mLa, K, 0, -.13, 0, Math.PI / 2);
+  const hub = (r, x, y, z, rx, ry) => { const q = P(K, x, y, z); q.rotation.set(rx, ry, 0); O(new THREE.TorusGeometry(r, .022, 10, 26), mLa, q); O(new THREE.CylinderGeometry(r + .012, r + .012, .045, 26), mLa, q, 0, 0, -.02, Math.PI / 2); O(new THREE.CircleGeometry(r * .92, 24), mVe, q, 0, 0, .012);
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + .78; O(new THREE.SphereGeometry(.014, 6, 5), mLa, q, Math.cos(a) * (r + .028), Math.sin(a) * (r + .028), .01); } };
+  hub(.085, 0, .01, .2, 0, 0); hub(.058, .2, .02, .02, 0, Math.PI / 2); hub(.058, -.2, .02, .02, 0, -Math.PI / 2); hub(.045, 0, .17, .1, -1.0, 0);
+  O(new THREE.CylinderGeometry(.03, .035, .07, 10), mLa, K, .06, .19, -.09, -.4); O(new THREE.TorusGeometry(.05, .012, 6, 14, Math.PI), mLa, K, 0, .2, -.02, 0, Math.PI / 2, 0);
+  const valve = P(K, .06, .24, -.12);
+  // les bras, les manchettes de cuir, les mains nues
+  const arms = [-1, 1].map(s => { const sh = P(T, s * .29, .62, 0); O(new THREE.SphereGeometry(.09, 12, 8), mT, sh); O(new THREE.CapsuleGeometry(.075, .24, 4, 12), mT, sh, 0, -.17, 0); const el = P(sh, 0, -.34, 0);
+    O(new THREE.CapsuleGeometry(.066, .2, 4, 12), mT, el, 0, -.13, 0); O(new THREE.CylinderGeometry(.075, .07, .09, 14), mCuir, el, 0, -.26, 0); O(new THREE.SphereGeometry(.055, 12, 10), mPe, el, 0, -.35, .01, 0, 0, 0, .85, 1.25, .7); return { sh, el }; });
+  g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  return { g, H, T, K, legs, arms, valve };
+}
+// la pose : bond (0 au sol, 1 en l'air), allure (0 arrêt, 1 marche), suspendu (descente du sas)
+function nPoseScaph(D, air, allure, susp, t) {
+  const L = D.legs, A = D.arms, br = Math.sin(t * 1.3) * .04;
+  if (susp) { for (const [i, l] of L.entries()) { l.hip.rotation.x = .1 + .08 * Math.sin(t * 2 + i); l.knee.rotation.x = .25; } for (const [i, a] of A.entries()) { a.sh.rotation.set(-.4, 0, (i ? -1 : 1) * .5); a.el.rotation.x = -.5; } D.T.rotation.x = 0; D.H.position.y = .98; return; }
+  const cr = (1 - air) * allure;   // (l'accroupi de l'atterrissage)
+  for (const [i, l] of L.entries()) { const s = i ? 1 : -1; l.hip.rotation.x = -(.35 * air + .5 * cr) * allure + s * .05 * allure; l.knee.rotation.x = (.55 * air + .95 * cr) * allure + .05; l.ft.rotation.x = -.25 * cr * allure; }
+  D.H.position.y = .98 - .13 * cr;
+  D.T.rotation.x = (.14 + .1 * cr) * allure + br * .3;
+  for (const [i, a] of A.entries()) { const s = i ? -1 : 1; a.sh.rotation.set(-.25 * allure - .35 * air * allure + br, 0, s * (.32 + .3 * air * allure)); a.el.rotation.x = -.45 - .2 * allure; }
+}
+// un dauphin : le corps fuselé (dos gris-bleu, ventre clair), le bec, l'aileron, les nageoires, la queue qui bat
+function nDauphin() {
+  const g = new THREE.Group(), pr = [[0, 0], [.05, .04], [.065, .16], [.13, .26], [.2, .36], [.29, .62], [.32, .9], [.29, 1.2], [.22, 1.5], [.13, 1.82], [.07, 2.08], [.045, 2.2]].map(([r, y]) => new THREE.Vector2(r, y));
+  const geo = new THREE.LatheGeometry(pr, 24); geo.rotateX(Math.PI / 2); geo.translate(0, 0, -1.1); geo.rotateY(Math.PI); const P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i), u = THREE.MathUtils.smoothstep(y, -.12, .06); col[i * 3] = .88 - .5 * u; col[i * 3 + 1] = .9 - .44 * u; col[i * 3 + 2] = .93 - .36 * u; } geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .1 }), mF = new THREE.MeshStandardMaterial({ color: 0x5a6e80, roughness: .4, side: THREE.DoubleSide });
+  const c = new THREE.Mesh(geo, m); c.scale.set(1, .92, 1); g.add(c);
+  const fin = (pts, d) => { const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) s.lineTo(x, y); return new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 1 }); };
+  const ail = new THREE.Mesh(fin([[0, 0], [.05, .18], [-.12, .32], [-.1, .2], [-.28, 0]], .03), mF); ail.rotation.y = Math.PI / 2; ail.position.set(-.015, .25, -.05); g.add(ail);
+  for (const s of [-1, 1]) { const n = new THREE.Mesh(fin([[0, 0], [-.08, -.22], [-.2, -.26], [-.16, -.06]], .02), mF); n.rotation.set(0, Math.PI / 2, s * .9); n.position.set(s * .2, -.12, .45); g.add(n); }
+  const Q = new THREE.Group(); Q.position.z = -.95; g.add(Q); const qe = new THREE.Mesh(fin([[0, 0], [.32, -.12], [.38, -.04], [0, -.32], [-.38, -.04], [-.32, -.12]], .025), mF); qe.rotation.x = -Math.PI / 2; qe.position.set(0, .012, -.12); Q.add(qe);
+  const yeux = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .2 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), yeux); e.position.set(s * .12, .03, .78); g.add(e); }
+  return { g, Q, c };
+}
+// une méduse de lumière : la cloche, le cœur, les filaments
+function nMeduse(col) {
+  const g = new THREE.Group(), C = new THREE.Color(col), mB = new THREE.MeshBasicMaterial({ color: C, transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+  const cl = new THREE.Mesh(new THREE.SphereGeometry(.6, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), mB); cl.scale.y = .75; g.add(cl);
+  const co = new THREE.Mesh(new THREE.SphereGeometry(.26, 14, 10), new THREE.MeshBasicMaterial({ color: C.clone().lerp(new THREE.Color(0xffffff), .5), transparent: true, opacity: .75, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); co.position.y = .12; g.add(co);
+  const NF = 8, NP = 10, pos = new Float32Array(NF * (NP - 1) * 2 * 3), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const fil = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: C, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); fil.frustumCulled = false; g.add(fil);
+  const maj = (t) => { const pu = 1 + .12 * Math.sin(t * 2.2); cl.scale.set(pu, .75 / pu, pu); let k = 0;
+    for (let f = 0; f < NF; f++) { const a = f / NF * Math.PI * 2, r = .45; let px = Math.cos(a) * r, pz = Math.sin(a) * r, py = 0;
+      for (let i = 1; i < NP; i++) { const nx = Math.cos(a) * r * (1 - i * .05) + Math.sin(t * 1.6 + i * .7 + f) * .06 * i, nz = Math.sin(a) * r * (1 - i * .05) + Math.cos(t * 1.3 + i * .6 + f) * .06 * i, ny = -i * .22;
+        pos[k++] = px; pos[k++] = py; pos[k++] = pz; pos[k++] = nx; pos[k++] = ny; pos[k++] = nz; px = nx; py = ny; pz = nz; } } geo.attributes.position.needsUpdate = true; };
+  return { g, maj };
+}
+function nPromenade(L, o, X) {
+  if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { retourNautilus(L, o, X); return; } L.cineNaut = true;
+  const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
+  const R0 = 85, R1 = 125, CX = nCX, CZ = nCZ, gnd = (x, z) => nSOL(x, z), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const COLL = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.6 * s]), ...[[2.85, 92], [3.43, 92], [1.2, 88], [4.4, 88], [.1, 90], [5.6, 95]].map(([a, r]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3.2])];
+  // ce qu'on change, pour le rendre après
+  const sv = { np: NA.position.clone(), nr: NA.rotation.clone(), nv: NA.visible, far: c.far, near: c.near, fog: SC.fog, bg: SC.background, kv: W.KR ? W.KR.visible : false, B1: X.B1 && X.B1.style.height, B2: X.B2 && X.B2.style.height };
+  if (W.KR) W.KR.visible = false; if (X.B1) X.B1.style.height = "0"; if (X.B2) X.B2.style.height = "0";
+  const FOG = new THREE.Fog(0x0e5272, 3, 120); SC.fog = FOG; SC.background = new THREE.Color(0x0e5272); c.near = .05; c.far = 700; c.updateProjectionMatrix(); if (X.fais) X.fais.material.opacity = 0; if (X.spot) X.spot.intensity = 0; if (X.hemi) X.hemi.intensity = 1.25; if (X.sun) X.sun.intensity = 1.2;
+  const G = new THREE.Group(); W.G.add(G);
+  // le Nautilus posé au-dessus de la place ; la trappe ovale sous sa coque
+  const thN = -.62, rN = 104, nx = CX + Math.cos(thN) * rN, nz = CZ + Math.sin(thN) * rN, ny = gnd(nx, nz) + 8.2; NA.visible = true; NA.rotation.set(0, -(thN + Math.PI / 2), 0); NA.position.set(nx, ny, nz);
+  const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
+  { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLa); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); TR.add(an);
+    const fond = new THREE.Mesh(new THREE.CircleGeometry(.92, 36), new THREE.MeshBasicMaterial({ color: 0xffc070, side: THREE.DoubleSide, fog: false })); fond.rotation.x = Math.PI / 2; fond.scale.set(1.35, 1, 1); fond.position.y = .06; TR.add(fond); }
+  const PT = new THREE.Group(); PT.position.set(-1.25, -.02, 0); TR.add(PT); { const ge = new THREE.CircleGeometry(.92, 36); ge.scale(1.35, 1, 1); ge.translate(1.25, 0, 0); const d = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0x6a4a30, metalness: .7, roughness: .4, side: THREE.DoubleSide })); d.rotation.x = Math.PI / 2; PT.add(d);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), mLa); b.position.set(1.25 + Math.cos(a) * 1.15, -.03, Math.sin(a) * .8); PT.add(b); } const vo = new THREE.Mesh(new THREE.TorusGeometry(.3, .04, 8, 20), mLa); vo.position.set(1.25, -.06, 0); vo.rotation.x = Math.PI / 2; PT.add(vo); }
+  const LT = new THREE.PointLight(0xffc070, 0, 14, 1.6); LT.position.set(0, -1, 0); TR.add(LT); W.G.updateMatrixWorld(true);
+  const sas = TR.getWorldPosition(new THREE.Vector3()).sub(OFF2), sol0 = gnd(sas.x, sas.z);
+  // les deux scaphandriers
+  const inf = p.info || {}, pe = inf.peau || "#d9ab86";
+  const D = nScaphandre({ peau: pe }), DN = nScaphandre({ nemo: true, toile: 0x56606a, cuivre: 0xd08a48, reservoir: 0x3a4436 }); G.add(D.g); G.add(DN.g);
+  const P = V3(sas.x, sas.y, sas.z), PN = V3(sas.x + .9, sas.y, sas.z + .4); let hd = Math.atan2(CX - sas.x, CZ - sas.z), hdN = hd, ph = 0, phN = 0, airP = 0, allP = 0, allN = 0, cy = hd;
+  // les méduses, les dauphins
+  const MED = [], COLS = [0xff7ad8, 0x7ad8ff, 0xb08aff, 0x8afff0, 0xffb070];
+  for (let i = 0; i < (PEU ? 10 : 16); i++) { const a = thN + (i / 16) * Math.PI * 2 + Math.random() * .2, r = R0 + 4 + Math.random() * (R1 - R0 - 8), x = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r, me = nMeduse(COLS[i % COLS.length]), s = .7 + Math.random() * .9; me.g.scale.setScalar(s); G.add(me.g);
+    MED.push({ me, x, z, y0: gnd(x, z) + 3 + Math.random() * 5, ph: Math.random() * 9, vx: (Math.random() - .5) * .35, vz: (Math.random() - .5) * .35 }); }
+  const DAU = Array.from({ length: 4 }, (_, i) => { const d = nDauphin(); d.g.scale.setScalar(1.35 + i * .08); G.add(d.g); d.g.visible = false; return { d, a: i * .5, r: 12 + i * 3, o: i * 1.7, prev: V3(0, 0, 0) }; }); let tD = null; const PC = V3(P.x, 0, P.z);
+  // les bulles (et le sable soulevé aux atterrissages)
+  const NB = 320, bp = new Float32Array(NB * 3), bc = new Float32Array(NB * 3), BL = Array.from({ length: NB }, () => ({ v: 0, x: 0, y: 0, z: 0, vy: 0, vx: 0, vz: 0, s: 0, ph: 0 })); let bi = 0;
+  const bgeo = new THREE.BufferGeometry(); bgeo.setAttribute("position", new THREE.BufferAttribute(bp, 3)); bgeo.setAttribute("color", new THREE.BufferAttribute(bc, 3));
+  const btx = new THREE.CanvasTexture(toile(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 4, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.05)"); gr.addColorStop(.7, "rgba(255,255,255,.35)"); gr.addColorStop(.85, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }));
+  const BU = new THREE.Points(bgeo, new THREE.PointsMaterial({ size: .16, map: btx, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); BU.frustumCulled = false; G.add(BU);
+  const bulle = (x, y, z, sable) => { const b = BL[bi = (bi + 1) % NB]; b.v = 1; b.x = x; b.y = y; b.z = z; b.s = sable ? 1 : 0; b.ph = Math.random() * 9; if (sable) { const a = Math.random() * 6.3, v = .6 + Math.random() * .9; b.vx = Math.cos(a) * v; b.vz = Math.sin(a) * v; b.vy = .25 + Math.random() * .3; } else { b.vx = (Math.random() - .5) * .1; b.vz = (Math.random() - .5) * .1; b.vy = .7 + Math.random() * .5; } };
+  const majBulles = (dt) => { for (let i = 0; i < NB; i++) { const b = BL[i]; if (b.v > 0) { b.v -= dt * (b.s ? .7 : .22); b.ph += dt * 5; if (b.s) { b.vx *= 1 - dt * 1.8; b.vz *= 1 - dt * 1.8; b.vy -= dt * .25; } b.x += (b.vx + (b.s ? 0 : Math.sin(b.ph) * .12)) * dt; b.y += b.vy * dt; b.z += b.vz * dt; }
+    const k = Math.max(0, b.v); bp[i * 3] = b.x; bp[i * 3 + 1] = b.v > 0 ? b.y : -9999; bp[i * 3 + 2] = b.z; const cc = b.s ? [.34, .3, .22] : [.75, .95, 1]; bc[i * 3] = cc[0] * k; bc[i * 3 + 1] = cc[1] * k; bc[i * 3 + 2] = cc[2] * k; } bgeo.attributes.position.needsUpdate = true; bgeo.attributes.color.needsUpdate = true; };
+  // l'écran : le manomètre, le joystick, l'aide
+  const ui = (css, html) => { const d = document.createElement("div"); d.style.cssText = "position:absolute;z-index:44;transition:opacity .8s;" + css; d.innerHTML = html || ""; C0.appendChild(d); return d; };
+  const mano = ui("right:14px;top:14px;width:96px;height:96px;opacity:0;pointer-events:none"); const mcv = document.createElement("canvas"); mcv.width = mcv.height = 192; mcv.style.cssText = "width:96px;height:96px"; mano.appendChild(mcv); const mx = mcv.getContext("2d");
+  const dessMano = (k) => { mx.clearRect(0, 0, 192, 192); const g2 = mx.createRadialGradient(80, 70, 10, 96, 96, 96); g2.addColorStop(0, "#f7e2a0"); g2.addColorStop(1, "#8a6420"); mx.fillStyle = g2; mx.beginPath(); mx.arc(96, 96, 92, 0, 7); mx.fill(); mx.fillStyle = "#f4ecd8"; mx.beginPath(); mx.arc(96, 96, 74, 0, 7); mx.fill();
+    mx.lineWidth = 10; mx.strokeStyle = "#c0392b"; mx.beginPath(); mx.arc(96, 96, 62, Math.PI * .75, Math.PI * .95); mx.stroke(); mx.strokeStyle = "#2a2016"; mx.lineWidth = 3; for (let i = 0; i <= 10; i++) { const a = Math.PI * .75 + i / 10 * Math.PI * 1.5; mx.beginPath(); mx.moveTo(96 + Math.cos(a) * 66, 96 + Math.sin(a) * 66); mx.lineTo(96 + Math.cos(a) * 56, 96 + Math.sin(a) * 56); mx.stroke(); }
+    mx.fillStyle = "#2a2016"; mx.font = "bold 20px Georgia"; mx.textAlign = "center"; mx.fillText("AIR", 96, 140); const a = Math.PI * .75 + Math.max(0, Math.min(1, k)) * Math.PI * 1.5; mx.strokeStyle = "#1a1410"; mx.lineWidth = 6; mx.beginPath(); mx.moveTo(96, 96); mx.lineTo(96 + Math.cos(a) * 58, 96 + Math.sin(a) * 58); mx.stroke(); mx.fillStyle = "#b08a30"; mx.beginPath(); mx.arc(96, 96, 10, 0, 7); mx.fill(); };
+  const aide = ui("left:0;right:0;top:12px;text-align:center;font:600 clamp(12px,1.8vw,16px)/1.4 Lato,Arial,sans-serif;color:#fff;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none", "🕹️ Joystick, Z Q S D ou les flèches pour avancer à petits bonds · reviens sous la trappe du Nautilus pour remonter");
+  const tact = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+  const joy = ui("left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,230,170,.16);border:2px solid rgba(255,220,150,.55);touch-action:none;opacity:0;pointer-events:auto;display:" + (tact ? "block" : "none"), "<div style='position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a8,#b07a28);box-shadow:0 2px 8px #0008'></div>");
+  const knob = joy.firstChild, JS = { x: 0, y: 0, id: null };
+  const jm = (e) => { const r = joy.getBoundingClientRect(); let dx = e.clientX - r.left - 62, dy = e.clientY - r.top - 62; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } JS.x = dx / 50; JS.y = dy / 50; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+  joy.addEventListener("pointerdown", e => { JS.id = e.pointerId; joy.setPointerCapture(e.pointerId); jm(e); e.preventDefault(); e.stopPropagation(); });
+  joy.addEventListener("pointermove", e => { if (e.pointerId === JS.id) { jm(e); e.stopPropagation(); } });
+  const jup = e => { if (e.pointerId === JS.id) { JS.id = null; JS.x = JS.y = 0; knob.style.transform = ""; } }; joy.addEventListener("pointerup", jup); joy.addEventListener("pointercancel", jup);
+  // tourner la vue : glisser sur l'écran (ou le joystick droit de la manette)
+  const DR = { id: null, x: 0, v: 0 }, cv = M.rendu.domElement;
+  const dDn = e => { if (e.target !== cv || JS.id === e.pointerId) return; DR.id = e.pointerId; DR.x = e.clientX; }, dMv = e => { if (e.pointerId === DR.id) { DR.v += (e.clientX - DR.x) * .006; DR.x = e.clientX; } }, dUp = e => { if (e.pointerId === DR.id) DR.id = null; };
+  addEventListener("pointerdown", dDn, true); addEventListener("pointermove", dMv, true); addEventListener("pointerup", dUp, true);
+  if (typeof ecouterClavier === "function") ecouterClavier();
+  const entree = () => { let lx = JS.x, ly = JS.y, rx = 0; const K = (typeof CLAV !== "undefined") ? CLAV : {};
+    lx += (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.KeyQ || K.ArrowLeft ? 1 : 0); ly += (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.KeyZ || K.ArrowUp ? 1 : 0);
+    try { for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) if (gp && gp.axes && gp.axes.length >= 2) { const f = v => Math.abs(v) < .2 ? 0 : v; lx += f(gp.axes[0]); ly += f(gp.axes[1]); if (gp.axes.length >= 4) rx += f(gp.axes[2]); break; } } catch (e) {}
+    if (window.__promIn) { lx = window.__promIn[0]; ly = window.__promIn[1]; } const l = Math.hypot(lx, ly); if (l > 1) { lx /= l; ly /= l; } return [lx, ly, rx]; };
+  // les paroles : une à la fois, jamais l'une sur l'autre
+  let occupe = 0; const dits = new Set(), FILE = [];
+  const dire = (cle, txt, ms) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms]); };
+  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms] = FILE.shift(); occupe = now + ms + 700; stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
+  // la musique, l'horloge
+  nVoixPrime(); const mus = new Audio("sons/nautilus-scaphandre.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let DUR = 177.8; mus.addEventListener("loadedmetadata", () => { if (isFinite(mus.duration) && mus.duration > 60) DUR = mus.duration; });
+  const t0 = performance.now(); let tPrec = 0, fini = false, tRet = null, tSous = 0, parti = false, phase = "intro", hop0 = 0;
+  setTimeout(() => { voile.style.transition = "opacity 1.4s"; voile.style.opacity = "0"; }, 120);
+  const TJ = 10.5;   // (la main au joueur)
+  const finir = (vite) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 1200; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
+    voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
+    setTimeout(() => { for (const d of [mano, aide, joy]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
+      W.G.remove(G); NA.remove(TR); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
+      window.__promFin = true; retourNautilus(L, o, X); }, vite ? 950 : 1000); };
+  M.passerBtn = boutonPasser(() => finir(true));
+  const Vt = new THREE.Vector3(), Vc = new THREE.Vector3(), Vl = new THREE.Vector3(), camS = new THREE.Vector3(), lookS = new THREE.Vector3(); let camInit = false;
+  const ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const pousse = (Q) => { const dx = Q.x - CX, dz = Q.z - CZ, r = Math.hypot(dx, dz); if (r < R0) { Q.x = CX + dx / r * R0; Q.z = CZ + dz / r * R0; } if (r > R1) { Q.x = CX + dx / r * R1; Q.z = CZ + dz / r * R1; }
+    for (const [x, z, rr] of COLL) { const ex = Q.x - x, ez = Q.z - z, d = Math.hypot(ex, ez); if (d < rr && d > 1e-4) { Q.x = x + ex / d * rr; Q.z = z + ez / d * rr; } } };
+  M.cine = { gel: true, fov: [58, 70], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__promForceT != null ? window.__promForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
+      if (!M || M.L !== L) { finir(true); return; } if (X.CACH) for (const ob of X.CACH) ob.visible = false; nCielMer(SC);   // (Notre-Dame rallume son ciel à chaque image : on le garde sous l'eau)
+      const tFin = DUR - 9;   // (l'air s'épuise ; on remonte)
+      // --- la trappe s'ouvre, puis se referme derrière nous ; sa lumière
+      const ouv = sm(1, 3, t) * (1 - sm(9.5, 11, t)) + (tRet != null ? sm(tRet, tRet + 1.2, t) : 0); PT.rotation.z = -1.9 * Math.min(1, ouv); LT.intensity = 6 * Math.min(1, ouv);
+      // --- la descente du sas
+      if (phase === "intro") { if (t > 1.2) dire(44, "Le sas s'ouvre. Respirez lentement… et suivez-moi.", 3600); const u = sm(3.2, 8.6, t), y = sas.y - .4 - (sas.y - .4 - sol0) * u; P.set(sas.x - .2, y - 1.95 * (1 - u) * 0, sas.z); PN.set(sas.x + .7, sas.y - .4 - (sas.y - .4 - gnd(sas.x + .7, sas.z + .5)) * sm(4.2, 9.4, t), sas.z + .5);
+        D.g.visible = t > 3.1; DN.g.visible = t > 4.1; P.y = Math.max(P.y, gnd(P.x, P.z)); PN.y = Math.max(PN.y, gnd(PN.x, PN.z));
+        nPoseScaph(D, 0, 0, u < .98, t); nPoseScaph(DN, 0, 0, sm(4.2, 9.4, t) < .98, t + 1); if (u > .98 && !hop0) { hop0 = 1; for (let i = 0; i < 14; i++) bulle(P.x, P.y + .05, P.z, true); }
+        if (t > 3.1 && Math.random() < .5) bulle(P.x + (Math.random() - .5) * .3, P.y + 1.9, P.z, false); if (t > 4.1 && Math.random() < .5) bulle(PN.x, PN.y + 1.9, PN.z, false);
+        if (t >= TJ) { phase = "jeu"; mano.style.opacity = "1"; aide.style.opacity = "1"; joy.style.opacity = "1"; setTimeout(() => { aide.style.opacity = "0"; }, 9000); } }
+      else if (phase === "jeu") {
+        const [lx, ly, rx] = entree(); cy += DR.v + rx * dt * 2.2; DR.v = 0;
+        const fx = Math.sin(cy), fz = Math.cos(cy), vx = fx * -ly + -fz * -lx * -1 * 1, vz = fz * -ly + fx * lx;
+        const mv = Math.hypot(lx, ly), vit = 2.7;
+        allP += ((mv > .1 ? 1 : 0) - allP) * Math.min(1, dt * 5);
+        if (mv > .1) { const hdT = Math.atan2(vx, vz); hd += ang(hdT - hd) * Math.min(1, dt * 7); P.x += vx * vit * dt; P.z += vz * vit * dt; pousse(P); if (ly < .3) cy += ang(hd - cy) * Math.min(1, dt * .9); }
+        const phA = ph; if (allP > .05 || Math.sin(ph) > .05) ph += dt * 3.1 * Math.max(allP, .6); const saut = Math.abs(Math.sin(ph)); if (Math.floor(phA / Math.PI) !== Math.floor(ph / Math.PI)) { for (let i = 0; i < 7; i++) bulle(P.x, gnd(P.x, P.z) + .05, P.z, true); for (let i = 0; i < 2; i++) bulle(P.x, P.y + .4, P.z, false); }
+        if (allP < .05 && saut < .05) ph = Math.round(ph / Math.PI) * Math.PI;
+        airP = saut * Math.min(1, allP * 1.5); P.y = gnd(P.x, P.z) + .55 * airP;
+        nPoseScaph(D, airP, Math.min(1, allP * 1.3), false, t);
+        // Nemo suit, un peu de côté
+        Vt.set(P.x + Math.sin(hd) * .4 - Math.cos(hd) * 1.9, 0, P.z + Math.cos(hd) * .4 + Math.sin(hd) * 1.9); const dx = Vt.x - PN.x, dz = Vt.z - PN.z, dN = Math.hypot(dx, dz);
+        const mvN = dN > .6; allN += ((mvN ? 1 : 0) - allN) * Math.min(1, dt * 4); if (mvN) { const s = Math.min(dN, (dN > 5 ? 4.2 : 2.6) * dt); PN.x += dx / dN * s; PN.z += dz / dN * s; hdN += ang(Math.atan2(dx, dz) - hdN) * Math.min(1, dt * 5); pousse(PN); } else hdN += ang(Math.atan2(P.x - PN.x, P.z - PN.z) - hdN) * Math.min(1, dt * 2);
+        const pnA = phN; if (allN > .05 || Math.sin(phN) > .05) phN += dt * 3.1 * Math.max(allN, .6); if (allN < .05 && Math.abs(Math.sin(phN)) < .05) phN = Math.round(phN / Math.PI) * Math.PI; if (Math.floor(pnA / Math.PI) !== Math.floor(phN / Math.PI)) for (let i = 0; i < 6; i++) bulle(PN.x, gnd(PN.x, PN.z) + .05, PN.z, true);
+        const airN = Math.abs(Math.sin(phN)) * Math.min(1, allN * 1.5); PN.y = gnd(PN.x, PN.z) + .55 * airN; nPoseScaph(DN, airN, Math.min(1, allN * 1.3), false, t + 2);
+        if (Math.random() < dt * 2.6) bulle(P.x + Math.sin(hd + 3.1) * .12, P.y + 2.0, P.z + Math.cos(hd + 3.1) * .12, false); if (Math.random() < dt * 2.2) bulle(PN.x, PN.y + 2.0, PN.z, false);
+        // les paroles de la promenade
+        const tj = t - TJ, dS = Math.hypot(P.x - sas.x, P.z - sas.z);
+        if (tj > 3) dire(45, "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.", 4800);
+        if (tj > 24 && tD == null && t < tFin - 30) { tD = t; phase = "dauphins"; joy.style.opacity = ".35"; }
+        if (tj > 10) for (const m of MED) if (Math.hypot(m.x - P.x, m.z - P.z) < 6) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4400);
+        if (Math.hypot(P.x - 845, P.z - 48) < 80) dire(48, "La gardienne vous regarde… Je crois qu'elle vous remercie.", 4000);
+        if (tj > 12 && dS > 75) dire(49, "Ne vous éloignez pas trop, mon ami.", 2800);
+        if (t > tFin - 16) dire(50, "Notre air s'épuise. Retournons au Nautilus.", 3200);
+        // remonter : sous la trappe (un instant), ou quand l'air manque
+        if (dS > 10) parti = true; if (parti && tj > 20 && dS < 3.2) tSous += dt; else tSous = 0;   // (il faut d'abord s'être éloigné : on ne remonte pas sans avoir marché)
+        if (tSous > 1.2 || t > tFin) { phase = "retour"; tRet = t; JS.x = JS.y = 0; joy.style.opacity = "0"; joy.style.pointerEvents = "none"; aide.style.opacity = "0"; R3.p = P.clone(); R3.n = PN.clone(); }
+        mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
+      else if (phase === "dauphins") { const k = t - tD; if (k > 2.2) dire(46, "Des dauphins ! Ils viennent saluer les gardiens de la cité.", 4200);
+        const cg = V3(0, 0, 0); for (const q of DAU) cg.add(q.d.g.position); cg.multiplyScalar(1 / DAU.length); const hv = Math.atan2(cg.x - P.x, cg.z - P.z);
+        hd += ang(hv - hd) * Math.min(1, dt * 2); hdN += ang(Math.atan2(cg.x - PN.x, cg.z - PN.z) - hdN) * Math.min(1, dt * 2); allP *= 1 - Math.min(1, dt * 4); allN = allP;
+        ph = Math.round(ph / Math.PI) * Math.PI; phN = Math.round(phN / Math.PI) * Math.PI; P.y = gnd(P.x, P.z); PN.y = gnd(PN.x, PN.z); nPoseScaph(D, 0, 0, false, t); nPoseScaph(DN, 0, 0, false, t + 2);
+        const lv = sm(1.5, 3, k) * (1 - sm(8, 9.5, k)); DN.arms[1].sh.rotation.x = -.25 - 2.4 * lv; DN.arms[1].el.rotation.x = -.45 + .3 * lv; D.K.rotation.x = -.35 * sm(.5, 2, k) * (1 - sm(9, 10, k));
+        if (Math.random() < dt * 2.6) bulle(P.x, P.y + 2.0, P.z, false);
+        if (k > 10.5) { phase = "jeu"; joy.style.opacity = "1"; cy = hd; D.K.rotation.x = 0; } mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
+      else if (phase === "retour") { const u = sm(tRet + .6, tRet + 3.2, t), v = sm(tRet + 3.2, tRet + 8, t), vN = sm(tRet + 2.6, tRet + 7.4, t);
+        P.x = R3.p.x + (sas.x - .2 - R3.p.x) * u; P.z = R3.p.z + (sas.z - R3.p.z) * u; P.y = gnd(P.x, P.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - v) + (sas.y - .3 - gnd(P.x, P.z)) * v;
+        PN.x = R3.n.x + (sas.x + .7 - R3.n.x) * u; PN.z = R3.n.z + (sas.z + .5 - R3.n.z) * u; PN.y = gnd(PN.x, PN.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - vN) + (sas.y - .3 - gnd(PN.x, PN.z)) * vN;
+        nPoseScaph(D, Math.abs(Math.sin(u * Math.PI * 3)), u < 1 ? 1 : 0, v > .02, t); nPoseScaph(DN, Math.abs(Math.sin(u * Math.PI * 3 + 1)), u < 1 ? 1 : 0, vN > .02, t + 1);
+        D.g.visible = v < .97; DN.g.visible = vN < .97; if (Math.random() < .5) bulle(P.x, P.y + 1.9, P.z, false); if (t > tRet + 8.4) { finir(false); return; } }
+      // --- les méduses dérivent et pulsent ; les dauphins tournent autour de nous
+      for (const m of MED) { m.x += m.vx * dt; m.z += m.vz * dt; const r = Math.hypot(m.x - CX, m.z - CZ); if (r < R0 || r > R1) { m.vx *= -1; m.vz *= -1; } m.me.g.position.set(m.x, m.y0 + Math.sin(t * .6 + m.ph) * .8, m.z); m.me.maj(t + m.ph); }
+      PC.x += (P.x - PC.x) * Math.min(1, dt * .25); PC.z += (P.z - PC.z) * Math.min(1, dt * .25);
+      for (const q of DAU) { if (tD == null) break; const s = Math.min(1, Math.max(0, (t - tD - q.o * .18) / 7)), e = 1 - Math.pow(1 - s, 2.2); q.d.g.visible = s > 0;
+        q.a += dt * (.42 + .04 * q.o) * (1 + 1.6 * (1 - e)); const kc = sm(tD + 9, tD + 14, t), r = ((q.r + 7 * Math.sin(t * .23 + q.o)) * kc + (4.5 + q.o * .9) * (1 - kc)) * e + 42 * (1 - e), x = PC.x + Math.cos(q.a) * r, z = PC.z + Math.sin(q.a) * r, y = gnd(x, z) + ((4.2 + 2.4 * Math.sin(t * .5 + q.o)) * kc + (2.7 + 1.3 * Math.sin(t * .8 + q.o * 2)) * (1 - kc) + .5 * Math.sin(t * 2.2 + q.o)) * e + 11 * (1 - e) + 3 * Math.sin(s * Math.PI) * (q.o % 2 ? 1 : -.4);
+        if (s > 0 && s < 1 && Math.random() < .6) bulle(x, y, z, false);
+        q.prev.copy(q.d.g.position); q.d.g.position.set(x, y, z); Vl.subVectors(q.d.g.position, q.prev); if (Vl.lengthSq() > 1e-6) { q.d.g.lookAt(Vl.add(q.d.g.position)); } q.d.Q.rotation.x = Math.sin(t * 5 + q.o) * .45; q.d.c.rotation.x = Math.sin(t * 5 + q.o - .8) * .06; }
+      majBulles(dt); parler(now);
+      D.g.position.copy(P); D.g.rotation.y = hd; DN.g.position.copy(PN); DN.g.rotation.y = hdN;
+      // --- la caméra
+      let cam, look;
+      if (phase === "intro") { const k = sm(6.5, TJ, t); const A = V3(sas.x + Math.cos(thN) * 9 - 3, sol0 + 2.4, sas.z + Math.sin(thN) * 9 + 2), Bv = V3(sas.x, sas.y - 1.2 - 3.4 * sm(3, 8.6, t), sas.z);
+        const Cb = V3(P.x - Math.sin(cy) * 5.4, P.y + 2.3, P.z - Math.cos(cy) * 5.4), Lb = V3(P.x + Math.sin(cy) * 2, P.y + 1.2, P.z + Math.cos(cy) * 2); cam = A.lerp(Cb, k); look = Bv.lerp(Lb, k); }
+      else if (phase === "dauphins") { const k = t - tD, a0 = hd + Math.PI + .55, a = a0 + k * .12, cg = V3(0, 0, 0); for (const q of DAU) cg.add(q.d.g.position); cg.multiplyScalar(1 / DAU.length);
+        cam = V3(P.x + Math.sin(a) * 5.2, gnd(P.x, P.z) + 1.1, P.z + Math.cos(a) * 5.2); const Lp = V3((P.x + PN.x) / 2, P.y + 1.5, (P.z + PN.z) / 2); look = Lp.lerp(cg, .12 + .16 * sm(1, 4, k) * (1 - sm(8.5, 10.5, k))); }
+      else if (phase === "retour" && t > tRet + 2.4) { cam = V3(sas.x + Math.cos(thN) * 7 - 2, sol0 + 1.8, sas.z + Math.sin(thN) * 7 + 2); look = V3(sas.x, P.y + 1, sas.z); }
+      else { cam = V3(P.x - Math.sin(cy) * 5.4, P.y * .3 + gnd(P.x, P.z) * .7 + 2.3, P.z - Math.cos(cy) * 5.4); look = V3(P.x + Math.sin(cy) * 2, P.y * .3 + gnd(P.x, P.z) * .7 + 1.2, P.z + Math.cos(cy) * 2); }
+      cam.y = Math.max(cam.y, gnd(cam.x, cam.z) + .7); if (!camInit || window.__promForceT != null) { camS.copy(cam); lookS.copy(look); camInit = true; } else { const k = Math.min(1, dt * 4); camS.lerp(cam, k); lookS.lerp(look, k); }
+      c.position.copy(camS).add(OFF2); Vc.copy(lookS).add(OFF2); c.lookAt(Vc); } };
+  const R3 = { p: null, n: null };
+}
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
@@ -1379,7 +1636,7 @@ function retourNautilus(L, o, X) {
   const nuage = (n, taille) => { const geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3).fill(-999), col = new Float32Array(n * 3); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); const m = new THREE.Points(geo, new THREE.PointsMaterial({ size: taille * Math.min(2, devicePixelRatio || 1), sizeAttenuation: false, map: PT, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.frustumCulled = false; G3.add(m); return { m, pos, col, geo, n }; };
   const COUL = [[.3, 1, .95], [1, .82, .35], [.55, .85, 1], [1, .55, .85], [.7, .5, 1]];
   const BU = nuage(PEU ? 200 : 450, 6), buP = []; for (let i = 0; i < BU.n; i++) { const a = Math.random() * 6.3, rr = Math.sqrt(Math.random()); buP.push([Math.cos(a) * rr * 11, Math.sin(a) * rr * 3.4, Math.random(), .6 + Math.random() * 1.2, Math.random()]); BU.col.set(COUL[i % 5], i * 3); }
-  const RU = nuage(PEU ? 140 : 300, 3), ruV = []; for (let i = 0; i < RU.n; i++) { ruV.push([Math.random() * 24 - 12, Math.random() < .5 ? -1 : 1, Math.random(), Math.random()]); RU.col.set([.75, .92, 1], i * 3); }
+  const RUI = nRuissel(NA, PEU), RU = nuage(PEU ? 140 : 300, 3), ruV = []; for (let i = 0; i < RU.n; i++) { ruV.push([Math.random() * 24 - 12, Math.random() < .5 ? -1 : 1, Math.random(), Math.random()]); RU.col.set([.75, .92, 1], i * 3); }
   const PA = nuage(PEU ? 160 : 340, 6), paP = []; for (let i = 0; i < PA.n; i++) paP.push([X0 + (Math.random() - .5) * 40, Math.random(), Z0 + 2 + (Math.random() - .5) * 14, Math.random() * 6.3, .3 + Math.random()]);
   const fanH = new THREE.Sprite(new THREE.SpriteMaterial({ map: PT, color: 0xfff0b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); fanH.scale.setScalar(6); U.fanal.add(fanH); fanH.position.y = 1.2;
   // la passerelle
@@ -1441,7 +1698,7 @@ function retourNautilus(L, o, X) {
       const vl = sm(40.5, 46, t) * (1 - sm(56, 62, t)) + sm(141, 144, t) * (1 - sm(152, 158, t)); lueur.material.opacity = vl * pul; lueur.scale.set(8 + 18 * vl, 4 + 7 * vl, 1); lueur.position.x = X0 - 60 * sm(149, 158, t); lueur.position.z = Z0 - 4 * sm(149, 158, t);
       ANN.forEach((a, i) => { const ph = (t * .45 + i / 5) % 1; a.scale.setScalar(1 + ph * 10); a.material.opacity = vl * (1 - ph) * .6; a.position.x = lueur.position.x + (i - 2) * 3.5; });
       for (let i = 0; i < BU.n; i++) { const b = buP[i]; b[2] += dt * b[3]; if (b[2] > 1) { b[2] = 0; b[4] = Math.random(); } const on = b[4] < vl * .9; BU.pos[i * 3] = lueur.position.x + b[0]; BU.pos[i * 3 + 1] = on ? YE + .02 + Math.sin(b[2] * Math.PI) * .45 : -999; BU.pos[i * 3 + 2] = lueur.position.z + b[1]; } BU.geo.attributes.position.needsUpdate = true;
-      const ru = sm(49, 52, t) * (1 - sm(62, 68, t)); for (let i = 0; i < RU.n; i++) { const r = ruV[i]; r[2] += dt * (1.2 + r[3]); if (r[2] > 1) { r[2] = 0; r[0] = Math.random() * 24 - 12; } const y0 = NA.position.y + 2.2, y = y0 - r[2] * (y0 - YE); RU.pos[i * 3] = X0 + r[0]; RU.pos[i * 3 + 1] = r[3] < ru ? y : -999; RU.pos[i * 3 + 2] = Z0 + r[1] * (2 + r[2] * .5); } RU.geo.attributes.position.needsUpdate = true;
+      const ru = sm(49, 52, t) * (1 - sm(62, 68, t)); for (let i = 0; i < RU.n; i++) { const r = ruV[i]; r[2] += dt * (1.2 + r[3]); if (r[2] > 1) { r[2] = 0; r[0] = Math.random() * 24 - 12; } const y0 = NA.position.y + 2.2, y = y0 - r[2] * (y0 - YE); RU.pos[i * 3] = X0 + r[0]; RU.pos[i * 3 + 1] = r[3] < ru ? y : -999; RU.pos[i * 3 + 2] = Z0 + r[1] * (2 + r[2] * .5); } RU.geo.attributes.position.needsUpdate = true; RUI.maj(dt, sm(48, 51, t) * (1 - sm(64, 72, t)), YE - NA.position.y);   /* (10.396 : la coque ruisselle) */
       // les paillettes : elles montent doucement pendant les adieux, comme des lucioles
       const pa = sm(96, 104, t) * (1 - sm(150, 160, t)) + sm(118, 124, t) * .5; for (let i = 0; i < PA.n; i++) { const q = paP[i], sc = Math.max(0, Math.sin(t * 2.5 * q[4] + q[3])), h = (q[1] + t * .05 * q[4]) % 1; PA.pos[i * 3] = q[0] + Math.sin(t * .3 + q[3]) * .6; PA.pos[i * 3 + 1] = i / PA.n < pa ? YE + h * 14 : -999; PA.pos[i * 3 + 2] = q[2]; const k = COUL[(i * 7) % 5]; PA.col.set([k[0] * sc, k[1] * sc, k[2] * sc], i * 3); }
       PA.geo.attributes.position.needsUpdate = true; PA.geo.attributes.color.needsUpdate = true;
