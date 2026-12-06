@@ -297,7 +297,7 @@ function salonNautilus(PEU) {
     for (let y = 30; y < h; y += 46) for (const x of [30, w - 30]) { c.fillStyle = "#d8b060"; c.beginPath(); c.moveTo(x, y - 10); c.lineTo(x + 8, y); c.lineTo(x, y + 10); c.lineTo(x - 8, y); c.closePath(); c.fill(); }
     c.save(); c.translate(w / 2, h / 2); for (let r = 0; r < 8; r++) { c.rotate(Math.PI / 4); c.fillStyle = r % 2 ? "#1a2a52" : "#d8b060"; c.beginPath(); c.ellipse(0, 70, 26, 60, 0, 0, 7); c.fill(); c.fillStyle = "#e8d8a8"; c.beginPath(); c.ellipse(0, 70, 10, 30, 0, 0, 7); c.fill(); } c.fillStyle = "#e8d8a8"; c.beginPath(); c.arc(0, 0, 30, 0, 7); c.fill(); c.fillStyle = "#7a1622"; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill(); c.restore();
     for (let i = 0; i < 60; i++) { const x = 100 + rnd() * (w - 200), y = 100 + rnd() * (h - 200); if (Math.hypot(x - w / 2, y - h / 2) < 150) continue; c.fillStyle = ["#d8b060", "#1a2a52", "#e8d8a8", "#3a6a5a"][i % 4]; c.beginPath(); c.arc(x, y, 5 + rnd() * 6, 0, 7); c.fill(); } });
-  add(new THREE.PlaneGeometry(3.4, 5.2), M({ map: tapT, roughness: .95 }), .4, .012, 0, -Math.PI / 2, 0, Math.PI / 2);
+  // (10.395 : l'ancien tapis est retiré : il clignotait sous le nouveau tapis d'Orient)
   // les murs : la baie sur le mur de gauche (z = -LZ) — un mur percé d'un grand trou rond
   const RB = 1.55, YB2 = 1.65; { const sh = new THREE.Shape(); sh.moveTo(-LX, 0); sh.lineTo(LX, 0); sh.lineTo(LX, HM); sh.lineTo(-LX, HM); sh.closePath(); const ho = new THREE.Path(); ho.absarc(0, YB2, RB, 0, Math.PI * 2, true); sh.holes.push(ho);
     const geo = new THREE.ShapeGeometry(sh, 48); const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3.5, p.getY(i) / 2.4); add(geo, mTole, 0, 0, -LZ); }
@@ -650,7 +650,7 @@ function sortieNautilus(L, o) {
       { const de = NA.position.y + 2.33, mt = sm(50, 52.5, t); NE.visible = t > 50; NE.position.set(XH, de - 1.9 * (1 - mt), Z0 + .1); NE.rotation.y = 0; NE.userData.poser && NE.userData.poser("debout", now); const Pb = NE.userData.parts; if (t > 53 && t < 58) Pb.bras[0].e.rotation.x = -1.2 - Math.sin(t * 2) * .1; if (t > 64 && t < 70) { Pb.bras[0].e.rotation.x = -1.9; Pb.bras[0].e.rotation.z = -.4; } }   // (il nous fait signe, puis montre la trappe)
       dire(53.2, t, "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.", 5000);
       dire(58.6, t, "Une créature s'est éveillée dans les profondeurs. Si elle remonte la Seine, Paris est perdu.", 5200);
-      dire(64.2, t, "J'ai besoin de vous. Vite, montez à bord !", 5000);
+      dire(64.5, t, "J'ai besoin de vous. Vite, montez à bord !", 5000);
       // la passerelle, puis on monte à bord
       const ps = sm(69, 71.5, t); pas.scale.z = Math.max(.001, ps * pas.userData.lg); pas.position.y = NA.position.y + 2.33; pas.rotation.x = Math.atan2(pas.position.y - YB, pas.userData.lg) * ps;   /* (10.388 : en pente, posée sur le quai) */
       if (t > 71.5) { const w = sm(71.5, 76.8, t), A = [-59.2, YB, 20.3], B = [XH, YB, 17.9], C = [XH, pas.position.y, Z0 + .95], D2 = [XH, pas.position.y, Z0 + .1]; let q;
@@ -1336,8 +1336,8 @@ function fondsNautilus(L, o) {
       dire(131, t, "Tenez-vous bien… J'électrise la coque !", 2600);
       dire(135.5, t, "Encore !", 1800); dire(139.5, t, "Une dernière fois !", 2000);
       dire(145, t, "Il s'enfuit vers le large… Paris est sauvé.", 4600);
-      dire(155, t, "L'Atlantide retrouve sa paix. Gardons son secret, voulez-vous ?", 5600);
-      dire(164, t, "Remontons vers la lumière.", 4000);
+      dire(150.5, t, "L'Atlantide retrouve sa paix. Gardons son secret, voulez-vous ?", 5600);
+      dire(157.5, t, "Remontons vers la lumière.", 4000);
       // les titres
       chap.style.opacity = t > 2 && t < 8 ? "1" : "0"; atl.style.opacity = t > 100.5 && t < 107 ? "1" : "0"; if (t > 175.4) { voile.style.transition = "opacity 1.8s"; voile.style.opacity = "1"; }
       // la caméra : le plan du moment ; un léger mouvement d'épaule, comme une vraie caméra
@@ -1457,8 +1457,8 @@ function retourNautilus(L, o, X) {
       // le fanal clignote trois fois : au revoir
       const fl = [137, 138.4, 139.8].some(a => t > a && t < a + .55); U.vitre.emissiveIntensity = fl ? 4 : U.vitre.emissiveIntensity; fanH.material.opacity = fl ? 1 : sm(54, 56, t) * (1 - sm(141, 143, t)) * .25; fanH.scale.setScalar(fl ? 9 : 5);
       // les paroles
-      dire(78.5, t, "Nous voici chez vous.", 3400); dire(83, t, "Le Nautilus n'oubliera jamais votre courage.", 5000); dire(91, t, "Les mers sont immenses… et il me reste tant de merveilles à vous montrer.", 5800); dire(89, tN, "Vous savez… pendant des années, j'ai fui les hommes.", 5000); dire(95, tN, "Mais vous m'avez rappelé ce qu'est un ami.", 4800);
-      dire(109.5, t, "Ce n'est pas un adieu…", 4000); dire(115.5, t, "…c'est un au revoir.", 3800); dire(121.5, t, "Non… plutôt un à bientôt.", 5200); dire(127.5, t, "À bientôt, capitaine.", 3600, "Vous");
+      dire(78.5, t, "Nous voici chez vous.", 3400); dire(83, t, "Le Nautilus n'oubliera jamais votre courage.", 5000); dire(94.6, t, "Les mers sont immenses… et il me reste tant de merveilles à vous montrer.", 5800); dire(86.5, t, "Vous savez… pendant des années, j'ai fui les hommes.", 5000); dire(91.3, t, "Mais vous m'avez rappelé ce qu'est un ami.", 4800);
+      dire(109.5, t, "Ce n'est pas un adieu…", 4000); dire(113, t, "…c'est un au revoir.", 3800); dire(119.5, t, "Non… plutôt un à bientôt.", 5200); dire(124.5, t, "À bientôt, capitaine.", 3600, "Vous");
       if (t > 158 && t < 171) titre.style.opacity = "1", titre.style.letterSpacing = ".16em"; else titre.style.opacity = "0"; if (t > 164.5 && t < 172) titre2.style.opacity = "1"; else titre2.style.opacity = "0";
       if (t > 174.5) { voile.style.transition = "opacity 2s"; voile.style.background = "#000"; voile.style.opacity = "1"; }
       // la caméra
