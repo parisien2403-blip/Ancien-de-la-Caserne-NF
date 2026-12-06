@@ -284,6 +284,11 @@ const nVOIX = {
   "Arrêtez les machines… Regardez la tour.": 23,
   "Le Kraken !": 24,
   "Tenez-vous bien… J'électrise la coque !": 25,
+  "Encore !": 26,
+  "Une dernière fois !": 27,
+  "Il s'enfuit vers le large… Paris est sauvé.": 28,
+  "L'Atlantide retrouve sa paix. Gardons son secret, voulez-vous ?": 29,
+  "Remontons vers la lumière.": 30,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
