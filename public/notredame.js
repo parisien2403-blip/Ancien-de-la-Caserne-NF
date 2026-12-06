@@ -259,6 +259,7 @@ function construireNotreDame(A, L, scene) {
       mk(new THREE.RingGeometry(RC - .07, RC, 48), 0xf5b82e, .95); const di = mk(new THREE.CircleGeometry(RC - .07, 48), 0xffe28a, .35), ha = mk(new THREE.RingGeometry(RC, RC + .15, 48), 0xffd25a, .45);
       AMB.push((tm) => { const v = .5 + .5 * Math.sin(tm / 400); di.material.opacity = .25 + v * .2; ha.material.opacity = .25 + v * .35; lum.intensity = L.nuit ? 3 : 0; }); }
     L.nautilusPanneau = { x: CXJ, z: CZJ, g, CJ };
+    L.lancerNautilus = () => { chargerMonde("nautilus").then(D => D.sortieNautilus(L, { YE, YB })).catch(e => console.warn("nautilus", e)); };
     const a0n = L.actionLieu; L.actionLieu = (x, z, moi) => { const r = a0n && a0n(x, z, moi); if (r) return r; return !L.cineNaut && Math.abs((moi && moi.g ? moi.g.position.y : YB) - YB) < 1.5 && Math.hypot(x - CXJ, z - CZJ) < 1.3 ? { type: "lieu", id: "nautilus", label: "🌊 Visiter les fonds marins ?", faire: () => { L.lancerNautilus && L.lancerNautilus(); } } : null; }; }
     for (const x of [-120, -90, -60, -17, 24, 50, 80, 110, 140]) { if (horsPont(x, 3)) reverbere(x, 29.6, TROT); }
     for (const x of [-140, -100, -66, -24, 18, 40, 70, 100, 130]) platane(x, 29.3, x === -24 || x === 18 ? 1.25 : 1);   /* (en bordure du trottoir, pas sur la chaussée) */
