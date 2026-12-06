@@ -294,6 +294,11 @@ const nVOIX = {
   "Vous avez le cœur d'un vrai marin.": 33,
   "Remontons. La Seine nous attend.": 34,
   "Nous voici chez vous.": 35,
+  "Le Nautilus n'oubliera jamais votre courage.": 36,
+  "Les mers sont immenses… et il me reste tant de merveilles à vous montrer.": 37,
+  "Vous savez… pendant des années, j'ai fui les hommes.": 38,
+  "Mais vous m'avez rappelé ce qu'est un ami.": 39,
+  "Ce n'est pas un adieu…": 40,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
