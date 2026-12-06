@@ -269,6 +269,11 @@ const nVOIX = {
   "La créature se cache au-delà de l'Atlantide. Venez… au poste de pilotage !": 8,
   "Asseyez-vous. Prenez les commandes : le Nautilus vous obéira.": 9,
   "En avant… toute !": 10,
+  "Regardez bien, mon ami… Peu d'hommes ont vu ce que vous allez voir.": 11,
+  "Le royaume des méduses… Voyez : elles s'écartent pour nous laisser passer.": 12,
+  "On les dirait faites de lumière… et de rêve.": 13,
+  "Une baleine… Elle chante pour les siens. Écoutez.": 14,
+  "Le grand récif. Des milliers de couleurs que le soleil ne voit jamais.": 15,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
