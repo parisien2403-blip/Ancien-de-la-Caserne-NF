@@ -257,6 +257,11 @@ function merNautilus(PEU) {
    0 s le quai, la nuit calme ; 7 s l'eau s'allume, turquoise, des bulles d'or montent ; 14 s elle bouillonne, des cercles d'écume ; 21 s la lumière grandit sous la surface ;
    26 s l'éperon crève l'eau, une gerbe d'écume pailletée ; 34 s toute la coque sort et se pose, l'eau ruisselle ; 38 s les hublots s'allument un à un ; 44 s le fanal ;
    48 s la trappe s'ouvre dans un rai de lumière dorée, le capitaine Nemo monte ; 53 s il parle ; 70 s la passerelle se déploie, on monte à bord, on descend par la trappe */
+// sous l'eau, le ciel de Paris (avec ses nuages) ne doit jamais apparaître derrière la mer : un fond bleu océan, remis en place au retour
+let nBG0 = null, nFar0 = null; const nBGM = new THREE.Color(0x0c4a66);
+const nCielMer = (SC) => { if (SC.background !== nBGM) { if (nBG0 === null) nBG0 = SC.background; SC.background = nBGM; } nBGM.setHex(0x0c4a66); if (SC.fog && SC.fog.color) nBGM.copy(SC.fog.color);
+  const c = M.camera; if (c && c.far < 160) { if (nFar0 === null) nFar0 = c.far; c.far = 160; c.updateProjectionMatrix(); } };   // (et la caméra voit assez loin pour ne pas couper la mer du hublot)
+const nCielRend = (SC) => { if (SC.background === nBGM) SC.background = nBG0; nBG0 = null; const c = M.camera; if (c && nFar0 !== null) { c.far = nFar0; c.updateProjectionMatrix(); } nFar0 = null; };
 // Voix du capitaine Nemo : réplique -> fichier sons/nemo/nemo-XX.mp3 (la musique baisse pendant la voix)
 const nVOIX = {
   "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.": 1,
@@ -302,11 +307,15 @@ const nVOIX = {
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
 };
+let nVX = null;
+// (iPhone, iPad : un son lancé en plein film, sans geste du joueur, est bloqué. On débloque donc un seul lecteur au lancement, pendant le geste, et on le réutilise pour chaque réplique.)
+function nVoixPrime() { try { if (!nVX) { nVX = new Audio(); nVX.preload = "auto"; nVX.setAttribute("playsinline", ""); }
+  nVX.muted = true; nVX.src = "sons/nemo/nemo-05.mp3"; const pr = nVX.play(); if (pr) pr.then(() => { nVX.pause(); nVX.currentTime = 0; nVX.muted = false; }).catch(() => { nVX.muted = false; }); else nVX.muted = false; } catch (e) {} }
 function nVoix(txt, mus) {
-  const n = nVOIX[txt]; if (!n) return;
-  const v = new Audio("sons/nemo/nemo-" + String(n).padStart(2, "0") + ".mp3"); const vg = M.volumeGeneral ?? 1; v.volume = Math.min(1, vg);
-  if (mus) { mus.volume = vg * .45; v.addEventListener("ended", () => { mus.volume = vg; }, { once: true }); v.addEventListener("error", () => { mus.volume = vg; }, { once: true }); }
-  v.play().catch(() => { if (mus) mus.volume = vg; });
+  const n = nVOIX[txt]; if (!n) return; if (!nVX) nVoixPrime();
+  const v = nVX, vg = M.volumeGeneral ?? 1, rend = () => { if (mus) mus.volume = vg; };
+  try { v.pause(); } catch (e) {} v.muted = false; v.volume = Math.min(1, vg); v.src = "sons/nemo/nemo-" + String(n).padStart(2, "0") + ".mp3"; v.onended = rend; v.onerror = rend;
+  if (mus) mus.volume = vg * .45; const pr = v.play(); if (pr) pr.catch(rend);
 }
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
@@ -362,7 +371,7 @@ function sortieNautilus(L, o) {
   titre.innerHTML = "NAUTILUS<div style='font:italic 400 clamp(14px,2.6vw,26px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;margin-top:12px'>les merveilles des profondeurs</div>"; C0.appendChild(titre);
   voile.style.transition = "none"; voile.style.opacity = "1"; NA.visible = NE.visible = IN.visible = true; hemi.intensity = .5; try { M.rendu.compile(SC, c); } catch (e) {} NA.visible = NE.visible = IN.visible = false;
   setTimeout(() => { voile.style.transition = "opacity 1.6s"; voile.style.opacity = "0"; B1.style.height = B2.style.height = "11vh"; }, 120);
-  const mus = new Audio("sons/nautilus-sortie.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {});
+  nVoixPrime(); const mus = new Audio("sons/nautilus-sortie.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {});
   const p0 = p.g.position.clone(), r0 = p.g.rotation.y; let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });   /* (l'horloge : le temps réel, recalé une fois sur le début de la musique) */ let tPrec = 0, fini = false; const dits = new Set();
   const dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
   const W = new THREE.Vector3(), prow = () => NA.localToWorld(W.set(13.5, 0, 0)).clone(), tete = () => { NE.userData.parts.tete.getWorldPosition(W); return W.clone(); };
@@ -381,7 +390,7 @@ function sortieNautilus(L, o) {
     { t: 64, a: [-59.6, -3.72, 15.7], b: [-59.85, -3.76, 15.3], v: tete, fov: [30, 40] },   // Nemo, plus près
     { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] }], FIN = 177;   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
   let H1 = null; const fin = () => { if (fini) return; fini = true; try { mus.pause(); } catch (e) {} voile.style.opacity = "1";
-    setTimeout(() => { if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
+    setTimeout(() => { nCielRend(SC); if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
       try { fondsNautilus(L, o); } catch (e) { console.warn("nautilus fonds", e); } }, 950); };   /* (10.388 : la suite — on pilote le Nautilus) */
   /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
      108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
@@ -451,7 +460,7 @@ function sortieNautilus(L, o) {
   M.passerBtn = boutonPasser(fin);
   M.cine = { gel: true, fov: [48, 60], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__nautForceT != null ? window.__nautForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
       window.__nautT = t; if (t > FIN || (window.__nautForceT == null && tr > FIN + 30) || !M || M.L !== L) { fin(); return; }
-      if (t >= 79.6) { if (!H1) H1 = SC.children.filter(ob => ob !== IN && ob !== p.g && ob.visible && !ob.isLight); for (const ob of H1) ob.visible = false; salon(t, dt, now); return; }   // (dans le Nautilus, Paris s'éteint : par le hublot, on voyait les nuages se refléter dans l'eau)
+      if (t >= 79.6) { if (!H1) H1 = SC.children.filter(ob => ob !== IN && ob !== p.g && ob.visible && !ob.isLight); for (const ob of H1) ob.visible = false; nCielMer(SC); salon(t, dt, now); return; }   // (dans le Nautilus, Paris s'éteint : par le hublot, on voyait les nuages se refléter dans l'eau)
       // l'eau : la lueur, les bulles, les cercles d'écume
       const ve = sm(6, 20, t) * (1 - sm(44, 52, t)), pul = .8 + .2 * Math.sin(t * 5); lueur.material.opacity = ve * pul; lueur.scale.set(6 + 22 * sm(6, 26, t), 4 + 9 * sm(6, 26, t), 1); lumE.intensity = ve * 40 * pul; lueur.material.color.setHSL(.47 - .05 * Math.sin(t * .7), 1, .6);
       COLS.forEach(m => { const k = m.userData.k, h = (3 + (k % 3) * 2.5) * sm(9, 24, t), on = sm(9 + k * .4, 18 + k * .4, t) * (1 - sm(40, 47, t)); m.scale.set(.5 + (k % 2) * .5, Math.max(.01, h), 1); m.position.y = YE + h / 2; m.material.opacity = on * (.35 + .25 * Math.sin(t * 2.2 + k)); m.rotation.y += dt * .15; });
@@ -1021,7 +1030,7 @@ function fondsNautilus(L, o) {
   SC.fog = FOG; SC.onBeforeRender = function (...a) { FOG.color.copy(fogC); if (sob0) sob0.apply(this, a); }; c.far = 900; c.near = .1; c.updateProjectionMatrix(); p.g.visible = false;
   try { M.rendu.compile(SC, c); } catch (e) {}
   // la musique, l'horloge
-  const mus = new Audio("sons/nautilus-retour.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
+  nVoixPrime(); const mus = new Audio("sons/nautilus-retour.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
   setTimeout(() => { voile.style.opacity = "0"; }, 150);
   const dits = new Set(), dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
   // l'eau : sa couleur, sa clarté, ses lumières, selon l'endroit
@@ -1075,7 +1084,7 @@ function fondsNautilus(L, o) {
     [166, (t) => [V(1060, -42, -50), N.clone()], 52]];
   M.cine = { gel: true, fov: [56, 66], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__nautForceT2 != null ? window.__nautForceT2 : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now; window.__nautT2 = t;
       if (t > 177.2 || (window.__nautForceT2 == null && tr > 200) || !M || M.L !== L) { fin(true); return; }
-      for (const ob of CACH) ob.visible = false;   // (Notre-Dame, à chaque image, rallume certaines choses : on les garde éteintes)
+      for (const ob of CACH) ob.visible = false; nCielMer(SC);   // (Notre-Dame, à chaque image, rallume certaines choses : on les garde éteintes)
       // l'eau
       nKc(FOGK, t, fogC); FOG.color.copy(fogC); FOG.far = nK(FARK, t); FOG.near = Math.min(10, FOG.far * .08); W.ciel.material.color.copy(fogC).multiplyScalar(1.6); hemi.intensity = nK(HEMK, t); sun.intensity = nK(SUNK, t); hemi.color.copy(fogC).lerp(new THREE.Color(0xffffff), .6); W.raiV = nK(RVK, t);
       // le Nautilus avance tout seul sur son chemin
@@ -1139,7 +1148,7 @@ function fondsNautilus(L, o) {
 /* la fin de toute l'aventure (ou quand on la passe) : on range tout, on rend Paris tel qu'il était */
 function nautFinTout(L, o, X, p) {
   const SC = M.scene, c = M.camera; try { if (X.W && X.W.G.parent) SC.remove(X.W.G); if (X.NA && X.NA.parent) X.NA.parent.remove(X.NA); if (X.IN && X.IN.parent) SC.remove(X.IN); if (X.G3 && X.G3.parent) SC.remove(X.G3); } catch (e) {}
-  SC.fog = X.fog0; SC.onBeforeRender = X.sob0 || function () {}; c.far = X.far0; c.near = X.near0; c.updateProjectionMatrix(); if (X.CACH) { X.CACH.forEach(ob => { ob.visible = true; }); X.CACH = null; }
+  nCielRend(SC); SC.fog = X.fog0; SC.onBeforeRender = X.sob0 || function () {}; c.far = X.far0; c.near = X.near0; c.updateProjectionMatrix(); if (X.CACH) { X.CACH.forEach(ob => { ob.visible = true; }); X.CACH = null; }
   for (const d of [X.B1, X.B2, X.titre, X.titre2]) if (d) d.remove(); finCine(); if (p) { p.g.visible = true; if (X.p0) p.g.position.copy(X.p0); } placerCamera(true); L.cineNaut = false;
   if (X.voile) { X.voile.style.transition = "opacity 1.4s"; X.voile.style.opacity = "0"; setTimeout(() => X.voile.remove(), 1500); }
   setTimeout(() => stFilm("🌊 Fin de l'aventure du Nautilus", 5000), 1200); }
@@ -1179,7 +1188,7 @@ function retourNautilus(L, o, X) {
   const titre2 = document.createElement("div"); titre2.style.cssText = "position:absolute;left:0;right:0;top:calc(30% + clamp(60px,11vw,130px));text-align:center;z-index:41;pointer-events:none;opacity:0;transition:opacity 3s ease;font:italic 400 clamp(15px,2.6vw,28px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;text-shadow:0 2px 8px #000"; titre2.textContent = "Le Nautilus reviendra."; C0.appendChild(titre2); X.titre2 = titre2;
   // tout compiler derrière l'écran
   NA.position.set(1100, -30, -72); NA.rotation.set(0, .32, .35); X.spot.intensity = 0; X.fais.material.opacity = 0; try { M.rendu.compile(SC, c); } catch (e) {}
-  const mus = new Audio("sons/nautilus-fonds.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
+  nVoixPrime(); const mus = new Audio("sons/nautilus-fonds.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
   voile.style.transition = "opacity 1.8s"; setTimeout(() => { voile.style.opacity = "0"; }, 200);
   const dits = new Set(), dire = (k, t, txt, ms, nom) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const FIN = 177, Wv = new THREE.Vector3(), Q = new THREE.Quaternion(), tete = () => { NE.userData.parts.tete.getWorldPosition(Wv); return Wv.clone(); }, moiT = () => p.g.position.clone().add(new THREE.Vector3(0, 1.55, 0));
@@ -1209,7 +1218,7 @@ function retourNautilus(L, o, X) {
   M.cine = { gel: true, fov: [50, 60], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, tN = window.__nautForceT3 != null ? window.__nautForceT3 : tr, t = nWarp(tN), dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now; window.__nautT3 = tN; tCur = t;
       if (t > FIN || (window.__nautForceT3 == null && tr > 185) || !M || M.L !== L) { fin(); return; }
       // ---------- A. on remonte dans la lumière
-      if (X.CACH) for (const ob of X.CACH) ob.visible = false;
+      if (X.CACH) { for (const ob of X.CACH) ob.visible = false; nCielMer(SC); }
       if (t < 14) { const u = sm(0, 14, t), N = Wv.set(1100 + 12 * u, -30 + 27 * u, -72 - 4 * u).clone(); NA.position.copy(N); NA.rotation.set(Math.sin(t * .4) * .03, .32, .3 - .2 * u); W.raiV = 1; U.anime(t * 2);
         CC.copy(C1).lerp(C2, u); X.fogC.copy(CC); X.FOG.color.copy(CC); X.FOG.far = 110; X.FOG.near = 6; W.ciel.material.color.copy(CC).multiplyScalar(1.7); X.hemi.intensity = 1.8 + u; X.sun.intensity = 2.2 + u;
         const [P, e] = plan(PLA, t), [A, V] = P.f(t, N); c.position.copy(A).add(OFF2); c.lookAt(V.x + OFF2.x, V.y + OFF2.y, V.z + OFF2.z); M.cine.fov = P.fov; c.getWorldQuaternion(Q);
@@ -1222,7 +1231,7 @@ function retourNautilus(L, o, X) {
         dire(16, t, "Il est reparti dans les abysses. Il ne reviendra pas de sitôt.", 5000); dire(23, t, "Paris ne saura jamais ce qu'il vous doit… mais moi, je le sais.", 5600); dire(30, t, "Vous avez le cœur d'un vrai marin.", 3800); dire(35.5, t, "Remontons. La Seine nous attend.", 3400);
         if (t > 39.2) { voile.style.transition = "opacity .6s"; voile.style.opacity = "1"; } return; }
       // ---------- C à G. à Notre-Dame
-      if (etape < 2) { etape = 2; SC.remove(W.G); SC.remove(IN); if (X.CACH) { X.CACH.forEach(ob => { ob.visible = true; }); X.CACH = null; } SC.fog = X.fog0; SC.onBeforeRender = X.sob0 || function () {}; c.far = X.far0; c.near = X.near0; c.updateProjectionMatrix(); SC.add(G3); SC.add(NA); NA.add(NE);
+      if (etape < 2) { etape = 2; SC.remove(W.G); SC.remove(IN); nCielRend(SC); if (X.CACH) { X.CACH.forEach(ob => { ob.visible = true; }); X.CACH = null; } SC.fog = X.fog0; SC.onBeforeRender = X.sob0 || function () {}; c.far = X.far0; c.near = X.near0; c.updateProjectionMatrix(); SC.add(G3); SC.add(NA); NA.add(NE);
         NA.position.set(X0, YE - 11, Z0); NA.rotation.set(0, 0, 0); NE.visible = false; NE.position.set(1.6, -1.9, .1); NE.rotation.y = 0; p.g.visible = false; try { M.rendu.compile(SC, c); } catch (e) {} voile.style.transition = "opacity 1.6s"; voile.style.opacity = "0"; }
       const mo = sm(43, 52, t), de = sm(142, 151, t); NA.position.y = YE - 11 + (YF - YE + 11) * mo - 12 * de + (t > 52 && t < 142 ? Math.sin(t * .9) * .03 : 0); NA.position.x = X0 - 3 * (1 - mo); NA.rotation.z = .12 * mo * (1 - sm(50, 55, t)) - .05 * de; U.anime(t); NA.visible = t > 41;
       U.vitre.emissiveIntensity = 1.4 * sm(52, 55, t) * (1 - sm(146, 150, t) * .7); const pul = .8 + .2 * Math.sin(t * 4);
