@@ -12101,6 +12101,9 @@ function construireScene(id) {
       scene.background = L.cielPerso || (n ? cielNuit : cielJour); if (scene.fog) scene.fog.color.setHex(L.brumePerso || (n ? 0x0c1530 : 0xcfe6f7));   /* (Santa Carla : son ciel de crépuscule) */
       hemi.intensity = n ? .5 : 1.1; hemi.color.setHex(n ? 0x7d93d6 : 0xdcefff);   // (la nuit : un beau clair de lune, argenté, qui découpe les façades et les ombres)
       soleil.intensity = n ? 1.35 : 2.3; soleil.color.setHex(n ? 0xc6d4ff : 0xfff2dd); soleil.position.set(n ? 30 : -18, n ? 40 : 30, n ? -30 : 14);
+      /* (10.394) le jour, partout, c'est la fin d'après-midi du quai de Seine : le ciel bleu qui passe au rose puis à l'orange vers l'horizon, la brume rosée, le soleil doré qui chauffe les façades */
+      if (!n && !L.cielPerso && !L.jourNormal && !L.couvert && !estApo(id) && !estSH(id)) { scene.background = cielCouchant(); if (scene.fog) scene.fog.color.setHex(0xf0b892); hemi.color.setHex(0xffd8c0); if (hemi.groundColor) hemi.groundColor.setHex(0x7a5a5a); hemi.intensity = 1.05; soleil.color.setHex(0xffb878); soleil.intensity = 2.4; if (dome) dome.material.color.setHex(0xffd0c0); nuages.forEach(o => { if (o.material && o.material.color) o.material.color.setHex(0xffd8cc); }); }
+      else if (dome) dome.material.color.setHex(0xffffff);
       const hv = !!(M && M.hiver && NEIGE.lieux.has(id) && !L.cielPerso); L.hiverCiel = hv;   // (9.98, l'hiver : un ciel bas et gris, une lumière blanche et douce, la brume de neige)
       if (hv && !n) { scene.background = L.cielHiver || (L.cielHiver = new THREE.Color(0xc4cbd3)); scene.fog.color.setHex(0xc4cbd3); hemi.intensity = 1.25; hemi.color.setHex(0xeef3fa); soleil.intensity = 1.1; soleil.color.setHex(0xe8eef6); }
       if (hv && n) { scene.fog.color.setHex(0x1a2235); }
@@ -12501,6 +12504,12 @@ async function chargerTete(numero, v, url) {
 }
 // la même image, retournée gauche-droite (pour regarder de l'autre côté)
 const miroir = (c) => tex(toile(c.width, c.height, (x, w) => { x.translate(w, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); }));
+/* (10.394) le ciel du couchant (celui du quai de Seine), partagé par toutes les cartes le jour */
+let CIEL_COUCHANT = null;
+function cielCouchant() { if (CIEL_COUCHANT) return CIEL_COUCHANT; let g0 = 7; const al = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647;
+  CIEL_COUCHANT = tex(toile(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#3a6ab0"); g.addColorStop(.18, "#5a8ac8"); g.addColorStop(.32, "#8aa8d8"); g.addColorStop(.40, "#d8b0c4"); g.addColorStop(.45, "#f2b090"); g.addColorStop(.49, "#f8a868"); g.addColorStop(.5, "#ffd59a"); g.addColorStop(1, "#e8b890"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { const x = al() * w, y = h * (.33 + al() * .15), rw = 30 + al() * 110, rh = 3 + al() * 8; for (const dx of [-w, 0, w]) { const gg = c.createRadialGradient(x + dx, y, 1, x + dx, y, rw); gg.addColorStop(0, `rgba(255,${210 + (al() * 30) | 0},${200 + (al() * 30) | 0},${.18 + al() * .22})`); gg.addColorStop(1, "rgba(255,220,210,0)"); c.fillStyle = gg; c.beginPath(); c.ellipse(x + dx, y, rw, rh, 0, 0, 7); c.fill(); } } }));
+  CIEL_COUCHANT.mapping = THREE.EquirectangularReflectionMapping; CIEL_COUCHANT.colorSpace = THREE.SRGBColorSpace; return CIEL_COUCHANT; }
 async function dessinerCorps(p) {
   const tete = await chargerTete(p.info.numero, p.info.tete_v, p.info.teteUrl);
   if (!M) return;
