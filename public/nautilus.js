@@ -1276,7 +1276,8 @@ function fondsNautilus(L, o) {
   const KR = W.KR, KU = KR.userData, BA = W.BA, BAL = W.BAL, tgt = new THREE.Vector3(), nAx = new THREE.Vector3(), Q2 = new THREE.Quaternion(), att = new Array(10).fill(0), sK = 2.2, KD = new THREE.Vector3(1032 - nCX, 0, -44 - nCZ).normalize(), K0 = new THREE.Vector3(nCX + KD.x * 12, -23, nCZ + KD.z * 12), axe = new THREE.Vector3(12 / sK, 0, 0), BA0 = nPos(89.5, new THREE.Vector3()).add(new THREE.Vector3(1, -7, 4));
   const ECL = Array.from({ length: 6 }, () => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(18 * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xd8f8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); l.frustumCulled = false; W.G.add(l); return l; });
   const eclair = (A, B, l) => { const P = l.geometry.attributes.position; for (let i = 0; i < 18; i++) { const u = i / 17, j = i && i < 17 ? 2.2 * Math.sin(u * Math.PI) : 0; P.setXYZ(i, A.x + (B.x - A.x) * u + (Math.random() - .5) * j * 2, A.y + (B.y - A.y) * u + (Math.random() - .5) * j * 2, A.z + (B.z - A.z) * u + (Math.random() - .5) * j * 2); } P.needsUpdate = true; };
-  const fin = (suite = true) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
+  const CHB = { a: null, fin: false };
+  const fin = (suite = true) => { if (fini) return; fini = true; if (CHB.a) { try { CHB.a.pause(); } catch (e) {} CHB.fin = true; } const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; for (const d of [chap, atl, flash]) d.remove(); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { const X = { W, NA, spot, fais, hemi, sun, ATL, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH }; ECL.forEach(l => W.G.remove(l)); if (suite === "prom") nPromenade(L, o, X); else if (suite) retourNautilus(L, o, X); else nautFinTout(L, o, X, p); }, 950); };
   M.passerBtn = boutonPasser(() => fin(true));
@@ -1354,6 +1355,9 @@ function fondsNautilus(L, o) {
       dire(3, t, "Regardez bien, mon ami… Peu d'hommes ont vu ce que vous allez voir.", 4800);
       dire(14, t, "Le royaume des méduses… Voyez : elles s'écartent pour nous laisser passer.", 5200);
       dire(23, t, "On les dirait faites de lumière… et de rêve.", 4600);
+      /* (10.399) le chant de la baleine, juste après « Écoutez » : la musique se fait plus discrète le temps du chant */
+      if (t >= 35.4 && !CHB.a && t < 40) { CHB.a = new Audio("sons/baleine.mp3"); CHB.a.volume = Math.min(1, (M.volumeGeneral ?? 1) * .95); CHB.a.play().catch(() => {}); CHB.a.onended = () => { CHB.fin = true; mus.volume = M.volumeGeneral ?? 1; }; }
+      if (CHB.a && !CHB.fin) mus.volume = Math.min(mus.volume, (M.volumeGeneral ?? 1) * .42);
       dire(33, t, "Une baleine… Elle chante pour les siens. Écoutez.", 4600);
       dire(51, t, "Le grand récif. Des milliers de couleurs que le soleil ne voit jamais.", 5000);
       dire(57, t, "Des raies mantas… Elles nous font une escorte d'honneur.", 4400);
@@ -1385,6 +1389,7 @@ function nautFinTout(L, o, X, p) {
   const SC = M.scene, c = M.camera; try { if (X.W && X.W.G.parent) SC.remove(X.W.G); if (X.NA && X.NA.parent) X.NA.parent.remove(X.NA); if (X.IN && X.IN.parent) SC.remove(X.IN); if (X.G3 && X.G3.parent) SC.remove(X.G3); } catch (e) {}
   nCielRend(SC); SC.fog = X.fog0; SC.onBeforeRender = X.sob0 || function () {}; c.far = X.far0; c.near = X.near0; c.updateProjectionMatrix(); if (X.CACH) { X.CACH.forEach(ob => { ob.visible = true; }); X.CACH = null; }
   for (const d of [X.B1, X.B2, X.titre, X.titre2]) if (d) d.remove(); finCine(); if (p) { p.g.visible = true; if (X.p0) p.g.position.copy(X.p0); } placerCamera(true); L.cineNaut = false;
+  { const A2 = window.__valseND; if (A2) { A2._attente = false; A2._essai = false; A2._ecoute = false; A2.volume = 0; if (A2.paused) A2.play().catch(() => { A2._attente = true; }); } }   /* (10.399 : la musique des quais reprend après le Nautilus) */
   if (X.voile) { X.voile.style.transition = "opacity 1.4s"; X.voile.style.opacity = "0"; setTimeout(() => X.voile.remove(), 1500); }
   setTimeout(() => stFilm("🌊 Fin de l'aventure du Nautilus", 5000), 1200); }
 
@@ -1498,6 +1503,16 @@ function nPromenade(L, o, X) {
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
   const R0 = 85, R1 = 125, CX = nCX, CZ = nCZ, gnd = (x, z) => nSOL(x, z), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const COLL = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.6 * s]), ...[[2.85, 92], [3.43, 92], [1.2, 88], [4.4, 88], [.1, 90], [5.6, 95]].map(([a, r]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3.2])];
+  // (10.399) les obstacles de la cité, pour que les dauphins les contournent : l'acropole et sa tour, la terrasse, la colonnade, les temples, les rotondes, les obélisques, la gardienne ;
+  // une hauteur « à survoler » aux bords adoucis (ils glissent par-dessus au lieu de traverser), et les méduses qu'ils évitent
+  const Y0c = -80, OBS = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.8 * s, 12 * s]), ...[[2.85, 92, 24], [3.43, 92, 24], [1.2, 88, 18], [4.4, 88, 18], [.1, 90, 20], [5.6, 95, 16]].map(([a, r, h]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3, h + 3]), [845, 48, 11, 58]];
+  const hObs = (x, z) => { const r = Math.hypot(x - CX, z - CZ), g0 = nSOL(x, z); let h = g0; const bord = (re, top, lg = 6) => { const w = sm(re + lg, re, r); if (w > 0) h = Math.max(h, g0 + (top - g0) * w); };
+    bord(31, Y0c + 24); bord(17.4, Y0c + 34.5); bord(12.4, Y0c + 46.5); bord(8.4, Y0c + 56.5); bord(5, Y0c + 80); bord(78, Y0c + 6, 3);
+    if (r > 76) { const wc = sm(8, 3, Math.abs(r - 130)); if (wc > 0) h = Math.max(h, g0 + 16 * wc); const wt = sm(132, 140, r) * (1 - sm(196, 204, r)); if (wt > 0) h = Math.max(h, g0 + 25 * wt); }
+    for (const [ox, oz, rr, top] of OBS) { const d = Math.hypot(x - ox, z - oz); if (d < rr + 6) { const w = sm(rr + 6, rr, d); h = Math.max(h, nSOL(ox, oz) + top * w); } } return h; };
+  const eviter = (v, marge, anneau, meduses) => { if (anneau) { const dx = v.x - CX, dz = v.z - CZ, r = Math.hypot(dx, dz) || 1; const rr = Math.max(82, Math.min(125, r)); if (rr !== r) { v.x = CX + dx / r * rr; v.z = CZ + dz / r * rr; } }
+    if (meduses) for (const L2 of meduses) for (const m of L2) { const mp = m.me.g.position, ex = v.x - mp.x, ey = v.y - (mp.y - .6), ez = v.z - mp.z, d = Math.hypot(ex, ey, ez), rr = 2.2 * m.me.g.scale.x + .8; if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += ex * k; v.y += ey * k; v.z += ez * k; } }
+    const h = hObs(v.x, v.z) + marge; if (v.y < h) v.y = h; return v; };
   // ce qu'on change, pour le rendre après
   const sv = { np: NA.position.clone(), nr: NA.rotation.clone(), nv: NA.visible, far: c.far, near: c.near, fog: SC.fog, bg: SC.background, kv: W.KR ? W.KR.visible : false, B1: X.B1 && X.B1.style.height, B2: X.B2 && X.B2.style.height };
   if (W.KR) W.KR.visible = false; if (X.B1) X.B1.style.height = "0"; if (X.B2) X.B2.style.height = "0";
@@ -1592,7 +1607,10 @@ function nPromenade(L, o, X) {
     const pts = [p0, p0.clone().addScaledVector(fw, 8).add(V3(0, 2.5, 0)), dv(thP + .45, 116, yg + 7), dv(thP + .95, 80, yg + 14), dv(thP + 1.5, 40, T0.y - 46), dv(thP + 2.4, 36, T0.y - 32), dv(thP + 3.3, 32, T0.y - 18), dv(thP + 4.1, 22, T0.y - 4), V3(T0.x, T0.y + 11, T0.z).add(gs.clone().multiplyScalar(4)),
       Gt.clone().addScaledVector(gc, 40).add(V3(0, 14, 0)), Gt.clone().addScaledVector(gc, 9).addScaledVector(gs, 6).add(V3(0, 1, 0)), Gt.clone().addScaledVector(gc, 9).addScaledVector(gs, -9).add(V3(0, -6, 0)), dv(thG + .5, 112, yg + 9), dv((thG + thP + Math.PI * 2) / 2 + Math.PI, 118, yg + 5), dv(thP - .35, 104, yg + 3.5),
       V3(PN.x, gnd(PN.x, PN.z) + 1.4, PN.z).add(V3(Math.cos(thP + 1.8) * 2.6, 0, Math.sin(thP + 1.8) * 2.6))];
-    const cu = new THREE.CatmullRomCurve3(pts, false, "centripetal"), anneaux = [], mA = () => new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    const cu0 = new THREE.CatmullRomCurve3(pts, false, "centripetal"), NE2 = 360, ech = cu0.getSpacedPoints(NE2);
+    for (let i = 4; i < ech.length - 3; i++) { const v = ech[i]; v.y = Math.max(v.y, hObs(v.x, v.z) + 2.6); for (const m of MED) { const mp = m.me.g.position, d = Math.hypot(v.x - mp.x, v.y - mp.y, v.z - mp.z); if (d < 3.5) v.y = Math.max(v.y, mp.y + 3.5); } }
+    for (let pass = 0; pass < 3; pass++) for (let i = 4; i < ech.length - 3; i++) { const a = ech[i - 1].y, b = ech[i + 1].y; ech[i].y = Math.max(ech[i].y, (a + ech[i].y * 2 + b) / 4, hObs(ech[i].x, ech[i].z) + 2.6); }
+    const cu = new THREE.CatmullRomCurve3(ech.filter((_, i) => i % 4 === 0 || i === ech.length - 1), false, "centripetal"), anneaux = [], mA = () => new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     for (const u of [.1, .2, .31, .42, .52, .62, .73, .84]) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.7, .13, 10, 48), mA()); m.position.copy(cu.getPointAt(u)); m.lookAt(cu.getPointAt(Math.min(1, u + .002))); G.add(m);
       const d2 = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: 0x8af4ff, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.add(d2); anneaux.push({ m, u, passe: 0 }); }
     return { cu, anneaux, p0, RD: 40, Gt, T0, mont: false, u: 0, plan: -1, fix: null }; };
@@ -1674,17 +1692,17 @@ function nPromenade(L, o, X) {
         q.a += dt * (.42 + .04 * q.o) * (1 + 1.6 * (1 - e)); let kc = sm(tD + 9, tD + 14, t), r = ((q.r + 7 * Math.sin(t * .23 + q.o)) * kc + (4.5 + q.o * .9) * (1 - kc)) * e + 42 * (1 - e), x = PC.x + Math.cos(q.a) * r, z = PC.z + Math.sin(q.a) * r, y = gnd(x, z) + ((4.2 + 2.4 * Math.sin(t * .5 + q.o)) * kc + (2.7 + 1.3 * Math.sin(t * .8 + q.o * 2)) * (1 - kc) + .5 * Math.sin(t * 2.2 + q.o)) * e + 11 * (1 - e) + 3 * Math.sin(s * Math.PI) * (q.o % 2 ? 1 : -.4);
         if (q.bl) { const kb = sm(q.bl.t0, q.bl.t0 + 3.5, t); x = q.bl.p.x + (x - q.bl.p.x) * kb; y = q.bl.p.y + (y - q.bl.p.y) * kb; z = q.bl.p.z + (z - q.bl.p.z) * kb; if (kb >= 1) q.bl = null; }
         if (s > 0 && s < 1 && Math.random() < .6) bulle(x, y, z, false);
-        if (q.libre) continue; q.prev.copy(q.d.g.position); q.d.g.position.set(x, y, z); orienter(q, dt); q.d.U.uPh.value = t * 5.5 + q.o; if (s > 0 && s < 1 && Math.random() < .9) paillette(x, y, z, .6); }
+        if (q.libre) continue; q.prev.copy(q.d.g.position); eviter(Vt.set(x, y, z), 1.7, true, [MED, MEDP]); q.ys = q.ys == null || Vt.y > q.ys ? Vt.y : q.ys + (Vt.y - q.ys) * Math.min(1, dt * 2.5); q.d.g.position.set(Vt.x, q.ys, Vt.z); orienter(q, dt); q.d.U.uPh.value = t * 5.5 + q.o; if (s > 0 && s < 1 && Math.random() < .9) paillette(x, y, z, .6); }
       if (tAmi != null) { const A = DAU[0]; A.libre = true; A.prev.copy(A.d.g.position);
         if (phase === "balade") { const k = t - tB;
           if (k < 2.4) { const kk = sm(0, 2.2, k); Vt.copy(BAL.p0); A.d.g.position.lerp(Vt, Math.min(1, dt * (1.5 + 4 * kk))); }
           else { const k2 = Math.min(1, (k - 2.4) / (BAL.RD - 2.4)), u = Math.min(1, .72 * k2 + .28 * (.5 - .5 * Math.cos(Math.PI * k2))); BAL.u = u; A.d.g.position.copy(BAL.cu.getPointAt(u));
             const Tg = BAL.cu.getTangentAt(u), sd = Vc.crossVectors(Tg, Vt.set(0, 1, 0)).normalize();
-            [DAU[1], DAU[2]].forEach((q, i) => { q.libre = true; q.prev.copy(q.d.g.position); const u2 = Math.max(0, u - .008 - i * .004), pt = BAL.cu.getPointAt(u2); q.d.g.position.copy(pt).addScaledVector(sd, (i ? -1 : 1) * (3.2 + .6 * Math.sin(t * .9 + i))).add(Vt.set(0, 1.2 * Math.sin(t * 1.1 + i * 2), 0)); orienter(q, dt); q.d.U.uPh.value = t * 7 + i; for (let j = 0; j < 2; j++) paillette(q.d.g.position.x, q.d.g.position.y, q.d.g.position.z, .5, (t * .15 + i * .3) % 1); });
+            [DAU[1], DAU[2]].forEach((q, i) => { q.libre = true; q.prev.copy(q.d.g.position); const u2 = Math.max(0, u - .008 - i * .004), pt = BAL.cu.getPointAt(u2); q.d.g.position.copy(pt).addScaledVector(sd, (i ? -1 : 1) * (3.2 + .6 * Math.sin(t * .9 + i))).add(Vt.set(0, 1.2 * Math.sin(t * 1.1 + i * 2), 0)); eviter(q.d.g.position, 1.8, false, [MED]); orienter(q, dt); q.d.U.uPh.value = t * 7 + i; for (let j = 0; j < 2; j++) paillette(q.d.g.position.x, q.d.g.position.y, q.d.g.position.z, .5, (t * .15 + i * .3) % 1); });
             for (const a of BAL.anneaux) { if (!a.passe && u >= a.u) { a.passe = t; for (let j = 0; j < 60; j++) paillette(a.m.position.x, a.m.position.y, a.m.position.z, 6, (j / 60 + t * .1) % 1); } const fl = a.passe ? Math.max(0, 1 - (t - a.passe) / 1.2) : 0; a.m.scale.setScalar(1 + .5 * fl); a.m.material.opacity = (.55 + .35 * Math.sin(t * 3 + a.u * 20)) * (1 - .6 * (a.passe ? Math.min(1, (t - a.passe) / 2) : 0)) + fl * .5; a.m.rotation.z += dt * .8; } }
           for (let j = 0; j < 4; j++) paillette(A.d.g.position.x, A.d.g.position.y + .1, A.d.g.position.z, .8, (t * .2 + j * .07) % 1); }
         else { A.a2 = (A.a2 ?? 0) + dt * .75; const ka = sm(tAmi, tAmi + 3, t), cx = phase === "apres" ? (P.x + PN.x) / 2 : P.x, cz = phase === "apres" ? (P.z + PN.z) / 2 : P.z; Vt.set(cx + Math.cos(A.a2) * 3.4, gnd(cx, cz) + 1.7 + .5 * Math.sin(t * 1.3), cz + Math.sin(A.a2) * 3.4);
-          A.d.g.position.lerp(Vt, Math.min(1, dt * (.4 + 1.6 * ka))); if (Math.random() < .35) paillette(A.d.g.position.x, A.d.g.position.y, A.d.g.position.z, .4); }
+          eviter(Vt, 1.4, true, [MED, MEDP]); A.d.g.position.lerp(Vt, Math.min(1, dt * (.4 + 1.6 * ka))); eviter(A.d.g.position, 1.2, false, null); if (Math.random() < .35) paillette(A.d.g.position.x, A.d.g.position.y, A.d.g.position.z, .4); }
         orienter(A, dt); A.d.U.uPh.value = t * (phase === "balade" ? 8 : 5.5); }
       majBulles(dt); majPai(dt, t); parler(now);
       if (!(BAL && BAL.mont && phase === "balade")) { D.g.position.copy(P); if (phase !== "apres") D.g.rotation.y = hd; } DN.g.position.copy(PN); DN.g.rotation.y = hdN;
