@@ -120,6 +120,158 @@ function fabNemo() {
   // la longue-vue, dans la main droite
   { const A = P.bras[1], lv = new THREE.Group(); lv.position.set(0, -T * .2, T * .02); A.c.add(lv); O(new THREE.CylinderGeometry(T * .012, T * .014, T * .16, 12), laiton, lv, 0, 0, 0); O(new THREE.CylinderGeometry(T * .015, T * .015, T * .03, 12), M3({ color: 0x3a2414 }), lv, 0, -T * .03, 0); N.userData.longueVue = lv; }
   return N; }
+/* (10.394) le salon victorien : la mappemonde et le globe d'époque (dessinés ici, d'après les cartes anciennes), les plans du Nautilus encadrés,
+   le grand orgue sculpté, la rosace de fer qui ferme la baie, les rideaux de velours, le tapis d'Orient, les fauteuils, les appliques, le lustre */
+// les continents, en gros (longitude, latitude) : assez pour une carte ancienne
+const nCONT = [
+  [[-168, 66], [-160, 70], [-140, 70], [-120, 72], [-95, 72], [-80, 68], [-65, 60], [-56, 52], [-66, 45], [-70, 42], [-76, 35], [-81, 31], [-80, 25], [-84, 30], [-90, 29], [-97, 26], [-97, 21], [-92, 18], [-87, 21], [-88, 15], [-83, 10], [-79, 8], [-86, 12], [-92, 15], [-105, 20], [-110, 23], [-115, 30], [-118, 34], [-124, 40], [-124, 48], [-133, 56], [-150, 60], [-160, 58], [-165, 62]],
+  [[-79, 8], [-75, 11], [-62, 10], [-51, 4], [-35, -6], [-39, -14], [-41, -22], [-48, -26], [-53, -33], [-58, -38], [-65, -42], [-68, -52], [-72, -54], [-75, -48], [-73, -38], [-71, -28], [-70, -18], [-76, -14], [-81, -5], [-80, 1]],
+  [[-10, 36], [-9, 43], [-2, 44], [-5, 48], [2, 51], [8, 54], [10, 58], [5, 62], [14, 68], [25, 71], [40, 68], [60, 70], [80, 73], [105, 77], [130, 72], [160, 70], [180, 68], [178, 62], [163, 60], [157, 51], [142, 54], [140, 46], [130, 42], [126, 37], [122, 31], [120, 24], [110, 20], [108, 12], [104, 2], [100, 8], [98, 16], [92, 22], [87, 21], [80, 15], [77, 8], [72, 20], [67, 25], [57, 26], [50, 30], [56, 25], [59, 22], [52, 16], [43, 12], [35, 28], [34, 31], [36, 36], [27, 37], [26, 40], [23, 36], [20, 40], [14, 45], [16, 39], [12, 44], [8, 44], [3, 43], [-1, 37], [-6, 36]],
+  [[-17, 21], [-16, 12], [-8, 4], [5, 5], [9, 3], [10, -3], [13, -10], [12, -18], [15, -27], [18, -34], [25, -34], [32, -29], [35, -22], [40, -15], [40, -5], [44, 2], [51, 11], [43, 12], [38, 18], [33, 28], [32, 31], [20, 32], [11, 37], [0, 36], [-6, 35], [-10, 30]],
+  [[114, -22], [114, -34], [118, -35], [124, -33], [131, -31], [138, -35], [146, -39], [150, -37], [153, -28], [153, -24], [145, -15], [142, -11], [136, -12], [131, -12], [126, -14], [122, -18]],
+  [[-50, 60], [-42, 60], [-20, 70], [-18, 78], [-30, 83], [-55, 82], [-70, 78], [-58, 72], [-52, 66]],
+  [[-180, -72], [-120, -74], [-60, -66], [0, -70], [60, -67], [120, -66], [180, -72], [180, -90], [-180, -90]],
+  [[44, -25], [47, -15], [50, -15], [47, -25]], [[130, 31], [134, 34], [141, 41], [141, 36], [135, 33]], [[-6, 50], [2, 51], [0, 55], [-4, 58], [-6, 56]], [[95, 5], [105, -6], [100, 0]], [[110, 1], [118, 7], [119, 0], [116, -4], [110, -2]], [[131, -1], [141, -3], [150, -10], [141, -9], [132, -4]], [[167, -46], [174, -37], [178, -38], [172, -44]]];
+const nPAP = (c, w, h, vieux = 1) => { const g = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .2, w / 2, h / 2, Math.max(w, h) * .75); g.addColorStop(0, "#f2e4c0"); g.addColorStop(1, "#c8a46a"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 60 * vieux; i++) { c.fillStyle = `rgba(${120 + Math.random() * 40},${80 + Math.random() * 30},30,${Math.random() * .08})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * w * .06, 0, 7); c.fill(); } };
+// la mappemonde à deux hémisphères (toile w×h) ; et la carte en projection pour le globe
+function nMappemonde(w, h) { return toile(w, h, (c) => { nPAP(c, w, h, 1.5); const R = h * .36, cy = h * .56;
+  const ortho = (lon, lat, l0) => { const L = (lon - l0) * Math.PI / 180, P = lat * Math.PI / 180, x = Math.cos(P) * Math.sin(L), y = Math.sin(P), z = Math.cos(P) * Math.cos(L); return [x, y, z]; };
+  for (const [cx, l0] of [[w * .27, -90], [w * .73, 90]]) {
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fillStyle = "#e8d8ae"; c.fill(); c.clip();
+    c.strokeStyle = "rgba(120,90,50,.35)"; c.lineWidth = 1; for (let la = -60; la <= 60; la += 30) { c.beginPath(); for (let lo = l0 - 90; lo <= l0 + 90; lo += 3) { const [x, y] = ortho(lo, la, l0); const X = cx + x * R, Y = cy - y * R; lo === l0 - 90 ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
+    for (let lo = l0 - 90; lo <= l0 + 90; lo += 30) { c.beginPath(); for (let la = -90; la <= 90; la += 3) { const [x, y] = ortho(lo, la, l0); const X = cx + x * R, Y = cy - y * R; la === -90 ? c.moveTo(X, Y) : c.lineTo(X, Y); } c.stroke(); }
+    nCONT.forEach((P, k) => { c.beginPath(); let on = false; for (const [lo, la] of P) { const [x, y, z] = ortho(lo, la, l0); const X = cx + x * R, Y = cy - y * R; if (z < 0) { on = false; continue; } on ? c.lineTo(X, Y) : c.moveTo(X, Y); on = true; } c.closePath();
+      c.fillStyle = ["#d8c48a", "#c8d090", "#e0b8a0", "#d8c48a", "#c0c890", "#e8e0c8", "#e8e4d8"][k % 7]; c.fill(); c.strokeStyle = "#5a3a18"; c.lineWidth = 1.6; c.stroke(); });
+    c.restore(); c.strokeStyle = "#3a2410"; c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R + 8, 0, 7); c.stroke();
+    for (let k = 0; k < 72; k++) { const a = k / 72 * Math.PI * 2; c.beginPath(); c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineTo(cx + Math.cos(a) * (R + 8), cy + Math.sin(a) * (R + 8)); c.stroke(); } }
+  // le ruban du titre, le cartouche, les roses des vents
+  c.fillStyle = "#e8d4a8"; c.strokeStyle = "#6a4020"; c.lineWidth = 2; c.beginPath(); c.moveTo(w * .12, h * .1); c.quadraticCurveTo(w * .5, h * .02, w * .88, h * .1); c.lineTo(w * .88, h * .17); c.quadraticCurveTo(w * .5, h * .09, w * .12, h * .17); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = "#4a2a10"; c.font = `italic bold ${h * .05 | 0}px Georgia, serif`; c.textAlign = "center"; c.fillText("MAPPEMONDE", w * .5, h * .125);
+  c.fillStyle = "#8a2a2a"; c.beginPath(); c.ellipse(w * .5, h * .27, w * .05, h * .07, 0, 0, 7); c.fill(); c.strokeStyle = "#d8b048"; c.lineWidth = 3; c.stroke(); c.fillStyle = "#d8b048"; c.font = `bold ${h * .06 | 0}px Georgia, serif`; c.fillText("N", w * .5, h * .29);
+  c.fillStyle = "#5a3a18"; c.font = `italic ${h * .028 | 0}px Georgia, serif`; c.fillText("Mer du Sud", w * .2, h * .62); c.fillText("Mer des Indes", w * .78, h * .72); c.strokeStyle = "#3a2410"; c.lineWidth = 3; c.strokeRect(6, 6, w - 12, h - 12); }); }
+function nCarteGlobe(w, h) { return toile(w, h, (c) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c8b080"); g.addColorStop(.5, "#a89060"); g.addColorStop(1, "#c8b080"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 200; i++) { c.fillStyle = `rgba(60,40,20,${Math.random() * .06})`; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 3 + Math.random() * 20, 0, 7); c.fill(); }
+  c.strokeStyle = "rgba(60,40,20,.4)"; c.lineWidth = 1; for (let lo = 0; lo < 360; lo += 15) { c.beginPath(); c.moveTo(lo / 360 * w, 0); c.lineTo(lo / 360 * w, h); c.stroke(); } for (let la = -75; la <= 75; la += 15) { c.beginPath(); c.moveTo(0, (90 - la) / 180 * h); c.lineTo(w, (90 - la) / 180 * h); c.stroke(); }
+  nCONT.forEach((P, k) => { c.beginPath(); P.forEach(([lo, la], i) => { const X = (lo + 180) / 360 * w, Y = (90 - la) / 180 * h; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); c.fillStyle = ["#e0cc98", "#d4c890", "#e8c8a0", "#dcc48c", "#d0cc98", "#f0e8d0", "#f0ece0"][k % 7]; c.fill(); c.strokeStyle = "#4a2a10"; c.lineWidth = 2; c.stroke(); });
+  c.strokeStyle = "#7a2a20"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); }); }
+// les plans du Nautilus (le nôtre) : élévation, vue de dessus, coupes ; l'encre brune sur le papier jauni
+function nPlan(w, h, k) { return toile(w, h, (c) => { nPAP(c, w, h, 2); c.strokeStyle = "rgba(90,60,30,.18)"; c.lineWidth = 1; for (let x = 0; x < w; x += w / 24) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y < h; y += w / 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  c.strokeStyle = "#4a2c14"; c.fillStyle = "rgba(120,70,40,.18)"; c.lineWidth = 2;
+  const coque = (cx, cy, L, R, dessus) => { c.beginPath(); c.moveTo(cx - L / 2, cy); c.bezierCurveTo(cx - L * .45, cy - R * 1.05, cx + L * .3, cy - R * 1.1, cx + L * .45, cy - R * .2); c.lineTo(cx + L * .6, cy); c.lineTo(cx + L * .45, cy + R * .2); c.bezierCurveTo(cx + L * .3, cy + R * 1.1, cx - L * .45, cy + R * 1.05, cx - L / 2, cy); c.fill(); c.stroke();
+    for (let i = 1; i < 14; i++) { const x = cx - L / 2 + i * L / 14, r = R * Math.sin(Math.PI * Math.min(1, i / 14 * 1.05)) * .95; c.beginPath(); c.moveTo(x, cy - r); c.lineTo(x, cy + r); c.stroke(); }
+    if (!dessus) { c.strokeRect(cx - L * .1, cy - R * 1.45, L * .09, R * .5); c.beginPath(); c.arc(cx - L * .055, cy - R * 1.45, L * .045, Math.PI, 0); c.stroke(); c.strokeRect(cx + L * .2, cy - R * 1.25, L * .05, R * .3);
+      for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(cx - L * .3 + i * L * .08, cy - R * .2, 4, 6, 0, 0, 7); c.stroke(); } }
+    c.beginPath(); c.moveTo(cx - L / 2, cy); c.lineTo(cx - L / 2 - L * .04, cy - R * .4); c.lineTo(cx - L / 2 - L * .04, cy + R * .4); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(cx + L * .6, cy); c.lineTo(cx + L * .72, cy); c.stroke(); };
+  if (k === 0) { coque(w * .45, h * .3, w * .62, h * .09, false); coque(w * .45, h * .6, w * .62, h * .07, true); c.beginPath(); c.moveTo(w * .1, h * .45); c.lineTo(w * .9, h * .45); c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]);
+    for (const x of [w * .2, w * .8]) { c.beginPath(); c.arc(x, h * .83, h * .08, 0, 7); c.stroke(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; c.beginPath(); c.moveTo(x, h * .83); c.lineTo(x + Math.cos(a) * h * .08, h * .83 + Math.sin(a) * h * .08); c.stroke(); } } }
+  else { for (let i = 0; i < 3; i++) { const x = w * (.2 + i * .3), y = h * .4, r = h * (.16 - i * .02); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - r, y + r * .3); c.lineTo(x + r, y + r * .3); c.stroke(); c.strokeRect(x - r * .5, y - r * .5, r, r * .8); }
+    coque(w * .5, h * .78, w * .7, h * .07, false); }
+  c.fillStyle = "#3a2410"; c.textAlign = "center"; c.font = `italic bold ${h * .055 | 0}px Georgia, serif`; c.fillText(k ? "Coupes transversales" : "Sous-marin « Nautilus »", w * .5, h * (k ? .12 : .12)); c.font = `italic ${h * .03 | 0}px Georgia, serif`; c.fillText(k ? "Salon · Bibliothèque · Machines" : "Plan général · Élévation et vue de dessus", w * .5, h * .17);
+  c.textAlign = "right"; c.fillText("Cap. N.", w * .92, h * .95); c.strokeStyle = "#3a2410"; c.lineWidth = 3; c.strokeRect(8, 8, w - 16, h - 16); }); }
+// le tapis d'Orient
+function nTapis(w, h) { return toile(w, h, (c) => { c.fillStyle = "#6a1418"; c.fillRect(0, 0, w, h); const B = [["#1a2a48", .02], ["#c89848", .06], ["#3a1010", .09], ["#c89848", .1]]; for (const [col, f] of B) { c.strokeStyle = col; c.lineWidth = w * .02; c.strokeRect(w * f, w * f, w - 2 * w * f, h - 2 * w * f); }
+  for (let i = 0; i < 40; i++) { const x = w * .03 + (i / 40) * w * .94; c.fillStyle = i % 2 ? "#e8c070" : "#2a4a7a"; c.beginPath(); c.arc(x, w * .04, w * .007, 0, 7); c.fill(); c.beginPath(); c.arc(x, h - w * .04, w * .007, 0, 7); c.fill(); }
+  c.fillStyle = "#1e2e50"; c.beginPath(); c.ellipse(w / 2, h / 2, w * .22, h * .3, 0, 0, 7); c.fill(); c.strokeStyle = "#d8a850"; c.lineWidth = 4; c.stroke();
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; c.fillStyle = k % 2 ? "#d8a850" : "#a83030"; c.beginPath(); c.ellipse(w / 2 + Math.cos(a) * w * .13, h / 2 + Math.sin(a) * h * .18, w * .03, h * .015, a, 0, 7); c.fill(); }
+  c.fillStyle = "#e8c070"; c.beginPath(); c.arc(w / 2, h / 2, w * .04, 0, 7); c.fill();
+  for (const [x, y] of [[.2, .2], [.8, .2], [.2, .8], [.8, .8]]) { c.fillStyle = "#2a4a7a"; c.beginPath(); c.arc(w * x, h * y, w * .06, 0, 7); c.fill(); c.strokeStyle = "#d8a850"; c.lineWidth = 3; c.stroke(); } }); }
+// les bois sculptés (rinceaux en relief peints)
+function nSculpte(w, h, fond = "#4a2410") { return toile(w, h, (c) => { c.fillStyle = fond; c.fillRect(0, 0, w, h); c.lineCap = "round";
+  for (const [col, dx] of [["rgba(20,8,2,.8)", 2], ["#c89040", 0]]) { c.strokeStyle = col; c.lineWidth = 3; for (let i = 0; i < 6; i++) { const x0 = (i + .5) / 6 * w + dx; c.beginPath(); c.moveTo(x0, h * .5 + dx); for (let t = 0; t < 1; t += .05) { const a = t * Math.PI * 3, r = (1 - t) * Math.min(w / 14, h * .35); c.lineTo(x0 + Math.cos(a) * r + dx, h * .5 + Math.sin(a) * r + dx); } c.stroke(); } }
+  c.strokeStyle = "#d8a848"; c.lineWidth = 2; c.strokeRect(3, 3, w - 6, h - 6); }); }
+
+function nSalonVictorien(g, o) {
+  const { add, M, laiton, bois, bois2, velours, LX, LZ, HM, RB, YB2, BAIE, PEU } = o; const tx = (cv, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx !== 1 || ry !== 1) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); } return t; };
+  const orT = M({ color: 0xe8be5a, metalness: .9, roughness: .22, emissive: 0x6a4410, emissiveIntensity: .55 }), ivoire = M({ color: 0xf4eedc, roughness: .3 }), ebene = M({ color: 0x14100c, roughness: .3 }), sculpte = M({ map: tx(nSculpte(512, 64), 2, 1), roughness: .45 });
+  const cadre = (x, y, z, ry, w, h, map, par = g) => { const F = new THREE.Group(); F.position.set(x, y, z); F.rotation.y = ry; par.add(F); add(new THREE.PlaneGeometry(w, h), M({ map, roughness: .85 }), 0, 0, .025, 0, 0, 0, F);
+    for (const [cw, ch, px, py] of [[w + .16, .08, 0, h / 2 + .04], [w + .16, .08, 0, -h / 2 - .04], [.08, h, -w / 2 - .04, 0], [.08, h, w / 2 + .04, 0]]) add(new THREE.BoxGeometry(cw, ch, .06), orT, px, py, .02, 0, 0, 0, F);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(new THREE.SphereGeometry(.045, 10, 8), orT, sx * (w / 2 + .04), sy * (h / 2 + .04), .05, 0, 0, 0, F); return F; };
+
+  // --- le tapis d'Orient, sous le canapé et la table
+  add(new THREE.PlaneGeometry(5.2, 3.4), M({ map: tx(nTapis(1024, 680)), roughness: .95 }), -1.0, .012, .3, -Math.PI / 2);
+
+  // --- la carte du monde (mur du fond, travée de droite) et les plans du Nautilus (au-dessus des vitrines), tous au milieu de leur travée
+  cadre(4.0, 1.75, LZ - .03, Math.PI, 1.3, .86, tx(nMappemonde(1024, 680)));
+  cadre(.8, 2.05, LZ - .03, Math.PI, 1.0, .7, tx(nPlan(768, 540, 0))); cadre(2.4, 2.05, LZ - .03, Math.PI, 1.0, .7, tx(nPlan(768, 540, 1)));
+  cadre(-4.0, 1.95, -LZ + .03, 0, .9, .64, tx(nPlan(768, 540, 0))); cadre(4.0, 1.95, -LZ + .03, 0, 1.2, .8, tx(nMappemonde(1024, 680)));
+
+  // --- les appliques à globe, au milieu de chaque travée libre ; le lustre au centre
+  for (const [x, z, ry] of [[-5.6, LZ - .05, Math.PI], [5.6, -LZ + .05, 0], [-5.6, -LZ + .05, 0]]) { const A = new THREE.Group(); A.position.set(x, 2.25, z); A.rotation.y = ry; g.add(A);
+    add(new THREE.CylinderGeometry(.08, .1, .04, 14), laiton, 0, 0, .02, Math.PI / 2, 0, 0, A); add(new THREE.TorusGeometry(.12, .015, 6, 16, Math.PI), laiton, 0, -.05, .14, 0, 0, Math.PI, A); add(new THREE.SphereGeometry(.09, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe0a8 }), 0, .1, .22, 0, 0, 0, A); }
+  { const L = new THREE.Group(); L.position.set(-1.0, HM + .95, 0); g.add(L); add(new THREE.CylinderGeometry(.015, .015, .8, 6), laiton, 0, .4, 0, 0, 0, 0, L); add(new THREE.TorusGeometry(.5, .03, 8, 40), orT, 0, -.1, 0, Math.PI / 2, 0, 0, L); add(new THREE.SphereGeometry(.1, 12, 10), orT, 0, -.12, 0, 0, 0, 0, L);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new THREE.SphereGeometry(.07, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }), Math.cos(a) * .5, -.02, Math.sin(a) * .5, 0, 0, 0, L); for (let j = 0; j < 3; j++) add(new THREE.SphereGeometry(.018, 6, 5), M({ color: 0xffffff, roughness: .05, metalness: .1, transparent: true, opacity: .7 }), Math.cos(a) * .42, -.2 - j * .06, Math.sin(a) * .42, 0, 0, 0, L); }
+    const lu = new THREE.PointLight(0xffd8a0, 4, 9, 1.5); lu.position.set(0, -.3, 0); L.add(lu); }
+
+  // --- les rideaux de velours rouge, de part et d'autre de la baie, retenus par une embrasse dorée ; la tringle
+  { const rid = M({ color: 0x8a1018, roughness: .85, emissive: 0x200406, emissiveIntensity: .5, side: THREE.DoubleSide });
+    for (const sx of [-1, 1]) { const ge = new THREE.PlaneGeometry(.9, 2.9, 24, 20), P = ge.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), u = (y + 1.45) / 2.9, f = u < .3 ? .55 + .45 * (1 - u / .3) * .7 : .3 + .7 * Math.pow((u - .3) / .7, .7); P.setX(i, x * f + sx * (1 - f) * .3); P.setZ(i, Math.sin(x * 22) * .05 * (u < .3 ? .6 : 1)); } ge.computeVertexNormals();
+      add(ge, rid, sx * (RB + .85), 1.55, -LZ + .2); add(new THREE.TorusGeometry(.12, .025, 6, 16), orT, sx * (RB + .85), 1.15, -LZ + .25, Math.PI / 2); }
+    add(new THREE.CylinderGeometry(.03, .03, (RB + 1.5) * 2, 10), orT, 0, 3.05, -LZ + .2, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) add(new THREE.SphereGeometry(.07, 10, 8), orT, sx * (RB + 1.5), 3.05, -LZ + .2);
+    const lam = new THREE.Mesh(new THREE.PlaneGeometry((RB + 1.4) * 2, .35, 40, 4), rid); { const P = lam.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); P.setY(i, y - (y < 0 ? .12 * Math.abs(Math.sin(x * 2.2)) : 0)); P.setZ(i, Math.sin(x * 9) * .03); } lam.geometry.computeVertexNormals(); } lam.position.set(0, 2.92, -LZ + .23); g.add(lam); }
+
+  // --- deux fauteuils de velours au dossier rond, devant la baie
+  for (const sx of [-1, 1]) { const F = new THREE.Group(); F.position.set(sx * 1.9, 0, -LZ + 1.55); F.rotation.y = sx * .55 + Math.PI; g.add(F);
+    add(new THREE.CylinderGeometry(.36, .34, .14, 20), velours, 0, .44, 0, 0, 0, 0, F); const vD = velours.clone(); vD.side = THREE.DoubleSide; add(new THREE.CylinderGeometry(.38, .38, .55, 24, 1, true, -Math.PI * .5, Math.PI), vD, 0, .78, 0, 0, Math.PI, 0, F);
+    add(new THREE.TorusGeometry(.38, .025, 8, 24, Math.PI), orT, 0, 1.05, 0, Math.PI / 2, 0, Math.PI, F); add(new THREE.TorusGeometry(.36, .025, 8, 28), orT, 0, .37, 0, Math.PI / 2, 0, 0, F);
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4; add(new THREE.CylinderGeometry(.02, .03, .37, 8), orT, Math.cos(a) * .3, .185, Math.sin(a) * .3, 0, 0, 0, F); add(new THREE.SphereGeometry(.035, 8, 6), orT, Math.cos(a) * .3, .02, Math.sin(a) * .3, 0, 0, 0, F); } }
+
+  // --- la rosace : une plaque de fer à lames qui ferme la baie, et s'ouvre en tournant (derrière le mur : on ne la voit que dans la baie)
+  const IR = new THREE.Group(); IR.position.z = -.06; BAIE.add(IR); const NB = 12, LAM = [];
+  { const mL = M({ color: 0x6a5038, metalness: .7, roughness: .38, emissive: 0x120a04, emissiveIntensity: .5, side: THREE.DoubleSide }), al = Math.PI * 2 / NB * 1.5, R2 = RB + .12;
+    for (let k = 0; k < NB; k++) { const s = new THREE.Shape(); s.moveTo(0, 0); for (let i = 0; i <= 10; i++) { const a = al * i / 10; s.lineTo(Math.cos(a) * R2, Math.sin(a) * R2); } for (let i = 10; i >= 0; i--) { const u = i / 10, a = al * (1 - Math.pow(1 - u, 1.6)) * .55 + al * .45 * u; s.lineTo(Math.cos(a) * R2 * u * .98, Math.sin(a) * R2 * u * .98 + 0); }
+      const ge = new THREE.ExtrudeGeometry(s, { depth: .015, bevelEnabled: false, curveSegments: 6 }); const lm = new THREE.Mesh(ge, mL); const pv = new THREE.Group(), sw = new THREE.Group(), a0 = k / NB * Math.PI * 2; pv.rotation.z = a0; pv.position.set(Math.cos(a0) * R2, Math.sin(a0) * R2, -k * .0012); pv.add(sw); sw.add(lm); lm.position.x = -R2; IR.add(pv);
+      for (let r = 0; r < 3; r++) { const a = al * (.3 + r * .2), rr = R2 * (.45 + r * .18); add(new THREE.SphereGeometry(.018, 6, 5), laiton, Math.cos(a) * rr, Math.sin(a) * rr, .02, 0, 0, 0, lm); } LAM.push({ sw }); }
+    add(new THREE.TorusGeometry(RB + .02, .06, 10, 64), laiton, 0, 0, -.01, 0, 0, 0, BAIE); }
+  const IRIS = (k) => { const o2 = Math.max(0, Math.min(1, k)); IR.visible = o2 < .999; for (const L of LAM) L.sw.rotation.z = -o2 * 1.9; IR.rotation.z = o2 * .25; };   /* (chaque lame pivote sur son rivet du bord, comme un diaphragme) */
+  IRIS(0);
+
+  // --- LE GRAND ORGUE : le buffet sculpté, trois claviers d'ivoire, les tirants de jeux, le pédalier, le banc de velours, les trois tourelles de tuyaux dorés, le fronton et son médaillon au « N », la rambarde de laiton
+  const ORG = new THREE.Group(); ORG.position.set(LX - .62, 0, .35); ORG.rotation.y = -Math.PI / 2; ORG.scale.setScalar(.9); g.add(ORG);
+  { const bS = M({ map: tx(nSculpte(512, 128, "#3a1c0c"), 1, 1), roughness: .45 }), bF = M({ color: 0x3a1c0c, roughness: .4, metalness: .05 });
+    add(new THREE.BoxGeometry(2.9, .95, .9), bF, 0, .475, -.1, 0, 0, 0, ORG); add(new THREE.BoxGeometry(2.92, .2, .92), bS, 0, .85, -.1, 0, 0, 0, ORG);
+    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(.07, .08, 1.0, 14), orT, sx * 1.42, .5, .36, 0, 0, 0, ORG); add(new THREE.SphereGeometry(.09, 12, 10), orT, sx * 1.42, 1.04, .36, 0, 0, 0, ORG); }
+    // les claviers en gradins
+    for (let m = 0; m < 3; m++) { const y = .98 + m * .11, z = .42 - m * .13, KB = new THREE.Group(); KB.position.set(0, y, z); ORG.add(KB); add(new THREE.BoxGeometry(1.9, .06, .2), bF, 0, -.035, -.02, 0, 0, 0, KB);
+      const nW = 36, wW = 1.7 / nW, IW = new THREE.InstancedMesh(new THREE.BoxGeometry(wW * .92, .022, .15), ivoire, nW), IB = new THREE.InstancedMesh(new THREE.BoxGeometry(wW * .55, .03, .09), ebene, nW), m4 = new THREE.Matrix4(); let nb = 0;
+      for (let i = 0; i < nW; i++) { const x = -.85 + (i + .5) * wW; m4.makeTranslation(x, 0, .02); IW.setMatrixAt(i, m4); if ([0, 1, 3, 4, 5].includes(i % 7) && i < nW - 1) { m4.makeTranslation(x + wW / 2, .02, -.015); IB.setMatrixAt(nb++, m4); } } IB.count = nb; KB.add(IW); KB.add(IB); }
+    // les jambages aux tirants de jeux
+    for (const sx of [-1, 1]) { const J = new THREE.Group(); J.position.set(sx * 1.12, 1.15, .22); J.rotation.y = -sx * .5; ORG.add(J); add(new THREE.BoxGeometry(.3, .5, .1), bS, 0, 0, -.05, 0, 0, 0, J);
+      for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) { add(new THREE.CylinderGeometry(.018, .018, .07, 8), ebene, -.09 + q * .09, .18 - r * .11, .03, Math.PI / 2, 0, 0, J); add(new THREE.CylinderGeometry(.026, .026, .012, 12), ivoire, -.09 + q * .09, .18 - r * .11, .07, Math.PI / 2, 0, 0, J); } }
+    // le pupitre et sa partition, les deux bougeoirs
+    add(new THREE.BoxGeometry(1.0, .34, .03), bS, 0, 1.52, .0, -.25, 0, 0, ORG); add(new THREE.PlaneGeometry(.8, .28), M({ map: tx(toile(256, 96, (c, w, h) => { c.fillStyle = "#f0e6cc"; c.fillRect(0, 0, w, h); c.strokeStyle = "#3a2a1a"; c.lineWidth = 1; for (let s = 0; s < 3; s++) for (let l = 0; l < 5; l++) { c.beginPath(); c.moveTo(6, 14 + s * 28 + l * 3); c.lineTo(w - 6, 14 + s * 28 + l * 3); c.stroke(); } c.fillStyle = "#1a120a"; for (let i = 0; i < 60; i++) { c.beginPath(); c.ellipse(10 + Math.random() * (w - 20), 12 + ((i % 3) * 28) + Math.random() * 14, 2.5, 1.8, -.4, 0, 7); c.fill(); } })), roughness: .9 }), 0, 1.52, .02, -.25, 0, 0, ORG);
+    for (const sx of [-1, 1]) { add(new THREE.CylinderGeometry(.02, .05, .3, 10), orT, sx * .62, 1.5, .05, 0, 0, 0, ORG); add(new THREE.CylinderGeometry(.02, .02, .1, 8), ivoire, sx * .62, 1.7, .05, 0, 0, 0, ORG); add(new THREE.SphereGeometry(.025, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd070 }), sx * .62, 1.77, .05, 0, 0, 0, ORG); }
+    // le pédalier, le banc
+    for (let i = 0; i < 13; i++) add(new THREE.BoxGeometry(.05, .04, .5), i % 3 === 1 ? ebene : bois2, -.6 + i * .1, .03, .55, 0, 0, 0, ORG);
+    add(new THREE.BoxGeometry(1.5, .07, .4), bF, 0, .5, .95, 0, 0, 0, ORG); add(new THREE.BoxGeometry(1.42, .08, .36), velours, 0, .57, .95, 0, 0, 0, ORG); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.06, .48, .36), bS, sx * .7, .24, .95, 0, 0, 0, ORG);
+    // le buffet haut : l'arche, les trois tourelles de tuyaux, les bouches noires des tuyaux
+    add(new THREE.BoxGeometry(3.1, 3.0, .12), M({ color: 0x24120a, roughness: .5 }), 0, 2.45, -.62, 0, 0, 0, ORG);
+    const tuyaux = (cx, n, w, h0, h1, z) => { for (let k = 0; k < n; k++) { const u = n > 1 ? (k / (n - 1)) * 2 - 1 : 0, hh = h0 + (h1 - h0) * (1 - Math.abs(u)), x = cx + u * w / 2, r = .045 + .015 * (1 - Math.abs(u)), y0 = 1.62; add(new THREE.CylinderGeometry(r, r, hh, 14), orT, x, y0 + hh / 2, z, 0, 0, 0, ORG); add(new THREE.ConeGeometry(r, .12, 14), orT, x, y0 - .06, z, Math.PI, 0, 0, ORG); add(new THREE.BoxGeometry(r * 1.2, .07, .01), ebene, x, y0 + .16, z + r, 0, 0, 0, ORG); add(new THREE.TorusGeometry(r + .006, .006, 4, 14), orT, x, y0 + hh * .9, z, Math.PI / 2, 0, 0, ORG); } };
+    tuyaux(0, PEU ? 9 : 15, 1.1, 1.3, 2.6, -.4); tuyaux(-1.15, PEU ? 5 : 7, .6, 1.0, 1.7, -.36); tuyaux(1.15, PEU ? 5 : 7, .6, 1.0, 1.7, -.36);
+    for (const sx of [-1, 0, 1]) { const w = sx ? .7 : 1.2, y = sx ? 3.38 : 4.28; const ar = add(new THREE.TorusGeometry(w / 2, .06, 10, 32, Math.PI), orT, sx * 1.15, y, -.3, 0, 0, 0, ORG); void ar; add(new THREE.BoxGeometry(w + .14, .12, .18), bS, sx * 1.15, sx ? 1.6 : 1.6, -.3, 0, 0, 0, ORG); }
+    for (const sx of [-.58, .58, -1.62, 1.62]) add(new THREE.CylinderGeometry(.06, .07, Math.abs(sx) > 1 ? 1.8 : 2.7, 14), bS, sx, 1.6 + (Math.abs(sx) > 1 ? .9 : 1.35), -.3, 0, 0, 0, ORG);
+    // le fronton : la couronne de rinceaux, le médaillon au « N »
+    const med = toile(256, 256, (c, w, h) => { const gg = c.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2); gg.addColorStop(0, "#1e3a5a"); gg.addColorStop(1, "#0a1828"); c.fillStyle = gg; c.fillRect(0, 0, w, h); c.strokeStyle = "#e8c060"; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h / 2, w * .44, 0, 7); c.stroke(); c.fillStyle = "#e8c060"; c.font = "bold 150px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("N", w / 2, h / 2 + 8); });
+    add(new THREE.CircleGeometry(.36, 40), M({ map: tx(med), roughness: .4, emissive: 0x204060, emissiveIntensity: .3 }), 0, 4.55, -.16, 0, 0, 0, ORG); add(new THREE.TorusGeometry(.38, .06, 10, 40), orT, 0, 4.55, -.15, 0, 0, 0, ORG);
+    for (let k = 0; k < 14; k++) { const a = Math.PI * (k / 13), r = .62; add(new THREE.ConeGeometry(.04, .3, 6), orT, Math.cos(a) * r, 4.55 + Math.sin(a) * r, -.16, 0, 0, a - Math.PI / 2, ORG); }
+    for (const sx of [-1, 1]) { const vo = add(new THREE.TorusGeometry(.28, .045, 8, 24, Math.PI * 1.4), orT, sx * .62, 4.1, -.18, 0, sx > 0 ? Math.PI : 0, .4, ORG); void vo; }
+    // la rambarde de laiton en demi-cercle, devant l'orgue
+    { const Rr = 1.65; for (let k = 0; k <= 16; k++) { const a = Math.PI * (k / 16); if (k > 6 && k < 10) continue; add(new THREE.CylinderGeometry(.018, .018, .85, 8), orT, Math.cos(a) * Rr, .43, .7 + Math.sin(a) * Rr * .55, 0, 0, 0, ORG); }
+      for (const y of [.86, .5]) for (const [a0, a1] of [[0, Math.PI * .4], [Math.PI * .6, Math.PI]]) { const pts = []; for (let i = 0; i <= 12; i++) { const a = a0 + (a1 - a0) * i / 12; pts.push(new THREE.Vector3(Math.cos(a) * Rr, y, .7 + Math.sin(a) * Rr * .55)); } add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .022, 6), orT, 0, 0, 0, 0, 0, 0, ORG); } } }
+
+  // --- le globe d'époque sur la table : la sphère de la carte ancienne, le méridien de laiton, l'horizon de bois doré sur quatre pieds à volutes et son balustre
+  { const GL = new THREE.Group(); GL.position.set(-2.0, .8, -.4); g.add(GL); const doreB = M({ color: 0xc89a48, metalness: .75, roughness: .3, emissive: 0x3a2408, emissiveIntensity: .4 });
+    const sph = add(new THREE.SphereGeometry(.2, 40, 28), M({ map: tx(nCarteGlobe(1024, 512)), roughness: .45, metalness: .05 }), 0, .46, 0, 0, 0, .41, GL); o.GLOBE = sph;
+    add(new THREE.TorusGeometry(.215, .008, 6, 48), laiton, 0, .46, 0, 0, .3, .41, GL); add(new THREE.TorusGeometry(.235, .02, 6, 48), doreB, 0, .4, 0, Math.PI / 2, 0, 0, GL); add(new THREE.CylinderGeometry(.24, .24, .008, 48), M({ map: tx(nSculpte(256, 32, "#e8d8a8"), 4, 1), roughness: .6 }), 0, .41, 0, 0, 0, 0, GL);
+    add(new THREE.CylinderGeometry(.02, .04, .22, 10), doreB, 0, .13, 0, 0, 0, 0, GL); add(new THREE.SphereGeometry(.04, 10, 8), doreB, 0, .25, 0, 0, 0, 0, GL);
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4, pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push(new THREE.Vector3(Math.cos(a) * (.05 + .2 * u + .03 * Math.sin(u * Math.PI * 2)), .4 - .4 * u + .05 * Math.sin(u * Math.PI), Math.sin(a) * (.05 + .2 * u + .03 * Math.sin(u * Math.PI * 2)))); }
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .014, 6), doreB, 0, 0, 0, 0, 0, 0, GL); add(new THREE.SphereGeometry(.025, 8, 6), doreB, Math.cos(a) * .25, .01, Math.sin(a) * .25, 0, 0, 0, GL); } }
+  // --- et la mappemonde, déroulée sur la table
+  add(new THREE.PlaneGeometry(.62, .41), M({ map: tx(nMappemonde(768, 510)), roughness: .9 }), -2.15, .812, -.25, -Math.PI / 2, 0, .35);
+  return { IRIS, ORG };
+}
+
 /* (10.387) le salon du Nautilus (à notre façon, d'après le livre) : une longue salle sous une voûte de tôles rivetées et de grands arceaux de laiton, des tuyaux qui courent au plafond ;
    le parquet ciré, le grand tapis d'Orient ; à gauche, la grande baie ronde sur la mer, cerclée de laiton, et le canapé de velours rouge qui lui fait face ;
    à droite, la bibliothèque, les vitrines de coquillages et de coraux, les tableaux de marine ; au fond, l'orgue aux tuyaux dorés ; à l'entrée, l'échelle qui descend de la trappe.
@@ -175,7 +327,7 @@ function salonNautilus(PEU) {
     for (let x = -LX + 1; x < LX; x += 2.2) add(new THREE.TorusGeometry(r + .02, .03, 6, 14), laiton, x, HM + 1.0 - Math.abs(z) * .35, z, 0, Math.PI / 2, 0); }
   // les lambris de bois en bas des murs
   const bois = M({ color: 0x4a2a16, roughness: .45, metalness: .05 }), bois2 = M({ color: 0x6a3c1e, roughness: .4 });
-  for (const sz of [-1, 1]) for (let x = -LX + .9; x < LX - .5; x += 1.6) { if (sz < 0 && Math.abs(x) < RB + .5) continue; add(new THREE.BoxGeometry(1.4, .9, .05), bois, x, .45, sz * (LZ - .04)); add(new THREE.BoxGeometry(1.1, .62, .03), bois2, x, .45, sz * (LZ - .07)); }
+  for (const sz of [-1, 1]) for (let x = -LX + 1.4; x < LX - .5; x += 1.6) { if (sz < 0 && Math.abs(x) < RB + .5) continue; add(new THREE.BoxGeometry(1.3, .9, .05), bois, x, .45, sz * (LZ - .04)); add(new THREE.BoxGeometry(1.0, .62, .03), bois2, x, .45, sz * (LZ - .07)); }   // (10.394 : chaque panneau au milieu de sa travée, entre deux arceaux)
   // la grande baie : le cerclage de laiton, les boulons, les rayons et l'anneau intérieur, la vitre
   const BAIE = new THREE.Group(); BAIE.position.set(0, YB2, -LZ); g.add(BAIE);
   add(new THREE.TorusGeometry(RB + .08, .2, 16, 64), laiton, 0, 0, .05, 0, 0, 0, BAIE); add(new THREE.TorusGeometry(RB + .42, .08, 10, 64), laiton, 0, 0, .02, 0, 0, 0, BAIE);
@@ -187,12 +339,12 @@ function salonNautilus(PEU) {
   const velours = M({ color: 0x8a1420, roughness: .9, emissive: 0x200408, emissiveIntensity: .5 }); { const C = new THREE.Group(); C.position.set(0, 0, 1.1); g.add(C); add(new THREE.BoxGeometry(2.6, .42, .8), velours, 0, .21, 0, 0, 0, 0, C); add(new THREE.BoxGeometry(2.6, .7, .2), velours, 0, .6, .38, -.12, 0, 0, C);
     for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(.2, .2, .8, 14), velours, sx * 1.3, .45, 0, Math.PI / 2, 0, 0, C); for (let k = 0; k < 4; k++) add(new THREE.SphereGeometry(.04, 6, 5), laiton, -1 + k * .66, .02, -.32, 0, 0, 0, C); }
   // la bibliothèque (mur de droite) : les rayonnages, les livres reliés
-  const BIB = new THREE.Group(); BIB.position.set(-3.6, 0, LZ - .25); g.add(BIB); add(new THREE.BoxGeometry(3.4, 2.2, .04), bois, 0, 1.1, .18, 0, 0, 0, BIB); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.06, 2.2, .4), bois, sx * 1.68, 1.1, 0, 0, 0, 0, BIB); add(new THREE.BoxGeometry(3.42, .12, .44), bois2, 0, 2.2, 0, 0, 0, 0, BIB);
+  const BIB = new THREE.Group(); BIB.position.set(-4.0, 0, LZ - .25); BIB.scale.x = .4; g.add(BIB); add(new THREE.BoxGeometry(3.4, 2.2, .04), bois, 0, 1.1, .18, 0, 0, 0, BIB); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.06, 2.2, .4), bois, sx * 1.68, 1.1, 0, 0, 0, 0, BIB); add(new THREE.BoxGeometry(3.42, .12, .44), bois2, 0, 2.2, 0, 0, 0, 0, BIB);
   { const n = PEU ? 90 : 180, im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M({ roughness: .6 }), n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), cl = new THREE.Color(); let k = 0;
     for (let sh2 = 0; sh2 < 5; sh2++) { let x = -1.6; while (x < 1.55 && k < n) { const w = .035 + rnd() * .03, hh = .26 + rnd() * .12; m4.compose(new THREE.Vector3(x + w / 2, .15 + sh2 * .42 + hh / 2, .02), q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), rnd() < .06 ? .2 : 0), new THREE.Vector3(w, hh, .26)); im.setMatrixAt(k, m4); im.setColorAt(k, cl.set(["#b02828", "#2a7a4a", "#3a3a9a", "#9a6a24", "#c8a040", "#7a2020"][k % 6])); x += w + .004; k++; } add(new THREE.BoxGeometry(3.3, .03, .36), bois2, 0, .135 + sh2 * .42, 0, 0, 0, 0, BIB); }
-    im.count = k; BIB.add(im); }
+    im.count = k; BIB.add(im); } { const B2 = BIB.clone(); B2.position.x = -2.4; g.add(B2); }   // (deux bibliothèques, chacune dans sa travée)
   // les vitrines de coquillages et de coraux
-  for (const vx of [1.0, 3.6]) { const V = new THREE.Group(); V.position.set(vx, 0, LZ - .55); g.add(V); add(new THREE.BoxGeometry(1.8, .85, .7), bois, 0, .42, 0, 0, 0, 0, V); add(new THREE.BoxGeometry(1.7, .02, .62), M({ color: 0x1a3a2a, roughness: .9 }), 0, .86, 0, 0, 0, 0, V);
+  for (const vx of [.8, 2.4]) { const V = new THREE.Group(); V.position.set(vx, 0, LZ - .55); V.scale.x = .7; g.add(V); add(new THREE.BoxGeometry(1.8, .85, .7), bois, 0, .42, 0, 0, 0, 0, V); add(new THREE.BoxGeometry(1.7, .02, .62), M({ color: 0x1a3a2a, roughness: .9 }), 0, .86, 0, 0, 0, 0, V);
     const verre = add(new THREE.BoxGeometry(1.76, .4, .66), new THREE.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: .18, roughness: .05, metalness: .2, depthWrite: false }), 0, 1.07, 0, 0, 0, 0, V);
     for (let k = 0; k < 7; k++) { const col = [0xff7a8a, 0xf4e0c0, 0xffb060, 0xd070ff, 0x60e0d0, 0xfff0e0, 0xff5060][k], x = -.7 + k * .23; if (k % 2) { const s = add(new THREE.SphereGeometry(.07, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M({ color: col, roughness: .3, emissive: col, emissiveIntensity: .15 }), x, .87, (k % 3 - 1) * .15, 0, 0, 0, V); s.scale.set(1.2, .6, 1); }
       else for (let b = 0; b < 4; b++) add(new THREE.CylinderGeometry(.008, .014, .16 + rnd() * .1, 5), M({ color: col, emissive: col, emissiveIntensity: .25 }), x + (b - 1.5) * .02, .95, (k % 3 - 1) * .15, 0, 0, (b - 1.5) * .3, V); }
@@ -200,20 +352,13 @@ function salonNautilus(PEU) {
   // les tableaux de marine dans leurs cadres dorés
   const marine = (k) => T(256, 192, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, ["#e8c898", "#9ab8c8", "#e8a878"][k]); gr.addColorStop(.55, ["#6a8aa0", "#4a6a80", "#a86a58"][k]); gr.addColorStop(1, "#1a2a3a"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
     c.fillStyle = "rgba(255,255,255,.25)"; for (let i = 0; i < 30; i++) c.fillRect(rnd() * w, h * .6 + rnd() * h * .4, 10 + rnd() * 20, 2); c.fillStyle = "#2a1a10"; c.beginPath(); c.moveTo(w * .3, h * .62); c.lineTo(w * .7, h * .62); c.lineTo(w * .65, h * .7); c.lineTo(w * .35, h * .7); c.fill(); c.fillRect(w * .48, h * .2, 4, h * .42); c.fillStyle = "#f4ecd8"; c.beginPath(); c.moveTo(w * .5, h * .22); c.lineTo(w * .66, h * .5); c.lineTo(w * .5, h * .55); c.fill(); });
-  [[-6.95, 1.75, -1.3, Math.PI / 2, 0], [-6.95, 1.75, 1.3, Math.PI / 2, 1], [5.2, 1.8, LZ - .03, Math.PI, 2], [-1.2, 1.85, LZ - .03, Math.PI, 0]].forEach(([x, y, z, ry, k]) => { const F = new THREE.Group(); F.position.set(x, y, z); F.rotation.y = ry; g.add(F); add(new THREE.PlaneGeometry(.9, .66), M({ map: marine(k), roughness: .8 }), 0, 0, .03, 0, 0, 0, F); add(new THREE.BoxGeometry(1.04, .8, .04), laiton, 0, 0, 0, 0, 0, 0, F); });
-  // l'orgue, au fond : la console de bois sculpté, le clavier, l'éventail de tuyaux dorés, le médaillon
-  const ORG = new THREE.Group(); ORG.position.set(LX - .55, 0, 0); ORG.rotation.y = -Math.PI / 2; g.add(ORG);
-  add(new THREE.BoxGeometry(2.4, 1.0, .9), bois, 0, .5, 0, 0, 0, 0, ORG); add(new THREE.BoxGeometry(2.0, .06, .3), M({ color: 0xf4f0e4, roughness: .3 }), 0, .88, .38, -.15, 0, 0, ORG); add(new THREE.BoxGeometry(2.0, .05, .25), M({ color: 0xf4f0e4, roughness: .3 }), 0, .98, .3, -.15, 0, 0, ORG);
-  { const nT = PEU ? 15 : 23, orT = M({ color: 0xe8be5a, metalness: .9, roughness: .22, emissive: 0x6a4410, emissiveIntensity: .6 }); for (let k = 0; k < nT; k++) { const u = (k - (nT - 1) / 2) / ((nT - 1) / 2), hh = 1.1 + (1 - u * u) * 1.5; add(new THREE.CylinderGeometry(.055, .055, hh, 12), orT, u * 1.15, 1.05 + hh / 2, -.15 - (1 - Math.abs(u)) * .08, 0, 0, 0, ORG); add(new THREE.ConeGeometry(.055, .1, 12), orT, u * 1.15, 1.05 - .05, -.15 - (1 - Math.abs(u)) * .08, Math.PI, 0, 0, ORG); }
-    const med = add(new THREE.TorusGeometry(.32, .05, 8, 32), orT, 0, 2.95, .05, 0, 0, 0, ORG); add(new THREE.CircleGeometry(.3, 32), M({ color: 0x14324a, emissive: 0x2080a0, emissiveIntensity: .5 }), 0, 2.95, .04, 0, 0, 0, ORG); }
+  [[-6.95, 1.75, -1.3, Math.PI / 2, 0], [-6.95, 1.75, 1.3, Math.PI / 2, 1], [5.6, 1.8, LZ - .03, Math.PI, 2], [-.8, 1.85, LZ - .03, Math.PI, 0]].forEach(([x, y, z, ry, k]) => { const F = new THREE.Group(); F.position.set(x, y, z); F.rotation.y = ry; g.add(F); add(new THREE.PlaneGeometry(.9, .66), M({ map: marine(k), roughness: .8 }), 0, 0, .03, 0, 0, 0, F); add(new THREE.BoxGeometry(1.04, .8, .04), laiton, 0, 0, 0, 0, 0, 0, F); });
   // l'entrée : l'échelle de laiton qui descend de la trappe (le rai de lumière du dehors)
   for (const sz of [-.25, .25]) add(new THREE.CylinderGeometry(.025, .025, 3.6, 8), laiton, -LX + .7, 1.8, sz); for (let k = 0; k < 10; k++) add(new THREE.CylinderGeometry(.018, .018, .5, 6), laiton, -LX + .7, .2 + k * .36, 0, Math.PI / 2);
   // les lampes : des globes dorés aux arceaux, la lampe de la table
   const LAMP = []; for (const x of [-4.8, -1.6, 1.6, 4.8]) { const b = add(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd8a0 }), x, HM + .6, 0); LAMP.push(b); add(new THREE.CylinderGeometry(.01, .01, .6, 5), laiton, x, HM + .95, 0); }
   // la table de cartes, au milieu, la carte marine dépliée, le globe
   add(new THREE.CylinderGeometry(.55, .55, .05, 24), bois2, -2.0, .78, -.4); add(new THREE.CylinderGeometry(.06, .12, .76, 10), bois, -2.0, .38, -.4);
-  add(new THREE.PlaneGeometry(.7, .5), M({ map: T(256, 180, (c, w, h) => { c.fillStyle = "#e8dcb8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7a5a30"; c.lineWidth = 1.5; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(0, i * 24); c.bezierCurveTo(w * .3, i * 24 + 20, w * .6, i * 24 - 20, w, i * 24 + 6); c.stroke(); } c.fillStyle = "#b0905a"; c.beginPath(); c.ellipse(w * .6, h * .5, 40, 22, .4, 0, 7); c.fill(); c.strokeStyle = "#a02020"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(20, h - 20); c.bezierCurveTo(80, 60, 150, 140, w * .6, h * .5); c.stroke(); }), roughness: .9 }), -2.0, .81, -.4, -Math.PI / 2, 0, .3);
-  add(new THREE.SphereGeometry(.12, 20, 14), M({ color: 0x3a6a8a, roughness: .5, emissive: 0x0a1a2a }), -1.75, .98, -.55); add(new THREE.TorusGeometry(.14, .01, 6, 24), laiton, -1.75, .98, -.55, 0, .5, 0);
   // la barre du Nautilus, près de l'orgue : la grande roue de bois et de laiton sur sa colonne, face à la baie
   const BARRE = new THREE.Group(); BARRE.position.set(LX - 2.3, 0, -1.4); BARRE.rotation.y = Math.PI * .85; g.add(BARRE);
   add(new THREE.CylinderGeometry(.1, .16, 1.1, 14), laiton, 0, .55, 0, 0, 0, 0, BARRE); add(new THREE.CylinderGeometry(.22, .26, .08, 18), laiton, 0, .04, 0, 0, 0, 0, BARRE);
@@ -227,7 +372,8 @@ function salonNautilus(PEU) {
   add(new THREE.CylinderGeometry(.025, .025, .22, 8), laiton, -.07, 1.0, .85, 0, 0, Math.PI / 2, PORTE); for (const y of [.12, 1.94]) for (let k = 0; k < 6; k++) add(new THREE.SphereGeometry(.018, 6, 4), laiton, -.04, y, .1 + k * .16, 0, 0, 0, PORTE);
   const LUMP = add(new THREE.PlaneGeometry(.98, 2.05), new THREE.MeshBasicMaterial({ color: 0xffd090, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), LX - .03, 1.03, -2.12, 0, -Math.PI / 2, 0);
   for (const z of [-2.66, -1.58]) add(new THREE.BoxGeometry(.1, 2.2, .08), laiton, LX - .05, 1.1, z); add(new THREE.BoxGeometry(.1, .1, 1.16), laiton, LX - .05, 2.15, -2.12);
-  g.userData = { BAIE, vitre, RB, YB2, LX, LZ, LAMP, ORG, BARRE, ROUE, PORTE, LUMP };
+  const VI = nSalonVictorien(g, { add, M, laiton, bois, bois2, velours, LX, LZ, HM, RB, YB2, BAIE, PEU }), ORG = VI.ORG;
+  g.userData = { BAIE, vitre, RB, YB2, LX, LZ, LAMP, ORG, BARRE, ROUE, PORTE, LUMP, IRIS: VI.IRIS };
   return g; }
 
 /* la mer derrière la baie : une grande sphère dont la couleur suit la profondeur, des rais de lumière, des bulles, des bancs de poissons, des méduses qui brillent (bleues, roses, rouges) */
@@ -443,7 +589,7 @@ function sortieNautilus(L, o) {
     const MP = [[79.6, -6.3, .1, 3.6], [85, -6.3, .1, 0], [88, -5.4, .3, 0], [99, 1.0, -1.0, 0], [156, 1.0, -1.0, 0], [159.2, SU.LX - 1.3, -1.9, 0], [160.6, SU.LX + .9, -2.1, 0]]; let jm = 0; while (jm < MP.length - 2 && t >= MP[jm + 1][0]) jm++; const B0 = MP[jm], B1 = MP[jm + 1], w = Math.min(1, Math.max(0, (t - B0[0]) / (B1[0] - B0[0])));
     const px = B0[1] + (B1[1] - B0[1]) * w, pz = B0[2] + (B1[2] - B0[2]) * w, py = B0[3] + (B1[3] - B0[3]) * w; p.g.position.set(OFF.x + px, OFF.y + py, OFF.z + pz);
     if (w > 0 && w < 1 && (B1[1] !== B0[1] || B1[2] !== B0[2])) { p.g.rotation.y = Math.atan2(B1[1] - B0[1], B1[2] - B0[2]); p.g.userData.poser && p.g.userData.poser("marche", now); } else { p.g.userData.poser && p.g.userData.poser("debout", now); if (t > 99 && t < 156) p.g.rotation.y = Math.PI; }
-    { const op = sm(158.0, 158.8, t); SU.PORTE.rotation.y = -1.65 * op; SU.LUMP.material.opacity = op * .15; if (t > 157.9 && t < 158.9) { const Pn = NE.userData.parts; Pn.bras[1].e.rotation.x = -1.2; } }   // (Nemo ouvre la porte)
+    SU.IRIS(sm(98.4, 103, t) * (1 - sm(155.5, 157.5, t)));   /* (10.394 : la rosace de fer s'ouvre sur la mer, et se referme avant qu'on quitte le salon) */ { const op = sm(158.0, 158.8, t); SU.PORTE.rotation.y = -1.65 * op; SU.LUMP.material.opacity = op * .15; if (t > 157.9 && t < 158.9) { const Pn = NE.userData.parts; Pn.bras[1].e.rotation.x = -1.2; } }   // (Nemo ouvre la porte)
     // (10.388) le poste de pilotage : la mer passe derrière la grande vitre ; on s'assoit, Nemo à gauche (le télégraphe), nous à droite (la roue)
     if (t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
       const assoir = (o, S) => { const hip = o.userData.parts ? o.userData.parts.bassin.position.y : .85; o.position.set(OFF.x + S.x, OFF.y + .5 - hip, OFF.z + CZ + S.z - .04); o.rotation.y = Math.PI; o.userData.poser && o.userData.poser("assis", now); };
@@ -1220,7 +1366,7 @@ function retourNautilus(L, o, X) {
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
   const YE = o.YE, YB = o.YB, X0 = -61.6, Z0 = 13.4, YF = YE - .75, XH = X0 + 1.6; X.p0 = new THREE.Vector3(-59.2, YB, 20.3);
   // le salon (pour la remontée), loin de tout ; le capitaine
-  const OFF = new THREE.Vector3(20000, 0, 20000), IN = new THREE.Group(); IN.position.copy(OFF); SC.add(IN); X.IN = IN; const SA = salonNautilus(PEU), SU = SA.userData; SU.BARRE.visible = false; IN.add(SA);
+  const OFF = new THREE.Vector3(20000, 0, 20000), IN = new THREE.Group(); IN.position.copy(OFF); SC.add(IN); X.IN = IN; const SA = salonNautilus(PEU), SU = SA.userData; SU.BARRE.visible = false; SU.IRIS(1); IN.add(SA);
   const MER = merNautilus(PEU); MER.position.set(0, SU.YB2, -SU.LZ); IN.add(MER);
   const LUM = []; for (const x of [-4.8, -1.6, 1.6, 4.8]) { const l = new THREE.PointLight(0xffc888, 4, 9, 1.6); l.position.set(x, 3.6, 0); IN.add(l); LUM.push(l); }
   const lumB = new THREE.PointLight(0x60d0ff, 10, 7, 1.5); lumB.position.set(0, 1.7, -2.2); IN.add(lumB); IN.add(new THREE.HemisphereLight(0xffe0c0, 0x402010, .5));
