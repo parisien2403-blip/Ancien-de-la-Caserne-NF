@@ -312,6 +312,10 @@
   .mx-info { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(31,42,55,.88); color: #fff; padding: 8px 14px; border-radius: 12px; font: 700 13px "Lato", sans-serif; z-index: 3; max-width: 90%; text-align: center; }
   .mx-plein { position: absolute; right: 10px; top: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(31,42,55,.7); color: #fff; font-size: 18px; cursor: pointer; z-index: 3; }
   .mx-tourner { top: 56px; font-size: 20px; }
+  /* (10.400) la roue des réglages : tous les petits boutons ronds se rangent dessous ; un clic les montre à leur place (une rangée plus bas), un autre les range */
+  .mx-reglages { font-size: 20px; z-index: 4; transition: transform .3s; } .mx-reglages.on { background: #c4694a; transform: rotate(90deg); }
+  .mx-scene:not(.mx-ouvert) .mx-plein:not(.mx-reglages):not(.mx-micro.on) { display: none !important; }
+  .mx-scene.mx-ouvert .mx-plein:not(.mx-reglages), .mx-scene .mx-micro.on { margin-top: 46px; }
   /* le micro : barré quand il est coupé ; rouge quand il est allumé, avec le nombre de gens qu'on entend */
   .mx-micro { top: 102px; font-size: 17px; } .mx-micro:not(.on)::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: #ff6b5a; transform: rotate(-45deg); border-radius: 2px; }
   .mx-micro.on { background: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.35); } .mx-micro.on.parle { box-shadow: 0 0 0 5px rgba(76,208,125,.85); }   /* (vert : ton micro capte ta voix) */
@@ -1480,6 +1484,9 @@
           <div class="mx-presents" id="mxPresents"></div>
           
           <div class="mx-info" id="mxInfo" hidden></div>
+          <button class="mx-plein mx-reglages" id="mxReglages" type="button" title="Les réglages : afficher ou cacher les boutons" aria-label="Réglages">⚙️</button>
+          <script>(() => { const sc = document.getElementById("mxScene"), b = document.getElementById("mxReglages"); let o = false; try { o = localStorage.getItem("mxReglages") === "1"; } catch (e) {} const maj = () => { sc.classList.toggle("mx-ouvert", o); b.classList.toggle("on", o); }; maj();
+            b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); o = !o; maj(); try { localStorage.setItem("mxReglages", o ? "1" : "0"); } catch (e2) {} b.blur(); }); })();</script>
           <button class="mx-plein" id="mxPlein" type="button" title="Plein écran" aria-label="Plein écran">⛶</button>
           <button class="mx-plein mx-3d" id="mx3D" type="button" title="Relief 3D (lunettes XREAL…)" aria-label="Relief 3D pour lunettes" hidden>👓</button>
           <button class="mx-plein mx-vr" id="mxVR" type="button" title="Casque VR (Meta Quest…)" aria-label="Entrer dans le casque VR" hidden>🥽</button>
