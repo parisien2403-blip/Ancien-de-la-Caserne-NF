@@ -402,7 +402,8 @@ function sortieNautilus(L, o) {
     { t: 53, a: [-59.1, -3.62, 16.5], b: [-59.4, -3.68, 16.1], v: tete, fov: [34, 44] },   // Nemo, de face
     { t: 58.5, a: [XH - .55, -2.55, Z0 - 1.3], b: [XH - .45, -2.6, Z0 - 1.05], v: [-59.2, -3.6, 20.3], fov: [44, 54] },   // par-dessus son épaule : nous, sur le quai
     { t: 64, a: [-59.6, -3.72, 15.7], b: [-59.85, -3.76, 15.3], v: tete, fov: [30, 40] },   // Nemo, plus près
-    { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] }], FIN = 177;   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
+    { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] },
+    { t: 76.2, a: [-57.6, -3.1, 11.2], b: [-57.9, -3.2, 11.5], v: () => [XH, NA.position.y + 2.1, Z0], fov: [40, 50] }], FIN = 177;   // la trappe : on y descend comme dans un ascenseur   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
   let H1 = null; const fin = () => { if (fini) return; fini = true; try { mus.pause(); } catch (e) {} voile.style.opacity = "1";
     setTimeout(() => { if (PIL) { SC.remove(PIL); PIL = null; } p.g.visible = true; nCielRend(SC); if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
       try { fondsNautilus(L, o); } catch (e) { console.warn("nautilus fonds", e); } }, 950); };   /* (10.388 : la suite — on pilote le Nautilus) */
@@ -424,7 +425,7 @@ function sortieNautilus(L, o) {
     // (10.388) le poste de pilotage : on s'y assoit, côte à côte, devant la grande vitre
     { t: 160.95, a: [0, 1.95, CZ + 1.3], b: [0, 1.8, CZ + 1.0], v: [0, 1.35, CZ - 7], fov: [52, 62] },   // de derrière les fauteuils : la vitre, la mer
     { t: 163.5, a: [-2.0, 1.35, CZ - .95], b: [-1.9, 1.38, CZ - .7], v: () => tete(), fov: [40, 50] },   // Nemo, assis, de profil
-    { t: 167, a: [1.8, 1.5, CZ - .2], b: [1.65, 1.45, CZ - .35], v: [.75, 1.12, CZ - .65], fov: [42, 52] },   // nos mains sur la roue
+    { t: 167, a: [.78, 1.34, CZ + .26], b: [.76, 1.32, CZ + .18], v: [.3, .98, CZ - .95], fov: [58, 64] },   // (10.394) à nos yeux : seulement nos mains qui se posent sur la roue, et Nemo à côté
     { t: 170.5, a: [0, 1.45, CZ + .9], b: [0, 1.38, CZ - .6], v: [0, 1.4, CZ - 12], fov: [54, 64] }];   // on avance vers la vitre… la mer nous appelle
   const salon = (t, dt, now) => {
     if (!entre) { entre = true; SU.BARRE.visible = false; IN.visible = true; G.visible = false; SC.fog = null; hemi.intensity = .5; p.g.visible = true; IN.add(NE); NE.visible = true; NE.position.set(-5.2, 0, -.4); voile.style.opacity = "0"; }
@@ -446,13 +447,12 @@ function sortieNautilus(L, o) {
     // (10.388) le poste de pilotage : la mer passe derrière la grande vitre ; on s'assoit, Nemo à gauche (le télégraphe), nous à droite (la roue)
     if (t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
       const assoir = (o, S) => { const hip = o.userData.parts ? o.userData.parts.bassin.position.y : .85; o.position.set(OFF.x + S.x, OFF.y + .5 - hip, OFF.z + CZ + S.z - .04); o.rotation.y = Math.PI; o.userData.poser && o.userData.poser("assis", now); };
-      NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); if (!PIL) { const I = p.info || {}; PIL = personne3D({ taille: 1.7, peau: I.peau || "#e8c09c", ch: "#3a2416", coif: "court", haut: I.couleur || "#2a4a8a", bas: I.bas || "#2a3346", chaussures: I.pieds || "#1a1410", pantalon: true }); SC.add(PIL);
-        // (notre visage : la tête dessinée de notre bonhomme, posée sur la tête du double en 3D)
-        try { const tx = p.poses && p.poses.repos; if (tx) { const t2 = tx.clone(); t2.needsUpdate = true; t2.repeat.set(1, .3); t2.offset.set(0, .7); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t2, transparent: true, alphaTest: .4 })); sp.scale.set(.42, .42 * .3 / .476 / 1.6 * 1.6, 1); sp.position.set(0, .02, .02); PIL.userData.parts.tete.add(sp); PIL.userData.parts.tete.children[0].visible = false; } } catch (e) {} }
-      p.g.visible = false; assoir(PIL, CU.SIEGES[1]);
+      NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); if (!PIL) { const I = p.info || {}; PIL = personne3D({ taille: 1.7, peau: I.peau || "#e8c09c", ch: "#3a2416", coif: "court", haut: I.couleur || "#2a4a8a", bas: I.bas || "#2a3346", chaussures: I.pieds || "#1a1410", pantalon: true }); PIL.traverse(m => { if (m.isMesh) m.visible = false; }); PIL.userData.parts.bras.forEach(b => b.e.traverse(m => { if (m.isMesh) m.visible = true; }));   /* (seulement nos bras : on ne voit pas ce double) */ SC.add(PIL);
+        }
+      p.g.visible = false; assoir(PIL, CU.SIEGES[1]); PIL.visible = t >= 166.95 && t < 170.5;
       // (Nemo et nous : les deux mains posées sur sa roue ; la roue est calée une fois pour toutes sous les mains, et les mains la suivent quand elle tourne)
       const vir = t > 166 ? Math.sin((t - 166) * 1.1) * .22 : 0;
-      [NE, PIL].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; Pq.bras.forEach((b, i) => { const sg = i ? 1 : -1; b.e.rotation.set(-1.2 + sg * vir * .25, 0, sg * .32); if (b.c) b.c.rotation.set(-.45, 0, 0); }); });
+      [NE, PIL].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; const po = k && caleR ? sm(167.3, 168.3, t) : 1; Pq.bras.forEach((b, i) => { const sg = i ? 1 : -1; b.e.rotation.set((-1.2 + sg * vir * .25) * po - .25 * (1 - po), 0, sg * .32 * po + sg * .1 * (1 - po)); if (b.c) b.c.rotation.set(-.45 * po - .9 * (1 - po), 0, 0); }); });   /* (nos mains viennent se poser sur la roue) */
       if (!caleR) { caleR = true; CAB.updateMatrixWorld(true); [NE, PIL].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; o.updateMatrixWorld(true);
         const hs = Pq.bras.map(b => { const c = b.c || b.e, m = c.children[c.children.length - 1]; return CAB.worldToLocal(m.getWorldPosition(new THREE.Vector3())); });
         const R = CU.ROUES[k], mid = hs[0].clone().add(hs[1]).multiplyScalar(.5), d = hs[0].distanceTo(hs[1]); R.RO.position.copy(mid); R.RO.rotation.set(-.35, 0, 0); R.ROUE.scale.setScalar(Math.max(.6, Math.min(1.6, d / 2 / .26)));
@@ -507,10 +507,10 @@ function sortieNautilus(L, o) {
       dire(64.2, t, "J'ai besoin de vous. Vite, montez à bord !", 5000);
       // la passerelle, puis on monte à bord
       const ps = sm(69, 71.5, t); pas.scale.z = Math.max(.001, ps * pas.userData.lg); pas.position.y = NA.position.y + 2.33; pas.rotation.x = Math.atan2(pas.position.y - YB, pas.userData.lg) * ps;   /* (10.388 : en pente, posée sur le quai) */
-      if (t > 71.5) { const w = sm(71.5, 78.5, t), A = [-59.2, YB, 20.3], B = [XH, YB, 17.9], C = [XH, pas.position.y, Z0 + .95], D2 = [XH, pas.position.y, Z0 + .1]; let q;
+      if (t > 71.5) { const w = sm(71.5, 76.8, t), A = [-59.2, YB, 20.3], B = [XH, YB, 17.9], C = [XH, pas.position.y, Z0 + .95], D2 = [XH, pas.position.y, Z0 + .1]; let q;
         if (w < .3) { const u = w / .3; q = A.map((a, k) => a + (B[k] - a) * u); } else if (w < .8) { const u = (w - .3) / .5; q = B.map((a, k) => a + (C[k] - a) * u); q[1] += .045; } else { const u = (w - .8) / .2; q = C.map((a, k) => a + (D2[k] - a) * u); q[1] += .045 * (1 - u); }   /* (les pieds sur les planches, pas dedans) */
         const dx = q[0] - p.g.position.x, dz = q[2] - p.g.position.z; if (Math.hypot(dx, dz) > .002) p.g.rotation.y = Math.atan2(dx, dz); p.g.position.set(q[0], q[1], q[2]); if (p.g.userData.poser) p.g.userData.poser("marche", now);
-        if (w > .99) { p.g.visible = false; } NE.visible = t < 72.5 ? true : t < 74 ? (NE.position.y -= 0, true) : false; }
+        if (w > .99) { const el = sm(77, 78.4, t); p.g.position.y = D2[1] - 1.95 * el; p.g.rotation.y = Math.PI * .15; if (p.g.userData.poser) p.g.userData.poser("debout", now); p.g.visible = el < .995; }   /* (10.394 : on descend dans la trappe comme dans un ascenseur, debout, lentement) */ NE.visible = t < 72.5 ? true : t < 74 ? (NE.position.y -= 0, true) : false; }
       if (t > 78.5) voile.style.opacity = "1";
       if (t > 44.5 && t < 51 && titre.style.opacity !== "1") { titre.style.opacity = "1"; titre.style.letterSpacing = ".32em"; } else if (t >= 51 && titre.style.opacity === "1") titre.style.opacity = "0";
       // la caméra
