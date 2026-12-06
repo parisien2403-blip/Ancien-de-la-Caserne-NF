@@ -299,6 +299,8 @@ const nVOIX = {
   "Vous savez… pendant des années, j'ai fui les hommes.": 38,
   "Mais vous m'avez rappelé ce qu'est un ami.": 39,
   "Ce n'est pas un adieu…": 40,
+  "…c'est un au revoir.": 41,
+  "Non… plutôt un à bientôt.": 42,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
