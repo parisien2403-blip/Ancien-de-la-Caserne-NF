@@ -257,6 +257,25 @@ function merNautilus(PEU) {
    0 s le quai, la nuit calme ; 7 s l'eau s'allume, turquoise, des bulles d'or montent ; 14 s elle bouillonne, des cercles d'écume ; 21 s la lumière grandit sous la surface ;
    26 s l'éperon crève l'eau, une gerbe d'écume pailletée ; 34 s toute la coque sort et se pose, l'eau ruisselle ; 38 s les hublots s'allument un à un ; 44 s le fanal ;
    48 s la trappe s'ouvre dans un rai de lumière dorée, le capitaine Nemo monte ; 53 s il parle ; 70 s la passerelle se déploie, on monte à bord, on descend par la trappe */
+// Voix du capitaine Nemo : réplique -> fichier sons/nemo/nemo-XX.mp3 (la musique baisse pendant la voix)
+const nVOIX = {
+  "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.": 1,
+  "Une créature s'est éveillée dans les profondeurs. Si elle remonte la Seine, Paris est perdu.": 2,
+  "J'ai besoin de vous. Vite, montez à bord !": 3,
+  "Bienvenue à bord du Nautilus. Ici, sous la mer, nous sommes libres.": 4,
+  "Accrochez-vous… Plongée !": 5,
+  "Les profondeurs de la Seine cachent bien des choses… bien plus que les Parisiens ne l’imaginent.": 6,
+  "Regardez. Peu d'hommes ont vu ce que vous voyez en ce moment.": 7,
+  "La créature se cache au-delà de l'Atlantide. Venez… au poste de pilotage !": 8,
+  "Asseyez-vous. Prenez les commandes : le Nautilus vous obéira.": 9,
+  "En avant… toute !": 10,
+};
+function nVoix(txt, mus) {
+  const n = nVOIX[txt]; if (!n) return;
+  const v = new Audio("sons/nemo/nemo-" + String(n).padStart(2, "0") + ".mp3"); const vg = M.volumeGeneral ?? 1; v.volume = Math.min(1, vg);
+  if (mus) { mus.volume = vg * .45; v.addEventListener("ended", () => { mus.volume = vg; }, { once: true }); v.addEventListener("error", () => { mus.volume = vg; }, { once: true }); }
+  v.play().catch(() => { if (mus) mus.volume = vg; });
+}
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
   const PEU = PETIT || MOBILE || GPU_MODESTE, YE = o.YE, YB = o.YB, X0 = -61.6, Z0 = 13.4, YF = YE - .75, XH = X0 + 1.6, SC = M.scene, c = M.camera;
@@ -313,7 +332,7 @@ function sortieNautilus(L, o) {
   setTimeout(() => { voile.style.transition = "opacity 1.6s"; voile.style.opacity = "0"; B1.style.height = B2.style.height = "11vh"; }, 120);
   const mus = new Audio("sons/nautilus-sortie.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {});
   const p0 = p.g.position.clone(), r0 = p.g.rotation.y; let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });   /* (l'horloge : le temps réel, recalé une fois sur le début de la musique) */ let tPrec = 0, fini = false; const dits = new Set();
-  const dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); } };
+  const dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
   const W = new THREE.Vector3(), prow = () => NA.localToWorld(W.set(13.5, 0, 0)).clone(), tete = () => { NE.userData.parts.tete.getWorldPosition(W); return W.clone(); };
   const PL = [   // (les plans : du quai, puis depuis la Seine — le quai et ses lumières en arrière-plan)
     { t: 0, a: [-55.2, -3.5, 22.6], b: [-56.4, -3.8, 21.9], v: [-64, -6, 12], fov: [48, 60] },   // le quai, la nuit, la pancarte, la Seine
@@ -335,7 +354,7 @@ function sortieNautilus(L, o) {
   /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
      108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
      144 s la musique éclate : la nuée de méduses, nous deux en ombres devant la baie ; 160 s « Prenez la barre » ; 172 s la barre, et l'on plonge vers la suite */
-  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); } };
+  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const PL2 = [
     { t: 79.6, a: [-6.3, 4.4, .05], b: [-6.3, 1.75, .05], v: [-2, 1.2, -.3], fov: [56, 66] },   // on descend l'échelle
     { t: 86, a: [-5.6, 1.62, .4], b: [1.2, 1.7, .7], v: [6.5, 1.9, -.2], fov: [52, 62] },   // le salon se découvre : la voûte, la bibliothèque, l'orgue au fond
@@ -965,7 +984,7 @@ function fondsNautilus(L, o) {
   // la musique, l'horloge
   const mus = new Audio("sons/nautilus-retour.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
   setTimeout(() => { voile.style.opacity = "0"; }, 150);
-  const dits = new Set(), dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); } };
+  const dits = new Set(), dire = (k, t, txt, ms) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
   // l'eau : sa couleur, sa clarté, ses lumières, selon l'endroit
   const FOGK = [[0, 0x1f8fbf], [10, 0x135e92], [20, 0x0c3e72], [44, 0x0f4a7c], [50, 0x1a8ab8], [72, 0x146a92], [80, 0x041a30], [84, 0x020a18], [92, 0x031628], [98, 0x0a3a58], [104, 0x0e4c6c], [124, 0x0a3454], [128, 0x1a0a2c], [144, 0x1a0a2c], [151, 0x0f4a6a], [165, 0x1a7aa8], [177, 0x5ac8ec]];
   const FARK = [[0, 140], [10, 150], [48, 160], [74, 120], [80, 70], [84, 55], [92, 90], [98, 280], [104, 340], [124, 280], [128, 200], [146, 220], [151, 320], [165, 240], [177, 160]];
@@ -1123,7 +1142,7 @@ function retourNautilus(L, o, X) {
   NA.position.set(1100, -30, -72); NA.rotation.set(0, .32, .35); X.spot.intensity = 0; X.fais.material.opacity = 0; try { M.rendu.compile(SC, c); } catch (e) {}
   const mus = new Audio("sons/nautilus-fonds.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
   voile.style.transition = "opacity 1.8s"; setTimeout(() => { voile.style.opacity = "0"; }, 200);
-  const dits = new Set(), dire = (k, t, txt, ms, nom) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); } };
+  const dits = new Set(), dire = (k, t, txt, ms, nom) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const FIN = 177, Wv = new THREE.Vector3(), Q = new THREE.Quaternion(), tete = () => { NE.userData.parts.tete.getWorldPosition(Wv); return Wv.clone(); }, moiT = () => p.g.position.clone().add(new THREE.Vector3(0, 1.55, 0));
   const C1 = new THREE.Color(0x0a4a70), C2 = new THREE.Color(0x2aa0d0), C3 = new THREE.Color(0x4a6a48), CC = new THREE.Color(); let tPrec = 0, fini = false, etape = 0, tCur = 0;
   const fin = () => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 1500; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
