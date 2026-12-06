@@ -1552,7 +1552,7 @@ function nPromenade(L, o, X) {
       // --- la trappe s'ouvre, puis se referme derrière nous ; sa lumière
       const ouv = sm(1, 3, t) * (1 - sm(9.5, 11, t)) + (tRet != null ? sm(tRet, tRet + 1.2, t) : 0); PT.rotation.z = -1.9 * Math.min(1, ouv); LT.intensity = 6 * Math.min(1, ouv);
       // --- la descente du sas
-      if (phase === "intro") { if (t > 1.2) dire(44, "Le sas s'ouvre. Respirez lentement… et suivez-moi.", 3600); const u = sm(3.2, 8.6, t), y = sas.y - .4 - (sas.y - .4 - sol0) * u; P.set(sas.x - .2, y - 1.95 * (1 - u) * 0, sas.z); PN.set(sas.x + .7, sas.y - .4 - (sas.y - .4 - gnd(sas.x + .7, sas.z + .5)) * sm(4.2, 9.4, t), sas.z + .5);
+      if (phase === "intro") { if (t > 1.2) dire(44, "Le sas s'ouvre. Respirez lentement… et suivez-moi.", 4700); const u = sm(3.2, 8.6, t), y = sas.y - .4 - (sas.y - .4 - sol0) * u; P.set(sas.x - .2, y - 1.95 * (1 - u) * 0, sas.z); PN.set(sas.x + .7, sas.y - .4 - (sas.y - .4 - gnd(sas.x + .7, sas.z + .5)) * sm(4.2, 9.4, t), sas.z + .5);
         D.g.visible = t > 3.1; DN.g.visible = t > 4.1; P.y = Math.max(P.y, gnd(P.x, P.z)); PN.y = Math.max(PN.y, gnd(PN.x, PN.z));
         nPoseScaph(D, 0, 0, u < .98, t); nPoseScaph(DN, 0, 0, sm(4.2, 9.4, t) < .98, t + 1); if (u > .98 && !hop0) { hop0 = 1; for (let i = 0; i < 14; i++) bulle(P.x, P.y + .05, P.z, true); }
         if (t > 3.1 && Math.random() < .5) bulle(P.x + (Math.random() - .5) * .3, P.y + 1.9, P.z, false); if (t > 4.1 && Math.random() < .5) bulle(PN.x, PN.y + 1.9, PN.z, false);
@@ -1575,9 +1575,9 @@ function nPromenade(L, o, X) {
         if (Math.random() < dt * 2.6) bulle(P.x + Math.sin(hd + 3.1) * .12, P.y + 2.0, P.z + Math.cos(hd + 3.1) * .12, false); if (Math.random() < dt * 2.2) bulle(PN.x, PN.y + 2.0, PN.z, false);
         // les paroles de la promenade
         const tj = t - TJ, dS = Math.hypot(P.x - sas.x, P.z - sas.z);
-        if (tj > 3) dire(45, "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.", 4800);
+        if (tj > 3) dire(45, "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.", 6200);
         if (tj > 24 && tD == null && t < tFin - 30) { tD = t; phase = "dauphins"; joy.style.opacity = ".35"; }
-        if (tj > 10) for (const m of MED) if (Math.hypot(m.x - P.x, m.z - P.z) < 6) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4400);
+        if (tj > 10) for (const m of MED) if (Math.hypot(m.x - P.x, m.z - P.z) < 6) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4700);
         if (Math.hypot(P.x - 845, P.z - 48) < 80) dire(48, "La gardienne vous regarde… Je crois qu'elle vous remercie.", 4000);
         if (tj > 12 && dS > 75) dire(49, "Ne vous éloignez pas trop, mon ami.", 2800);
         if (t > tFin - 16) dire(50, "Notre air s'épuise. Retournons au Nautilus.", 3200);
