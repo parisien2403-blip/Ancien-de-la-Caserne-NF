@@ -1578,9 +1578,9 @@ function nPromenade(L, o, X) {
         if (tj > 3) dire(45, "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.", 6200);
         if (tj > 24 && tD == null && t < tFin - 30) { tD = t; phase = "dauphins"; joy.style.opacity = ".35"; }
         if (tj > 10) for (const m of MED) if (Math.hypot(m.x - P.x, m.z - P.z) < 6) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4700);
-        if (Math.hypot(P.x - 845, P.z - 48) < 80) dire(48, "La gardienne vous regarde… Je crois qu'elle vous remercie.", 4000);
+        if (Math.hypot(P.x - 845, P.z - 48) < 80) dire(48, "La gardienne vous regarde… Je crois qu'elle vous remercie.", 4400);
         if (tj > 12 && dS > 75) dire(49, "Ne vous éloignez pas trop, mon ami.", 2800);
-        if (t > tFin - 16) dire(50, "Notre air s'épuise. Retournons au Nautilus.", 3200);
+        if (t > tFin - 16) dire(50, "Notre air s'épuise. Retournons au Nautilus.", 3800);
         // remonter : sous la trappe (un instant), ou quand l'air manque
         if (dS > 10) parti = true; if (parti && tj > 20 && dS < 3.2) tSous += dt; else tSous = 0;   // (il faut d'abord s'être éloigné : on ne remonte pas sans avoir marché)
         if (tSous > 1.2 || t > tFin) { phase = "retour"; tRet = t; JS.x = JS.y = 0; joy.style.opacity = "0"; joy.style.pointerEvents = "none"; aide.style.opacity = "0"; R3.p = P.clone(); R3.n = PN.clone(); }
