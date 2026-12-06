@@ -289,6 +289,11 @@ const nVOIX = {
   "Il s'enfuit vers le large… Paris est sauvé.": 28,
   "L'Atlantide retrouve sa paix. Gardons son secret, voulez-vous ?": 29,
   "Remontons vers la lumière.": 30,
+  "Il est reparti dans les abysses. Il ne reviendra pas de sitôt.": 31,
+  "Paris ne saura jamais ce qu'il vous doit… mais moi, je le sais.": 32,
+  "Vous avez le cœur d'un vrai marin.": 33,
+  "Remontons. La Seine nous attend.": 34,
+  "Nous voici chez vous.": 35,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
