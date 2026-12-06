@@ -239,7 +239,7 @@ function merNautilus(PEU) {
   const plT = new THREE.CanvasTexture(toile(512, 512, (x) => { for (let i = 0; i < 700; i++) { const px = Math.random() * 512, py = Math.random() * 512, r = .6 + Math.random() * 2.2; x.fillStyle = ["#7af0ff", "#ff9ae0", "#c8a0ff", "#a0ffb0", "#fff0a0"][i % 5]; x.globalAlpha = .4 + Math.random() * .6; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } }));
   const PLA = [0, 1].map(k => { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ map: plT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(0, 0, -6 - k * 7); g.add(m); return m; });
   // les poissons : des bancs argentés et dorés qui tournent
-  const NP = PEU ? 70 : 160, ESP = nEspeces(), FI = ESP.slice(0, 4).map(E => { const n = Math.ceil(NP / 4), C = new THREE.InstancedMesh(E.corps, E.matB, n), Qm = new THREE.InstancedMesh(E.queue, E.matB, n); C.frustumCulled = Qm.frustumCulled = false; g.add(C); g.add(Qm); return { C, Q: Qm, n: 0 }; }), pd = [], POI = FI[0].C;   /* (10.390 : les vraies espèces des récifs) */
+  const NP = PEU ? 70 : 160, ESP = nEspeces(), FI = ESP.slice(0, 4).map(E => { const n = Math.ceil(NP / 4), C = new THREE.InstancedMesh(E.corps, E.matB, n), Qm = new THREE.InstancedMesh(E.queue, E.matB, n); C.frustumCulled = Qm.frustumCulled = false; const z0 = new THREE.Matrix4().makeScale(0, 0, 0); for (let k = 0; k < n; k++) { C.setMatrixAt(k, z0); Qm.setMatrixAt(k, z0); } g.add(C); g.add(Qm); return { C, Q: Qm, n: 0 }; }), pd = [], POI = FI[0].C;   /* (10.390 : les vraies espèces des récifs) */
   for (let i = 0; i < NP; i++) { const ban = i % 4; pd.push({ ban, k: FI[ban].n++, r: 2 + rnd() * 1.6, ph: rnd() * 6.3, y: (rnd() - .5) * 1.4, v: .4 + rnd() * .2, s: .16 + rnd() * .08, cx: [-6, 5, -2, 8][ban], cy: [1.5, -1, 3, 2][ban], cz: [-7, -9, -12, -6][ban] }); }
    const m4 = new THREE.Matrix4(), mq = new THREE.Matrix4(), mq2 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(1, 1, 1);
   const anime = (t, dt, P) => {   // P : { couleur (THREE.Color), rais (0..1), bulles (0..1), meduses (0..1), poissons (0..1), monte (vitesse des bulles), }
@@ -386,7 +386,7 @@ function sortieNautilus(L, o) {
   /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
      108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
      144 s la musique éclate : la nuée de méduses, nous deux en ombres devant la baie ; 160 s « Prenez la barre » ; 172 s la barre, et l'on plonge vers la suite */
-  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
+  const CZ = -40, CAB = cabineNautilus(), CU = CAB.userData; CAB.position.z = CZ; CAB.visible = false; IN.add(CAB); let entre = false, cab = false, caleR = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const PL2 = [
     { t: 79.6, a: [-6.3, 4.4, .05], b: [-6.3, 1.75, .05], v: [-2, 1.2, -.3], fov: [56, 66] },   // on descend l'échelle
     { t: 86, a: [-5.6, 1.62, .4], b: [1.2, 1.7, .7], v: [6.5, 1.9, -.2], fov: [52, 62] },   // le salon se découvre : la voûte, la bibliothèque, l'orgue au fond
@@ -424,9 +424,14 @@ function sortieNautilus(L, o) {
     if (t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
       const assoir = (o, S) => { const hip = o.userData.parts ? o.userData.parts.bassin.position.y : .85; o.position.set(OFF.x + S.x, OFF.y + .5 - hip, OFF.z + CZ + S.z - .04); o.rotation.y = Math.PI; o.userData.poser && o.userData.poser("assis", now); };
       NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); assoir(p.g, CU.SIEGES[1]);
-      const Pm = p.g.userData.parts; if (Pm && t > 164.5) for (const b of Pm.bras) { b.e.rotation.x = -1.15; if (b.c) b.c.rotation.x = -.35; }   // (nos mains sur la roue)
-      if (t > 167.8) { const Pn = NE.userData.parts; Pn.bras[1].e.rotation.x = -1.0; Pn.bras[1].c && (Pn.bras[1].c.rotation.x = -.6); }   // (Nemo pousse le télégraphe : en avant toute)
-      CU.ROUE.rotation.z = t > 166 ? Math.sin((t - 166) * 1.1) * .6 : 0; CU.pTE.rotation.z = -1.1 * sm(168, 169, t) + .3; CU.AIG.forEach((a, k) => { a.rotation.y = -1.8 + 2.4 * sm(165 + k * .4, 171 + k * .3, t) + Math.sin(now / 300 + k) * .04; }); CU.LEV.forEach((l, k) => { l.rotation.x = -.3 + .7 * sm(168 + k * .3, 169 + k * .3, t); });
+      // (Nemo et nous : les deux mains posées sur sa roue ; la roue est calée une fois pour toutes sous les mains, et les mains la suivent quand elle tourne)
+      const vir = t > 166 ? Math.sin((t - 166) * 1.1) * .22 : 0;
+      [NE, p.g].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; Pq.bras.forEach((b, i) => { const sg = i ? 1 : -1; b.e.rotation.set(-1.2 + sg * vir * .25, 0, sg * .32); if (b.c) b.c.rotation.set(-.45, 0, 0); }); });
+      if (!caleR) { caleR = true; CAB.updateMatrixWorld(true); [NE, p.g].forEach((o, k) => { const Pq = o.userData.parts; if (!Pq) return; o.updateMatrixWorld(true);
+        const hs = Pq.bras.map(b => { const c = b.c || b.e, m = c.children[c.children.length - 1]; return CAB.worldToLocal(m.getWorldPosition(new THREE.Vector3())); });
+        const R = CU.ROUES[k], mid = hs[0].clone().add(hs[1]).multiplyScalar(.5), d = hs[0].distanceTo(hs[1]); R.RO.position.copy(mid); R.RO.rotation.set(-.35, 0, 0); R.ROUE.scale.setScalar(Math.max(.6, Math.min(1.6, d / 2 / .26)));
+        R.col.scale.y = Math.max(.2, (mid.y - .9) / Math.cos(.35)); R.col.position.y = -R.col.scale.y / 2; }); }
+      for (const R of CU.ROUES) R.ROUE.rotation.z = vir; CU.pTE.rotation.z = -1.1 * sm(168, 169, t) + .3; CU.AIG.forEach((a, k) => { a.rotation.y = -1.8 + 2.4 * sm(165 + k * .4, 171 + k * .3, t) + Math.sin(now / 300 + k) * .04; }); CU.LEV.forEach((l, k) => { l.rotation.x = -.3 + .7 * sm(168 + k * .3, 169 + k * .3, t); });
       lumC.intensity = 3; lumCB.intensity = 5 + 4 * sm(170, 174, t); lumCB.color.copy(CC).lerp(new THREE.Color(0x80e8ff), .6); }
     if (t > 159.95 && t < 160.95) voile.style.opacity = "1"; else if (t >= 160.95 && t < 174 && voile.style.opacity === "1") voile.style.opacity = "0";
     // les paroles (à nous : ni le roman, ni le film — des mots pour ce voyage)
@@ -585,17 +590,19 @@ function cabineNautilus() {
     add(new THREE.CylinderGeometry(r, r, .025, 28), mDial, 0, .02, 0, 0, 0, 0, d); add(new THREE.TorusGeometry(r, .014, 6, 28), lai, 0, .035, 0, Math.PI / 2, 0, 0, d); const ai = new THREE.Group(); ai.position.y = .04; d.add(ai); add(new THREE.BoxGeometry(.008, .006, r * .85), noir, 0, 0, -r * .4, 0, 0, 0, ai); AIG.push(ai); }
   for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(.025, 8, 6), new THREE.MeshBasicMaterial({ color: [0x40ff60, 0xff4040, 0xffc040, 0x40c0ff, 0x40ff60][k] }), -.9 + k * .12, .97, zP + .12);
   const LEV = []; for (let k = 0; k < 3; k++) { const l = new THREE.Group(); l.position.set(-.95 + k * .16, .96, zP + .18); g.add(l); add(new THREE.CylinderGeometry(.012, .012, .32, 8), lai, 0, .16, 0, 0, 0, 0, l); add(new THREE.SphereGeometry(.035, 10, 8), M({ color: 0xa01010, roughness: .3 }), 0, .33, 0, 0, 0, 0, l); l.rotation.x = -.3; LEV.push(l); }
-  // le télégraphe des machines, devant le fauteuil du capitaine
-  const TE = new THREE.Group(); TE.position.set(-.75, .95, zP + .32); g.add(TE); add(new THREE.CylinderGeometry(.05, .07, .32, 12), lai, 0, .16, 0, 0, 0, 0, TE); const tb = add(new THREE.CylinderGeometry(.16, .16, .08, 24), lai, 0, .42, 0, Math.PI / 2, 0, 0, TE);
+  // le télégraphe des machines, entre les deux fauteuils
+  const TE = new THREE.Group(); TE.position.set(0, .95, zP + .3); TE.scale.setScalar(.8); g.add(TE); add(new THREE.CylinderGeometry(.05, .07, .32, 12), lai, 0, .16, 0, 0, 0, 0, TE); const tb = add(new THREE.CylinderGeometry(.16, .16, .08, 24), lai, 0, .42, 0, Math.PI / 2, 0, 0, TE);
   add(new THREE.CircleGeometry(.13, 24), mDial, 0, .42, .045, 0, 0, 0, TE); const pTE = new THREE.Group(); pTE.position.set(0, .42, .06); TE.add(pTE); add(new THREE.BoxGeometry(.02, .26, .02), lai, 0, .1, 0, 0, 0, 0, pTE); add(new THREE.SphereGeometry(.03, 8, 6), lai, 0, .23, 0, 0, 0, 0, pTE);
-  // la roue du gouvernail, devant le fauteuil du pilote (nous)
-  const RO = new THREE.Group(); RO.position.set(.75, 1.12, zP + .5); RO.rotation.x = -.35; g.add(RO); add(new THREE.CylinderGeometry(.04, .05, .55, 10), lai, 0, -.25, -.08, .35, 0, 0, RO);
-  const ROUE = new THREE.Group(); RO.add(ROUE); add(new THREE.TorusGeometry(.26, .022, 8, 36), bois, 0, 0, 0, 0, 0, 0, ROUE); add(new THREE.CylinderGeometry(.05, .05, .06, 14), lai, 0, 0, 0, Math.PI / 2, 0, 0, ROUE);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new THREE.CylinderGeometry(.008, .008, .26, 6), lai, Math.cos(a) * .13, Math.sin(a) * .13, 0, 0, 0, a + Math.PI / 2, ROUE); add(new THREE.CylinderGeometry(.016, .022, .1, 8), bois, Math.cos(a) * .32, Math.sin(a) * .32, 0, 0, 0, a + Math.PI / 2, ROUE); }
+  // les deux roues du gouvernail : une devant le fauteuil du capitaine, une devant le nôtre (placées ensuite sous les mains, voir caleRoue)
+  const ROUES = [-.75, .75].map(x => { const RO = new THREE.Group(); RO.position.set(x, 1.12, zP + .5); RO.rotation.x = -.35; g.add(RO); const col = add(new THREE.CylinderGeometry(.04, .05, 1, 10), lai, 0, -.5, -.06, 0, 0, 0, RO);
+    const ROUE = new THREE.Group(); RO.add(ROUE); add(new THREE.TorusGeometry(.26, .022, 8, 36), bois, 0, 0, 0, 0, 0, 0, ROUE); add(new THREE.CylinderGeometry(.05, .05, .06, 14), lai, 0, 0, 0, Math.PI / 2, 0, 0, ROUE);
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; add(new THREE.CylinderGeometry(.008, .008, .26, 6), lai, Math.cos(a) * .13, Math.sin(a) * .13, 0, 0, 0, a + Math.PI / 2, ROUE); add(new THREE.CylinderGeometry(.016, .022, .1, 8), bois, Math.cos(a) * .32, Math.sin(a) * .32, 0, 0, 0, a + Math.PI / 2, ROUE); }
+    return { RO, ROUE, col }; });
+  const ROUE = ROUES[1].ROUE;
   // les deux fauteuils de cuir rouge, sur leur pied de laiton
   const SIEGES = [-.75, .75].map(x => { const s = new THREE.Group(); s.position.set(x, 0, ZW + 1.85); g.add(s); add(new THREE.CylinderGeometry(.06, .2, .3, 14), lai, 0, .15, 0, 0, 0, 0, s); add(new THREE.BoxGeometry(.6, .14, .56), cuir, 0, .38, 0, 0, 0, 0, s);
     add(new THREE.BoxGeometry(.6, .78, .12), cuir, 0, .82, .3, -.12, 0, 0, s); for (const sg of [-1, 1]) add(new THREE.BoxGeometry(.08, .1, .5), cuir, sg * .34, .58, .02, 0, 0, 0, s); for (let k = 0; k < 6; k++) add(new THREE.SphereGeometry(.018, 6, 4), lai, -.22 + (k % 3) * .22, .62 + ((k / 3) | 0) * .3, .235, 0, 0, 0, s); return { x, z: ZW + 1.85, y: .45 }; });
-  g.userData = { ZW, YC, ROUE, AIG, LEV, pTE, SIEGES, vit };
+  g.userData = { ZW, YC, ROUE, ROUES, AIG, LEV, pTE, SIEGES, vit, zP };
   return g; }
 
 /* ====================================================================================================
@@ -613,7 +620,7 @@ const nTexPt = () => new THREE.CanvasTexture(toile(64, 64, (x) => { const g = x.
 // le relief : une grande plaine de sable ouverte, des collines au loin ; la falaise des abysses ; le grand bassin rond de l'Atlantide et sa colline sacrée au centre
 const nCX = 1000, nCZ = 0;
 const nSOL = (x, z) => { const dn = 2.2 * Math.sin(x * .045 + z * .03) * Math.sin(z * .05) + 1.2 * Math.sin(x * .13 + 1) * Math.sin(z * .11) + .5 * Math.sin(x * .4 + z * .33);
-  const bords = 34 * nSm(110, 190, Math.abs(z)) * (1 - nSm(760, 820, x)), r = Math.hypot(x - nCX, z - nCZ), ab = nSm(640, 690, x) * (1 - nSm(772, 800, x)), vi = nSm(772, 800, x);
+  const bords = 34 * nSm(110, 190, Math.abs(z)) * (1 - nSm(760, 820, x)), r = Math.hypot(x - nCX, z - nCZ), ab = nSm(600, 640, x) * (1 - nSm(772, 800, x)), vi = nSm(772, 800, x);
   let y = -26 + dn + bords; const yV = -80 + .8 * dn + 40 * nSm(235, 330, r) + 22 * (1 - nSm(26, 60, r)); y = y * (1 - vi) + yV * vi; return y * (1 - ab) + (-118 + 3 * dn) * ab; };
 // le chemin du Nautilus, réglé sur la musique (t, x, y, z)
 const nWP = [[0, -70, -8, 0], [10, -25, -8, 2], [22, 70, -6, 18], [34, 170, -9, 6], [46, 280, -7, -16], [58, 400, -14, -4], [70, 520, -15, 12], [78, 610, -16, 4], [86, 680, -50, -6], [92, 735, -70, 0], [98, 787, -52, 1], [104, 835, -45, 12],
