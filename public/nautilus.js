@@ -274,6 +274,11 @@ const nVOIX = {
   "On les dirait faites de lumière… et de rêve.": 13,
   "Une baleine… Elle chante pour les siens. Écoutez.": 14,
   "Le grand récif. Des milliers de couleurs que le soleil ne voit jamais.": 15,
+  "Des raies mantas… Elles nous font une escorte d'honneur.": 16,
+  "Ces colonnes… Nous approchons.": 17,
+  "Les abysses. J'allume le fanal.": 18,
+  "Là… cette petite lumière… Une baudroie. Gardons nos distances.": 19,
+  "Voici ce que la mer cache depuis dix mille ans…": 20,
 };
 function nVoix(txt, mus) {
   const n = nVOIX[txt]; if (!n) return;
