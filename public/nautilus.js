@@ -119,6 +119,134 @@ function fabNemo() {
   // la longue-vue, dans la main droite
   { const A = P.bras[1], lv = new THREE.Group(); lv.position.set(0, -T * .2, T * .02); A.c.add(lv); O(new THREE.CylinderGeometry(T * .012, T * .014, T * .16, 12), laiton, lv, 0, 0, 0); O(new THREE.CylinderGeometry(T * .015, T * .015, T * .03, 12), M3({ color: 0x3a2414 }), lv, 0, -T * .03, 0); N.userData.longueVue = lv; }
   return N; }
+/* (10.387) le salon du Nautilus (à notre façon, d'après le livre) : une longue salle sous une voûte de tôles rivetées et de grands arceaux de laiton, des tuyaux qui courent au plafond ;
+   le parquet ciré, le grand tapis d'Orient ; à gauche, la grande baie ronde sur la mer, cerclée de laiton, et le canapé de velours rouge qui lui fait face ;
+   à droite, la bibliothèque, les vitrines de coquillages et de coraux, les tableaux de marine ; au fond, l'orgue aux tuyaux dorés ; à l'entrée, l'échelle qui descend de la trappe.
+   Derrière la baie : la mer (une sphère dont la couleur change avec la profondeur, des rais de lumière, des bulles, des poissons, des méduses qui brillent) */
+function salonNautilus(PEU) {
+  const g = new THREE.Group(), LX = 7, LZ = 3, HM = 3.4, rnd = (() => { let s = 21; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const T = (w, h, f, rx, ry) => { const t = new THREE.CanvasTexture(toile(w, h, f)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || 1); } return t; };
+  const M = (o) => new THREE.MeshStandardMaterial({ roughness: .7, ...o });
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0, par = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); par.add(o); return o; };
+  const laiton = M({ color: 0xd0a248, metalness: .85, roughness: .28, emissive: 0x3a2808, emissiveIntensity: .4 }), fer = M({ color: 0x3a2e26, metalness: .6, roughness: .5 });
+  // les tôles rivetées des murs et de la voûte
+  const toleT = T(512, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "#7a5236"); gr.addColorStop(.5, "#8e6040"); gr.addColorStop(1, "#6a4630"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 500; i++) { c.fillStyle = `rgba(${rnd() < .5 ? "40,24,12" : "190,130,80"},${rnd() * .08})`; c.beginPath(); c.arc(rnd() * w, rnd() * h, 4 + rnd() * 30, 0, 7); c.fill(); }
+    c.strokeStyle = "rgba(30,16,8,.8)"; c.lineWidth = 4; for (let y = 0; y <= h; y += 128) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let x = 0; x <= w; x += 256) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    for (let y = 0; y <= h; y += 128) for (let x = 8; x < w; x += 16) { c.fillStyle = "rgba(255,210,150,.5)"; c.beginPath(); c.arc(x, y + 8, 3, 0, 7); c.fill(); c.fillStyle = "rgba(20,10,4,.6)"; c.beginPath(); c.arc(x + 1, y + 9, 2, 0, 7); c.fill(); }
+    for (let x = 0; x <= w; x += 256) for (let y = 8; y < h; y += 16) { c.fillStyle = "rgba(255,210,150,.5)"; c.beginPath(); c.arc(x + 8, y, 3, 0, 7); c.fill(); } }, 4, 1);
+  const mTole = M({ map: toleT, metalness: .45, roughness: .55 });
+  // le parquet ciré
+  const parqT = T(512, 512, (c, w, h) => { for (let i = 0; i < 16; i++) { const v = 90 + rnd() * 40; c.fillStyle = `rgb(${v + 40},${v * .55 | 0},${v * .28 | 0})`; c.fillRect(0, i * 32, w, 32); for (let k = 0; k < 30; k++) { c.strokeStyle = `rgba(40,18,6,${.1 + rnd() * .15})`; c.lineWidth = 1; c.beginPath(); const y = i * 32 + rnd() * 32; c.moveTo(0, y); c.bezierCurveTo(w * .3, y + rnd() * 6 - 3, w * .6, y + rnd() * 6 - 3, w, y); c.stroke(); } c.fillStyle = "rgba(20,8,2,.7)"; c.fillRect(0, i * 32, w, 2); const cut = rnd() * w; c.fillRect(cut, i * 32, 2, 32); } }, 3, 3);
+  const sol = add(new THREE.PlaneGeometry(LX * 2, LZ * 2), M({ map: parqT, roughness: .35, metalness: .1 }), 0, 0, 0, -Math.PI / 2);
+  // le tapis d'Orient
+  const tapT = T(512, 768, (c, w, h) => { c.fillStyle = "#7a1622"; c.fillRect(0, 0, w, h); const bd = (m, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.strokeRect(m, m, w - 2 * m, h - 2 * m); }; bd(14, "#1a2a52", 26); bd(34, "#d8b060", 6); bd(52, "#1a2a52", 18); bd(70, "#e8d8a8", 3);
+    for (let y = 30; y < h; y += 46) for (const x of [30, w - 30]) { c.fillStyle = "#d8b060"; c.beginPath(); c.moveTo(x, y - 10); c.lineTo(x + 8, y); c.lineTo(x, y + 10); c.lineTo(x - 8, y); c.closePath(); c.fill(); }
+    c.save(); c.translate(w / 2, h / 2); for (let r = 0; r < 8; r++) { c.rotate(Math.PI / 4); c.fillStyle = r % 2 ? "#1a2a52" : "#d8b060"; c.beginPath(); c.ellipse(0, 70, 26, 60, 0, 0, 7); c.fill(); c.fillStyle = "#e8d8a8"; c.beginPath(); c.ellipse(0, 70, 10, 30, 0, 0, 7); c.fill(); } c.fillStyle = "#e8d8a8"; c.beginPath(); c.arc(0, 0, 30, 0, 7); c.fill(); c.fillStyle = "#7a1622"; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill(); c.restore();
+    for (let i = 0; i < 60; i++) { const x = 100 + rnd() * (w - 200), y = 100 + rnd() * (h - 200); if (Math.hypot(x - w / 2, y - h / 2) < 150) continue; c.fillStyle = ["#d8b060", "#1a2a52", "#e8d8a8", "#3a6a5a"][i % 4]; c.beginPath(); c.arc(x, y, 5 + rnd() * 6, 0, 7); c.fill(); } });
+  add(new THREE.PlaneGeometry(3.4, 5.2), M({ map: tapT, roughness: .95 }), .4, .012, 0, -Math.PI / 2, 0, Math.PI / 2);
+  // les murs : la baie sur le mur de gauche (z = -LZ) — un mur percé d'un grand trou rond
+  const RB = 1.55, YB2 = 1.65; { const sh = new THREE.Shape(); sh.moveTo(-LX, 0); sh.lineTo(LX, 0); sh.lineTo(LX, HM); sh.lineTo(-LX, HM); sh.closePath(); const ho = new THREE.Path(); ho.absarc(0, YB2, RB, 0, Math.PI * 2, true); sh.holes.push(ho);
+    const geo = new THREE.ShapeGeometry(sh, 48); const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3.5, p.getY(i) / 2.4); add(geo, mTole, 0, 0, -LZ); }
+  add(new THREE.PlaneGeometry(LX * 2, HM), mTole, 0, HM / 2, LZ, 0, Math.PI);
+  for (const sx of [-1, 1]) add(new THREE.PlaneGeometry(LZ * 2, HM), mTole, sx * LX, HM / 2, 0, 0, -sx * Math.PI / 2);
+  // la voûte : un demi-cylindre aplati, et les grands arceaux de laiton rivetés
+  { const geo = new THREE.CylinderGeometry(LZ, LZ, LX * 2, 32, 1, true, 0, Math.PI); geo.rotateZ(Math.PI / 2); const vo = add(geo, M({ map: toleT, metalness: .45, roughness: .55, side: THREE.BackSide }), 0, HM, 0); vo.scale.y = .55; }
+  for (const sx of [-1, 1]) { const cap = add(new THREE.CircleGeometry(LZ, 32, 0, Math.PI), mTole, sx * LX, HM, 0, 0, -sx * Math.PI / 2); cap.scale.y = .55; }   // (les deux bouts de la voûte)
+  for (let x = -LX + .6; x <= LX - .5; x += 1.6) { const ar = add(new THREE.TorusGeometry(LZ - .05, .09, 8, 32, Math.PI), laiton, x, HM, 0, 0, Math.PI / 2, 0); ar.scale.set(1, .55, 1);
+    for (const sz of [-1, 1]) { const pi = add(new THREE.BoxGeometry(.2, HM, .14), laiton, x, HM / 2, sz * (LZ - .07)); if (sz < 0 && Math.abs(x) < RB + .3) pi.visible = false; } }
+  // les gros tuyaux du plafond
+  for (const [z, r] of [[-1.1, .16], [1.0, .13], [.2, .09]]) { add(new THREE.CylinderGeometry(r, r, LX * 2, 14), M({ color: 0x8a5a36, metalness: .7, roughness: .4, emissive: 0x2a1408, emissiveIntensity: .4 }), 0, HM + 1.0 - Math.abs(z) * .35, z, 0, 0, Math.PI / 2);
+    for (let x = -LX + 1; x < LX; x += 2.2) add(new THREE.TorusGeometry(r + .02, .03, 6, 14), laiton, x, HM + 1.0 - Math.abs(z) * .35, z, 0, Math.PI / 2, 0); }
+  // les lambris de bois en bas des murs
+  const bois = M({ color: 0x4a2a16, roughness: .45, metalness: .05 }), bois2 = M({ color: 0x6a3c1e, roughness: .4 });
+  for (const sz of [-1, 1]) for (let x = -LX + .9; x < LX - .5; x += 1.6) { if (sz < 0 && Math.abs(x) < RB + .5) continue; add(new THREE.BoxGeometry(1.4, .9, .05), bois, x, .45, sz * (LZ - .04)); add(new THREE.BoxGeometry(1.1, .62, .03), bois2, x, .45, sz * (LZ - .07)); }
+  // la grande baie : le cerclage de laiton, les boulons, les rayons et l'anneau intérieur, la vitre
+  const BAIE = new THREE.Group(); BAIE.position.set(0, YB2, -LZ); g.add(BAIE);
+  add(new THREE.TorusGeometry(RB + .08, .2, 16, 64), laiton, 0, 0, .05, 0, 0, 0, BAIE); add(new THREE.TorusGeometry(RB + .42, .08, 10, 64), laiton, 0, 0, .02, 0, 0, 0, BAIE);
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; add(new THREE.SphereGeometry(.07, 10, 8), laiton, Math.cos(a) * (RB + .3), Math.sin(a) * (RB + .3), .1, 0, 0, 0, BAIE); }
+  add(new THREE.TorusGeometry(RB * .42, .04, 8, 40), laiton, 0, 0, -.02, 0, 0, 0, BAIE); for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + Math.PI / 2, b = add(new THREE.BoxGeometry(.05, RB * .58, .04), laiton, 0, 0, -.02, 0, 0, a, BAIE); b.position.set(Math.cos(a) * RB * .71, Math.sin(a) * RB * .71, -.02); b.rotation.z = a + Math.PI / 2; }
+  const vitre = add(new THREE.CircleGeometry(RB, 48), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .08, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0, -.03, 0, 0, 0, BAIE);
+  // la rambarde dorée devant la baie, le canapé de velours rouge qui lui fait face
+  for (let x = -2.1; x <= 2.1; x += .35) add(new THREE.CylinderGeometry(.02, .02, .9, 6), laiton, x, .45, -LZ + .75); add(new THREE.CylinderGeometry(.04, .04, 4.4, 8), laiton, 0, .92, -LZ + .75, 0, 0, Math.PI / 2);
+  const velours = M({ color: 0x8a1420, roughness: .9, emissive: 0x200408, emissiveIntensity: .5 }); { const C = new THREE.Group(); C.position.set(0, 0, 1.1); g.add(C); add(new THREE.BoxGeometry(2.6, .42, .8), velours, 0, .21, 0, 0, 0, 0, C); add(new THREE.BoxGeometry(2.6, .7, .2), velours, 0, .6, .38, -.12, 0, 0, C);
+    for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(.2, .2, .8, 14), velours, sx * 1.3, .45, 0, Math.PI / 2, 0, 0, C); for (let k = 0; k < 4; k++) add(new THREE.SphereGeometry(.04, 6, 5), laiton, -1 + k * .66, .02, -.32, 0, 0, 0, C); }
+  // la bibliothèque (mur de droite) : les rayonnages, les livres reliés
+  const BIB = new THREE.Group(); BIB.position.set(-3.6, 0, LZ - .25); g.add(BIB); add(new THREE.BoxGeometry(3.4, 2.2, .04), bois, 0, 1.1, .18, 0, 0, 0, BIB); for (const sx of [-1, 1]) add(new THREE.BoxGeometry(.06, 2.2, .4), bois, sx * 1.68, 1.1, 0, 0, 0, 0, BIB); add(new THREE.BoxGeometry(3.42, .12, .44), bois2, 0, 2.2, 0, 0, 0, 0, BIB);
+  { const n = PEU ? 90 : 180, im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M({ roughness: .6 }), n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), cl = new THREE.Color(); let k = 0;
+    for (let sh2 = 0; sh2 < 5; sh2++) { let x = -1.6; while (x < 1.55 && k < n) { const w = .035 + rnd() * .03, hh = .26 + rnd() * .12; m4.compose(new THREE.Vector3(x + w / 2, .15 + sh2 * .42 + hh / 2, .02), q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), rnd() < .06 ? .2 : 0), new THREE.Vector3(w, hh, .26)); im.setMatrixAt(k, m4); im.setColorAt(k, cl.set(["#b02828", "#2a7a4a", "#3a3a9a", "#9a6a24", "#c8a040", "#7a2020"][k % 6])); x += w + .004; k++; } add(new THREE.BoxGeometry(3.3, .03, .36), bois2, 0, .135 + sh2 * .42, 0, 0, 0, 0, BIB); }
+    im.count = k; BIB.add(im); }
+  // les vitrines de coquillages et de coraux
+  for (const vx of [1.0, 3.6]) { const V = new THREE.Group(); V.position.set(vx, 0, LZ - .55); g.add(V); add(new THREE.BoxGeometry(1.8, .85, .7), bois, 0, .42, 0, 0, 0, 0, V); add(new THREE.BoxGeometry(1.7, .02, .62), M({ color: 0x1a3a2a, roughness: .9 }), 0, .86, 0, 0, 0, 0, V);
+    const verre = add(new THREE.BoxGeometry(1.76, .4, .66), new THREE.MeshStandardMaterial({ color: 0xcfefff, transparent: true, opacity: .18, roughness: .05, metalness: .2, depthWrite: false }), 0, 1.07, 0, 0, 0, 0, V);
+    for (let k = 0; k < 7; k++) { const col = [0xff7a8a, 0xf4e0c0, 0xffb060, 0xd070ff, 0x60e0d0, 0xfff0e0, 0xff5060][k], x = -.7 + k * .23; if (k % 2) { const s = add(new THREE.SphereGeometry(.07, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), M({ color: col, roughness: .3, emissive: col, emissiveIntensity: .15 }), x, .87, (k % 3 - 1) * .15, 0, 0, 0, V); s.scale.set(1.2, .6, 1); }
+      else for (let b = 0; b < 4; b++) add(new THREE.CylinderGeometry(.008, .014, .16 + rnd() * .1, 5), M({ color: col, emissive: col, emissiveIntensity: .25 }), x + (b - 1.5) * .02, .95, (k % 3 - 1) * .15, 0, 0, (b - 1.5) * .3, V); }
+    add(new THREE.SphereGeometry(.05, 16, 12), M({ color: 0xfff8f0, roughness: .1, metalness: .3, emissive: 0xfff0e0, emissiveIntensity: .3 }), .55, .92, .1, 0, 0, 0, V); }   // (une perle)
+  // les tableaux de marine dans leurs cadres dorés
+  const marine = (k) => T(256, 192, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, ["#e8c898", "#9ab8c8", "#e8a878"][k]); gr.addColorStop(.55, ["#6a8aa0", "#4a6a80", "#a86a58"][k]); gr.addColorStop(1, "#1a2a3a"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    c.fillStyle = "rgba(255,255,255,.25)"; for (let i = 0; i < 30; i++) c.fillRect(rnd() * w, h * .6 + rnd() * h * .4, 10 + rnd() * 20, 2); c.fillStyle = "#2a1a10"; c.beginPath(); c.moveTo(w * .3, h * .62); c.lineTo(w * .7, h * .62); c.lineTo(w * .65, h * .7); c.lineTo(w * .35, h * .7); c.fill(); c.fillRect(w * .48, h * .2, 4, h * .42); c.fillStyle = "#f4ecd8"; c.beginPath(); c.moveTo(w * .5, h * .22); c.lineTo(w * .66, h * .5); c.lineTo(w * .5, h * .55); c.fill(); });
+  [[-6.95, 1.75, -1.3, Math.PI / 2, 0], [-6.95, 1.75, 1.3, Math.PI / 2, 1], [5.2, 1.8, LZ - .03, Math.PI, 2], [-1.2, 1.85, LZ - .03, Math.PI, 0]].forEach(([x, y, z, ry, k]) => { const F = new THREE.Group(); F.position.set(x, y, z); F.rotation.y = ry; g.add(F); add(new THREE.PlaneGeometry(.9, .66), M({ map: marine(k), roughness: .8 }), 0, 0, .03, 0, 0, 0, F); add(new THREE.BoxGeometry(1.04, .8, .04), laiton, 0, 0, 0, 0, 0, 0, F); });
+  // l'orgue, au fond : la console de bois sculpté, le clavier, l'éventail de tuyaux dorés, le médaillon
+  const ORG = new THREE.Group(); ORG.position.set(LX - .55, 0, 0); ORG.rotation.y = -Math.PI / 2; g.add(ORG);
+  add(new THREE.BoxGeometry(2.4, 1.0, .9), bois, 0, .5, 0, 0, 0, 0, ORG); add(new THREE.BoxGeometry(2.0, .06, .3), M({ color: 0xf4f0e4, roughness: .3 }), 0, .88, .38, -.15, 0, 0, ORG); add(new THREE.BoxGeometry(2.0, .05, .25), M({ color: 0xf4f0e4, roughness: .3 }), 0, .98, .3, -.15, 0, 0, ORG);
+  { const nT = PEU ? 15 : 23, orT = M({ color: 0xe8be5a, metalness: .9, roughness: .22, emissive: 0x6a4410, emissiveIntensity: .6 }); for (let k = 0; k < nT; k++) { const u = (k - (nT - 1) / 2) / ((nT - 1) / 2), hh = 1.1 + (1 - u * u) * 1.5; add(new THREE.CylinderGeometry(.055, .055, hh, 12), orT, u * 1.15, 1.05 + hh / 2, -.15 - (1 - Math.abs(u)) * .08, 0, 0, 0, ORG); add(new THREE.ConeGeometry(.055, .1, 12), orT, u * 1.15, 1.05 - .05, -.15 - (1 - Math.abs(u)) * .08, Math.PI, 0, 0, ORG); }
+    const med = add(new THREE.TorusGeometry(.32, .05, 8, 32), orT, 0, 2.95, .05, 0, 0, 0, ORG); add(new THREE.CircleGeometry(.3, 32), M({ color: 0x14324a, emissive: 0x2080a0, emissiveIntensity: .5 }), 0, 2.95, .04, 0, 0, 0, ORG); }
+  // l'entrée : l'échelle de laiton qui descend de la trappe (le rai de lumière du dehors)
+  for (const sz of [-.25, .25]) add(new THREE.CylinderGeometry(.025, .025, 3.6, 8), laiton, -LX + .7, 1.8, sz); for (let k = 0; k < 10; k++) add(new THREE.CylinderGeometry(.018, .018, .5, 6), laiton, -LX + .7, .2 + k * .36, 0, Math.PI / 2);
+  // les lampes : des globes dorés aux arceaux, la lampe de la table
+  const LAMP = []; for (const x of [-4.8, -1.6, 1.6, 4.8]) { const b = add(new THREE.SphereGeometry(.12, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd8a0 }), x, HM + .6, 0); LAMP.push(b); add(new THREE.CylinderGeometry(.01, .01, .6, 5), laiton, x, HM + .95, 0); }
+  // la table de cartes, au milieu, la carte marine dépliée, le globe
+  add(new THREE.CylinderGeometry(.55, .55, .05, 24), bois2, -2.0, .78, -.4); add(new THREE.CylinderGeometry(.06, .12, .76, 10), bois, -2.0, .38, -.4);
+  add(new THREE.PlaneGeometry(.7, .5), M({ map: T(256, 180, (c, w, h) => { c.fillStyle = "#e8dcb8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7a5a30"; c.lineWidth = 1.5; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(0, i * 24); c.bezierCurveTo(w * .3, i * 24 + 20, w * .6, i * 24 - 20, w, i * 24 + 6); c.stroke(); } c.fillStyle = "#b0905a"; c.beginPath(); c.ellipse(w * .6, h * .5, 40, 22, .4, 0, 7); c.fill(); c.strokeStyle = "#a02020"; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(20, h - 20); c.bezierCurveTo(80, 60, 150, 140, w * .6, h * .5); c.stroke(); }), roughness: .9 }), -2.0, .81, -.4, -Math.PI / 2, 0, .3);
+  add(new THREE.SphereGeometry(.12, 20, 14), M({ color: 0x3a6a8a, roughness: .5, emissive: 0x0a1a2a }), -1.75, .98, -.55); add(new THREE.TorusGeometry(.14, .01, 6, 24), laiton, -1.75, .98, -.55, 0, .5, 0);
+  // la barre du Nautilus, près de l'orgue : la grande roue de bois et de laiton sur sa colonne, face à la baie
+  const BARRE = new THREE.Group(); BARRE.position.set(LX - 2.3, 0, -1.4); BARRE.rotation.y = Math.PI * .85; g.add(BARRE);
+  add(new THREE.CylinderGeometry(.1, .16, 1.1, 14), laiton, 0, .55, 0, 0, 0, 0, BARRE); add(new THREE.CylinderGeometry(.22, .26, .08, 18), laiton, 0, .04, 0, 0, 0, 0, BARRE);
+  const ROUE = new THREE.Group(); ROUE.position.set(0, 1.28, .14); BARRE.add(ROUE); add(new THREE.TorusGeometry(.42, .035, 8, 40), bois2, 0, 0, 0, 0, 0, 0, ROUE); add(new THREE.TorusGeometry(.42, .012, 6, 40), laiton, 0, 0, .03, 0, 0, 0, ROUE);
+  add(new THREE.CylinderGeometry(.08, .08, .08, 16), laiton, 0, 0, 0, Math.PI / 2, 0, 0, ROUE); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, sp = add(new THREE.CylinderGeometry(.016, .016, .66, 6), bois2, Math.cos(a) * .3, Math.sin(a) * .3, 0, 0, 0, a + Math.PI / 2, ROUE); sp.scale.y = .9;
+    const po = add(new THREE.CylinderGeometry(.022, .03, .16, 8), bois2, Math.cos(a) * .55, Math.sin(a) * .55, 0, 0, 0, a + Math.PI / 2, ROUE); add(new THREE.SphereGeometry(.03, 8, 6), laiton, Math.cos(a) * .64, Math.sin(a) * .64, 0, 0, 0, 0, ROUE); }
+  add(new THREE.CylinderGeometry(.2, .2, .06, 20), M({ color: 0x14243a, emissive: 0x3080c0, emissiveIntensity: .6 }), 0, 1.0, .1, Math.PI / 2 - .5, 0, 0, BARRE);   // (le cadran de profondeur)
+  g.userData = { BAIE, vitre, RB, YB2, LX, LZ, LAMP, ORG, BARRE, ROUE };
+  return g; }
+
+/* la mer derrière la baie : une grande sphère dont la couleur suit la profondeur, des rais de lumière, des bulles, des bancs de poissons, des méduses qui brillent (bleues, roses, rouges) */
+function merNautilus(PEU) {
+  const g = new THREE.Group(), rnd = Math.random;
+  const ciel = new THREE.CanvasTexture(toile(32, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#ffffff"); gr.addColorStop(.35, "#d0d0d0"); gr.addColorStop(.6, "#707070"); gr.addColorStop(1, "#202020"); c.fillStyle = gr; c.fillRect(0, 0, w, h); }));
+  const fond = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 20), new THREE.MeshBasicMaterial({ map: ciel, side: THREE.BackSide, color: 0x2a6a5a, fog: false, depthWrite: false })); g.add(fond);
+  const pt = new THREE.CanvasTexture(toile(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.3, "rgba(255,255,255,.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }));
+  // les rais de lumière qui tombent de la surface
+  const raiT = new THREE.CanvasTexture(toile(64, 256, (x) => { const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(255,255,255,.9)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 256); const h = x.createLinearGradient(0, 0, 64, 0); h.addColorStop(0, "rgba(0,0,0,1)"); h.addColorStop(.5, "rgba(0,0,0,0)"); h.addColorStop(1, "rgba(0,0,0,1)"); x.globalCompositeOperation = "destination-out"; x.fillStyle = h; x.fillRect(0, 0, 64, 256); }));
+  const RAIS = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rnd() * 3, 34), new THREE.MeshBasicMaterial({ map: raiT, color: 0xc8fff4, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); m.position.set(-14 + i * 3.5, 6, -10 - rnd() * 12); m.rotation.set(0, rnd() * .6 - .3, .25 + rnd() * .1); g.add(m); RAIS.push(m); }
+  // les bulles
+  const NB = PEU ? 120 : 260, bg = new THREE.BufferGeometry(), bp = new Float32Array(NB * 3); for (let i = 0; i < NB; i++) bp.set([(rnd() - .5) * 16, (rnd() - .5) * 12, -1.5 - rnd() * 10], i * 3); bg.setAttribute("position", new THREE.BufferAttribute(bp, 3));
+  const BUL = new THREE.Points(bg, new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, map: pt, color: 0xe8ffff, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); BUL.frustumCulled = false; g.add(BUL);
+  // les méduses : un chapeau translucide qui pulse, quatre fleurs au centre, de longs filaments ; elles brillent
+  const MED = []; const nm = PEU ? 40 : 90; for (let i = 0; i < nm; i++) { const rouge = i % 9 === 3, rose = i % 9 === 5 || i % 9 === 7, violet = i % 9 === 1, col = new THREE.Color(rouge ? 0xff3a5a : rose ? 0xff7ad0 : violet ? 0xb07aff : i % 3 ? 0x5ac8ff : 0x7af0ff);
+    const M2 = new THREE.Group(); const cha = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); cha.scale.y = .7; M2.add(cha);
+    const coe = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); coe.scale.y = .5; coe.position.y = .08; M2.add(coe);
+    const hal = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, color: col, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); hal.scale.setScalar(2.4); M2.add(hal);
+    const fil = []; for (let k = 0; k < 8; k++) { const pts = []; for (let j = 0; j <= 8; j++) pts.push(new THREE.Vector3(0, 0, 0)); const geo = new THREE.BufferGeometry().setFromPoints(pts), l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); l.userData.a = k / 8 * Math.PI * 2; M2.add(l); fil.push(l); }
+    const s = .5 + rnd() * 1.1, zz = -2 - Math.pow(rnd(), 1.6) * 16; M2.scale.setScalar(s); M2.position.set((rnd() - .5) * (8 - zz * 1.1), (rnd() - .5) * (6 - zz * .7), zz); M2.userData = { cha, fil, hal, ph: rnd() * 6, v: .15 + rnd() * .25, x0: M2.position.x, y0: M2.position.y }; g.add(M2); MED.push(M2); }
+  // le plancton qui brille : des voiles de petites lumières de couleur, en profondeur
+  const plT = new THREE.CanvasTexture(toile(512, 512, (x) => { for (let i = 0; i < 700; i++) { const px = Math.random() * 512, py = Math.random() * 512, r = .6 + Math.random() * 2.2; x.fillStyle = ["#7af0ff", "#ff9ae0", "#c8a0ff", "#a0ffb0", "#fff0a0"][i % 5]; x.globalAlpha = .4 + Math.random() * .6; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } }));
+  const PLA = [0, 1].map(k => { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ map: plT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(0, 0, -6 - k * 7); g.add(m); return m; });
+  // les poissons : des bancs argentés et dorés qui tournent
+  const NP = PEU ? 70 : 160, pg = new THREE.SphereGeometry(.1, 12, 8); { const P = pg.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i); P.setXYZ(i, x * 2.1, P.getY(i) * (x < 0 ? .75 + x * 2 : .95), P.getZ(i) * .42); } pg.computeVertexNormals(); }   // (un corps de poisson, effilé vers la queue)
+  const qg = new THREE.BufferGeometry(); qg.setAttribute("position", new THREE.Float32BufferAttribute([-.18, 0, 0, -.33, .1, 0, -.33, -.1, 0], 3)); qg.computeVertexNormals();
+  const matP = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), POI = new THREE.InstancedMesh(pg, matP, NP), QUE = new THREE.InstancedMesh(qg, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide }), NP), pd = [];
+  for (let i = 0; i < NP; i++) { const ban = i % 4; pd.push({ ban, r: 2 + rnd() * 1.6, ph: rnd() * 6.3, y: (rnd() - .5) * 1.4, v: .4 + rnd() * .2, cx: [-6, 5, -2, 8][ban], cy: [1.5, -1, 3, 2][ban], cz: [-7, -9, -12, -6][ban] }); POI.setColorAt(i, new THREE.Color([0xd8e8f0, 0xffc040, 0xff8040, 0x80e0ff][ban])); QUE.setColorAt(i, new THREE.Color([0xb8c8d0, 0xffa020, 0xff6020, 0x60c0ff][ban])); }
+  POI.frustumCulled = QUE.frustumCulled = false; g.add(POI); g.add(QUE); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), V3 = new THREE.Vector3(), S3 = new THREE.Vector3(1, 1, 1);
+  const anime = (t, dt, P) => {   // P : { couleur (THREE.Color), rais (0..1), bulles (0..1), meduses (0..1), poissons (0..1), monte (vitesse des bulles), }
+    fond.material.color.copy(P.couleur); RAIS.forEach((m, i) => { m.material.opacity = P.rais * (.12 + .08 * Math.sin(t * .6 + i)); });
+    for (let i = 0; i < NB; i++) { let y = bp[i * 3 + 1] + dt * (P.monte || 1.2) * (.6 + (i % 5) * .2); if (y > 7) y = -7; bp[i * 3 + 1] = y; } bg.attributes.position.needsUpdate = true; BUL.material.opacity = .8 * P.bulles;
+    MED.forEach((m, i) => { const u = m.userData, on = i / MED.length < P.meduses, pu = Math.sin(t * 1.6 + u.ph); m.visible = on; if (!on) return; u.cha.scale.set(1 + pu * .12, .7 - pu * .14, 1 + pu * .12); m.position.y = u.y0 + Math.sin(t * u.v + u.ph) * 1.2 + (t * u.v * .3 % 4); m.position.x = u.x0 + Math.sin(t * .2 + u.ph) * .8;
+      u.hal.material.opacity = .35 + .25 * (pu * .5 + .5); u.fil.forEach(l => { const p = l.geometry.attributes.position; for (let j = 0; j <= 8; j++) { const a = l.userData.a; p.setXYZ(j, Math.cos(a) * .3 + Math.sin(t * 2 + j * .6 + a) * .06 * j, -j * .28, Math.sin(a) * .3 + Math.cos(t * 1.7 + j * .5) * .06 * j); } p.needsUpdate = true; }); });
+    for (let i = 0; i < NP; i++) { const d = pd[i], on = i / NP < P.poissons, a = d.ph + t * d.v; if (!on) { m4.makeScale(0, 0, 0); POI.setMatrixAt(i, m4); QUE.setMatrixAt(i, m4); continue; } V3.set(d.cx + Math.cos(a) * d.r * 1.8, d.cy + d.y + Math.sin(t + i) * .1, d.cz + Math.sin(a) * d.r); e.set(0, -a - Math.PI / 2 + Math.PI, Math.sin(t * 6 + i) * .15); q.setFromEuler(e); m4.compose(V3, q, S3); POI.setMatrixAt(i, m4); QUE.setMatrixAt(i, m4); }
+    POI.instanceMatrix.needsUpdate = QUE.instanceMatrix.needsUpdate = true; PLA.forEach((q2, i) => { q2.material.opacity = P.plancton * (.4 + .4 * Math.sin(t * 2 + i)); q2.rotation.z = t * .02 * (i ? -1 : 1); }); };
+  g.userData = { anime, fond, MED, POI };
+  return g; }
+
 /* (10.387) la sortie du Nautilus, calée sur la musique (« Iron under the Seine ») :
    0 s le quai, la nuit calme ; 7 s l'eau s'allume, turquoise, des bulles d'or montent ; 14 s elle bouillonne, des cercles d'écume ; 21 s la lumière grandit sous la surface ;
    26 s l'éperon crève l'eau, une gerbe d'écume pailletée ; 34 s toute la coque sort et se pose, l'eau ruisselle ; 38 s les hublots s'allument un à un ; 44 s le fanal ;
@@ -162,11 +290,19 @@ function sortieNautilus(L, o) {
     pas.userData.lg = lg; }
   // l'écran noir des fondus
   const voile = document.createElement("div"); voile.style.cssText = "position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s;pointer-events:none;z-index:40"; (M.ctx.conteneur || document.body).appendChild(voile);
+  // l'intérieur : le salon et la mer derrière la baie, loin du quai (les lampes n'éclairent que lui) ; préparé dès le début, derrière le noir
+  const OFF = new THREE.Vector3(20000, 0, 20000), IN = new THREE.Group(); IN.position.copy(OFF); IN.visible = false; SC.add(IN); const SA = salonNautilus(PEU), SU = SA.userData; IN.add(SA);
+  const MER = merNautilus(PEU); MER.position.set(0, SU.YB2, -SU.LZ); IN.add(MER);
+  const LUM = []; for (const x of [-4.8, -1.6, 1.6, 4.8]) { const l = new THREE.PointLight(0xffc888, 6, 9, 1.6); l.position.set(x, 3.6, 0); IN.add(l); LUM.push(l); }
+  const lumB = new THREE.PointLight(0x40c0ff, 8, 7, 1.5); lumB.position.set(0, 1.7, -2.2); IN.add(lumB); const lumO = new THREE.PointLight(0xffb050, 5, 5, 1.5); lumO.position.set(5.6, 2.6, 0); IN.add(lumO);
+  const hemi = new THREE.HemisphereLight(0xffe0c0, 0x402010, 0); IN.add(hemi);
+  const W2 = (x, y, z) => [OFF.x + x, OFF.y + y, OFF.z + z];   // (du salon au monde)
+  const C1 = new THREE.Color(0x3a5a3a), C2 = new THREE.Color(0x1a8ab0), C3 = new THREE.Color(0x082a50), CC = new THREE.Color(), fog0 = SC.fog;
   // les bandes noires du cinéma, le titre ; on prépare tout (les matériaux) derrière un noir, pour qu'il n'y ait pas d'à-coup pendant le film
   const C0 = M.ctx.conteneur || document.body, bande = (h) => { const b = document.createElement("div"); b.style.cssText = `position:absolute;left:0;right:0;${h}:0;height:0;background:#000;transition:height 1.6s ease;z-index:39;pointer-events:none`; C0.appendChild(b); return b; }, B1 = bande("top"), B2 = bande("bottom");
   const titre = document.createElement("div"); titre.style.cssText = "position:absolute;left:0;right:0;top:34%;text-align:center;z-index:41;pointer-events:none;opacity:0;transition:opacity 2.2s ease, letter-spacing 9s ease;font:700 clamp(34px,8vw,92px)/1 Georgia,'Times New Roman',serif;letter-spacing:.12em;color:#f3d27a;text-shadow:0 0 18px rgba(255,200,90,.65),0 0 60px rgba(60,220,210,.45),0 4px 10px #000";
   titre.innerHTML = "NAUTILUS<div style='font:italic 400 clamp(14px,2.6vw,26px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;margin-top:12px'>les merveilles des profondeurs</div>"; C0.appendChild(titre);
-  voile.style.transition = "none"; voile.style.opacity = "1"; NA.visible = NE.visible = true; try { M.rendu.compile(SC, c); } catch (e) {} NA.visible = NE.visible = false;
+  voile.style.transition = "none"; voile.style.opacity = "1"; NA.visible = NE.visible = IN.visible = true; hemi.intensity = .5; try { M.rendu.compile(SC, c); } catch (e) {} NA.visible = NE.visible = IN.visible = false;
   setTimeout(() => { voile.style.transition = "opacity 1.6s"; voile.style.opacity = "0"; B1.style.height = B2.style.height = "11vh"; }, 120);
   const mus = new Audio("sons/nautilus-sortie.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {});
   const p0 = p.g.position.clone(), r0 = p.g.rotation.y; let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });   /* (l'horloge : le temps réel, recalé une fois sur le début de la musique) */ let tPrec = 0, fini = false; const dits = new Set();
@@ -185,13 +321,58 @@ function sortieNautilus(L, o) {
     { t: 53, a: [-59.1, -3.62, 16.5], b: [-59.4, -3.68, 16.1], v: tete, fov: [34, 44] },   // Nemo, de face
     { t: 58.5, a: [XH - .55, -2.55, Z0 - 1.3], b: [XH - .45, -2.6, Z0 - 1.05], v: [-59.2, -3.6, 20.3], fov: [44, 54] },   // par-dessus son épaule : nous, sur le quai
     { t: 64, a: [-59.6, -3.72, 15.7], b: [-59.85, -3.76, 15.3], v: tete, fov: [30, 40] },   // Nemo, plus près
-    { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] }], FIN = 80;   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
+    { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] }], FIN = 177;   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
   const fin = () => { if (fini) return; fini = true; try { mus.pause(); } catch (e) {} voile.style.opacity = "1";
-    setTimeout(() => { B1.remove(); B2.remove(); titre.remove(); SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
+    setTimeout(() => { B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
       if (window.__nautSuite) window.__nautSuite(); else stFilm("À suivre… La plongée arrive bientôt.", 4000); }, 950); };
+  /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
+     108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
+     144 s la musique éclate : la nuée de méduses, nous deux en ombres devant la baie ; 160 s « Prenez la barre » ; 172 s la barre, et l'on plonge vers la suite */
+  let entre = false; const dits2 = new Set(), dire2 = (k, t, txt, ms, nom) => { if (t >= k && !dits2.has(k)) { dits2.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); } };
+  const PL2 = [
+    { t: 79.6, a: [-6.3, 4.4, .05], b: [-6.3, 1.75, .05], v: [-2, 1.2, -.3], fov: [56, 66] },   // on descend l'échelle
+    { t: 86, a: [-5.6, 1.62, .4], b: [1.2, 1.7, .7], v: [6.5, 1.9, -.2], fov: [52, 62] },   // le salon se découvre : la voûte, la bibliothèque, l'orgue au fond
+    { t: 98, a: [1.6, 1.6, 1.4], b: [1.2, 1.62, 1.1], v: () => tete(), fov: [42, 52] },   // Nemo devant la baie
+    { t: 108, a: [.6, 1.6, -.9], b: [.3, 1.62, -1.6], v: [0, 1.65, -3.5], fov: [48, 58], sh: 1 },   // la plongée : l'eau monte sur la vitre
+    { t: 122, a: [0, 1.66, -1.2], b: [0, 1.66, -2.2], v: [0, 1.66, -6], fov: [50, 60] },   // le bleu, les rais, les poissons : on s'approche de la baie
+    { t: 134, a: [-.35, 1.7, -2.35], b: [.35, 1.62, -2.45], v: [0, 1.7, -8], fov: [44, 54] },   // tout contre la vitre : les premières méduses
+    { t: 144, a: [.2, 1.5, 2.2], b: [0, 1.75, 2.9], v: [0, 1.6, -3], fov: [54, 64] },   // le grand plan : nous deux en ombres devant la nuée de méduses
+    { t: 155, a: [-2.2, 1.4, -1.6], b: [-1.6, 1.55, -1.9], v: () => tete(), fov: [40, 50] },   // Nemo se tourne vers nous
+    { t: 163, a: [2.4, 1.95, .6], b: [3.3, 1.75, -.1], v: [SU.LX - 2.3, 1.2, -1.4], fov: [46, 56] }];   // la barre
+  const salon = (t, dt, now) => {
+    if (!entre) { entre = true; IN.visible = true; G.visible = false; SC.fog = null; hemi.intensity = .5; p.g.visible = true; IN.add(NE); NE.visible = true; NE.position.set(-5.2, 0, -.4); voile.style.opacity = "0"; }
+    // la mer, selon la profondeur
+    const k1 = sm(108, 124, t), k2 = sm(130, 146, t); CC.copy(C1).lerp(C2, k1).lerp(C3, k2);
+    MER.userData.anime(t, dt, { couleur: CC, rais: t < 108 ? .2 : .2 + .8 * k1 * (1 - k2 * .7), bulles: t < 108 ? .2 : 1 - k2 * .6, meduses: sm(134, 150, t), poissons: sm(120, 132, t) * (1 - sm(150, 160, t) * .4), monte: t < 108 ? 1 : 1 + 6 * (1 - sm(112, 124, t)), plancton: sm(128, 146, t) });
+    lumB.color.copy(CC).lerp(new THREE.Color(0x60e0ff), .5); lumB.intensity = 6 + 6 * sm(140, 150, t);
+    LUM.forEach((l, i) => { l.intensity = t > 108 && t < 112 ? (Math.sin(now / 40 + i * 2) > 0 ? 6 : 1) : t > 144 ? 3.5 : 6; });   // (les lampes vacillent quand on plonge ; plus douces devant les méduses)
+    // Nemo : il nous précède jusqu'à la baie, s'y retourne, puis va vers la barre
+    const NP = [[79.6, -5.2, -.4], [86, -5.2, -.4], [96, -.6, -1.7], [155, -.6, -1.7], [163, SU.LX - 2.9, -1.2]]; let j = 0; while (j < NP.length - 2 && t >= NP[j + 1][0]) j++; const A0 = NP[j], A1 = NP[j + 1], u = Math.min(1, Math.max(0, (t - A0[0]) / (A1[0] - A0[0])));
+    const nx = A0[1] + (A1[1] - A0[1]) * u, nz = A0[2] + (A1[2] - A0[2]) * u, bouge = u > 0 && u < 1 && (A1[1] !== A0[1] || A1[2] !== A0[2]); NE.position.set(nx, 0, nz);
+    if (bouge) { NE.rotation.y = Math.atan2(A1[1] - A0[1], A1[2] - A0[2]); NE.userData.poser("marche", now); } else { NE.userData.poser("debout", now); NE.rotation.y = t > 98 && t < 108 ? .9 : t >= 108 && t < 155 ? Math.PI : t >= 155 && t < 163 ? .6 : NE.rotation.y; }
+    if (t > 160 && t < 166) { const Pb = NE.userData.parts; Pb.bras[0].e.rotation.x = -1.4; Pb.bras[0].e.rotation.z = -.6; }   // (il montre la barre)
+    // nous : on descend l'échelle, on suit Nemo jusqu'à la baie, puis jusqu'à la barre
+    const MP = [[79.6, -6.3, .1, 3.6], [85, -6.3, .1, 0], [88, -5.4, .3, 0], [99, 1.0, -1.0, 0], [160, 1.0, -1.0, 0], [168, SU.LX - 2.3, -.75, 0]]; let jm = 0; while (jm < MP.length - 2 && t >= MP[jm + 1][0]) jm++; const B0 = MP[jm], B1 = MP[jm + 1], w = Math.min(1, Math.max(0, (t - B0[0]) / (B1[0] - B0[0])));
+    const px = B0[1] + (B1[1] - B0[1]) * w, pz = B0[2] + (B1[2] - B0[2]) * w, py = B0[3] + (B1[3] - B0[3]) * w; p.g.position.set(OFF.x + px, OFF.y + py, OFF.z + pz);
+    if (w > 0 && w < 1 && (B1[1] !== B0[1] || B1[2] !== B0[2])) { p.g.rotation.y = Math.atan2(B1[1] - B0[1], B1[2] - B0[2]); p.g.userData.poser && p.g.userData.poser("marche", now); } else { p.g.userData.poser && p.g.userData.poser("debout", now); if (t > 99 && t < 160) p.g.rotation.y = Math.PI; if (t > 168) p.g.rotation.y = Math.PI * .85 + Math.PI; }
+    SU.ROUE.rotation.z = t > 168 ? Math.sin((t - 168) * 1.2) * .5 : 0;
+    // les paroles (à nous : ni le roman, ni le film — des mots pour ce voyage)
+    dire2(99.5, t, "Bienvenue à bord du Nautilus. Ici, sous la mer, nous sommes libres.", 5200);
+    dire2(105, t, "Accrochez-vous… Plongée !", 3200);
+    dire2(123, t, "La Seine nous a laissés passer. Voici la mer… la vraie.", 5000);
+    dire2(146.5, t, "Regardez. Peu d'hommes ont vu ce que vous voyez en ce moment.", 5600);
+    dire2(156, t, "La créature se cache plus loin, au-delà de l'Atlantide. Le Nautilus vous obéira.", 5600);
+    dire2(162.5, t, "Prenez la barre !", 3600);
+    if (t > 174) { voile.style.background = "radial-gradient(circle, #bff4ff, #0a6aa0)"; voile.style.opacity = "1"; }
+    // la caméra
+    let i = 0; while (i < PL2.length - 1 && t >= PL2[i + 1].t) i++; const P = PL2[i], tb = i < PL2.length - 1 ? PL2[i + 1].t : FIN, uu = Math.min(1, Math.max(0, (t - P.t) / (tb - P.t))), e = uu * uu * (3 - 2 * uu);
+    const v = typeof P.v === "function" ? P.v() : W2(...P.v), vv = Array.isArray(v) ? v : [v.x, v.y, v.z], sh = P.sh ? .025 : 0;
+    const roulis = t > 108 && t < 122 ? Math.sin(t * 1.3) * .04 * (1 - sm(116, 122, t)) : 0;
+    c.position.set(...W2(P.a[0] + (P.b[0] - P.a[0]) * e + Math.sin(now / 90) * sh, P.a[1] + (P.b[1] - P.a[1]) * e + Math.sin(now / 70) * sh, P.a[2] + (P.b[2] - P.a[2]) * e)); c.up.set(Math.sin(roulis), Math.cos(roulis), 0); c.lookAt(vv[0], vv[1], vv[2]); c.up.set(0, 1, 0); M.cine.fov = P.fov; };
   M.passerBtn = boutonPasser(fin);
   M.cine = { gel: true, fov: [48, 60], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__nautForceT != null ? window.__nautForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
       window.__nautT = t; if (t > FIN || (window.__nautForceT == null && tr > FIN + 30) || !M || M.L !== L) { fin(); return; }
+      if (t >= 79.6) { salon(t, dt, now); return; }
       // l'eau : la lueur, les bulles, les cercles d'écume
       const ve = sm(6, 20, t) * (1 - sm(44, 52, t)), pul = .8 + .2 * Math.sin(t * 5); lueur.material.opacity = ve * pul; lueur.scale.set(6 + 22 * sm(6, 26, t), 4 + 9 * sm(6, 26, t), 1); lumE.intensity = ve * 40 * pul; lueur.material.color.setHSL(.47 - .05 * Math.sin(t * .7), 1, .6);
       COLS.forEach(m => { const k = m.userData.k, h = (3 + (k % 3) * 2.5) * sm(9, 24, t), on = sm(9 + k * .4, 18 + k * .4, t) * (1 - sm(40, 47, t)); m.scale.set(.5 + (k % 2) * .5, Math.max(.01, h), 1); m.position.y = YE + h / 2; m.material.opacity = on * (.35 + .25 * Math.sin(t * 2.2 + k)); m.rotation.y += dt * .15; });
