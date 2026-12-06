@@ -467,6 +467,8 @@ const nVOIX = {
   "Ici, les Atlantes célébraient la mer. Chaque pierre raconte une histoire.": 45, "Des dauphins ! Ils viennent saluer les gardiens de la cité.": 46,
   "Doucement près des méduses… Elles sont belles, mais elles piquent.": 47, "La gardienne vous regarde… Je crois qu'elle vous remercie.": 48,
   "Ne vous éloignez pas trop, mon ami.": 49, "Notre air s'épuise. Retournons au Nautilus.": 50,
+  "Celui-ci vous a pris en amitié… Accrochez-vous à son aileron : il veut vous montrer la cité !": 51,
+  "Quelle promenade ! Mais l\'air commence à manquer… Il est temps de rentrer au Nautilus.": 52,
   "Ce n'est pas un adieu…": 40,
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
@@ -1528,6 +1530,19 @@ function nPromenade(L, o, X) {
   const bulle = (x, y, z, sable) => { const b = BL[bi = (bi + 1) % NB]; b.v = 1; b.x = x; b.y = y; b.z = z; b.s = sable ? 1 : 0; b.ph = Math.random() * 9; if (sable) { const a = Math.random() * 6.3, v = .6 + Math.random() * .9; b.vx = Math.cos(a) * v; b.vz = Math.sin(a) * v; b.vy = .25 + Math.random() * .3; } else { b.vx = (Math.random() - .5) * .1; b.vz = (Math.random() - .5) * .1; b.vy = .7 + Math.random() * .5; } };
   const majBulles = (dt) => { for (let i = 0; i < NB; i++) { const b = BL[i]; if (b.v > 0) { b.v -= dt * (b.s ? .7 : .22); b.ph += dt * 5; if (b.s) { b.vx *= 1 - dt * 1.8; b.vz *= 1 - dt * 1.8; b.vy -= dt * .25; } b.x += (b.vx + (b.s ? 0 : Math.sin(b.ph) * .12)) * dt; b.y += b.vy * dt; b.z += b.vz * dt; }
     const k = Math.max(0, b.v); bp[i * 3] = b.x; bp[i * 3 + 1] = b.v > 0 ? b.y : -9999; bp[i * 3 + 2] = b.z; const cc = b.s ? [.34, .3, .22] : [.75, .95, 1]; bc[i * 3] = cc[0] * k; bc[i * 3 + 1] = cc[1] * k; bc[i * 3 + 2] = cc[2] * k; } bgeo.attributes.position.needsUpdate = true; bgeo.attributes.color.needsUpdate = true; };
+  const Vt = new THREE.Vector3(), Vc = new THREE.Vector3(), Vl = new THREE.Vector3(), ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // (10.398) les paillettes arc-en-ciel : les traînées magiques des dauphins, des anneaux, de la balade
+  const NP2 = PEU ? 360 : 700, pp = new Float32Array(NP2 * 3), pc = new Float32Array(NP2 * 3), PL = Array.from({ length: NP2 }, () => ({ v: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1, g: 1, b: 1 })); let pi2 = 0;
+  const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pgeo.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+  const ptx = new THREE.CanvasTexture(toile(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.2, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); x.fillStyle = "rgba(255,255,255,.9)"; x.fillRect(30, 4, 4, 56); x.fillRect(4, 30, 56, 4); }));
+  const PAI = new THREE.Points(pgeo, new THREE.PointsMaterial({ size: .2, map: ptx, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); PAI.frustumCulled = false; G.add(PAI);
+  const CPA = new THREE.Color(); const paillette = (x, y, z, f = 1, h) => { const q = PL[pi2 = (pi2 + 1) % NP2]; q.v = 1; q.x = x + (Math.random() - .5) * .3; q.y = y + (Math.random() - .5) * .3; q.z = z + (Math.random() - .5) * .3; q.vx = (Math.random() - .5) * .4 * f; q.vy = (Math.random() - .3) * .4 * f; q.vz = (Math.random() - .5) * .4 * f;
+    CPA.setHSL(h ?? Math.random(), .9, .65); q.r = CPA.r; q.g = CPA.g; q.b = CPA.b; };
+  const majPai = (dt, t) => { for (let i = 0; i < NP2; i++) { const q = PL[i]; if (q.v > 0) { q.v -= dt * .42; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 1 - dt; q.vy *= 1 - dt; q.vz *= 1 - dt; }
+    const k = Math.max(0, q.v) * (.6 + .4 * Math.sin(t * 14 + i)); pp[i * 3] = q.x; pp[i * 3 + 1] = q.v > 0 ? q.y : -9999; pp[i * 3 + 2] = q.z; pc[i * 3] = q.r * k; pc[i * 3 + 1] = q.g * k; pc[i * 3 + 2] = q.b * k; } pgeo.attributes.position.needsUpdate = true; pgeo.attributes.color.needsUpdate = true; };
+  // (10.398) orienter un dauphin selon sa route : le cap, le tangage, et il s'incline dans les virages
+  const orienter = (q, dt) => { Vl.subVectors(q.d.g.position, q.prev); if (Vl.lengthSq() < 1e-7) return; const yaw = Math.atan2(Vl.x, Vl.z), pit = -Math.atan2(Vl.y, Math.hypot(Vl.x, Vl.z)), dy = q.yaw == null ? 0 : ang(yaw - q.yaw); q.yaw = yaw;
+    q.roll = (q.roll || 0) + (Math.max(-.8, Math.min(.8, -dy / Math.max(dt, .005) * .45)) - (q.roll || 0)) * Math.min(1, dt * 2.5); q.d.g.rotation.set(pit, yaw, q.roll, "YXZ"); };
   // l'écran : le manomètre, le joystick, l'aide
   const ui = (css, html) => { const d = document.createElement("div"); d.style.cssText = "position:absolute;z-index:44;transition:opacity .8s;" + css; d.innerHTML = html || ""; C0.appendChild(d); return d; };
   const mano = ui("right:14px;top:14px;width:96px;height:96px;opacity:0;pointer-events:none"); const mcv = document.createElement("canvas"); mcv.width = mcv.height = 192; mcv.style.cssText = "width:96px;height:96px"; mano.appendChild(mcv); const mx = mcv.getContext("2d");
@@ -1535,6 +1550,8 @@ function nPromenade(L, o, X) {
     mx.lineWidth = 10; mx.strokeStyle = "#c0392b"; mx.beginPath(); mx.arc(96, 96, 62, Math.PI * .75, Math.PI * .95); mx.stroke(); mx.strokeStyle = "#2a2016"; mx.lineWidth = 3; for (let i = 0; i <= 10; i++) { const a = Math.PI * .75 + i / 10 * Math.PI * 1.5; mx.beginPath(); mx.moveTo(96 + Math.cos(a) * 66, 96 + Math.sin(a) * 66); mx.lineTo(96 + Math.cos(a) * 56, 96 + Math.sin(a) * 56); mx.stroke(); }
     mx.fillStyle = "#2a2016"; mx.font = "bold 20px Georgia"; mx.textAlign = "center"; mx.fillText("AIR", 96, 140); const a = Math.PI * .75 + Math.max(0, Math.min(1, k)) * Math.PI * 1.5; mx.strokeStyle = "#1a1410"; mx.lineWidth = 6; mx.beginPath(); mx.moveTo(96, 96); mx.lineTo(96 + Math.cos(a) * 58, 96 + Math.sin(a) * 58); mx.stroke(); mx.fillStyle = "#b08a30"; mx.beginPath(); mx.arc(96, 96, 10, 0, 7); mx.fill(); };
   const aide = ui("left:0;right:0;top:12px;text-align:center;font:600 clamp(12px,1.8vw,16px)/1.4 Lato,Arial,sans-serif;color:#fff;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none", "🕹️ Joystick, Z Q S D ou les flèches pour avancer à petits bonds · reviens sous la trappe du Nautilus pour remonter");
+  const btn = ui("left:50%;transform:translateX(-50%);bottom:calc(max(8vh,64px) + 96px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:99px;background:linear-gradient(#ffe7a6,#d39a32);color:#3a2408;font:800 clamp(15px,2.2vw,20px) Lato,Arial,sans-serif;box-shadow:0 0 22px rgba(120,230,255,.75),0 3px 10px #0008;cursor:pointer;white-space:nowrap", "🐬 S'accrocher au dauphin");
+  btn.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); demande = true; });
   const tact = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
   const joy = ui("left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,230,170,.16);border:2px solid rgba(255,220,150,.55);touch-action:none;opacity:0;pointer-events:auto;display:" + (tact ? "block" : "none"), "<div style='position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a8,#b07a28);box-shadow:0 2px 8px #0008'></div>");
   const knob = joy.firstChild, JS = { x: 0, y: 0, id: null };
@@ -1557,18 +1574,29 @@ function nPromenade(L, o, X) {
   const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms] = FILE.shift(); occupe = now + ms + 700; stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
   // la musique, l'horloge
   nVoixPrime(); const mus = new Audio("sons/nautilus-scaphandre.mp3"); nMusFondu(mus, 2200); mus.play().catch(() => {}); let DUR = 177.8; mus.addEventListener("loadedmetadata", () => { if (isFinite(mus.duration) && mus.duration > 60) DUR = mus.duration; });
-  const t0 = performance.now(); let tPrec = 0, fini = false, tRet = null, tSous = 0, parti = false, phase = "intro", hop0 = 0;
+  const t0 = performance.now(); let tAmi = null, tB = null, tA = null, demande = false, BAL = null, tPrec = 0, fini = false, tRet = null, tSous = 0, parti = false, phase = "intro", hop0 = 0;
   for (const q of DAU) q.d.g.visible = true; try { M.rendu.compile(SC, c); } catch (e) {} for (const q of DAU) q.d.g.visible = false;   /* (10.397 : tout est compilé avant d'ouvrir : pas d'à-coup à l'arrivée des dauphins) */
   setTimeout(() => { voile.style.transition = "opacity 1.4s"; voile.style.opacity = "0"; }, 120);
   const TJ = 10.5;   // (la main au joueur)
   const finir = (vite) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
-    setTimeout(() => { for (const d of [mano, aide, joy]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
+    setTimeout(() => { for (const d of [mano, aide, joy, btn]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
       W.G.remove(G); NA.remove(TR); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
       window.__promFin = true; retourNautilus(L, o, X); }, vite ? 950 : 1000); };
   M.passerBtn = boutonPasser(() => finir(true));
-  const Vt = new THREE.Vector3(), Vc = new THREE.Vector3(), Vl = new THREE.Vector3(), camS = new THREE.Vector3(), lookS = new THREE.Vector3(); let camInit = false, plan = false;
-  const ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // (10.398) la balade à dos de dauphin : le tour de l'Atlantide — la ronde, la tour de lumière en spirale, le cristal, la gardienne, retour près de Nemo
+  const preparerBalade = () => { const A = DAU[0].d.g.position, thP = Math.atan2(P.z - CZ, P.x - CX), yg = gnd(P.x, P.z), T0 = W.TOUR ? W.TOUR.sommet : V3(CX, yg + 100, CZ), Gt = W.DEESSE ? W.DEESSE.tete : V3(845, yg + 43, 48);
+    const dv = (a, r, y) => V3(CX + Math.cos(a) * r, y, CZ + Math.sin(a) * r), fw = V3(Math.sin(hd), 0, Math.cos(hd));
+    const p0 = V3(P.x, yg + 1.25, P.z).addScaledVector(fw, 1.1), gc = V3(CX - Gt.x, 0, CZ - Gt.z).normalize(), gs = V3(-gc.z, 0, gc.x), thG = Math.atan2(Gt.z - CZ, Gt.x - CX);
+    let thE = thG; while (thE < thP + 4.6) thE += Math.PI * 2;
+    const pts = [p0, p0.clone().addScaledVector(fw, 8).add(V3(0, 2.5, 0)), dv(thP + .45, 116, yg + 7), dv(thP + .95, 80, yg + 14), dv(thP + 1.5, 40, T0.y - 46), dv(thP + 2.4, 36, T0.y - 32), dv(thP + 3.3, 32, T0.y - 18), dv(thP + 4.1, 22, T0.y - 4), V3(T0.x, T0.y + 11, T0.z).add(gs.clone().multiplyScalar(4)),
+      Gt.clone().addScaledVector(gc, 40).add(V3(0, 14, 0)), Gt.clone().addScaledVector(gc, 9).addScaledVector(gs, 6).add(V3(0, 1, 0)), Gt.clone().addScaledVector(gc, 9).addScaledVector(gs, -9).add(V3(0, -6, 0)), dv(thG + .5, 112, yg + 9), dv((thG + thP + Math.PI * 2) / 2 + Math.PI, 118, yg + 5), dv(thP - .35, 104, yg + 3.5),
+      V3(PN.x, gnd(PN.x, PN.z) + 1.4, PN.z).add(V3(Math.cos(thP + 1.8) * 2.6, 0, Math.sin(thP + 1.8) * 2.6))];
+    const cu = new THREE.CatmullRomCurve3(pts, false, "centripetal"), anneaux = [], mA = () => new THREE.MeshBasicMaterial({ color: 0xffd36a, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    for (const u of [.1, .2, .31, .42, .52, .62, .73, .84]) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.7, .13, 10, 48), mA()); m.position.copy(cu.getPointAt(u)); m.lookAt(cu.getPointAt(Math.min(1, u + .002))); G.add(m);
+      const d2 = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ color: 0x8af4ff, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.add(d2); anneaux.push({ m, u, passe: 0 }); }
+    return { cu, anneaux, p0, RD: 40, Gt, T0, mont: false, u: 0, plan: -1, fix: null }; };
+  const camS = new THREE.Vector3(), lookS = new THREE.Vector3(); let camInit = false, plan = false;
   const pousse = (Q) => { const dx = Q.x - CX, dz = Q.z - CZ, r = Math.hypot(dx, dz); if (r < R0) { Q.x = CX + dx / r * R0; Q.z = CZ + dz / r * R0; } if (r > R1) { Q.x = CX + dx / r * R1; Q.z = CZ + dz / r * R1; }
     for (const [x, z, rr] of COLL) { const ex = Q.x - x, ez = Q.z - z, d = Math.hypot(ex, ez); if (d < rr && d > 1e-4) { Q.x = x + ex / d * rr; Q.z = z + ez / d * rr; } } };
   M.cine = { gel: true, fov: [58, 70], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__promForceT != null ? window.__promForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
@@ -1605,6 +1633,10 @@ function nPromenade(L, o, X) {
         if (tj > 16) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4700); if (tj > 10) for (const m of MED) if (Math.hypot(m.x - P.x, m.z - P.z) < 6) dire(47, "Doucement près des méduses… Elles sont belles, mais elles piquent.", 4700);
         if (Math.hypot(P.x - 845, P.z - 48) < 80) dire(48, "La gardienne vous regarde… Je crois qu'elle vous remercie.", 4400);
         if (tj > 12 && dS > 75) dire(49, "Ne vous éloignez pas trop, mon ami.", 2800);
+        if (tAmi != null && t > tAmi + 1.5) dire(51, "Celui-ci vous a pris en amitié… Accrochez-vous à son aileron : il veut vous montrer la cité !", 6400);
+        const offre = tAmi != null && t > tAmi + 3.5 && t < tFin - 46 && tB == null; btn.style.opacity = offre ? "1" : "0"; btn.style.pointerEvents = offre ? "auto" : "none";
+        if (offre) { const K = (typeof CLAV !== "undefined") ? CLAV : {}; let gpA = false; try { for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) if (gp && gp.buttons && gp.buttons[0] && gp.buttons[0].pressed) gpA = true; } catch (e) {}
+          if (demande || K.Enter || K.KeyE || gpA || window.__promBalade) { demande = false; tB = t; phase = "balade"; btn.style.opacity = "0"; btn.style.pointerEvents = "none"; joy.style.opacity = "0"; joy.style.pointerEvents = "none"; JS.x = JS.y = 0; BAL = preparerBalade(); } }
         if (t > tFin - 16) dire(50, "Notre air s'épuise. Retournons au Nautilus.", 3800);
         // remonter : sous la trappe (un instant), ou quand l'air manque
         if (dS > 10) parti = true; if (parti && tj > 20 && dS < 3.2) tSous += dt; else tSous = 0;   // (il faut d'abord s'être éloigné : on ne remonte pas sans avoir marché)
@@ -1616,7 +1648,19 @@ function nPromenade(L, o, X) {
         ph = Math.round(ph / Math.PI) * Math.PI; phN = Math.round(phN / Math.PI) * Math.PI; P.y = gnd(P.x, P.z); PN.y = gnd(PN.x, PN.z); nPoseScaph(D, 0, 0, false, t); nPoseScaph(DN, 0, 0, false, t + 2);
         const lv = sm(1.5, 3, k) * (1 - sm(8, 9.5, k)); DN.arms[1].sh.rotation.x = -.25 - 2.4 * lv; DN.arms[1].el.rotation.x = -.45 + .3 * lv; D.K.rotation.x = -.35 * sm(.5, 2, k) * (1 - sm(9, 10, k));
         if (Math.random() < dt * 2.6) bulle(P.x, P.y + 2.0, P.z, false);
-        if (k > 10.5) { phase = "jeu"; joy.style.opacity = "1"; cy = hd; D.K.rotation.x = 0; } mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
+        if (k > 10.5) { phase = "jeu"; joy.style.opacity = "1"; cy = hd; D.K.rotation.x = 0; if (tAmi == null) tAmi = t; } mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
+      else if (phase === "balade") { const k = t - tB, A = DAU[0], Ap = A.d.g.position;
+        if (k < 1.3) { hd += ang(Math.atan2(Ap.x - P.x, Ap.z - P.z) - hd) * Math.min(1, dt * 4); nPoseScaph(D, .3 * sm(.4, 1.2, k), .4, false, t); D.arms.forEach(a => { a.sh.rotation.x = -.3 - 2.2 * sm(.3, 1.2, k); }); }
+        else if (!BAL.mont) { BAL.mont = true; for (let i = 0; i < 40; i++) paillette(P.x, P.y + 1.2, P.z, 2.5); A.d.g.add(D.g); D.g.position.set(0, .5, -1.92); D.g.rotation.set(Math.PI / 2, 0, 0); D.g.scale.setScalar(1 / A.d.g.scale.x); D.T.rotation.x = 0; D.H.position.y = .98; }
+        if (BAL.mont) { D.arms.forEach((a, i) => { a.sh.rotation.set(-2.95, 0, i ? -.16 : .16); a.el.rotation.x = -.1; }); D.legs.forEach((l, i) => { l.hip.rotation.x = .22 * Math.sin(t * 6 + i * Math.PI) + .1; l.knee.rotation.x = .25 + .15 * Math.sin(t * 6 + i * Math.PI + 1); l.ft.rotation.x = .5; }); D.K.rotation.x = -.5; }
+        const lv = sm(.5, 1.5, k) * (1 - sm(4, 5, k)); DN.arms[1].sh.rotation.x = -.25 - 2.4 * lv; DN.arms[1].el.rotation.x = -.45 + .3 * lv + .4 * Math.sin(t * 8) * lv;
+        if (k > BAL.RD) { phase = "apres"; tA = t; G.add(D.g); D.g.scale.setScalar(1); P.copy(Ap); P.y -= .4; hd = A.yaw ?? hd; for (let i = 0; i < 50; i++) paillette(P.x, P.y + .5, P.z, 2.5); BAL.anneaux.forEach(a => G.remove(a.m)); [DAU[1], DAU[2]].forEach(q => { q.libre = false; q.bl = { p: q.d.g.position.clone(), t0: t }; }); }
+        mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
+      else if (phase === "apres") { const k = t - tA, e = sm(0, 1.6, k); P.y += (gnd(P.x, P.z) - P.y) * Math.min(1, dt * 3); D.g.rotation.set(Math.PI / 2 * (1 - e), hd, 0); nPoseScaph(D, 0, 0, false, t);
+        hdN += ang(Math.atan2(P.x - PN.x, P.z - PN.z) - hdN) * Math.min(1, dt * 2); hd += ang(Math.atan2(PN.x - P.x, PN.z - P.z) - hd) * Math.min(1, dt * 1.5 * e);
+        if (k > 1.2) dire(52, "Quelle promenade ! Mais l'air commence à manquer… Il est temps de rentrer au Nautilus.", 6200); if (Math.random() < dt * 2.6) bulle(P.x, P.y + 2.0, P.z, false);
+        if (k > 8) { phase = "retour"; tRet = t; R3.p = P.clone(); R3.n = PN.clone(); }
+        mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
       else if (phase === "retour") { const u = sm(tRet + .6, tRet + 3.2, t), v = sm(tRet + 3.2, tRet + 8, t), vN = sm(tRet + 2.6, tRet + 7.4, t);
         P.x = R3.p.x + (sas.x - .2 - R3.p.x) * u; P.z = R3.p.z + (sas.z - R3.p.z) * u; P.y = gnd(P.x, P.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - v) + (sas.y - .3 - gnd(P.x, P.z)) * v;
         PN.x = R3.n.x + (sas.x + .7 - R3.n.x) * u; PN.z = R3.n.z + (sas.z + .5 - R3.n.z) * u; PN.y = gnd(PN.x, PN.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - vN) + (sas.y - .3 - gnd(PN.x, PN.z)) * vN;
@@ -1627,11 +1671,23 @@ function nPromenade(L, o, X) {
       for (const m of MEDP) { m.a += m.w * dt; const tx = P.x + Math.cos(m.a) * m.r, tz = P.z + Math.sin(m.a) * m.r, ty = gnd(tx, tz) + m.h + Math.sin(t * .7 + m.ph) * .5, k = Math.min(1, dt * .35); m.p.x += (tx - m.p.x) * k; m.p.y += (ty - m.p.y) * k; m.p.z += (tz - m.p.z) * k; m.me.g.position.copy(m.p); m.me.g.visible = phase !== "intro" || t > 8; m.me.maj(t * 1.1 + m.ph); }
       PC.x += (P.x - PC.x) * Math.min(1, dt * .25); PC.z += (P.z - PC.z) * Math.min(1, dt * .25);
       for (const q of DAU) { if (tD == null) break; const s = Math.min(1, Math.max(0, (t - tD - q.o * .18) / 7)), e = 1 - Math.pow(1 - s, 2.2); q.d.g.visible = s > 0;
-        q.a += dt * (.42 + .04 * q.o) * (1 + 1.6 * (1 - e)); const kc = sm(tD + 9, tD + 14, t), r = ((q.r + 7 * Math.sin(t * .23 + q.o)) * kc + (4.5 + q.o * .9) * (1 - kc)) * e + 42 * (1 - e), x = PC.x + Math.cos(q.a) * r, z = PC.z + Math.sin(q.a) * r, y = gnd(x, z) + ((4.2 + 2.4 * Math.sin(t * .5 + q.o)) * kc + (2.7 + 1.3 * Math.sin(t * .8 + q.o * 2)) * (1 - kc) + .5 * Math.sin(t * 2.2 + q.o)) * e + 11 * (1 - e) + 3 * Math.sin(s * Math.PI) * (q.o % 2 ? 1 : -.4);
+        q.a += dt * (.42 + .04 * q.o) * (1 + 1.6 * (1 - e)); let kc = sm(tD + 9, tD + 14, t), r = ((q.r + 7 * Math.sin(t * .23 + q.o)) * kc + (4.5 + q.o * .9) * (1 - kc)) * e + 42 * (1 - e), x = PC.x + Math.cos(q.a) * r, z = PC.z + Math.sin(q.a) * r, y = gnd(x, z) + ((4.2 + 2.4 * Math.sin(t * .5 + q.o)) * kc + (2.7 + 1.3 * Math.sin(t * .8 + q.o * 2)) * (1 - kc) + .5 * Math.sin(t * 2.2 + q.o)) * e + 11 * (1 - e) + 3 * Math.sin(s * Math.PI) * (q.o % 2 ? 1 : -.4);
+        if (q.bl) { const kb = sm(q.bl.t0, q.bl.t0 + 3.5, t); x = q.bl.p.x + (x - q.bl.p.x) * kb; y = q.bl.p.y + (y - q.bl.p.y) * kb; z = q.bl.p.z + (z - q.bl.p.z) * kb; if (kb >= 1) q.bl = null; }
         if (s > 0 && s < 1 && Math.random() < .6) bulle(x, y, z, false);
-        q.prev.copy(q.d.g.position); q.d.g.position.set(x, y, z); Vl.subVectors(q.d.g.position, q.prev); if (Vl.lengthSq() > 1e-6) { q.d.g.lookAt(Vl.add(q.d.g.position)); } q.d.U.uPh.value = t * 5.5 + q.o; }
-      majBulles(dt); parler(now);
-      D.g.position.copy(P); D.g.rotation.y = hd; DN.g.position.copy(PN); DN.g.rotation.y = hdN;
+        if (q.libre) continue; q.prev.copy(q.d.g.position); q.d.g.position.set(x, y, z); orienter(q, dt); q.d.U.uPh.value = t * 5.5 + q.o; if (s > 0 && s < 1 && Math.random() < .9) paillette(x, y, z, .6); }
+      if (tAmi != null) { const A = DAU[0]; A.libre = true; A.prev.copy(A.d.g.position);
+        if (phase === "balade") { const k = t - tB;
+          if (k < 2.4) { const kk = sm(0, 2.2, k); Vt.copy(BAL.p0); A.d.g.position.lerp(Vt, Math.min(1, dt * (1.5 + 4 * kk))); }
+          else { const k2 = Math.min(1, (k - 2.4) / (BAL.RD - 2.4)), u = Math.min(1, .72 * k2 + .28 * (.5 - .5 * Math.cos(Math.PI * k2))); BAL.u = u; A.d.g.position.copy(BAL.cu.getPointAt(u));
+            const Tg = BAL.cu.getTangentAt(u), sd = Vc.crossVectors(Tg, Vt.set(0, 1, 0)).normalize();
+            [DAU[1], DAU[2]].forEach((q, i) => { q.libre = true; q.prev.copy(q.d.g.position); const u2 = Math.max(0, u - .008 - i * .004), pt = BAL.cu.getPointAt(u2); q.d.g.position.copy(pt).addScaledVector(sd, (i ? -1 : 1) * (3.2 + .6 * Math.sin(t * .9 + i))).add(Vt.set(0, 1.2 * Math.sin(t * 1.1 + i * 2), 0)); orienter(q, dt); q.d.U.uPh.value = t * 7 + i; for (let j = 0; j < 2; j++) paillette(q.d.g.position.x, q.d.g.position.y, q.d.g.position.z, .5, (t * .15 + i * .3) % 1); });
+            for (const a of BAL.anneaux) { if (!a.passe && u >= a.u) { a.passe = t; for (let j = 0; j < 60; j++) paillette(a.m.position.x, a.m.position.y, a.m.position.z, 6, (j / 60 + t * .1) % 1); } const fl = a.passe ? Math.max(0, 1 - (t - a.passe) / 1.2) : 0; a.m.scale.setScalar(1 + .5 * fl); a.m.material.opacity = (.55 + .35 * Math.sin(t * 3 + a.u * 20)) * (1 - .6 * (a.passe ? Math.min(1, (t - a.passe) / 2) : 0)) + fl * .5; a.m.rotation.z += dt * .8; } }
+          for (let j = 0; j < 4; j++) paillette(A.d.g.position.x, A.d.g.position.y + .1, A.d.g.position.z, .8, (t * .2 + j * .07) % 1); }
+        else { A.a2 = (A.a2 ?? 0) + dt * .75; const ka = sm(tAmi, tAmi + 3, t), cx = phase === "apres" ? (P.x + PN.x) / 2 : P.x, cz = phase === "apres" ? (P.z + PN.z) / 2 : P.z; Vt.set(cx + Math.cos(A.a2) * 3.4, gnd(cx, cz) + 1.7 + .5 * Math.sin(t * 1.3), cz + Math.sin(A.a2) * 3.4);
+          A.d.g.position.lerp(Vt, Math.min(1, dt * (.4 + 1.6 * ka))); if (Math.random() < .35) paillette(A.d.g.position.x, A.d.g.position.y, A.d.g.position.z, .4); }
+        orienter(A, dt); A.d.U.uPh.value = t * (phase === "balade" ? 8 : 5.5); }
+      majBulles(dt); majPai(dt, t); parler(now);
+      if (!(BAL && BAL.mont && phase === "balade")) { D.g.position.copy(P); if (phase !== "apres") D.g.rotation.y = hd; } DN.g.position.copy(PN); DN.g.rotation.y = hdN;
       // --- la caméra
       let cam, look;
       if (phase === "intro") { const k = sm(6.5, TJ, t); const A = V3(sas.x + Math.cos(thN) * 9 - 3, sol0 + 2.4, sas.z + Math.sin(thN) * 9 + 2), Bv = V3(sas.x, sas.y - 1.2 - 3.4 * sm(3, 8.6, t), sas.z);
@@ -1639,10 +1695,21 @@ function nPromenade(L, o, X) {
       else if (phase === "dauphins") { const k = t - tD, a0 = hd + Math.PI + .55, a = a0 + k * .12, cg = V3(0, 0, 0); for (const q of DAU) cg.add(q.d.g.position); cg.multiplyScalar(1 / DAU.length);
         cam = V3(P.x + Math.sin(a) * 5.2, gnd(P.x, P.z) + 1.1, P.z + Math.cos(a) * 5.2); const gp = k > 4.2 && k < 7.6; if (gp !== plan) { plan = gp; camInit = false; }
         if (gp) { const d0 = DAU[1].d.g, ri = Vl.set(1, 0, 0).applyQuaternion(d0.quaternion), fw = Vc.set(0, 0, 1).applyQuaternion(d0.quaternion); cam = d0.position.clone().addScaledVector(ri, 2.4).addScaledVector(fw, .9 - (k - 4.2) * .25); cam.y += .35; look = d0.position.clone().addScaledVector(fw, .5); } else { const Lp = V3((P.x + PN.x) / 2, P.y + 1.5, (P.z + PN.z) / 2); look = Lp.lerp(cg, .12 + .16 * sm(1, 4, k) * (1 - sm(8.5, 10.5, k))); } }
+      else if (phase === "balade") { const k = t - tB, A = DAU[0].d.g, Ap = A.position, fw = Vl.set(0, 0, 1).applyQuaternion(A.quaternion).clone(), up = V3(0, 1, 0), sd = V3().crossVectors(fw, up).normalize();
+        const prG = Ap.distanceTo(BAL.Gt) < 34 && k > 14, sh = k < 2.4 ? 0 : k > BAL.RD - 3.2 ? 6 : prG ? 5 : k < 9 ? 1 : k < 15 ? 2 : k < 21 ? 3 : k < 27 ? 4 : 1;
+        if (sh !== BAL.plan) { BAL.plan = sh; camInit = false; if (sh === 2) BAL.fix = BAL.cu.getPointAt(Math.min(1, BAL.u + .05)).add(V3(Ap.x - CX, 0, Ap.z - CZ).normalize().multiplyScalar(14)).add(V3(0, 5, 0)); if (sh === 5) BAL.fix = BAL.Gt.clone().add(V3(CX - BAL.Gt.x, 0, CZ - BAL.Gt.z).normalize().multiplyScalar(4)).add(V3(0, 3, 0)); if (sh === 6) BAL.fix = V3(PN.x, gnd(PN.x, PN.z) + 1.6, PN.z).addScaledVector(V3(PN.x - CX, 0, PN.z - CZ).normalize(), 6); }
+        if (sh === 0) { const mid = V3((P.x + Ap.x) / 2, P.y + 1.1, (P.z + Ap.z) / 2), sdp = V3(Math.cos(hd), 0, -Math.sin(hd)); cam = mid.clone().addScaledVector(sdp, 4.2).add(V3(0, .6, 0)); look = mid; }
+        else if (sh === 1) { cam = Ap.clone().addScaledVector(fw, -5.4).addScaledVector(up, 1.2).addScaledVector(sd, 2.6); look = Ap.clone().addScaledVector(fw, 3.5); }
+        else if (sh === 3) { cam = Ap.clone().addScaledVector(fw, 4.6).addScaledVector(up, .9).addScaledVector(sd, 1.1); look = Ap.clone().addScaledVector(up, .6).addScaledVector(fw, -.6); }
+        else if (sh === 4) { cam = Ap.clone().addScaledVector(fw, -2.6).addScaledVector(up, 2.6).addScaledVector(sd, 1.6); look = Ap.clone().addScaledVector(fw, 9).addScaledVector(up, -2); }
+        else { cam = BAL.fix.clone(); look = Ap.clone(); } }
+      else if (phase === "apres") { const mid = V3((P.x + PN.x) / 2, P.y + 1.3, (P.z + PN.z) / 2), sdp = V3(P.z - PN.z, 0, PN.x - P.x).normalize(); cam = mid.clone().addScaledVector(sdp, 4.6).add(V3(0, .5, 0)); look = mid; }
       else if (phase === "retour" && t > tRet + 2.4) { cam = V3(sas.x + Math.cos(thN) * 7 - 2, sol0 + 1.8, sas.z + Math.sin(thN) * 7 + 2); look = V3(sas.x, P.y + 1, sas.z); }
       else { const yb = P.y * .3 + gnd(P.x, P.z) * .7 + 1.3, dc = 5.4, cc = Math.cos(cp); look = V3(P.x + Math.sin(cy) * 1.2 * cc, yb, P.z + Math.cos(cy) * 1.2 * cc); cam = V3(P.x - Math.sin(cy) * dc * cc, yb + Math.sin(cp) * dc, P.z - Math.cos(cy) * dc * cc); if (cp < 0) look.y += -cp * 2.5; }
-      cam.y = Math.max(cam.y, gnd(cam.x, cam.z) + .45); if (!camInit || window.__promForceT != null) { camS.copy(cam); lookS.copy(look); camInit = true; } else { const k = Math.min(1, dt * 4); camS.lerp(cam, k); lookS.lerp(look, k); }
-      c.position.copy(camS).add(OFF2); Vc.copy(lookS).add(OFF2); c.lookAt(Vc); } };
+      cam.y = Math.max(cam.y, gnd(cam.x, cam.z) + .45); if (!camInit || window.__promForceT != null) { camS.copy(cam); lookS.copy(look); camInit = true; } else { const k = phase === "balade" && BAL && BAL.plan > 0 && BAL.plan < 5 ? 1 : Math.min(1, dt * 4); camS.lerp(cam, k); lookS.lerp(look, k); }
+      c.position.copy(camS).add(OFF2); Vc.copy(lookS).add(OFF2); c.lookAt(Vc); M.cine.fov = phase === "balade" ? [66, 76] : [58, 70];
+      if (W.anime) try { c.getWorldQuaternion(QW); W.anime(150 + t, dt, camS, QW, NA.position, TNA, { rais: .75, cau: .1, neige: .5, reve: .45, bio: 0, surf: 0, soleil: .2 }); } catch (e) {} } };
+  const QW = new THREE.Quaternion(), TNA = new THREE.Vector3(1, 0, 0);
   const R3 = { p: null, n: null };
 }
 function retourNautilus(L, o, X) {
