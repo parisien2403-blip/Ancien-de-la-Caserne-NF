@@ -36,8 +36,14 @@ function nautilus3D() {
   const ep = new THREE.Mesh(new THREE.ConeGeometry(.32, 4.2, 12), mFer); ep.rotation.z = -Math.PI / 2; ep.position.x = L / 2 + 1.7; g.add(ep);
   const col = new THREE.Mesh(new THREE.CylinderGeometry(.38, .5, .8, 14), mLaiton); col.rotation.z = Math.PI / 2; col.position.x = L / 2 - .1; g.add(col);
   // la quille, avec ses dents de scie sous le ventre (l'éperon se prolonge)
-  const qs = new THREE.Shape(), x0 = -L * .36, x1 = L * .4; qs.moveTo(x0, -rayon(x0) + .25); for (let i = 0; i <= 16; i++) { const x = x0 + i * (x1 - x0) / 16; qs.lineTo(x, -rayon(x) - .3 - (i % 2) * .28); } for (let i = 16; i >= 0; i--) { const x = x0 + i * (x1 - x0) / 16; qs.lineTo(x, -rayon(x) + .25); }
-  const quille = new THREE.Mesh(new THREE.ExtrudeGeometry(qs, { depth: .14, bevelEnabled: false }), mFer); quille.position.z = -.07; g.add(quille);
+  /* (10.406) la quille s'interrompt autour de la trappe du sas, sous le ventre : on voit la trappe, fermée, à chaque passage du Nautilus */
+  const quilleG = (x0, x1, n) => { const qs = new THREE.Shape(); qs.moveTo(x0, -rayon(x0) + .25); for (let i = 0; i <= n; i++) { const x = x0 + i * (x1 - x0) / n; qs.lineTo(x, -rayon(x) - (i === 0 || i === n ? .05 : .3 + (i % 2) * .28)); } for (let i = n; i >= 0; i--) { const x = x0 + i * (x1 - x0) / n; qs.lineTo(x, -rayon(x) + .25); } return new THREE.ExtrudeGeometry(qs, { depth: .14, bevelEnabled: false }); };
+  const quille = new THREE.Group(); for (const [a, b, n] of [[-L * .36, -.4, 10], [2.8, L * .4, 6]]) { const q = new THREE.Mesh(quilleG(a, b, n), mFer); q.position.z = -.07; quille.add(q); } g.add(quille);
+  const sasB = new THREE.Group(); sasB.position.set(1.2, -rayon(1.2) + .03, 0); g.add(sasB);
+  { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLaiton); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); sasB.add(an);
+    const pg = new THREE.CircleGeometry(.92, 36); pg.scale(1.35, 1, 1); const po = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: 0x6a4a30, metalness: .7, roughness: .4, side: THREE.DoubleSide })); po.rotation.x = Math.PI / 2; po.position.y = -.05; sasB.add(po);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), mLaiton); b.position.set(Math.cos(a) * 1.15, -.05, Math.sin(a) * .8); sasB.add(b); }
+    const vo = new THREE.Mesh(new THREE.TorusGeometry(.3, .04, 8, 20), mLaiton); vo.position.y = -.08; vo.rotation.x = Math.PI / 2; sasB.add(vo); for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .6, 6), mLaiton); r.rotation.set(0, k * Math.PI / 3, Math.PI / 2); r.position.y = -.08; sasB.add(r); } }
   // --- la plate-forme, sur le dos : un pont de bois avec sa rambarde
   const mBois = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: .9 });
   const pont = new THREE.Mesh(new THREE.BoxGeometry(11, .16, 1.9), mBois); pont.position.set(-.5, R - .05, 0); g.add(pont);
@@ -78,7 +84,7 @@ function nautilus3D() {
   const trap = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .08, 24), mCuivre); trap.position.set(0, .14, .45); tr.add(trap);
   const vol = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 6, 16), mLaiton); vol.rotation.x = Math.PI / 2; vol.position.set(0, .2, .45); tr.add(vol);
   const trou = new THREE.Mesh(new THREE.CircleGeometry(.44, 24), new THREE.MeshStandardMaterial({ color: 0xffc070, emissive: 0xffa040, emissiveIntensity: 1.2 })); trou.rotation.x = -Math.PI / 2; trou.position.set(1.6, R + .205, 0); g.add(trou);
-  g.userData = { trappe: tr, helice: hel, fanal: lent, vitre: mVitre, trou, ouvrir: (u) => { tr.rotation.x = -u * 1.9; }, anime: (t) => { hel.rotation.x = t * 3; } };
+  g.userData = { trappe: tr, helice: hel, fanal: lent, vitre: mVitre, trou, sasB, ouvrir: (u) => { tr.rotation.x = -u * 1.9; }, anime: (t) => { hel.rotation.x = t * 3; } };
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g; }
 /* le capitaine Nemo (un personnage à nous, d'après le livre) : grand, droit ; cheveux et barbe noirs, striés de gris ; la longue vareuse bleu nuit à double rangée de boutons de laiton, col montant ;
@@ -969,11 +975,9 @@ function fondsMonde(PEU) {
   // (et leur sillage : des paillettes de couleur qui scintillent, lâchées par le bout des ailes)
   S.mantas = mantas;
   // ---------- les requins-marteaux, qui tournent au-dessus de la cité
-  const REQ = []; { const pr = []; for (let i = 0; i <= 12; i++) { const u = i / 12; pr.push(new THREE.Vector2(Math.max(.01, .55 * Math.sin(Math.PI * Math.pow(u, .7)) * (1 - .4 * u)), (u - .5) * 6)); } const co = new THREE.LatheGeometry(pr, 14); co.rotateZ(-Math.PI / 2); co.scale(1, .8, .9);
-    const tri = (a) => { const s = new THREE.Shape(); s.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) s.lineTo(a[i], a[i + 1]); return new THREE.ShapeGeometry(s); };
-    const gR = nFusion([[co, null], [tri([.6, .3, -.6, .3, -.1, 1.5]), null], [new THREE.BoxGeometry(.5, .14, 2.2), nM4(3.1, .05, 0)], [tri([.8, -.2, -.2, -.3, .1, -1.1]), nM4(0, 0, .3, -1, 0, 0)], [tri([.8, -.2, -.2, -.3, .1, -1.1]), nM4(0, 0, -.3, 1, 0, 0)]]);
-    const gQ = tri([0, 0, -1.3, 1.4, -.9, 0, -1.1, -.8]); const mR = std({ color: 0x5a6a78, roughness: .5, side: THREE.DoubleSide });
-    for (let k = 0; k < 6; k++) { const g = new THREE.Group(); g.add(new THREE.Mesh(gR, mR)); const q = new THREE.Mesh(gQ, mR); q.position.x = -3; g.add(q); g.scale.setScalar(1.3 + (k % 3) * .3); G.add(g); REQ.push({ g, q, r: 70 + k * 22, y: -42 + (k % 3) * 8, ph: k * 1.1, v: .06 + (k % 2) * .02 }); } }
+  const REQ = []; { const NRQ = PEU ? 7 : 14, MOD = [0, 1, 2].map(() => nRequin());   /* (10.406 : plus nombreux ; un petit banc qui tourne ensemble, et des solitaires) */
+    for (let k = 0; k < NRQ; k++) { const md = MOD[k % 3], h = new THREE.Group(), m = md.g.clone(); m.rotation.y = Math.PI / 2; h.add(m); h.scale.setScalar(.85 + ((k * 7) % 5) * .12); G.add(h);
+      const banc = k < (PEU ? 4 : 8); REQ.push({ g: h, U: md.U, r: banc ? 92 + (k % 4) * 3.5 + Math.floor(k / 4) * 2 : 70 + k * 13, y: banc ? -30 + (k % 3) * 2.2 : -44 + (k % 4) * 6, ph: banc ? .9 + k * .055 : k * 1.7, v: banc ? .045 : .035 + (k % 3) * .008, o: k * 1.3 }); } }
   S.REQ = REQ;
   // ---------- la baudroie
   const BA = new THREE.Group(); { const peau = new THREE.CanvasTexture(toile(256, 128, (c, w, h) => { c.fillStyle = "#3a3430"; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = Math.random() < .5 ? "rgba(20,16,14,.6)" : "rgba(110,96,84,.5)"; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 5, 0, 7); c.fill(); } }));
@@ -1045,7 +1049,7 @@ function fondsMonde(PEU) {
       m4.multiply(mxA.makeTranslation(-.88, 0, 0)).multiply(mx.makeRotationY(Math.sin(t * 9 + i) * .45)).multiply(mxA.makeTranslation(.88, 0, 0)); F.Q.setMatrixAt(d.k, m4); }   // (la queue bat autour de sa base)
     for (const F of IMF) F.C.instanceMatrix.needsUpdate = F.Q.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < NKE; i++) { const k = KD[i]; if (Math.abs(k.x - cam.x) > 160) { m4.makeScale(0, 0, 0); KEL.setMatrixAt(i, m4); continue; } e.set(Math.sin(t * .8 + k.ph) * .1, k.ry, Math.sin(t * .6 + k.ph) * .08); q.setFromEuler(e); V.set(k.x, k.y, k.z); S1.setScalar(k.s); m4.compose(V, q, S1); KEL.setMatrixAt(i, m4); } KEL.instanceMatrix.needsUpdate = true;
-    REQ.forEach(r => { const a = r.ph + t * r.v; r.g.position.set(nCX + Math.cos(a) * r.r, r.y + Math.sin(t * .3 + r.ph) * 3, nCZ + Math.sin(a) * r.r); r.g.rotation.set(0, -a - Math.PI / 2 + Math.PI, Math.sin(t + r.ph) * .08); r.q.rotation.y = Math.sin(t * 3 + r.ph) * .35; r.g.visible = cam.x > 700; });
+    REQ.forEach(r => { const a = r.ph + t * r.v; r.g.position.set(nCX + Math.cos(a) * r.r, r.y + Math.sin(t * .3 + r.o) * 2, nCZ + Math.sin(a) * r.r); r.g.rotation.set(0, -a - Math.PI / 2, Math.sin(t * .5 + r.o) * .06 - .12); r.g.visible = cam.x > 700; }); for (let i = 0; i < 3; i++) { const R2 = REQ[i]; if (R2) R2.U.uPh.value = t * 3.4 + i * 2.1; }   /* (la tête dans le sens de la nage, enfin ; le corps qui ondule de côté) */
     if (S.animeVille) S.animeVille(t, dt, cam);
     let nh = 0, cov = 0; const COVMAX = PEU ? 5 : 14; for (const h of HAL) { if (h.k <= .01) continue; const d = h.p.distanceTo(cam); if (d > 260) continue; let f = 1 - nSm(150, 260, d); f *= nSm(h.s * .12, h.s * .55, d); if (f * h.k < .02) continue; const cv = Math.min(4, (h.s / Math.max(d, .5)) ** 2); if (cv > .3 && cov + cv > COVMAX) continue; cov += cv;   /* (10.401 : un halo qu'on traverse s'efface, et l'on borne la surface d'écran couverte : sur téléphone, la carte graphique lâchait dans le royaume des méduses) */ S1.setScalar(h.s); m4.compose(h.p, camQ, S1); halM.setMatrixAt(nh, m4); halM.setColorAt(nh, CC.copy(h.c).multiplyScalar(h.k * f)); if (++nh >= halM.instanceMatrix.count) break; }
     halM.count = nh; halM.instanceMatrix.needsUpdate = true; if (halM.instanceColor) halM.instanceColor.needsUpdate = true; };
@@ -1495,6 +1499,47 @@ function nPoseScaph(D, air, allure, susp, t) {
 }
 // un grand dauphin (d'après les photos) : le melon arrondi, le bec court bien marqué, le sourire, l'œil ; le dos gris sombre, les flancs gris clair, le ventre blanc ;
 // l'aileron en faucille, les nageoires pectorales, la caudale échancrée ; le corps ondule tout entier (dans le shader), de la tête à la queue
+/* (10.406) le requin-marteau, d'après les photos : le céphalofoil large et plat, les yeux au bout, la bouche dessous, les cinq fentes des branchies ;
+   le grand aileron en faucille, la deuxième dorsale, les pectorales effilées, la caudale au long lobe supérieur ; le dos gris bronze, le ventre blanc ; il ondule de côté */
+function nRequin() {
+  const g = new THREE.Group(), LG = 4.5, NS = 56, NR = 28, K = [[0, .05, .1, 0], [.04, .1, .15, 0], [.1, .2, .21, 0], [.2, .31, .27, .01], [.3, .36, .29, .02], [.42, .35, .27, .02], [.55, .29, .21, .02], [.68, .2, .14, .02], [.8, .11, .08, .03], [.9, .07, .05, .04], [1, .045, .03, .05]];
+  const prof = (s) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < s) i++; const a = K[i], b = K[i + 1], u = (s - a[0]) / (b[0] - a[0]), e = u * u * (3 - 2 * u); return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e]; };
+  const DOS = new THREE.Color(0x3a4a5a), FL = new THREE.Color(0x6a7c8a), VE = new THREE.Color(0xc8d6de), C = new THREE.Color();
+  const vs = [], cs = [], ix = []; for (let i = 0; i <= NS; i++) { const s = i / NS, [h, w, c] = prof(s), z = LG / 2 - s * LG;
+    for (let j = 0; j <= NR; j++) { const th = j / NR * Math.PI * 2, sy = Math.sin(th), sx = Math.cos(th); vs.push(w * sx, c + h * sy * (sy < 0 ? .85 : 1), z);
+      if (sy > .2) C.copy(DOS); else if (sy > -.15) C.copy(FL).lerp(DOS, (sy + .15) / .35); else if (sy > -.45) C.copy(VE).lerp(FL, (sy + .45) / .3); else C.copy(VE); cs.push(C.r, C.g, C.b); } }
+  for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) { const a = i * (NR + 1) + j, b = a + NR + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(vs, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(cs, 3)); geo.setIndex(ix); geo.computeVertexNormals();
+  const U = { uPh: { value: 0 }, uA: { value: .22 } };
+  const mat = (o) => { const m = new THREE.MeshStandardMaterial({ roughness: .45, metalness: .05, ...o }); m.onBeforeCompile = (sh) => { sh.uniforms.uPh = U.uPh; sh.uniforms.uA = U.uA;
+    sh.vertexShader = "uniform float uPh; uniform float uA;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float zn = clamp((1.2 - position.z) / 3.6, 0.0, 1.0); transformed.x += uA * (pow(zn, 1.6) * sin(uPh - zn * 3.2) - 0.08 * sin(uPh));"); }; return m; };
+  const mC = mat({ vertexColors: true }), mF = mat({ color: 0x3c4a58, side: THREE.DoubleSide }), mV = mat({ color: 0xa4b4c0, side: THREE.DoubleSide }); g.add(new THREE.Mesh(geo, mC));
+  const pose = (ge, x, y, z, rx, ry, rz) => { ge.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))); ge.computeVertexNormals(); return ge; };
+  const ext = (sh, d) => { const ge = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: d * .45, bevelSize: d * .45, bevelSegments: 2, curveSegments: 12 }); ge.translate(0, 0, -d / 2); return ge; };
+  const forme = (pts) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); sh.splineThru(pts.slice(1).map(p => new THREE.Vector2(p[0], p[1]))); sh.closePath(); return sh; };
+  const zH = LG / 2 - .1;
+  // le marteau : vu de dessus, l'avant presque droit avec son échancrure au milieu, les bouts arrondis où sont les yeux, l'arrière qui rejoint le cou
+  { const R = [[0, .085], [.1, .1], [.3, .094], [.48, .078], [.58, .045], [.6, -.005], [.575, -.05], [.46, -.065], [.26, -.075], [.14, -.13]], P = [...R, ...R.slice(1).reverse().map(([x, y]) => [-x, y])];
+    const ge = ext(forme(P), .07); ge.rotateX(Math.PI / 2); const hm = new THREE.Mesh(pose(ge, 0, .02, zH, 0, 0, 0), mC);
+    const cH = ge.attributes.position, col = new Float32Array(cH.count * 3); for (let i = 0; i < cH.count; i++) { const k = cH.getY(i) > .02 ? DOS : VE; col.set([k.r, k.g, k.b], i * 3); } ge.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.add(hm); }
+  // les yeux, au bout du marteau
+  const mN = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: .1 }); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), mN); e.position.set(sx * .6, .02, zH - .005); g.add(e); }
+  const mGi = new THREE.MeshStandardMaterial({ color: 0x3a4146, roughness: .6 });
+  // la bouche, en croissant sous la tête ; les fentes des branchies
+  { const pts = []; for (let k = 0; k <= 12; k++) { const a = (k / 12 - .5) * 2.2; pts.push(new THREE.Vector3(Math.sin(a) * .13, -.12 + (1 - Math.cos(a)) * .01, zH - .2 - (1 - Math.cos(a)) * .07)); } g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, .014, 5), new THREE.MeshStandardMaterial({ color: 0x2a1414, roughness: .6 }))); }
+  for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) { const s = .14 + k * .022, [h, w, c] = prof(s), z = LG / 2 - s * LG, pts = []; for (let j = 0; j <= 4; j++) { const th = -.55 + j * .2; pts.push(new THREE.Vector3(sx * w * Math.cos(th) * 1.01, c + h * Math.sin(th), z)); } g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 6, .005, 4), mGi)); }
+  // la première dorsale, haute et en faucille ; la deuxième, petite ; l'anale
+  { const [h, , c] = prof(.3); g.add(new THREE.Mesh(pose(ext(forme([[.32, 0], [.2, .38], [.02, .78], [-.22, .95], [-.12, .55], [-.18, .18], [-.3, .02]]), .035), 0, c + h - .04, LG / 2 - .32 * LG, 0, -Math.PI / 2, 0), mF)); }
+  { const [h, , c] = prof(.72); g.add(new THREE.Mesh(pose(ext(forme([[.12, 0], [.04, .14], [-.06, .24], [-.04, .1], [-.14, .02]]), .02), 0, c + h - .02, LG / 2 - .72 * LG, 0, -Math.PI / 2, 0), mF)); }
+  { const [h, , c] = prof(.7); g.add(new THREE.Mesh(pose(ext(forme([[.12, 0], [.04, -.12], [-.08, -.22], [-.05, -.08], [-.14, -.02]]), .02), 0, c - h * .85 + .02, LG / 2 - .7 * LG, 0, -Math.PI / 2, 0), mV)); }
+  // les pectorales, longues et effilées, tirées vers l'arrière ; les pelviennes
+  for (const sx of [-1, 1]) { const [h, w, c] = prof(.24); const ge = ext(forme([[.18, .02], [0, .03], [-.3, -.12], [-.62, -.3], [-.45, -.14], [-.1, -.06], [.12, -.03]]), .025); pose(ge, 0, 0, 0, 0, sx > 0 ? -Math.PI / 2 + .45 : Math.PI / 2 - .45, 0); ge.rotateZ(sx * 1.15); ge.translate(sx * w * .8, c - h * .55, LG / 2 - .24 * LG); ge.computeVertexNormals(); g.add(new THREE.Mesh(ge, mV));
+    const [h2, w2, c2] = prof(.58); const gp = pose(ext(forme([[.08, 0], [-.04, -.06], [-.18, -.14], [-.1, -.03]]), .015), 0, 0, 0, 0, sx > 0 ? -Math.PI / 2 + .3 : Math.PI / 2 - .3, 0); gp.rotateZ(sx * .9); gp.translate(sx * w2 * .6, c2 - h2 * .75, LG / 2 - .58 * LG); gp.computeVertexNormals(); g.add(new THREE.Mesh(gp, mV)); }
+  // la caudale : le grand lobe du haut, l'encoche sous la pointe, le petit lobe du bas
+  { const [, , c] = prof(1); g.add(new THREE.Mesh(pose(ext(forme([[.06, .06], [-.25, .3], [-.62, .62], [-.98, .82], [-.9, .62], [-.72, .4], [-.62, .2], [-.52, .1], [-.5, .02], [-.42, -.2], [-.38, -.42], [-.22, -.22], [.04, -.05]]), .025), 0, c, -LG / 2 + .08, 0, -Math.PI / 2, 0), mF)); }
+  g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  return { g, U };
+}
 function nDauphin() {
   const g = new THREE.Group(), LG = 2.3, NS = 64, NR = 32, K = [[0, .012, .012, -.03], [.03, .034, .038, -.032], [.065, .044, .05, -.03], [.085, .075, .08, -.012], [.11, .14, .13, .03], [.15, .19, .17, .045],
     [.22, .25, .22, .04], [.32, .29, .255, .03], [.44, .3, .26, .02], [.56, .28, .23, .02], [.68, .23, .17, .02], [.78, .17, .11, .02], [.87, .125, .07, .015], [.94, .09, .045, .005], [1, .05, .03, 0]];
@@ -1553,10 +1598,11 @@ function nPromenade(L, o, X) {
     bord(31, Y0c + 24); bord(17.4, Y0c + 34.5); bord(12.4, Y0c + 46.5); bord(8.4, Y0c + 56.5); bord(5, Y0c + 80); bord(78, Y0c + 6, 3);
     if (r > 76) { const wc = sm(8, 3, Math.abs(r - 130)); if (wc > 0) h = Math.max(h, g0 + 16 * wc); const wt = sm(132, 140, r) * (1 - sm(196, 204, r)); if (wt > 0 && !sansT) h = Math.max(h, g0 + 25 * wt); }
     for (const [ox, oz, rr, top] of OBS) { const d = Math.hypot(x - ox, z - oz); if (d < rr + 6) { const w = sm(rr + 6, rr, d); h = Math.max(h, nSOL(ox, oz) + top * w); } } return h; };
-  const nC = new THREE.Vector3(); const eviter = (v, marge, anneau, meduses) => { if (anneau) { const dx = v.x - CX, dz = v.z - CZ, r = Math.hypot(dx, dz) || 1; const rr = Math.max(82, Math.min(125, r)); if (rr !== r) { v.x = CX + dx / r * rr; v.z = CZ + dz / r * rr; } }
+  const nC = new THREE.Vector3(); const naPush = (v, marge) => { if (!NA.visible) return; NA.getWorldPosition(nC).sub(OFF2); const ry = NA.rotation.y, ax = Math.cos(ry), az = -Math.sin(ry), ex = v.x - nC.x, ey = v.y - nC.y - .4, ez = v.z - nC.z, l = Math.max(-12.5, Math.min(12.5, ex * ax + ez * az)), qx = ex - ax * l, qz = ez - az * l, d = Math.hypot(qx, ey, qz), rr = (2.6 + marge) * (Math.abs(l) > 9 ? 1 - (Math.abs(l) - 9) / 7 : 1);
+    if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += qx * k; v.y += ey * k; v.z += qz * k; } };
+  const eviter = (v, marge, anneau, meduses) => { if (anneau) { const dx = v.x - CX, dz = v.z - CZ, r = Math.hypot(dx, dz) || 1; const rr = Math.max(82, Math.min(125, r)); if (rr !== r) { v.x = CX + dx / r * rr; v.z = CZ + dz / r * rr; } }
     if (meduses) for (const L2 of meduses) for (const m of L2) { const mp = m.me.g.position, ex = v.x - mp.x, ey = v.y - (mp.y - .6), ez = v.z - mp.z, d = Math.hypot(ex, ey, ez), rr = 2.2 * m.me.g.scale.x + .8; if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += ex * k; v.y += ey * k; v.z += ez * k; } }
-    if (NA.visible) { NA.getWorldPosition(nC).sub(OFF2); const ry = NA.rotation.y, ax = Math.cos(ry), az = -Math.sin(ry), ex = v.x - nC.x, ey = v.y - nC.y - .4, ez = v.z - nC.z, l = Math.max(-12.5, Math.min(12.5, ex * ax + ez * az)), qx = ex - ax * l, qz = ez - az * l, d = Math.hypot(qx, ey, qz), rr = (2.6 + marge) * (Math.abs(l) > 9 ? 1 - (Math.abs(l) - 9) / 7 : 1);   /* (10.405 : la coque du Nautilus, que les dauphins contournent au lieu de la traverser) */
-      if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += qx * k; v.y += ey * k; v.z += qz * k; } }
+    naPush(v, marge);   /* (10.405 : la coque du Nautilus, que les dauphins contournent au lieu de la traverser) */
     const h = hObs(v.x, v.z) + marge; if (v.y < h) v.y = h; return v; };
   // ce qu'on change, pour le rendre après
   const sv = { np: NA.position.clone(), nr: NA.rotation.clone(), nv: NA.visible, far: c.far, near: c.near, fog: SC.fog, bg: SC.background, kv: W.KR ? W.KR.visible : false, B1: X.B1 && X.B1.style.height, B2: X.B2 && X.B2.style.height };
@@ -1565,7 +1611,7 @@ function nPromenade(L, o, X) {
   const G = new THREE.Group(); W.G.add(G);
   // le Nautilus posé au-dessus de la place ; la trappe ovale sous sa coque
   const thN = -.62, rN = 104, nx = CX + Math.cos(thN) * rN, nz = CZ + Math.sin(thN) * rN, ny = gnd(nx, nz) + 8.2; NA.visible = true; NA.rotation.set(0, -(thN + Math.PI / 2), 0); NA.position.set(nx, ny, nz);
-  const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
+  if (U.sasB) U.sasB.visible = false; const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
   { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLa); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); TR.add(an);
     /* (10.405) le puits du sas : la coque, la quille et le cerclage sont vraiment ouverts au-dessus de la trappe ; dedans, un puits de tôle rivetée, éclairé, avec son échelle et son plafond */
     const HP = 2.3, AX = 1.24, AZ = .92, mPu = new THREE.MeshStandardMaterial({ color: 0xb08860, metalness: .5, roughness: .55, emissive: 0x4a2c12, emissiveIntensity: .55, side: THREE.BackSide });
@@ -1656,7 +1702,7 @@ function nPromenade(L, o, X) {
   const finir = (vite) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { for (const d of [mano, aide, joy, btn]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
-      W.G.remove(G); NA.remove(TR); sansClip(); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
+      W.G.remove(G); NA.remove(TR); sansClip(); if (U.sasB) U.sasB.visible = true; NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
       window.__promFin = true; retourNautilus(L, o, X); }, vite ? 950 : 1000); };
   M.passerBtn = boutonPasser(() => finir(true));
   // (10.398) la balade à dos de dauphin : le tour de l'Atlantide — la ronde, la tour de lumière en spirale, le cristal, la gardienne, retour près de Nemo
@@ -1683,7 +1729,8 @@ function nPromenade(L, o, X) {
     pt("f", dv(thP + 1.14, 110, 5.2)); pt("f1", dv(thP + 1.32, 114, 7));
     let aCur = thP + 1.32; while (aT - aCur > .7) { aCur += .55; if (aT - aCur > .3) pt(null, dv(aCur, 117, 8)); }
     if (Tm) { const A = tl(Tm.d / 2, 0, lzA), dC = tl(Tm.d / 2 + 1, 0, lzA).sub(A).setY(0).normalize(), rA = Math.hypot(A.x - CX, A.z - CZ), Qc = A.clone().addScaledVector(dC, rA - 129); Qc.y = gnd(Qc.x, Qc.z) + 19;
-      pt("tc", Qc); pt("t0", tl(Tm.d / 2 + 5, 6.4, lzA)); pt(null, tl(Tm.d / 2 - .5, 5.6, lzA)); pt(null, tl(0, 5.4, lzA)); pt(null, tl(-Tm.d / 2 + .5, 5.6, lzA)); pt("t1", tl(-Tm.d / 2 - 6, 6.4, lzA));
+      pt("tc", Qc); const nzT = Math.max(4, Math.round(Tm.w / 3.2)), lzE = zs * (.5 - .5 / nzT) * Tm.w, lzI = zs * (.28 * Tm.w + Tm.w / 2 - .72) / 2;   /* (10.406 : on passe juste au milieu de l'entrecolonnement, puis à mi-chemin des colonnes et du mur peint) */
+      pt("t0", tl(Tm.d / 2 + 6, 6.4, lzE)); pt(null, tl(Tm.d / 2 + 1.5, 6, lzE)); pt(null, tl(Tm.d / 2 - 1.5, 5.8, lzE)); pt(null, tl(Tm.d * .3, 5.5, lzI)); pt(null, tl(0, 5.4, lzI)); pt(null, tl(-Tm.d * .38, 5.5, lzI)); pt(null, tl(-Tm.d / 2 + 1.5, 5.8, lzE)); pt(null, tl(-Tm.d / 2 - 1.5, 6, lzE)); pt("t1", tl(-Tm.d / 2 - 7, 6.4, lzE));
       pt("w0", tl(-Tm.d / 2 - 16, toitL + 4, lzA * .5)); pt(null, tl(0, toitL + 8, 0)); pt("w1", tl(Tm.d / 2 + 20, toitL + 6, 0)); }
     const aS = aT; pt("r0", dvA(aS + .25, 44, T0.y - 46)); pt(null, dvA(aS + 1.1, 36, T0.y - 32)); pt(null, dvA(aS + 2.0, 31, T0.y - 18)); pt("k0", dvA(aS + 2.8, 22, T0.y - 5)); pt("k", V3(T0.x + Math.cos(aS + 3.5) * 7, T0.y + 10, T0.z + Math.sin(aS + 3.5) * 7)); pt("k1", dvA(aS + 4.1, 26, T0.y + 2));
     const fd = DE && DE.face ? DE.face.clone().sub(DE.tete).setY(0).normalize() : V3(CX - Gt.x, 0, CZ - Gt.z).normalize(), gs = V3(-fd.z, 0, fd.x), thG = Math.atan2(Gt.z - CZ, Gt.x - CX);
@@ -1692,8 +1739,10 @@ function nPromenade(L, o, X) {
     pt(null, V3(PN.x, gnd(PN.x, PN.z) + 1.4, PN.z).add(V3(Math.cos(thP + 1.8) * 2.6, 0, Math.sin(thP + 1.8) * 2.6)));
     // --- la route : au-dessus des obstacles (sauf dans la galerie du temple), loin des méduses, lissée
     const cu0 = new THREE.CatmullRomCurve3(pts, false, "centripetal"), NE2 = 540, ech = cu0.getSpacedPoints(NE2), ex = ech.map(v => dansT(v) > .5), co = ech.map(v => couloir(v));
+    for (let i = 1; i < ech.length - 1; i++) naPush(ech[i], 2.4);   /* (10.406 : la route elle-même contourne la coque du Nautilus) */
     for (let i = 4; i < ech.length - 3; i++) { const v = ech[i]; if (ex[i]) { v.y = Math.max(v.y, gnd(v.x, v.z) + 2); continue; } v.y = Math.max(v.y, hObs(v.x, v.z, co[i]) + 2.6); for (const m of MED) { const mp = m.me.g.position, d = Math.hypot(v.x - mp.x, v.y - mp.y, v.z - mp.z); if (d < 3.5) v.y = Math.max(v.y, mp.y + 3.5); } }
     for (let pass = 0; pass < 3; pass++) for (let i = 4; i < ech.length - 3; i++) { if (ex[i] || ex[i - 1] || ex[i + 1]) continue; const a = ech[i - 1].y, b = ech[i + 1].y; ech[i].y = Math.max(ech[i].y, (a + ech[i].y * 2 + b) / 4, hObs(ech[i].x, ech[i].z, co[i]) + 2.6); }
+    for (let i = 1; i < ech.length - 1; i++) naPush(ech[i], 2.2);
     const cu = new THREE.CatmullRomCurve3(ech.filter((_, i) => i % 3 === 0 || i === ech.length - 1), false, "centripetal"), LEN = cu.getLength();
     const NU = 700, US = cu.getSpacedPoints(NU), uDe = (v) => { let bi = 0, bd = 1e18; for (let i = 0; i <= NU; i++) { const d = US[i].distanceToSquared(v); if (d < bd) { bd = d; bi = i; } } return bi / NU; };
     const seg = {}, z2 = (a, b, m0 = 0, m1 = 0) => [Math.max(0, (K[a] ? uDe(K[a]) : 0) - m0), Math.min(1, (K[b] ? uDe(K[b]) : 0) + m1)];
@@ -1762,7 +1811,7 @@ function nPromenade(L, o, X) {
       // la gardienne
       if (gar.l) { gar.k = Math.max(gar.k, sm(60, 28, Ap.distanceTo(Gt))); const devant = Vw2.copy(camS).sub(Gt).dot(fd) > 2;   /* (dessinés par-dessus tout : on les cache quand on est derrière elle) */ gar.Y.forEach((l, i) => { const co = i % 2 === 0; l.material.opacity = devant ? gar.k * (co ? 1 : .55) : 0; l.scale.setScalar((co ? 2.4 : 5) * (1 + .15 * Math.sin(t * 2.4 + i))); }); gar.l.material.opacity = gar.k * .15; } };
     const fin = () => { if (W.BAL) W.BAL.visible = false; if (bal.a) { const a = bal.a, v0 = a.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2000; if (k >= 1) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo(); } };
-    return { cu, LEN, uDeT, seg, maj, fin, dansT, toit: Tm ? tl(0, toitL, 0).y : -1e9, p0, RD, Gt, fd, gs, T0, aS, mont: false, u: 0, plan: -1, fix: null }; };
+    return { cu, LEN, uDeT, seg, maj, fin, dansT, Tm, TM4, toit: Tm ? tl(0, toitL, 0).y : -1e9, p0, RD, Gt, fd, gs, T0, aS, mont: false, u: 0, plan: -1, fix: null }; };
   const camS = new THREE.Vector3(), lookS = new THREE.Vector3(); let camInit = false, plan = false;
   const pousse = (Q) => { const dx = Q.x - CX, dz = Q.z - CZ, r = Math.hypot(dx, dz); if (r < R0) { Q.x = CX + dx / r * R0; Q.z = CZ + dz / r * R0; } if (r > R1) { Q.x = CX + dx / r * R1; Q.z = CZ + dz / r * R1; }
     for (const [x, z, rr] of COLL) { const ex = Q.x - x, ez = Q.z - z, d = Math.hypot(ex, ez); if (d < rr && d > 1e-4) { Q.x = x + ex / d * rr; Q.z = z + ez / d * rr; } } };
@@ -1881,7 +1930,7 @@ function nPromenade(L, o, X) {
       c.position.copy(camS).add(OFF2); Vc.copy(lookS).add(OFF2); c.lookAt(Vc); M.cine.fov = phase === "balade" ? [66, 76] : [58, 70];
       if (W.anime) try { c.getWorldQuaternion(QW); W.anime(150 + t, dt, camS, QW, NA.position, TNA, { rais: .75, cau: .1, neige: .5, reve: .45, bio: 0, surf: 0, soleil: .2 }); } catch (e) {} } };
   const QW = new THREE.Quaternion(), TNA = new THREE.Vector3(1, 0, 0);
-  const R3 = { p: null, n: null }; window.__promDbg = () => ({ sas, off: OFF2, phase, u: BAL && +BAL.u.toFixed(3), plan: BAL && BAL.plan, seg: BAL && BAL.seg, RD: BAL && BAL.RD, tB });
+  const R3 = { p: null, n: null }; window.__promDbg = () => ({ sas, off: OFF2, B: BAL, NA, phase, u: BAL && +BAL.u.toFixed(3), plan: BAL && BAL.plan, seg: BAL && BAL.seg, RD: BAL && BAL.RD, tB });
 }
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
