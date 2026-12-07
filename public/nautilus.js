@@ -2470,9 +2470,9 @@ function fondsTitanic(L, o) {
     for (const A of AMES) { const N = A.N;
       if (A.prom) { const Pm = A.prom, Lg = Pm.x1 - Pm.x0, u = (t * Pm.v) % (2 * Lg), x = u < Lg ? Pm.x0 + u : Pm.x1 - (u - Lg); if (Pm.bout) { N.position.set(Pm.x0 + (t * Pm.v) % Lg, Pm.y, Pm.z); N.rotation.y = Math.PI / 2; } else { N.position.set(x, Pm.y, Pm.z); N.rotation.y = u < Lg ? Math.PI / 2 : -Math.PI / 2; } }
       const d = N.position.distanceTo(R) - .6; let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
-      A.a += (cible - A.a) * Math.min(1, dt * (cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
+      if (A.partA && now > A.partA) { cible = 0; A.parti = (A.parti || 0) + dt; } A.a += (cible - A.a) * Math.min(1, dt * (A.parti ? .55 : cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
       A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible && !A.lie.userData.cache1912; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
-      if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
+      if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03 + Math.pow(A.parti || 0, 1.6) * .25; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
         if (A.sp) { const h = .55 + Math.sin(t * .35 + A.ph) * .06; if (flashOn) { A.sp.material.opacity = Math.min(1, a * 1.1); A.sp.material.color.setRGB(1, 1, 1); A.halo.material.opacity = 0; } else { A.sp.material.opacity = Math.min(.62, a * .7) * (.9 + .1 * Math.sin(t * 1.3 + A.ph)); A.sp.material.color.setHSL(h, .55, .84 + Math.sin(t * 2.1 + A.ph) * .05); A.halo.material.opacity = a * (.45 + Math.sin(t * 1.7 + A.ph) * .12); A.halo.material.color.setHSL((h + .05) % 1, .8, .7); } }
         const Pa = A.Pa; if (Pa) { if (A.salut && d < 9) { Pa.bras[1].e.rotation.set(-2.7, 0, .5); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.9; }
         if (A.berce) { Pa.bras[0].e.rotation.set(-1.1, 0, .5); Pa.bras[1].e.rotation.set(-1.1, 0, -.5); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -.9; if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.9; Pa.buste.rotation.z = Math.sin(t * .9) * .06; }
@@ -2488,7 +2488,7 @@ function fondsTitanic(L, o) {
     if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
     /* les âmes qui parlent, vite fait, quand le robot s'approche : le commandant et la fillette */
     for (const [A, cle, txt, ms, nom, son] of [[AMES[0], "cmd", "Si seulement je l'avais vue plus tôt… cette montagne de glace, dans la nuit.", 5200, "Le commandant", "ame-commandant"], [AMES[6], "fille", "Vous avez vu ma maman ? Elle m'a dit de l'attendre ici… Elle va revenir, hein ?", 5800, "La petite fille", "ame-fillette"]])
-      if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && dits.has(78)) dire(cle, txt, ms, nom, son); };
+      if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && dits.has(78)) dire(cle, txt, ms, nom, son, (tf) => { A.partA = tf; }); };
   let uTA = 0;
   try { M.rendu.compile(SC, c); } catch (e) {}
   // la musique (en attendant celle de l'exploration), l'horloge, les paroles
@@ -2497,8 +2497,8 @@ function fondsTitanic(L, o) {
   const musV = new Audio("sons/titanic-visite.mp3"), musS = new Audio("sons/titanic-solo.mp3"); musS.loop = true; musV.preload = musS.preload = "auto"; let musCur = mus;
   const fondu = (a, ms) => { const v0 = a.volume, ta = performance.now(); const f = () => { const k = (performance.now() - ta) / ms; if (k >= 1) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * (1 - k); requestAnimationFrame(f); }; f(); };
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
-  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms, nom, son]); };
-  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms, nom, son] = FILE.shift(); occupe = now + ms + 600; stFilm(txt, ms, nom || "Capitaine Nemo");
+  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
+  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms, nom, son, fin] = FILE.shift(); occupe = now + ms + 600; if (fin) fin(now + ms + 300); stFilm(txt, ms, nom || "Capitaine Nemo");
       if (!son) nVoix(txt, musCur); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); musCur.volume = vg * .45; const rend = () => { musCur.volume = vg; }; v.onended = rend; v.onerror = rend; v.play().catch(rend); } catch (e) {} } };
   // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
   const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
