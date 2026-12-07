@@ -850,6 +850,10 @@ function fondsMonde(PEU) {
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), y = nSOL(x, z); P.setY(i, y); const ab = nSm(630, 680, x) * (1 - nSm(780, 800, x)); k.copy(cS).lerp(cR, nSm(110, 190, Math.abs(z)) * .7).lerp(cV, nSm(780, 820, x)).lerp(cA, ab); const n = .85 + .3 * Math.sin(x * 1.7 + z * 2.3) * Math.sin(x * .37); C.set([k.r * n, k.g * n, k.b * n], i * 3); }
     fg.setAttribute("color", new THREE.BufferAttribute(C, 3)); fg.computeVertexNormals(); }
   G.add(new THREE.Mesh(fg, std({ vertexColors: true, map: sab, roughness: 1 })));
+  /* (10.405) la hauteur du sol telle qu'on la voit : le maillage, triangle par triangle (entre deux sommets, il n'épouse pas tout à fait nSOL : les pieds du scaphandre s'y enfonçaient) */
+  { const NX = PEU ? 150 : 250, NZ = PEU ? 70 : 115, dx = 1700 / NX, dz = 760 / NZ, Y = fg.attributes.position, hv = (i, j) => Y.getY(Math.min(NZ, Math.max(0, j)) * (NX + 1) + Math.min(NX, Math.max(0, i)));
+    S.solM = (x, z) => { const gx = (x + 300) / dx, gz = (z + 380) / dz, i = Math.floor(gx), j = Math.floor(gz); if (i < 0 || j < 0 || i >= NX || j >= NZ) return nSOL(x, z); const fx = gx - i, fz = gz - j, a = hv(i, j), b = hv(i, j + 1), c = hv(i + 1, j + 1), d = hv(i + 1, j);
+      return fx + fz <= 1 ? a + fx * (d - a) + fz * (b - a) : c + (1 - fx) * (b - c) + (1 - fz) * (d - c); }; }
   const cau = new THREE.CanvasTexture(toile(256, 256, (c, w, h) => { c.fillStyle = "#000"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.9)"; c.lineCap = "round"; for (let i = 0; i < 60; i++) { c.lineWidth = 1 + Math.random() * 3; c.beginPath(); let x = Math.random() * w, y = Math.random() * h; c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (Math.random() - .5) * 70; y += (Math.random() - .5) * 70; c.quadraticCurveTo(x + (Math.random() - .5) * 40, y + (Math.random() - .5) * 40, x, y); } c.stroke(); } }));
   cau.wrapS = cau.wrapT = THREE.RepeatWrapping; cau.repeat.set(90, 40); const sol2 = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: cau, color: 0x6ff0ff, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sol2.position.y = .03; G.add(sol2); S.cau = cau; S.sol2 = sol2;
   // ---------- le ciel de l'eau, la surface vue d'en dessous, le soleil à travers l'eau
@@ -1275,12 +1279,47 @@ function fondsNautilus(L, o) {
   const N = new THREE.Vector3(), T = new THREE.Vector3(1, 0, 0), Td = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), SI = new THREE.Vector3(), cam = new THREE.Vector3(), vue = new THREE.Vector3(), Wv = new THREE.Vector3(), Wv2 = new THREE.Vector3(), Q = new THREE.Quaternion(), M4 = new THREE.Matrix4(), Np = new THREE.Vector3(), Nn = new THREE.Vector3();
   let tPrec = 0, fini = false, hits = 0, tHit = -9, tFuite = 0, roul = 0, yawP = 0, KF = null; const CMT = new THREE.Color();
   const KR = W.KR, KU = KR.userData, BA = W.BA, BAL = W.BAL, tgt = new THREE.Vector3(), nAx = new THREE.Vector3(), Q2 = new THREE.Quaternion(), att = new Array(10).fill(0), sK = 2.2, KD = new THREE.Vector3(1032 - nCX, 0, -44 - nCZ).normalize(), K0 = new THREE.Vector3(nCX + KD.x * 12, -23, nCZ + KD.z * 12), axe = new THREE.Vector3(12 / sK, 0, 0), BA0 = nPos(89.5, new THREE.Vector3()).add(new THREE.Vector3(1, -7, 4));
-  const ECL = Array.from({ length: 6 }, () => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(18 * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xd8f8ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); l.frustumCulled = false; W.G.add(l); return l; });
-  const eclair = (A, B, l) => { const P = l.geometry.attributes.position; for (let i = 0; i < 18; i++) { const u = i / 17, j = i && i < 17 ? 2.2 * Math.sin(u * Math.PI) : 0; P.setXYZ(i, A.x + (B.x - A.x) * u + (Math.random() - .5) * j * 2, A.y + (B.y - A.y) * u + (Math.random() - .5) * j * 2, A.z + (B.z - A.z) * u + (Math.random() - .5) * j * 2); } P.needsUpdate = true; };
+  /* (10.405) la foudre sur le Kraken, plus vraie : des éclairs fourchus (le trait se brise, se ramifie), un cœur blanc dans une gaine bleue, qui claquent par saccades ;
+     puis le courant qui court le long des tentacules, les arcs qui dansent sur la coque, les gerbes d'étincelles et l'éclat bleu aux points d'impact */
+  const FD = (() => { const MAXQ = 2600, pos = new Float32Array(MAXQ * 12), uv = new Float32Array(MAXQ * 8), col = new Float32Array(MAXQ * 12), idx = new Uint32Array(MAXQ * 6);
+    for (let q = 0; q < MAXQ; q++) { idx.set([q * 4, q * 4 + 1, q * 4 + 2, q * 4, q * 4 + 2, q * 4 + 3], q * 6); uv.set([0, 0, 0, 1, 1, 1, 1, 0], q * 8); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0);
+    const tx = new THREE.CanvasTexture(toile(4, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(.3, "rgba(255,255,255,.25)"); gr.addColorStop(.5, "rgba(255,255,255,1)"); gr.addColorStop(.7, "rgba(255,255,255,.25)"); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h); }));
+    const me = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false })); me.frustumCulled = false; me.renderOrder = 9; W.G.add(me);
+    const NS = 260, sp = new Float32Array(NS * 3), sc = new Float32Array(NS * 3), sv = [], sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); sg.setAttribute("color", new THREE.BufferAttribute(sc, 3));
+    for (let i = 0; i < NS; i++) { sv.push({ v: new THREE.Vector3(), l: 0 }); sp[i * 3 + 1] = -1e5; }
+    const pts = new THREE.Points(sg, new THREE.PointsMaterial({ size: .22, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); pts.frustumCulled = false; W.G.add(pts); let si = 0;
+    const halT = new THREE.CanvasTexture(toile(64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(170,220,255,.55)"); gr.addColorStop(1, "rgba(60,120,255,0)"); c.fillStyle = gr; c.fillRect(0, 0, w, h); }));
+    const HAL = Array.from({ length: 5 }, () => { const s2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: halT, color: 0xbfe6ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); s2.renderOrder = 10; W.G.add(s2); return s2; });
+    let nq = 0; const CL = new THREE.Vector3(), d = new THREE.Vector3(), vw = new THREE.Vector3(), pr = new THREE.Vector3(), mid = new THREE.Vector3(), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+    const quad = (a, b, w, r, gg, bb) => { if (nq >= MAXQ) return; d.subVectors(b, a); mid.addVectors(a, b).multiplyScalar(.5); vw.subVectors(CL, mid); pr.crossVectors(d, vw); const l = pr.length(); if (l < 1e-6) return; pr.multiplyScalar(w / 2 / l);
+      pos.set([a.x - pr.x, a.y - pr.y, a.z - pr.z, a.x + pr.x, a.y + pr.y, a.z + pr.z, b.x + pr.x, b.y + pr.y, b.z + pr.z, b.x - pr.x, b.y - pr.y, b.z - pr.z], nq * 12); col.set([r, gg, bb, r, gg, bb, r, gg, bb, r, gg, bb], nq * 12); nq++; };
+    const seg = (a, b, w, k) => { quad(a, b, w * 7, .12 * k, .3 * k, .9 * k); quad(a, b, w * 2.2, .35 * k, .6 * k, 1 * k); quad(a, b, w, k, k, k); };   /* (la gaine bleue, le halo, le cœur blanc) */
+    const perp = (v, out) => { out.set(Math.random() - .5, Math.random() - .5, Math.random() - .5); out.addScaledVector(v, -out.dot(v) / Math.max(1e-6, v.lengthSq())); return out.normalize(); };
+    const bolt = (A, B, w, k, gen, br) => { const L2 = []; L2.push(A.clone(), B.clone()); const len = A.distanceTo(B); let amp = len * .22;
+      for (let gq = 0; gq < gen; gq++) { for (let i = L2.length - 1; i > 0; i--) { const p0 = L2[i - 1], p1 = L2[i], m = p0.clone().add(p1).multiplyScalar(.5); tmp.subVectors(p1, p0); m.addScaledVector(perp(tmp, tmp2), (Math.random() - .5) * 2 * amp); L2.splice(i, 0, m); } amp *= .52; }
+      for (let i = 1; i < L2.length; i++) { const u = i / L2.length; seg(L2[i - 1], L2[i], w * (1 - .45 * u), k); }
+      if (br > 0) for (let i = 2; i < L2.length - 2; i++) if (Math.random() < .09 * br) { const o = L2[i]; tmp.subVectors(B, A).normalize(); const fin = o.clone().addScaledVector(tmp, len * (.12 + Math.random() * .22)).addScaledVector(perp(tmp, tmp2), len * (.08 + Math.random() * .16)); bolt(o, fin, w * .5, k * .8, Math.max(2, gen - 2), br - 1); }
+      return L2; };
+    const etinc = (P, n, f = 1) => { for (let i = 0; i < n; i++) { const S2 = sv[si]; S2.l = .35 + Math.random() * .5; S2.v.set(Math.random() - .5, Math.random() - .2, Math.random() - .5).normalize().multiplyScalar((3 + Math.random() * 9) * f); sp.set([P.x, P.y, P.z], si * 3); si = (si + 1) % NS; } };
+    let tCh = -1, ih = 0;
+    return { maj(t, dt, tH, A0, cibles, hull, tent) { W.G.updateMatrixWorld(); CL.copy(c.position); W.G.worldToLocal(CL); nq = 0; const k = t - tH;
+        /* (les saccades : la décharge claque trois, quatre fois, puis le courant court encore le long des bras et s'éteint) */
+        const fl = k < 0 || k > 1.6 ? 0 : k < .09 ? 1 : k < .15 ? .15 : k < .27 ? 1 : k < .33 ? .1 : k < .46 ? .9 : k < .52 ? .2 : k < .62 ? .7 : 0, cr = k < 0 || k > 1.6 ? 0 : (1 - sm(.4, 1.6, k)) * (.6 + .4 * Math.random());
+        if (fl > .05 && (t - tCh > .045 || tCh > t)) tCh = t;
+        if (fl > .05) for (let i = 0; i < cibles.length; i++) { const B = cibles[i], A = A0[i % A0.length]; bolt(A, B, .2 + .1 * (i === 0), fl * (.85 + .3 * Math.random()), 6, 2); if (Math.random() < .5) etinc(B, 6, 1.3); }
+        if (cr > .02) { for (const T2 of tent) { const n = T2.length, j0 = Math.floor(((t * 9 + T2.o) % 1) * (n - 3)); for (let j = j0; j < Math.min(n - 1, j0 + 5); j++) if (Math.random() < .8) bolt(T2[j], T2[j + 1], .07, cr, 3, 0); if (Math.random() < .3) etinc(T2[Math.min(n - 1, j0 + 2)], 2, .6); }
+          for (let i = 0; i < 4; i++) { const a = hull[(Math.random() * hull.length) | 0], b = hull[(Math.random() * hull.length) | 0]; if (a.distanceTo(b) < 9) bolt(a, b, .06, cr * .8, 4, 1); } }
+        g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; g.setDrawRange(0, nq * 6); me.visible = nq > 0;
+        for (let i = 0; i < NS; i++) { const S2 = sv[i]; if (S2.l <= 0) { sc[i * 3] = sc[i * 3 + 1] = sc[i * 3 + 2] = 0; continue; } S2.l -= dt; S2.v.multiplyScalar(1 - dt * 2.2); S2.v.y -= dt * 2; sp[i * 3] += S2.v.x * dt; sp[i * 3 + 1] += S2.v.y * dt; sp[i * 3 + 2] += S2.v.z * dt; const e = Math.max(0, Math.min(1, S2.l * 2.5)); sc[i * 3] = .7 * e; sc[i * 3 + 1] = .9 * e; sc[i * 3 + 2] = e; }
+        sg.attributes.position.needsUpdate = sg.attributes.color.needsUpdate = true;
+        HAL.forEach((h, i) => { const P = i < cibles.length ? cibles[i] : null, o = P ? Math.max(fl, cr * .35) * (.7 + .3 * Math.random()) : 0; h.material.opacity = o; h.visible = o > .01; if (P) { h.position.copy(P); h.scale.setScalar((i === 0 ? 16 : 9) * (.8 + .4 * Math.random())); } });
+        return fl; },
+      fin() { for (const o of [me, pts, ...HAL]) W.G.remove(o); } }; })();
   const CHB = { a: null, fin: false };
   const fin = (suite = true) => { if (fini) return; fini = true; if (CHB.a) { try { CHB.a.pause(); } catch (e) {} CHB.fin = true; } const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; for (const d of [chap, atl, flash]) d.remove(); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
-    setTimeout(() => { const X = { W, NA, spot, fais, hemi, sun, ATL, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH }; ECL.forEach(l => W.G.remove(l)); if (suite === "prom") nPromenade(L, o, X); else if (suite) retourNautilus(L, o, X); else nautFinTout(L, o, X, p); }, 950); };
+    setTimeout(() => { const X = { W, NA, spot, fais, hemi, sun, ATL, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH }; FD.fin(); if (suite === "prom") nPromenade(L, o, X); else if (suite) retourNautilus(L, o, X); else nautFinTout(L, o, X, p); }, 950); };
   M.passerBtn = boutonPasser(() => fin(true));
   // les plans du film : [début, (t, u) => [caméra, regard], fov paysage, fov portrait]
   const R = (a, b, cc) => Wv.copy(N).addScaledVector(T, a).addScaledVector(UP, b).addScaledVector(SI, cc).clone(), V = (x, y, z) => new THREE.Vector3(x, y, z), oeil = () => KU.YE2[0].oe.getWorldPosition(Wv2).sub(OFF2).clone();
@@ -1348,8 +1387,11 @@ function fondsNautilus(L, o) {
         KR.updateMatrix(); tgt.copy(N).applyMatrix4(M4.copy(KR.matrix).invert()); for (let k = 0; k < 10; k++) { const devant = k >= 8 || k === 3 || k === 4; att[k] = devant ? sm(129.5 + (k % 4) * .4, 132 + (k % 4) * .4, t) * (1 - Math.max(rec * .8, fu)) * (k >= 8 ? .97 : .8) : 0; }
         nAx.copy(T).applyQuaternion(Q2.copy(KR.quaternion).invert()).normalize(); W.animeKraken(t, { enr: (1 - .45 * lev) * (1 - fu), axe, rh: 13.8 / sK, att, tgt, nAxe: nAx, nR: 2.5 / sK, recul: Math.max(rec * .5, fu * .8), ouvre: sm(126.4, 126.9, t) });
         KU.man.scale.set(1 + Math.sin(t * 1.2) * .04, 1 + Math.sin(t * 1.2 + 1) * .05, 1.05); KU.YE2.forEach(y => { y.oe.getWorldPosition(y.p); y.p.sub(OFF2); y.h2.p.copy(y.p); const k = sm(126.5, 127.2, t) * (1 - fu); y.h.s = 9; y.h.k = k * (1.1 + .3 * Math.sin(t * 3)) + rec * 1.5; y.h2.k = k * .35; }); } else KU.YE2.forEach(y => { y.h.k = y.h2.k = 0; });
-      const ecl = t - tHit < .6; ECL.forEach((l, i) => { l.material.opacity = ecl ? .6 + .4 * Math.random() : 0; if (!ecl) return; const A = Wv.set(-10 + Math.random() * 22, (Math.random() - .3) * 2.4, (Math.random() - .5) * 3).applyEuler(NA.rotation).add(N).clone();
-        const b = KU.BR[[8, 9, 3, 4, 8, 9][i]], B = i === 5 ? KR.position.clone() : b.pts[8 + ((Math.random() * 11) | 0)].clone().applyMatrix4(KR.matrix); eclair(A, B, l); }); U.vitre.emissiveIntensity = ecl ? 3.2 : 1.4;
+      { const k = t - tHit, actif = k >= 0 && k < 1.6 && KR.visible; let fl = 0; if (actif) { const R2 = (x, y, z) => Wv.set(x, y, z).applyEuler(NA.rotation).add(N).clone();
+          const A0 = [R2(-9, 1.6, 2.4), R2(-3, 2.5, -2), R2(4, 2.2, 2.1), R2(9, 1.4, -1.8)], ci = [8, 9, 3, 4], cibles = [KR.position.clone()].concat(ci.map(j => KU.BR[j].pts[8 + ((Math.random() * 10) | 0)].clone().applyMatrix4(KR.matrix)));
+          const hull = []; for (let i = 0; i < 14; i++) { const x = -11 + i * 1.7, a = (i * 2.4) % 6.28; hull.push(R2(x, Math.cos(a) * 2.35, Math.sin(a) * 2.35)); }
+          const tent = ci.map((j, n) => { const L3 = KU.BR[j].pts.map(p => p.clone().applyMatrix4(KR.matrix)); L3.o = n * .27; return L3; });
+          fl = FD.maj(t, dt, tHit, A0, cibles, hull, tent); } else FD.maj(t, dt, -99, [], [], [], []); const ecl = fl > .05; U.vitre.emissiveIntensity = ecl ? 3.2 : 1.4; }
       if (tFuite && t > tFuite) { const E = W.ENC; E.v = E.v || []; if (!E.lance) { E.lance = true; for (let i = 0; i < E.n; i++) { E.pos.set([KR.position.x + (Math.random() - .5) * 8, KR.position.y + (Math.random() - .5) * 8, KR.position.z + (Math.random() - .5) * 8], i * 3); E.col.set([.08, .02, .1], i * 3); E.v[i] = [(Math.random() - .5) * 10, (Math.random() - .5) * 10, (Math.random() - .5) * 10]; } }
         for (let i = 0; i < E.n; i++) { const v = E.v[i]; E.pos[i * 3] += v[0] * dt; E.pos[i * 3 + 1] += v[1] * dt; E.pos[i * 3 + 2] += v[2] * dt; v[0] *= .97; v[1] *= .97; v[2] *= .97; } E.geo.attributes.position.needsUpdate = true; E.geo.attributes.color.needsUpdate = true; E.m.material.opacity = .85 * (1 - sm(tFuite + 4, tFuite + 9, t)); E.m.material.size = 12 + 18 * sm(tFuite, tFuite + 4, t); }
       // les paroles
@@ -1502,17 +1544,19 @@ function nMeduse(col) {
 function nPromenade(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { retourNautilus(L, o, X); return; } L.cineNaut = true;
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
-  const R0 = 85, R1 = 125, CX = nCX, CZ = nCZ, gnd = (x, z) => nSOL(x, z), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const R0 = 85, R1 = 125, CX = nCX, CZ = nCZ, gnd = (x, z) => W.solM ? W.solM(x, z) : nSOL(x, z), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const COLL = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.6 * s]), ...[[2.85, 92], [3.43, 92], [1.2, 88], [4.4, 88], [.1, 90], [5.6, 95]].map(([a, r]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3.2])];
   // (10.399) les obstacles de la cité, pour que les dauphins les contournent : l'acropole et sa tour, la terrasse, la colonnade, les temples, les rotondes, les obélisques, la gardienne ;
   // une hauteur « à survoler » aux bords adoucis (ils glissent par-dessus au lieu de traverser), et les méduses qu'ils évitent
-  const Y0c = -80, OBS = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.8 * s, 12 * s]), ...[[2.85, 92, 24], [3.43, 92, 24], [1.2, 88, 18], [4.4, 88, 18], [.1, 90, 20], [5.6, 95, 16]].map(([a, r, h]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3, h + 3]), [845, 48, 11, 58]];
+  const Y0c = -80, OBS = [...[[.6, 102, 1], [1.9, 104, 1.1], [3.6, 102, .95], [5.1, 105, 1.05]].map(([a, r, s]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 8.8 * s, 19 * s]), ...[[2.85, 92, 24], [3.43, 92, 24], [1.2, 88, 18], [4.4, 88, 18], [.1, 90, 20], [5.6, 95, 16]].map(([a, r, h]) => [CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 3, h + 3]), [845, 48, 11, 58], [CX + Math.cos(2.75) * 150, CZ + Math.sin(2.75) * 150, 8.8 * .9, 19 * .9]];   /* (10.405 : les rotondes avec leur dôme, jusqu'à la flèche ; et la cinquième, au-delà de la colonnade) */
   const hObs = (x, z, sansT) => { const r = Math.hypot(x - CX, z - CZ), g0 = nSOL(x, z); let h = g0; const bord = (re, top, lg = 6) => { const w = sm(re + lg, re, r); if (w > 0) h = Math.max(h, g0 + (top - g0) * w); };
     bord(31, Y0c + 24); bord(17.4, Y0c + 34.5); bord(12.4, Y0c + 46.5); bord(8.4, Y0c + 56.5); bord(5, Y0c + 80); bord(78, Y0c + 6, 3);
     if (r > 76) { const wc = sm(8, 3, Math.abs(r - 130)); if (wc > 0) h = Math.max(h, g0 + 16 * wc); const wt = sm(132, 140, r) * (1 - sm(196, 204, r)); if (wt > 0 && !sansT) h = Math.max(h, g0 + 25 * wt); }
     for (const [ox, oz, rr, top] of OBS) { const d = Math.hypot(x - ox, z - oz); if (d < rr + 6) { const w = sm(rr + 6, rr, d); h = Math.max(h, nSOL(ox, oz) + top * w); } } return h; };
-  const eviter = (v, marge, anneau, meduses) => { if (anneau) { const dx = v.x - CX, dz = v.z - CZ, r = Math.hypot(dx, dz) || 1; const rr = Math.max(82, Math.min(125, r)); if (rr !== r) { v.x = CX + dx / r * rr; v.z = CZ + dz / r * rr; } }
+  const nC = new THREE.Vector3(); const eviter = (v, marge, anneau, meduses) => { if (anneau) { const dx = v.x - CX, dz = v.z - CZ, r = Math.hypot(dx, dz) || 1; const rr = Math.max(82, Math.min(125, r)); if (rr !== r) { v.x = CX + dx / r * rr; v.z = CZ + dz / r * rr; } }
     if (meduses) for (const L2 of meduses) for (const m of L2) { const mp = m.me.g.position, ex = v.x - mp.x, ey = v.y - (mp.y - .6), ez = v.z - mp.z, d = Math.hypot(ex, ey, ez), rr = 2.2 * m.me.g.scale.x + .8; if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += ex * k; v.y += ey * k; v.z += ez * k; } }
+    if (NA.visible) { NA.getWorldPosition(nC).sub(OFF2); const ry = NA.rotation.y, ax = Math.cos(ry), az = -Math.sin(ry), ex = v.x - nC.x, ey = v.y - nC.y - .4, ez = v.z - nC.z, l = Math.max(-12.5, Math.min(12.5, ex * ax + ez * az)), qx = ex - ax * l, qz = ez - az * l, d = Math.hypot(qx, ey, qz), rr = (2.6 + marge) * (Math.abs(l) > 9 ? 1 - (Math.abs(l) - 9) / 7 : 1);   /* (10.405 : la coque du Nautilus, que les dauphins contournent au lieu de la traverser) */
+      if (d < rr && d > 1e-3) { const k = (rr - d) / d; v.x += qx * k; v.y += ey * k; v.z += qz * k; } }
     const h = hObs(v.x, v.z) + marge; if (v.y < h) v.y = h; return v; };
   // ce qu'on change, pour le rendre après
   const sv = { np: NA.position.clone(), nr: NA.rotation.clone(), nv: NA.visible, far: c.far, near: c.near, fog: SC.fog, bg: SC.background, kv: W.KR ? W.KR.visible : false, B1: X.B1 && X.B1.style.height, B2: X.B2 && X.B2.style.height };
@@ -1523,11 +1567,26 @@ function nPromenade(L, o, X) {
   const thN = -.62, rN = 104, nx = CX + Math.cos(thN) * rN, nz = CZ + Math.sin(thN) * rN, ny = gnd(nx, nz) + 8.2; NA.visible = true; NA.rotation.set(0, -(thN + Math.PI / 2), 0); NA.position.set(nx, ny, nz);
   const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
   { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLa); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); TR.add(an);
-    const fond = new THREE.Mesh(new THREE.CircleGeometry(.92, 36), new THREE.MeshBasicMaterial({ color: 0xffc070, side: THREE.DoubleSide, fog: false })); fond.rotation.x = Math.PI / 2; fond.scale.set(1.35, 1, 1); fond.position.y = .06; TR.add(fond); }
+    /* (10.405) le puits du sas : la coque, la quille et le cerclage sont vraiment ouverts au-dessus de la trappe ; dedans, un puits de tôle rivetée, éclairé, avec son échelle et son plafond */
+    const HP = 2.3, AX = 1.24, AZ = .92, mPu = new THREE.MeshStandardMaterial({ color: 0xb08860, metalness: .5, roughness: .55, emissive: 0x4a2c12, emissiveIntensity: .55, side: THREE.BackSide });
+    const pu = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, HP, 36, 1, true), mPu); pu.scale.set(AX, 1, AZ); pu.position.y = HP / 2 - .12; TR.add(pu);
+    const pla = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshStandardMaterial({ color: 0x8a6440, metalness: .5, roughness: .5, emissive: 0x3a220e, emissiveIntensity: .6 })); pla.rotation.x = Math.PI / 2; pla.scale.set(AX, AZ, 1); pla.position.y = HP - .12; TR.add(pla);
+    const lp = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false })); lp.position.y = HP - .22; TR.add(lp); const cg = new THREE.Mesh(new THREE.TorusGeometry(.19, .025, 6, 16), mLa); cg.rotation.x = Math.PI / 2; cg.position.y = HP - .2; TR.add(cg);
+    for (const y of [.35, 1.05, 1.75]) { const ce = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 6, 40), mLa); ce.rotation.x = Math.PI / 2; ce.scale.set(AX - .03, AZ - .03, 1); ce.position.y = y; TR.add(ce); }
+    for (const sx of [-.24, .24]) { const mo = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, HP, 6), mLa); mo.position.set(sx, HP / 2 - .3, -AZ + .1); TR.add(mo); }
+    for (let k = 0; k < 7; k++) { const ba = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .48, 6), mLa); ba.rotation.z = Math.PI / 2; ba.position.set(0, -.1 + k * .32, -AZ + .1); TR.add(ba); } }
+  /* la découpe : un octogone inscrit dans l'ovale de la trappe (le bord est caché sous l'anneau de laiton) ; tous les matériaux du Nautilus, sauf ceux du sas */
+  const CLM = new Set(); NA.traverse(o => { if (o.isMesh && !TR.getObjectById(o.id) && o !== TR) for (const m of [].concat(o.material)) CLM.add(m); });
+  const CLP = []; for (let k = 0; k < 8; k++) CLP.push(new THREE.Plane()); CLP.push(new THREE.Plane(), new THREE.Plane()); const CLl = [];
+  for (let k = 0; k < 8; k++) { const ph = (k + .5) / 8 * Math.PI * 2, n = new THREE.Vector3(Math.cos(ph) / 1.24, 0, Math.sin(ph) / .92), l = n.length(); CLl.push(new THREE.Plane(n.divideScalar(l), -Math.cos(Math.PI / 8) / l)); }
+  CLl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), -.75), new THREE.Plane(new THREE.Vector3(0, 1, 0), -.9));
+  const majClip = () => { TR.updateWorldMatrix(true, false); for (let k = 0; k < CLl.length; k++) CLP[k].copy(CLl[k]).applyMatrix4(TR.matrixWorld); };
+  const clip0 = M.rendu.localClippingEnabled; M.rendu.localClippingEnabled = true; majClip(); for (const m of CLM) { m.clippingPlanes = CLP; m.clipIntersection = true; m.needsUpdate = true; }
+  const sansClip = () => { M.rendu.localClippingEnabled = clip0; for (const m of CLM) { m.clippingPlanes = null; m.clipIntersection = false; m.needsUpdate = true; } };
   const PT = new THREE.Group(); PT.position.set(-1.25, -.02, 0); TR.add(PT); { const ge = new THREE.CircleGeometry(.92, 36); ge.scale(1.35, 1, 1); ge.translate(1.25, 0, 0); const d = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0x6a4a30, metalness: .7, roughness: .4, side: THREE.DoubleSide })); d.rotation.x = Math.PI / 2; PT.add(d);
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), mLa); b.position.set(1.25 + Math.cos(a) * 1.15, -.03, Math.sin(a) * .8); PT.add(b); } const vo = new THREE.Mesh(new THREE.TorusGeometry(.3, .04, 8, 20), mLa); vo.position.set(1.25, -.06, 0); vo.rotation.x = Math.PI / 2; PT.add(vo); }
   const LT = new THREE.PointLight(0xffc070, 0, 14, 1.6); LT.position.set(0, -1, 0); TR.add(LT); W.G.updateMatrixWorld(true);
-  const sas = TR.getWorldPosition(new THREE.Vector3()).sub(OFF2), sol0 = gnd(sas.x, sas.z);
+  const sas = TR.getWorldPosition(new THREE.Vector3()).sub(OFF2), sol0 = gnd(sas.x, sas.z); const sasP = TR.localToWorld(V3(-.42, 0, 0)).sub(OFF2), sasN = TR.localToWorld(V3(.42, 0, 0)).sub(OFF2), yH = sas.y + .5;   /* (10.405 : les deux plongeurs sortent du puits, l'un derrière l'autre) */
   // les deux scaphandriers
   const inf = p.info || {}, pe = inf.peau || "#d9ab86";
   const D = nScaphandre({ peau: pe }), DN = nScaphandre({ nemo: true, toile: 0x56606a, cuivre: 0xd08a48, reservoir: 0x3a4436 }); G.add(D.g); G.add(DN.g);
@@ -1597,7 +1656,7 @@ function nPromenade(L, o, X) {
   const finir = (vite) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { for (const d of [mano, aide, joy, btn]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
-      W.G.remove(G); NA.remove(TR); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
+      W.G.remove(G); NA.remove(TR); sansClip(); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
       window.__promFin = true; retourNautilus(L, o, X); }, vite ? 950 : 1000); };
   M.passerBtn = boutonPasser(() => finir(true));
   // (10.398) la balade à dos de dauphin : le tour de l'Atlantide — la ronde, la tour de lumière en spirale, le cristal, la gardienne, retour près de Nemo
@@ -1707,13 +1766,13 @@ function nPromenade(L, o, X) {
   const camS = new THREE.Vector3(), lookS = new THREE.Vector3(); let camInit = false, plan = false;
   const pousse = (Q) => { const dx = Q.x - CX, dz = Q.z - CZ, r = Math.hypot(dx, dz); if (r < R0) { Q.x = CX + dx / r * R0; Q.z = CZ + dz / r * R0; } if (r > R1) { Q.x = CX + dx / r * R1; Q.z = CZ + dz / r * R1; }
     for (const [x, z, rr] of COLL) { const ex = Q.x - x, ez = Q.z - z, d = Math.hypot(ex, ez); if (d < rr && d > 1e-4) { Q.x = x + ex / d * rr; Q.z = z + ez / d * rr; } } };
-  M.cine = { gel: true, fov: [58, 70], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__promForceT != null ? window.__promForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
+  M.cine = { gel: true, fov: [58, 70], maj: () => { if (fini) return; majClip(); const now = performance.now(), tr = (now - t0) / 1000, t = window.__promForceT != null ? window.__promForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
       if (!M || M.L !== L) { finir(true); return; } if (X.CACH) { for (const ob of X.CACH) ob.visible = false; for (const ob of SC.children) if (ob !== W.G && !ob.isLight && ob.visible && !X.CACH.includes(ob)) { ob.visible = false; X.CACH.push(ob); } } nCielMer(SC);   /* (10.403 : ce que Paris ajoute en route — des nuages — reste caché aussi) */   // (Notre-Dame rallume son ciel à chaque image : on le garde sous l'eau)
       const tFin = DUR - 9;   // (l'air s'épuise ; on remonte)
       // --- la trappe s'ouvre, puis se referme derrière nous ; sa lumière
       const ouv = sm(1, 3, t) * (1 - sm(9.5, 11, t)) + (tRet != null ? sm(tRet, tRet + 1.2, t) : 0); PT.rotation.z = -1.9 * Math.min(1, ouv); LT.intensity = 6 * Math.min(1, ouv);
       // --- la descente du sas
-      if (phase === "intro") { if (t > 1.2) dire(44, "Le sas s'ouvre. Respirez lentement… et suivez-moi.", 4700); const u = sm(3.2, 8.6, t), y = sas.y - .4 - (sas.y - .4 - sol0) * u; P.set(sas.x - .2, y - 1.95 * (1 - u) * 0, sas.z); PN.set(sas.x + .7, sas.y - .4 - (sas.y - .4 - gnd(sas.x + .7, sas.z + .5)) * sm(4.2, 9.4, t), sas.z + .5);
+      if (phase === "intro") { if (t > 1.2) dire(44, "Le sas s'ouvre. Respirez lentement… et suivez-moi.", 4700); const u = sm(3.2, 8.6, t), y = yH - (yH - gnd(sasP.x, sasP.z)) * u; P.set(sasP.x, y, sasP.z); PN.set(sasN.x, yH - (yH - gnd(sasN.x, sasN.z)) * sm(4.2, 9.4, t), sasN.z);
         D.g.visible = t > 3.1; DN.g.visible = t > 4.1; P.y = Math.max(P.y, gnd(P.x, P.z)); PN.y = Math.max(PN.y, gnd(PN.x, PN.z));
         nPoseScaph(D, 0, 0, u < .98, t); nPoseScaph(DN, 0, 0, sm(4.2, 9.4, t) < .98, t + 1); if (u > .98 && !hop0) { hop0 = 1; for (let i = 0; i < 14; i++) bulle(P.x, P.y + .05, P.z, true); }
         if (t > 3.1 && Math.random() < .5) bulle(P.x + (Math.random() - .5) * .3, P.y + 1.9, P.z, false); if (t > 4.1 && Math.random() < .5) bulle(PN.x, PN.y + 1.9, PN.z, false);
@@ -1770,8 +1829,8 @@ function nPromenade(L, o, X) {
         if (k > 8) { phase = "retour"; tRet = t; R3.p = P.clone(); R3.n = PN.clone(); }
         mano.style.opacity = "1"; dessMano(1 - (t - TJ) / Math.max(20, tFin - TJ)); }
       else if (phase === "retour") { const u = sm(tRet + .6, tRet + 3.2, t), v = sm(tRet + 3.2, tRet + 8, t), vN = sm(tRet + 2.6, tRet + 7.4, t);
-        P.x = R3.p.x + (sas.x - .2 - R3.p.x) * u; P.z = R3.p.z + (sas.z - R3.p.z) * u; P.y = gnd(P.x, P.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - v) + (sas.y - .3 - gnd(P.x, P.z)) * v;
-        PN.x = R3.n.x + (sas.x + .7 - R3.n.x) * u; PN.z = R3.n.z + (sas.z + .5 - R3.n.z) * u; PN.y = gnd(PN.x, PN.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - vN) + (sas.y - .3 - gnd(PN.x, PN.z)) * vN;
+        P.x = R3.p.x + (sasP.x - R3.p.x) * u; P.z = R3.p.z + (sasP.z - R3.p.z) * u; P.y = gnd(P.x, P.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - v) + (yH - gnd(P.x, P.z)) * v;
+        PN.x = R3.n.x + (sasN.x - R3.n.x) * u; PN.z = R3.n.z + (sasN.z - R3.n.z) * u; PN.y = gnd(PN.x, PN.z) + .5 * Math.abs(Math.sin(u * Math.PI * 3)) * (1 - vN) + (yH - gnd(PN.x, PN.z)) * vN;
         nPoseScaph(D, Math.abs(Math.sin(u * Math.PI * 3)), u < 1 ? 1 : 0, v > .02, t); nPoseScaph(DN, Math.abs(Math.sin(u * Math.PI * 3 + 1)), u < 1 ? 1 : 0, vN > .02, t + 1);
         D.g.visible = v < .97; DN.g.visible = vN < .97; if (Math.random() < .5) bulle(P.x, P.y + 1.9, P.z, false); if (t > tRet + 8.4) { finir(false); return; } }
       // --- les méduses dérivent et pulsent ; les dauphins tournent autour de nous
@@ -1822,7 +1881,7 @@ function nPromenade(L, o, X) {
       c.position.copy(camS).add(OFF2); Vc.copy(lookS).add(OFF2); c.lookAt(Vc); M.cine.fov = phase === "balade" ? [66, 76] : [58, 70];
       if (W.anime) try { c.getWorldQuaternion(QW); W.anime(150 + t, dt, camS, QW, NA.position, TNA, { rais: .75, cau: .1, neige: .5, reve: .45, bio: 0, surf: 0, soleil: .2 }); } catch (e) {} } };
   const QW = new THREE.Quaternion(), TNA = new THREE.Vector3(1, 0, 0);
-  const R3 = { p: null, n: null }; window.__promDbg = () => ({ phase, u: BAL && +BAL.u.toFixed(3), plan: BAL && BAL.plan, seg: BAL && BAL.seg, RD: BAL && BAL.RD, tB });
+  const R3 = { p: null, n: null }; window.__promDbg = () => ({ sas, off: OFF2, phase, u: BAL && +BAL.u.toFixed(3), plan: BAL && BAL.plan, seg: BAL && BAL.seg, RD: BAL && BAL.RD, tB });
 }
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
