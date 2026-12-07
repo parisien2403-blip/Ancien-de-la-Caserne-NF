@@ -12752,7 +12752,8 @@ function assis3D(p, A, tb) { if (A.assisT !== tb) { A.assisT = tb; A.cap = A.sc.
   T("RightArm", "x", -.5); T("RightForeArm", "x", -.9); T("LeftArm", "x", -.35); T("LeftForeArm", "x", -.6);   // (les avant-bras posés sur le comptoir)
   // (le bassin posé sur l'assise : le haut des cuisses au-dessus du centre du tabouret, un peu en arrière ; les cuisses vers le comptoir)
   const h = os3D(A, "Hips"); if (h) { A.sc.position.set(0, 0, 0); A.sc.updateMatrixWorld(true); const v = h.getWorldPosition(new THREE.Vector3()); p.g.worldToLocal(v);
-    A.sc.position.set(-Math.sin(A.cap) * .07 * k - v.x, (tb[3] ?? .66) + .05 * k - v.y, -Math.cos(A.cap) * .07 * k - v.z); }
+    const rc = tb[3] != null && tb[3] < .6 ? -.06 : .07 * k;   /* (10.404 : sur un banc à dossier, le bassin un peu en avant du centre de l'assise : le dos contre le dossier, plus derrière) */
+    A.sc.position.set(-Math.sin(A.cap) * rc - v.x, (tb[3] ?? .66) + .05 * k - v.y, -Math.cos(A.cap) * rc - v.z); }
  }
 /* les danses, sur le vrai squelette : par-dessus la pose de repos, chaque os tourne autour des axes du personnage (droite, haut, devant) */
 let AX = null, _q, _qp, _qs, _ax;   /* (créés au premier pas de danse : le moteur 3D se charge après ce fichier) */
