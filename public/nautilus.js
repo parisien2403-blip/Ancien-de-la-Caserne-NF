@@ -501,6 +501,7 @@ const nVOIX = {
   "La salle à manger des premières classes… Les vitraux ont résisté à tout.": 75,
   "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.": 76,
   "La cale avant… Des caisses, des malles, tout ce que l'on emportait vers l'Amérique.": 77,
+  "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.": 78,
   "Ce n'est pas un adieu…": 40,
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
@@ -2292,6 +2293,68 @@ function nEpave(PEU) {
   const solide = (x, y, z, r) => { if (y < sol(x, z) + r) return true; if (coque(x, y, z, r)) return true; const L2 = BK.get(bk(x)); if (L2) for (const b of L2) if (x > b[0] - r && x < b[1] + r && y > b[2] - r && y < b[3] + r && z > b[4] - r && z < b[5] + r) return true; return false; };
   return { G, sol, demi, yPont, pousser, solide, XB, MATS: [mC, mR, mP, mS, mF, mFer, mChd], ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), DIN: [82, 112, 8.2, 10.8, -11, 11], COU: [36, 140, 5.2, 7.8, 4.5, 7], CAL: [12, 36, 5.2, 13.7, -5, 5], TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length };
 }
+/* (10.407) LES ÂMES DU TITANIC : des silhouettes de lumière bleu pâle, en tenues de 1912, qui vivent encore leur traversée, paisibles, pour l'éternité.
+   Le commandant à sa passerelle, les dîneurs à leur table, un couple dans la galerie, une fillette sur les marches du grand escalier, un steward dans le couloir, un violoniste sur le pont.
+   (Aucun visage réel : des silhouettes ; seules les tenues de l'époque.) */
+function nAmes(G, PEU) {
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z), L = [];
+  const vs = `varying vec3 vN; varying vec3 vV; varying float vY; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = position.y + modelMatrix[3].y * 0.; gl_Position = projectionMatrix * mv; }`;
+  const fs = `uniform float uA; uniform float uT; uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying float vY; void main() { float r = 1. - abs(dot(normalize(vN), normalize(vV))), f = pow(r, 2.); float w = .8 + .2 * sin(vY * 30. - uT * 2.5); gl_FragColor = vec4(uC * (.3 + f * 1.7) * w * uA, 1.); }`;
+  const A0 = {}; const ame = (o, deco) => { const T = o.taille || 1.7, N = personne3D({ peau: "#ffffff", ch: "#808080", haut: "#606060", bas: "#606060", chaussures: "#404040", coif: "court", ...o }), Pa = N.userData.parts, r = T * (o.enfant ? .085 : .062), tr = T * (o.enfant ? .26 : .3);
+    const U = { uA: { value: 0 }, uT: { value: 0 } }, mB = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0x7fd8ff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false }),
+      mH = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0xd8f6ff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
+    const D = (geo, par, x, y, z, rx = 0, ry = 0, rz = 0, hi = false) => { const m = new THREE.Mesh(geo, hi ? mH : mB); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); par.add(m); return m; };
+    if (deco) deco({ N, Pa, D, r, tr, T });
+    N.traverse(m => { if (m.isMesh && m.material !== mB && m.material !== mH) { const c = m.material.color; m.material = c && (c.r + c.g + c.b) / 3 > .55 ? mH : mB; } m.castShadow = m.receiveShadow = false; if (m.isMesh) m.renderOrder = 7; });
+    G.add(N); N.visible = false;
+    // l'aura : des paillettes qui montent doucement autour de l'âme
+    const NP = 26, pp = new Float32Array(NP * 3), pv = Array.from({ length: NP }, () => [Math.random() * 6.3, .15 + Math.random() * .3, Math.random(), .2 + Math.random() * .3]), pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+    const PS = new THREE.Points(pg, new THREE.PointsMaterial({ size: .06, map: nTexPt(), color: 0xbff0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); PS.frustumCulled = false; G.add(PS);
+    const A = { N, Pa, U, PS, pp, pv, pg, a: 0, T }; L.push(A); return A; };
+  const chapeauDame = ({ Pa, D, r }) => { const h = new THREE.Group(); h.position.set(0, r * .85, -r * .05); h.rotation.x = -.12; Pa.tete.add(h); D(new THREE.CylinderGeometry(r * 2.5, r * 2.5, r * .1, 28), h, 0, 0, 0); D(new THREE.CylinderGeometry(r * .9, r * 1.05, r * .7, 20), h, 0, r * .38, 0);
+    D(new THREE.SphereGeometry(r * .7, 10, 8), h, r * .55, r * .75, -r * .2, 0, 0, .6, true).scale.set(1.8, .35, .5); D(new THREE.SphereGeometry(r * .5, 10, 8), h, -r * .6, r * .62, r * .2, 0, 0, -.4, true).scale.set(1.6, .3, .6); };
+  const jupeLongue = ({ N, D, T }) => { D(new THREE.CylinderGeometry(T * .085, T * .2, T * .5, 22, 1, true), N, 0, T * .27, 0).scale.z = .85; };
+  const colMontant = ({ Pa, D, T, tr }) => { D(new THREE.CylinderGeometry(T * .03, T * .036, T * .06, 12, 1, true), Pa.buste, 0, tr + T * .01, 0, 0, 0, 0, true); };
+  const noeud = ({ Pa, D, T, tr }) => { for (const s2 of [-1, 1]) D(new THREE.ConeGeometry(T * .018, T * .04, 8), Pa.buste, s2 * T * .018, tr * .97, T * .062, 0, 0, s2 * Math.PI / 2, true); };
+  // 1. le commandant, à sa passerelle : la casquette à galon, la barbe blanche, la vareuse croisée
+  const CMD = ame({ taille: 1.78 }, ({ Pa, D, r, tr, T }) => { const k = new THREE.Group(); k.position.set(0, r * .8, 0); Pa.tete.add(k); D(new THREE.CylinderGeometry(r * 1.12, r * 1.02, r * .45, 24), k, 0, 0, 0, 0, 0, 0, true); D(new THREE.CylinderGeometry(r * 1.04, r * 1.04, r * .1, 24), k, 0, -r * .14, 0);
+      D(new THREE.CylinderGeometry(r * .95, r * .95, r * .05, 20, 1, false, -Math.PI / 2, Math.PI), k, 0, -r * .2, r * .25, .25).scale.z = .75; D(new THREE.CircleGeometry(r * .22, 12), k, 0, 0, r * 1.13, 0, 0, 0, true);
+      D(new THREE.SphereGeometry(r * .62, 16, 10, 0, Math.PI * 2, Math.PI * .4, Math.PI * .6), Pa.tete, 0, -r * .28, r * .25, 0, 0, 0, true).scale.set(1.1, 1.2, 1); D(new THREE.CapsuleGeometry(r * .1, r * .32, 4, 8), Pa.tete, 0, -r * .3, r * .92, 0, 0, Math.PI / 2, true);
+      for (let i = 0; i < 4; i++) for (const s2 of [-1, 1]) D(new THREE.SphereGeometry(T * .007, 6, 5), Pa.buste, s2 * T * .026, tr * (.3 + i * .16), T * .062, 0, 0, 0, true); });
+  CMD.N.position.set(62.1, 20.4, -1.1); CMD.N.rotation.y = -Math.PI / 2; CMD.pose = "debout"; CMD.salut = true;
+  // 2. les dîneurs : deux dames aux grands chapeaux, un jeune homme au nœud papillon ; la nappe, les couverts, le chandelier, des souvenirs eux aussi
+  const TAB = V3(96.6, 8.2, -6.2), NAP = new THREE.Group(); NAP.position.copy(TAB); G.add(NAP);
+  const DIN = [[{ robe: true, coif: "long", taille: 1.64 }, d => { chapeauDame(d); colMontant(d); }], [{ pantalon: true, taille: 1.76 }, noeud], [{ robe: true, coif: "long", taille: 1.62 }, d => { chapeauDame(d); colMontant(d); }]].map(([o, f], i) => { const A = ame(o, f), a = i / 3 * Math.PI * 2 + .4; A.N.position.set(TAB.x + Math.sin(a) * .85, 8.2, TAB.z + Math.cos(a) * .85); A.N.rotation.y = a + Math.PI; A.pose = "assis"; A.dy = -.06; return A; });
+  { const A = DIN[0], mN = A.N.children.length ? null : null; const U = DIN[1].U, mT = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0xe8fbff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
+    const T2 = (g, x, y, z) => { const m = new THREE.Mesh(g, mT); m.position.set(x, y, z); m.renderOrder = 7; NAP.add(m); return m; }; T2(new THREE.CylinderGeometry(.62, .66, .04, 32), 0, .78, 0); T2(new THREE.CylinderGeometry(.66, .7, .22, 32, 1, true), 0, .67, 0);
+    for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + .4; T2(new THREE.CylinderGeometry(.1, .08, .015, 16), Math.sin(a) * .42, .81, Math.cos(a) * .42); T2(new THREE.CylinderGeometry(.03, .02, .12, 10), Math.sin(a + .4) * .36, .87, Math.cos(a + .4) * .36); }
+    T2(new THREE.CylinderGeometry(.015, .04, .35, 8), 0, .97, 0); for (const s2 of [-1, 1]) T2(new THREE.SphereGeometry(.03, 8, 6), s2 * .08, 1.16, 0);
+    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + .4, ch = new THREE.Group(); ch.position.set(Math.sin(a) * 1.0, 0, Math.cos(a) * 1.0); ch.rotation.y = a; NAP.add(ch); const C2 = (g, x, y, z) => { const m = new THREE.Mesh(g, mT); m.position.set(x, y, z); m.renderOrder = 7; ch.add(m); }; C2(new THREE.BoxGeometry(.44, .05, .42), 0, .46, 0); C2(new THREE.BoxGeometry(.44, .5, .04), 0, .74, .2); for (const [x, z] of [[-.19, -.18], [.19, -.18], [-.19, .18], [.19, .18]]) C2(new THREE.CylinderGeometry(.02, .02, .46, 6), x, .23, z); }
+    NAP.visible = false; DIN[1].lie = NAP; }
+  // 3. un couple, bras dessus, bras dessous, qui se promène dans la galerie de bâbord
+  const CO = [ame({ robe: true, coif: "long", taille: 1.63 }, d => { chapeauDame(d); colMontant(d); jupeLongue(d); }), ame({ pantalon: true, taille: 1.78 }, d => { noeud(d); const h = new THREE.Group(); h.position.set(0, d.r * .9, 0); d.Pa.tete.add(h); d.D(new THREE.CylinderGeometry(d.r * 1.5, d.r * 1.5, d.r * .08, 20), h, 0, 0, 0); d.D(new THREE.CylinderGeometry(d.r * .85, d.r * .9, d.r * .9, 18), h, 0, d.r * .48, 0); })];
+  CO.forEach((A, i) => { A.pose = "marche"; A.prom = { x0: 66, x1: 84, z: 11.3 + (i ? -.32 : .32), y: 17, v: .45 }; });
+  // 4. une fillette, sur les marches du grand escalier, sa poupée dans les bras
+  const FI = ame({ enfant: true, robe: true, coif: "long", taille: 1.15 }, ({ Pa, D, T, tr }) => { const po = new THREE.Group(); po.position.set(0, tr * .55, T * .1); Pa.buste.add(po); D(new THREE.SphereGeometry(T * .035, 10, 8), po, 0, T * .07, 0, 0, 0, 0, true); D(new THREE.ConeGeometry(T * .04, T * .1, 10), po, 0, 0, 0, 0, 0, 0, true);
+    const nd = new THREE.Group(); nd.position.set(0, T * .1 * 1.1 + .04, -.02); Pa.tete.add(nd); for (const s2 of [-1, 1]) D(new THREE.ConeGeometry(.035, .07, 8), nd, s2 * .04, .02, -.06, 0, 0, s2 * Math.PI / 2, true); });
+  FI.N.position.set(89.25, 8.36, .3); FI.N.rotation.y = Math.PI / 2 + .3; FI.pose = "debout"; FI.berce = true;
+  // 5. un steward, son plateau à la main, dans le grand couloir
+  const ST = ame({ pantalon: true, taille: 1.74 }, ({ Pa, D, T, tr }) => { colMontant({ Pa, D, T, tr }); const pl = D(new THREE.CylinderGeometry(T * .13, T * .13, T * .012, 24), Pa.bras[1].e, 0, -T * .2, T * .1, 0, 0, 0, true); for (const x of [-.06, .06]) D(new THREE.CylinderGeometry(.025, .02, .1, 8), pl, x, .055, 0, 0, 0, 0, true); });
+  ST.pose = "marche"; ST.prom = { x0: 44, x1: 104, z: 5.75, y: 5.2, v: .55, bout: true };
+  // 6. l'orchestre, sur le pont des embarcations, devant l'entrée du grand escalier : ils jouent encore, en vestes à étoiles brodées et nœuds papillon (d'après la photo)
+  const ORC = new THREE.Group(); G.add(ORC); const mO = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uT: { value: 0 }, uC: { value: new THREE.Color(0xd8f6ff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
+  const pupitre = (x, z, ry) => { const p = new THREE.Group(); p.position.set(x, 20.4, z); p.rotation.y = ry; ORC.add(p); const D2 = (g, X, Y, Z, rx = 0) => { const m = new THREE.Mesh(g, mO); m.position.set(X, Y, Z); m.rotation.x = rx; m.renderOrder = 7; p.add(m); }; D2(new THREE.CylinderGeometry(.012, .012, 1.05, 5), 0, .52, 0); D2(new THREE.BoxGeometry(.48, .34, .01), 0, 1.12, -.02, -.5); for (const k of [-1, 1]) D2(new THREE.CylinderGeometry(.008, .008, .3, 4), k * .12, .06, 0, k * .6); };
+  const etoiles = ({ Pa, D, T, tr }) => { noeud({ Pa, D, T, tr }); colMontant({ Pa, D, T, tr }); for (const s2 of [-1, 1]) D(new THREE.OctahedronGeometry(T * .012, 0), Pa.buste, s2 * T * .045, tr * .78, T * .058, 0, 0, .4, true); for (let i = 0; i < 3; i++) D(new THREE.SphereGeometry(T * .006, 6, 5), Pa.buste, T * .028, tr * (.3 + i * .16), T * .063, 0, 0, 0, true); };
+  const violon = (k) => ({ Pa, D, T, tr }) => { etoiles({ Pa, D, T, tr }); const vi = new THREE.Group(); vi.position.set(-T * .06, tr * .95, T * .1); vi.rotation.set(-.3, .5, -.9); vi.scale.setScalar(k); Pa.buste.add(vi); D(new THREE.SphereGeometry(T * .05, 12, 8), vi, 0, 0, 0, 0, 0, 0, true).scale.set(.75, 1.25, .25); D(new THREE.BoxGeometry(.018, .26, .018), vi, 0, .2, 0, 0, 0, 0, true);
+    D(new THREE.CylinderGeometry(.006, .006, .62, 4), Pa.bras[1].e, 0, -T * .22, T * .05, 0, 0, Math.PI / 2, true); };
+  [[95.2, 3.4, 1.74, 1], [95.6, 5.0, 1.7, 1], [95.4, 9.2, 1.72, 1.15]].forEach(([x, z, T, k], i) => { const A = ame({ pantalon: true, taille: T }, violon(k)); A.N.position.set(x, 20.4, z); A.N.rotation.y = -Math.PI / 2 + (z - 6.2) * .08; A.pose = "debout"; A.joue = "violon"; A.ph = i * 1.7; if (i === 0) A.lie = ORC; pupitre(x - .75, z, Math.PI / 2 + (z - 6.2) * .08); });
+  { const A = ame({ pantalon: true, taille: 1.76 }, ({ Pa, D, T, tr }) => { etoiles({ Pa, D, T, tr }); const vc = new THREE.Group(); vc.position.set(0, -T * .02, T * .2); vc.rotation.x = -.18; A0.vc = vc; Pa.bassin.add(vc);
+      D(new THREE.SphereGeometry(.22, 14, 10), vc, 0, .12, 0, 0, 0, 0, true).scale.set(.85, 1.55, .36); D(new THREE.BoxGeometry(.04, .55, .04), vc, 0, .7, 0, 0, 0, 0, true); D(new THREE.CylinderGeometry(.01, .01, .3, 4), vc, 0, -.32, 0, 0, 0, 0, true);
+      D(new THREE.CylinderGeometry(.006, .006, .7, 4), Pa.bras[1].e, 0, -T * .22, T * .05, 0, 0, Math.PI / 2, true); }); A.N.position.set(96.2, 20.4, 7.2); A.N.rotation.y = -Math.PI / 2 - .2; A.pose = "assis"; A.dy = .05; A.dy0 = 20.4; A.joue = "violoncelle";
+    const ch = new THREE.Group(); ch.position.set(96.45, 20.4, 7.25); ch.rotation.y = -Math.PI / 2 - .2; ORC.add(ch); for (const [g, x, y, z] of [[new THREE.BoxGeometry(.44, .05, .42), 0, .46, 0], [new THREE.BoxGeometry(.44, .5, .04), 0, .74, -.2]]) { const m = new THREE.Mesh(g, mO); m.position.set(x, y, z); m.renderOrder = 7; ch.add(m); } pupitre(95.3, 7.2, Math.PI / 2 - .2); }
+  { const A = ame({ pantalon: true, taille: 1.78 }, d => { etoiles(d); d.D(new THREE.CylinderGeometry(.006, .006, .36, 4), d.Pa.bras[1].e, 0, -d.T * .24, 0, 0, 0, 0, true); }); A.N.position.set(94.2, 20.4, 6.3); A.N.rotation.y = Math.PI / 2; A.pose = "debout"; A.joue = "chef"; }
+  L.mO = mO;
+  return L; }
 /* (10.407) LE TITANIC — la descente dans la nuit de l'Atlantique, la proue qui sort de l'ombre sous le phare du Nautilus, la trappe ; puis le robot, qu'on pilote dans l'épave */
 function fondsTitanic(L, o) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
@@ -2346,6 +2409,24 @@ function fondsTitanic(L, o) {
   const majVie = (t, dt, cam) => { uTc.value = t; majBulles(dt); majPoissons(t); for (const j of MEDT) { j.me.maj(t + j.ph); j.me.g.position.set(j.x + Math.sin(t * .05 + j.ph) * 4, j.y + Math.sin(t * .4 + j.ph) * 1.2, j.z + Math.cos(t * .06 + j.ph) * 4); }
     for (const R of RAI) { const m = (v, o) => ((v - o) % 90 + 90) % 90 + o - 45; const x = m(R.x + Math.sin(t * .05 + R.ph) * 3, cam.x), z = m(R.z, cam.z), d = Math.hypot(x - cam.x, z - cam.z); R.m.position.set(x, 34, z); R.m.scale.set(R.w, 70, 1); R.m.rotation.set(0, Math.atan2(cam.x - x, cam.z - z), .12);
       R.m.material.opacity = (.05 + .04 * Math.sin(t * R.v + R.ph)) * Math.min(1, d / 10); } };
+  const AMES = (window.__titAmes = nAmes(G, PEU)), NAP_ = AMES.find(A => A.lie && A.pose === "assis")?.lie, lumA = new THREE.PointLight(0x9fe8ff, 0, 7, 1.4); G.add(lumA); let vuAme = false;
+  const majAmes = (t, dt, now, R) => { let best = null, bd = 1e9; uTA = t;
+    for (const A of AMES) { const N = A.N;
+      if (A.prom) { const Pm = A.prom, Lg = Pm.x1 - Pm.x0, u = (t * Pm.v) % (2 * Lg), x = u < Lg ? Pm.x0 + u : Pm.x1 - (u - Lg); if (Pm.bout) { N.position.set(Pm.x0 + (t * Pm.v) % Lg, Pm.y, Pm.z); N.rotation.y = Math.PI / 2; } else { N.position.set(x, Pm.y, Pm.z); N.rotation.y = u < Lg ? Math.PI / 2 : -Math.PI / 2; } }
+      const d = N.position.distanceTo(R) - .6; let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
+      A.a += (cible - A.a) * Math.min(1, dt * (cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
+      A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
+      if (N.visible) { if (N.userData.poser) N.userData.poser(A.pose, now); if (A.dy) N.position.y = (A.dy0 ?? 8.2) + A.dy; else if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03;
+        const Pa = A.Pa; if (A.salut && d < 9) { Pa.bras[1].e.rotation.set(-2.7, 0, .5); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.9; }
+        if (A.berce) { Pa.bras[0].e.rotation.set(-1.1, 0, .5); Pa.bras[1].e.rotation.set(-1.1, 0, -.5); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -.9; if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.9; Pa.buste.rotation.z = Math.sin(t * .9) * .06; }
+        if (A.joue === "violon") { const ph = t * 2.2 + (A.ph || 0); Pa.bras[0].e.rotation.set(-1.6, 0, .9); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.4; Pa.bras[1].e.rotation.set(-1.2 + Math.sin(ph) * .35, 0, -.6); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.2; Pa.tete.rotation.z = .25; Pa.buste.rotation.z = Math.sin(ph * .5) * .04; }
+        if (A.joue === "violoncelle") { Pa.bras[0].e.rotation.set(-1.0, 0, .35); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.2; Pa.bras[1].e.rotation.set(-.6, 0, -.5 + Math.sin(t * 1.6) * .3); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.6; Pa.tete.rotation.y = .3; }
+        if (A.joue === "chef") { Pa.bras[1].e.rotation.set(-1.5 + Math.sin(t * 2.6) * .4, 0, -.3 + Math.cos(t * 2.6) * .25); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.8; Pa.bras[0].e.rotation.set(-.9, 0, .2); }
+        if (A.lie === NAP_) Pa.bras[0].e.rotation.x = -.9 - .2 * Math.sin(t * .7);
+        for (let i = 0; i < 26; i++) { const q = A.pv[i]; q[2] = (q[2] + dt * q[3] * .35) % 1; A.pp[i * 3] = N.position.x + Math.cos(q[0] + t * .3) * (.25 + q[1]); A.pp[i * 3 + 1] = N.position.y + q[2] * A.T * 1.15; A.pp[i * 3 + 2] = N.position.z + Math.sin(q[0] + t * .3) * (.25 + q[1]); } A.pg.attributes.position.needsUpdate = true; }
+      A.PS.material.opacity = a * .8; A.PS.visible = N.visible; if (a > .05 && d < bd) { bd = d; best = A; } }
+    if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); } };
+  let uTA = 0;
   try { M.rendu.compile(SC, c); } catch (e) {}
   // la musique (en attendant celle de l'exploration), l'horloge, les paroles
   nVoixPrime(); const mus = new Audio("sons/titanic-exploration.mp3"); mus.loop = true; mus.addEventListener("error", () => { if (!mus._repli) { mus._repli = true; mus.src = "sons/nautilus-retour.mp3"; mus.play().catch(() => {}); } }, { once: false }); nMusFondu(mus, 3000); mus.play().catch(() => {});
@@ -2454,7 +2535,7 @@ function fondsTitanic(L, o) {
         const ouv = 1 - sm(4.2, 6.2, k); if (SAS) { SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; } if (k > 4.6) dire(73, "Laissons-les en paix. Remontons.", 3800);
         spot.intensity = 220 * (1 - sm(9, 12, k)); fais.material.opacity = .05 * (1 - sm(9, 12, k)); if (k > 13.5) { voile.style.transition = "opacity 1.2s"; voile.style.opacity = "1"; } if (k > 15) { finir(); return; }
         if (k < 6.5) { cam.copy(s).add(Wv.set(-3.6, -4.4, 4.2)); vue.copy(P); } else { cam.set(4, 17.4, -6); vue.copy(NA.position); } M.cine.fov = [50, 62]; }
-      majNeige(dt, t, cam); majVie(t, dt, cam); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
+      majNeige(dt, t, cam); majVie(t, dt, cam); majAmes(t, dt, now, phase === "intro" ? Wv.set(1e5, 0, 0) : P); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
 }
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
