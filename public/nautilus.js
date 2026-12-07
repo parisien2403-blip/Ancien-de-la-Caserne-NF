@@ -475,6 +475,29 @@ const nVOIX = {
   "Ne vous éloignez pas trop, mon ami.": 49, "Notre air s'épuise. Retournons au Nautilus.": 50,
   "Celui-ci vous a pris en amitié… Accrochez-vous à son aileron : il veut vous montrer la cité !": 51,
   "Quelle promenade ! Mais l\'air commence à manquer… Il est temps de rentrer au Nautilus.": 52,
+  /* (10.407) le voyage vers le Titanic */
+  "Deux voyages vous attendent : la cité engloutie de l'Atlantide… ou le plus célèbre naufrage de l'histoire. Choisissez.": 53,
+  "Le Titanic. Le plus grand paquebot de son temps, que l'on disait insubmersible.": 54,
+  "Dans la nuit du 14 au 15 avril 1912, il a heurté un iceberg. En moins de trois heures, il a sombré dans l'Atlantique Nord.": 55,
+  "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.": 56,
+  "Il repose à près de quatre mille mètres de fond. Descendons.": 57,
+  "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.": 58,
+  "Mon robot d'exploration. Une coque de laiton, deux projecteurs, des hélices… et un œil de verre qui verra tout pour nous.": 59,
+  "C'est vous qui le piloterez. Doucement : l'épave est fragile.": 60,
+  "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.": 61,
+  "Trois mille huit cents mètres. Nous y sommes.": 62,
+  "Regardez… la proue.": 63,
+  "J'ouvre la trappe. Le robot est à vous.": 64,
+  "La proue… Les rambardes sont encore là, couvertes de rouille.": 65,
+  "Ces stalactites rousses, ce sont des « rusticles » : des bactéries qui dévorent le fer, lentement.": 66,
+  "L'ancre de bâbord, toujours à sa place depuis plus d'un siècle.": 67,
+  "Ici s'élevait le grand escalier, sous sa verrière. Il n'en reste qu'un puits ouvert.": 68,
+  "La passerelle… Il ne reste du gouvernail de commande que cette colonne de bronze.": 69,
+  "Des cabines. Un lit de fer, des fenêtres… C'était la vie de quelqu'un.": 70,
+  "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.": 71,
+  "Les batteries du robot faiblissent. Ramenez-le vers la trappe.": 72,
+  "Laissons-les en paix. Remontons.": 73,
+  "Voilà Paris. Le Titanic dort là-bas… et vous l'avez vu de vos yeux.": 74,
   "Ce n'est pas un adieu…": 40,
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
@@ -515,10 +538,62 @@ function nRuissel(NA, PEU) {
 }
 /* (10.397) la musique d'une partie entre en fondu pendant que la précédente s'éteint : les passages d'une cinématique à l'autre s'enchaînent sans coupure */
 function nMusFondu(mus, ms) { const vg = M.volumeGeneral ?? 1, t0 = performance.now(); mus.volume = 0; const f = () => { const k = Math.min(1, (performance.now() - t0) / ms); if (mus.volume < vg * .5 || k < 1) mus.volume = Math.max(mus.volume, vg * k * k); if (k < 1) requestAnimationFrame(f); }; f(); }
+/* (10.407) le robot d'exploration du capitaine Nemo — une création à nous, dans le style du Nautilus : une coque de laiton rivetée en fuseau, cerclée de fer ;
+   à l'avant, le grand œil de verre (l'objectif, derrière) ; deux bras qui portent les projecteurs ; quatre hélices carénées (deux pour avancer, deux pour monter) ;
+   les patins dessous, la pince repliée, l'anneau de levage dessus. L'avant vers +z ; environ 1,6 m de long. */
+function nRobot() {
+  const g = new THREE.Group(), L = 1.5, R = .36;
+  const rivT = new THREE.CanvasTexture(toile(256, 128, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#f0c86a"); gr.addColorStop(.5, "#c8963a"); gr.addColorStop(1, "#8a5a20"); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(${Math.random() < .5 ? "90,50,10" : "255,230,160"},${Math.random() * .12})`; c.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 30, 2 + Math.random() * 6); }
+    c.strokeStyle = "rgba(60,34,8,.7)"; c.lineWidth = 2; for (let x = 0; x <= w; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y <= h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    for (let x = 6; x < w; x += 10) for (let y = 0; y <= h; y += 64) { c.fillStyle = "#ffe8a8"; c.beginPath(); c.arc(x, y + 5, 2, 0, 7); c.fill(); c.fillStyle = "rgba(60,30,6,.8)"; c.beginPath(); c.arc(x + .8, y + 5.8, 1.3, 0, 7); c.fill(); } }));
+  rivT.wrapS = rivT.wrapT = THREE.RepeatWrapping; rivT.repeat.set(3, 1); rivT.colorSpace = THREE.SRGBColorSpace;
+  const mB = new THREE.MeshStandardMaterial({ map: rivT, metalness: .85, roughness: .32, color: 0xffffff }), mF = new THREE.MeshStandardMaterial({ color: 0x2a2622, metalness: .7, roughness: .45 }), mL = new THREE.MeshStandardMaterial({ color: 0xe8c060, metalness: .95, roughness: .22 });
+  // la coque en fuseau
+  const pr = []; for (let i = 0; i <= 24; i++) { const u = i / 24, r = R * Math.pow(Math.sin(Math.PI * (.08 + .84 * u)), .55); pr.push(new THREE.Vector2(Math.max(.02, r), (u - .5) * L)); }
+  const co = new THREE.Mesh(new THREE.LatheGeometry(pr, 40), mB); co.rotation.x = Math.PI / 2; co.scale.set(1, 1, .92); g.add(co);
+  for (const z of [-.42, -.05, .32]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R * .99, .022, 8, 40), mF); t.position.z = z; t.scale.y = .92; g.add(t); }
+  // le grand œil de verre et son objectif
+  const ce = new THREE.Mesh(new THREE.TorusGeometry(.27, .045, 10, 36), mL); ce.position.z = L / 2 - .08; g.add(ce);
+  const ve = new THREE.Mesh(new THREE.SphereGeometry(.27, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x9fd8ff, metalness: 0, roughness: .05, transmission: .6, transparent: true, opacity: .45, clearcoat: 1 })); ve.rotation.x = Math.PI / 2; ve.position.z = L / 2 - .08; g.add(ve);
+  const ob = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, .16, 20), mF); ob.rotation.x = Math.PI / 2; ob.position.z = L / 2 - .1; g.add(ob);
+  const len = new THREE.Mesh(new THREE.CircleGeometry(.075, 20), new THREE.MeshStandardMaterial({ color: 0x0a1a2a, emissive: 0x1a6aff, emissiveIntensity: .8, roughness: .1 })); len.position.z = L / 2 - .01; g.add(len);
+  // les bras et les projecteurs
+  const PRJ = []; for (const sx of [-1, 1]) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .42, 8), mF); br.rotation.z = Math.PI / 2; br.position.set(sx * (R + .14), .06, .38); g.add(br);
+    const pj = new THREE.Group(); pj.position.set(sx * (R + .34), .06, .42); g.add(pj); const cy = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .22, 18), mL); cy.rotation.x = Math.PI / 2; pj.add(cy);
+    const vi = new THREE.Mesh(new THREE.CircleGeometry(.085, 18), new THREE.MeshBasicMaterial({ color: 0xfff4d8 })); vi.position.z = .112; pj.add(vi); PRJ.push({ pj, vi }); }
+  // les hélices carénées
+  const HEL = []; const helice = (x, y, z, vert) => { const gr = new THREE.Group(); gr.position.set(x, y, z); if (vert) gr.rotation.x = Math.PI / 2; g.add(gr);
+    const ca = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .14, 24, 1, true), mL); ca.material = mL; ca.rotation.x = Math.PI / 2; gr.add(ca); const an = new THREE.Mesh(new THREE.TorusGeometry(.15, .018, 6, 24), mL); an.position.z = .07; gr.add(an);
+    const ro = new THREE.Group(); gr.add(ro); for (let k = 0; k < 3; k++) { const pa = new THREE.Mesh(new THREE.BoxGeometry(.03, .12, .012), mF); pa.position.y = .065; pa.rotation.y = .5; const pv = new THREE.Group(); pv.rotation.z = k * Math.PI * 2 / 3; pv.add(pa); ro.add(pv); }
+    const mo = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), mF); ro.add(mo); HEL.push(ro); };
+  for (const sx of [-1, 1]) { helice(sx * .3, -.02, -L / 2 + .12, false); helice(sx * .44, .12, -.1, true); const su = new THREE.Mesh(new THREE.BoxGeometry(.2, .03, .06), mF); su.position.set(sx * (R + .02), .12, -.1); g.add(su); }
+  // les patins, la pince, l'anneau
+  for (const sx of [-1, 1]) { const pa = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.1, 8), mF); pa.rotation.x = Math.PI / 2; pa.position.set(sx * .2, -R - .12, 0); g.add(pa); for (const z of [-.35, .35]) { const pi = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .16, 6), mF); pi.position.set(sx * .2, -R - .05, z); g.add(pi); } }
+  { const p1 = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .3, 8), mL); p1.position.set(0, -R + .02, .42); p1.rotation.x = 1.1; g.add(p1); for (const sx of [-1, 1]) { const d = new THREE.Mesh(new THREE.BoxGeometry(.02, .02, .1), mF); d.position.set(sx * .03, -R - .06, .56); d.rotation.y = sx * .3; g.add(d); } }
+  { const an = new THREE.Mesh(new THREE.TorusGeometry(.08, .018, 8, 18), mL); an.position.set(0, R + .06, 0); g.add(an); const fl = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff4020 })); fl.position.set(0, R - .01, -.3); g.add(fl); g.userData.balise = fl; }
+  g.userData.PRJ = PRJ; g.userData.HEL = HEL; g.userData.lampes = (k) => { for (const P of PRJ) P.vi.material.color.setRGB(.25 + .75 * k, .23 + .72 * k, .2 + .65 * k); };
+  g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  return g; }
+/* (10.407) au panneau du quai : Nemo propose deux voyages — l'Atlantide, ou l'épave du Titanic */
+function choixNautilus(L, o) {
+  if (!M || M.cine || L.cineNaut || document.getElementById("nChoix")) return; nVoixPrime();
+  const C0 = M.ctx.conteneur || document.body, d = document.createElement("div"); d.id = "nChoix";
+  d.style.cssText = "position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(4,30,48,.55),rgba(0,6,12,.85));opacity:0;transition:opacity .6s";
+  const carte = (ico, titre, sous, fond) => `<button data-m="${titre}" style="all:unset;cursor:pointer;width:min(42vw,290px);min-height:min(48vw,250px);border-radius:18px;padding:18px 14px;box-sizing:border-box;text-align:center;background:${fond};border:2px solid #d8b060;box-shadow:0 0 26px rgba(120,220,255,.35),0 8px 24px #000a;color:#f6e6bc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+    <div style="font-size:clamp(44px,9vw,74px);line-height:1">${ico}</div><div style="font:700 clamp(17px,3.2vw,26px)/1.15 Georgia,serif;letter-spacing:.06em;color:#ffd77a">${titre}</div><div style="font:italic 400 clamp(12px,2vw,16px)/1.35 Georgia,serif;color:#cfeef0">${sous}</div></button>`;
+  d.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:16px;max-width:100%"><div style="font:italic 400 clamp(15px,2.6vw,24px)/1.3 Georgia,serif;color:#f3d27a;text-align:center;text-shadow:0 2px 6px #000">Où le Nautilus vous emmène-t-il ?</div>
+    <div style="display:flex;gap:clamp(10px,3vw,28px);flex-wrap:wrap;justify-content:center">${carte("🏛️", "L'Atlantide", "la cité engloutie, ses temples, ses dauphins", "linear-gradient(160deg,#0f5a78,#062a40)")}${carte("🚢", "Le Titanic", "l'épave, à quatre mille mètres sous l'Atlantique", "linear-gradient(160deg,#23303a,#05090d)")}</div>
+    <button data-m="x" style="all:unset;cursor:pointer;color:#cfd8dc;font:600 15px Lato,Arial,sans-serif;padding:8px 18px;border-radius:99px;border:1px solid #fff4">Plus tard</button></div>`;
+  C0.appendChild(d); requestAnimationFrame(() => { d.style.opacity = "1"; });
+  const txt = "Deux voyages vous attendent : la cité engloutie de l'Atlantide… ou le plus célèbre naufrage de l'histoire. Choisissez."; setTimeout(() => { if (d.parentNode) { stFilm(txt, 6500, "Capitaine Nemo"); nVoix(txt, null); } }, 350);
+  const fermer = () => { d.style.opacity = "0"; setTimeout(() => d.remove(), 600); try { if (nVX) nVX.pause(); } catch (e) {} };
+  d.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; e.preventDefault(); e.stopPropagation(); const m = b.dataset.m; fermer(); if (m === "x") return;
+    sortieNautilus(L, { ...o, mode: m === "Le Titanic" ? "titanic" : "atlantide" }); }, true); }
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
   if (M.prets) for (const k of Object.keys(M.prets)) { const q = M.prets[k]; delete M.prets[k]; try { if (q && q.scene) libererScene(q.scene); } catch (e) {} }   /* (10.402 : le lieu voisin préparé d'avance est libéré : sur téléphone, la carte graphique saturait en montant à bord) */
-  const PEU = PETIT || MOBILE || GPU_MODESTE, YE = o.YE, YB = o.YB, X0 = -61.6, Z0 = 13.4, YF = YE - .75, XH = X0 + 1.6, SC = M.scene, c = M.camera;
+  const TI = o.mode === "titanic", PEU = PETIT || MOBILE || GPU_MODESTE, YE = o.YE, YB = o.YB, X0 = -61.6, Z0 = 13.4, YF = YE - .75, XH = X0 + 1.6, SC = M.scene, c = M.camera;
   const G = new THREE.Group(); SC.add(G); const NA = nautilus3D(); NA.visible = false; NA.position.set(X0, YE - 11, Z0); G.add(NA); const U = NA.userData; U.vitre.emissiveIntensity = 0; U.trou.material.emissiveIntensity = 0;
   const NE = fabNemo(); NE.visible = false; G.add(NE);
   for (const q of [NA, NE]) q.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });   /* (pas d'ombres portées : le film reste fluide) */
@@ -567,7 +642,7 @@ function sortieNautilus(L, o) {
   // les bandes noires du cinéma, le titre ; on prépare tout (les matériaux) derrière un noir, pour qu'il n'y ait pas d'à-coup pendant le film
   const C0 = M.ctx.conteneur || document.body, bande = (h) => { const b = document.createElement("div"); b.style.cssText = `position:absolute;left:0;right:0;${h}:0;height:0;background:#000;transition:height 1.6s ease;z-index:39;pointer-events:none`; C0.appendChild(b); return b; }, B1 = bande("top"), B2 = bande("bottom");
   const titre = document.createElement("div"); titre.style.cssText = "position:absolute;left:0;right:0;top:34%;text-align:center;z-index:41;pointer-events:none;opacity:0;transition:opacity 2.2s ease, letter-spacing 9s ease;font:700 clamp(34px,8vw,92px)/1 Georgia,'Times New Roman',serif;letter-spacing:.12em;color:#f3d27a;text-shadow:0 0 18px rgba(255,200,90,.65),0 0 60px rgba(60,220,210,.45),0 4px 10px #000";
-  titre.innerHTML = "NAUTILUS<div style='font:italic 400 clamp(14px,2.6vw,26px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;margin-top:12px'>les merveilles des profondeurs</div>"; C0.appendChild(titre);
+  titre.innerHTML = "NAUTILUS<div style='font:italic 400 clamp(14px,2.6vw,26px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;margin-top:12px'>" + (TI ? "vers l'épave du Titanic" : "les merveilles des profondeurs") + "</div>"; C0.appendChild(titre);
   voile.style.transition = "none"; voile.style.opacity = "1"; NA.visible = NE.visible = IN.visible = true; hemi.intensity = .5; try { M.rendu.compile(SC, c); } catch (e) {} NA.visible = NE.visible = IN.visible = false;
   setTimeout(() => { voile.style.transition = "opacity 1.6s"; voile.style.opacity = "0"; B1.style.height = B2.style.height = "11vh"; }, 120);
   nVoixPrime(); const mus = new Audio("sons/nautilus-sortie.mp3"); mus.volume = M.volumeGeneral ?? 1; mus.play().catch(() => {});
@@ -588,10 +663,10 @@ function sortieNautilus(L, o) {
     { t: 58.5, a: [XH - .55, -2.55, Z0 - 1.3], b: [XH - .45, -2.6, Z0 - 1.05], v: [-59.2, -3.6, 20.3], fov: [44, 54] },   // par-dessus son épaule : nous, sur le quai
     { t: 64, a: [-59.6, -3.72, 15.7], b: [-59.85, -3.76, 15.3], v: tete, fov: [30, 40] },   // Nemo, plus près
     { t: 70, a: [-51, -3.3, 3.5], b: [-55, -3.0, 5], v: () => [XH, -4.6, 15.5], fov: [44, 56] },
-    { t: 76.2, a: [-57.6, -3.1, 11.2], b: [-57.9, -3.2, 11.5], v: () => [XH, NA.position.y + 2.1, Z0], fov: [40, 50] }], FIN = 177;   // la trappe : on y descend comme dans un ascenseur   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
+    { t: 76.2, a: [-57.6, -3.1, 11.2], b: [-57.9, -3.2, 11.5], v: () => [XH, NA.position.y + 2.1, Z0], fov: [40, 50] }], FIN = TI ? 168 : 177;   // la trappe : on y descend comme dans un ascenseur   // depuis la Seine : la passerelle, on monte à bord   // la passerelle ; on monte à bord
   let H1 = null; const fin = () => { if (fini) return; fini = true; { const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo(); } voile.style.opacity = "1";   /* (10.397 : la musique s'éteint en fondu, la suivante entre par-dessus) */
     setTimeout(() => { if (PIL) { SC.remove(PIL); PIL = null; } p.g.visible = true; nCielRend(SC); if (H1) { H1.forEach(ob => { ob.visible = true; }); H1 = null; } B1.remove(); B2.remove(); titre.remove(); SC.remove(IN); SC.fog = fog0; SC.remove(G); G.traverse(q => { if (q.geometry) q.geometry.dispose(); }); finCine(); p.g.position.copy(p0); p.g.rotation.y = r0; p.g.visible = true; placerCamera(true); L.cineNaut = false; voile.style.opacity = "0"; setTimeout(() => voile.remove(), 1000);
-      try { fondsNautilus(L, o); } catch (e) { console.warn("nautilus fonds", e); } }, 950); };   /* (10.388 : la suite — on pilote le Nautilus) */
+      try { if (TI) fondsTitanic(L, o); else fondsNautilus(L, o); } catch (e) { console.warn("nautilus fonds", e); } }, 950); };   /* (10.388 : la suite — on pilote le Nautilus) */
   /* (10.387) l'intérieur, sur la suite de la musique : 80 s on descend l'échelle sous la trappe ; 86 s le salon se découvre, Nemo nous précède ; 98 s il nous accueille devant la baie ;
      108 s « Plongée ! » — l'eau de la Seine monte sur la vitre, les bulles ; 122 s le bleu, les rais de lumière, les premiers poissons ; 134 s les premières méduses ;
      144 s la musique éclate : la nuée de méduses, nous deux en ombres devant la baie ; 160 s « Prenez la barre » ; 172 s la barre, et l'on plonge vers la suite */
@@ -612,7 +687,16 @@ function sortieNautilus(L, o) {
     { t: 163.5, a: [-2.0, 1.35, CZ - .95], b: [-1.9, 1.38, CZ - .7], v: () => tete(), fov: [40, 50] },   // Nemo, assis, de profil
     { t: 167, a: [.78, 1.34, CZ + .26], b: [.76, 1.32, CZ + .18], v: [.3, .98, CZ - .95], fov: [58, 64] },   // (10.394) à nos yeux : seulement nos mains qui se posent sur la roue, et Nemo à côté
     { t: 170.5, a: [0, 1.45, CZ + .9], b: [0, 1.38, CZ - .6], v: [0, 1.4, CZ - 12], fov: [54, 64] }];   // on avance vers la vitre… la mer nous appelle
-  const salon = (t, dt, now) => {
+  let RB = null; const RBP = [-3.3, 1.12, -1.15, .7];   /* (10.407 : le robot, sur son socle, dans le salon) */
+  const rbV = (dy = 0) => W2(RBP[0], RBP[1] + .15 + dy, RBP[2]);
+  const PL2T = PL2.filter(P => P.t < 144).concat([
+    { t: 144, a: [.2, 1.5, 2.2], b: [0, 1.75, 2.9], v: [0, 1.6, -3], fov: [54, 64] },   // nous deux, devant la nuée de méduses
+    { t: 146.5, a: [-.2, 1.75, .6], b: [-1.2, 1.6, .5], v: () => rbV(), fov: [40, 50] },   // Nemo se tourne : le robot sur son socle
+    { t: 153.4, a: [-2.15, 1.25, -.05], b: [-2.6, 1.2, -.3], v: () => rbV(-.05), fov: [36, 44] },   // de près : le laiton, l'œil de verre, les hélices qui tournent
+    { t: 158.5, a: [-3.3 + 1.6 * Math.sin(1.9), 1.4, -1.15 + 1.6 * Math.cos(1.9)], b: [-3.3 + 1.7 * Math.sin(2.9), 1.5, -1.15 + 1.7 * Math.cos(2.9)], v: () => rbV(), fov: [40, 50] },   // on en fait le tour
+    { t: 161.2, a: [1.4, 1.62, .4], b: [1.0, 1.62, .2], v: () => tete(), fov: [40, 50] }]);   // Nemo : « C'est vous qui le piloterez »
+  const salon = (t, dt, now) => { const t9 = t; if (TI) t = Math.min(t, 154.6);
+    if (!entre && TI) { RB = nRobot(); RB.position.set(RBP[0], RBP[1], RBP[2]); RB.rotation.y = RBP[3]; IN.add(RB); RB.userData.lampes(1); const so = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, RBP[1] - .55, 28), new THREE.MeshStandardMaterial({ color: 0x5a3418, metalness: .3, roughness: .5 })); so.position.set(RBP[0], (RBP[1] - .55) / 2, RBP[2]); IN.add(so); const cs = new THREE.Mesh(new THREE.TorusGeometry(.56, .04, 8, 32), new THREE.MeshStandardMaterial({ color: 0xe8c060, metalness: .95, roughness: .25 })); cs.rotation.x = Math.PI / 2; cs.position.set(RBP[0], RBP[1] - .55, RBP[2]); IN.add(cs); const lr = new THREE.PointLight(0xffd8a0, 4, 4, 1.6); lr.position.set(RBP[0] + .4, RBP[1] + 1.4, RBP[2] + .6); IN.add(lr); }
     if (!entre) { entre = true; SU.BARRE.visible = false; IN.visible = true; G.visible = false; SC.fog = null; hemi.intensity = .5; p.g.visible = true; IN.add(NE); NE.visible = true; NE.position.set(-5.2, 0, -.4); voile.style.opacity = "0"; }
     // la mer, selon la profondeur
     const k1 = sm(108, 124, t), k2 = sm(130, 146, t); CC.copy(C1).lerp(C2, k1).lerp(C3, k2);
@@ -630,7 +714,7 @@ function sortieNautilus(L, o) {
     if (w > 0 && w < 1 && (B1[1] !== B0[1] || B1[2] !== B0[2])) { p.g.rotation.y = Math.atan2(B1[1] - B0[1], B1[2] - B0[2]); p.g.userData.poser && p.g.userData.poser("marche", now); } else { p.g.userData.poser && p.g.userData.poser("debout", now); if (t > 99 && t < 156) p.g.rotation.y = Math.PI; }
     SU.IRIS(sm(98.4, 103, t) * (1 - sm(155.5, 157.5, t)));   /* (10.394 : la rosace de fer s'ouvre sur la mer, et se referme avant qu'on quitte le salon) */ { const op = sm(158.0, 158.8, t); SU.PORTE.rotation.y = -1.65 * op; SU.LUMP.material.opacity = op * .15; if (t > 157.9 && t < 158.9) { const Pn = NE.userData.parts; Pn.bras[1].e.rotation.x = -1.2; } }   // (Nemo ouvre la porte)
     // (10.388) le poste de pilotage : la mer passe derrière la grande vitre ; on s'assoit, Nemo à gauche (le télégraphe), nous à droite (la roue)
-    if (t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
+    if (!TI && t >= 160.95) { if (!cab) { cab = true; CAB.visible = true; SA.visible = false; MER.position.set(0, CU.YC + .15, CZ + CU.ZW); for (const l of LUM) l.intensity = 0; lumO.intensity = 0; }
       const assoir = (o, S) => { const hip = o.userData.parts ? o.userData.parts.bassin.position.y : .85; o.position.set(OFF.x + S.x, OFF.y + .5 - hip, OFF.z + CZ + S.z - .04); o.rotation.y = Math.PI; o.userData.poser && o.userData.poser("assis", now); };
       NE.position.set(CU.SIEGES[0].x, .5 - NE.userData.parts.bassin.position.y, CZ + CU.SIEGES[0].z - .04); NE.rotation.y = Math.PI; NE.userData.poser("assis", now); if (!PIL) { const I = p.info || {}; PIL = personne3D({ taille: 1.7, peau: I.peau || "#e8c09c", ch: "#3a2416", coif: "court", haut: I.couleur || "#2a4a8a", bas: I.bas || "#2a3346", chaussures: I.pieds || "#1a1410", pantalon: true }); PIL.traverse(m => { if (m.isMesh) m.visible = false; }); PIL.userData.parts.bras.forEach(b => b.e.traverse(m => { if (m.isMesh) m.visible = true; }));   /* (seulement nos bras : on ne voit pas ce double) */ SC.add(PIL);
         }
@@ -644,18 +728,23 @@ function sortieNautilus(L, o) {
         R.col.scale.y = Math.max(.2, (mid.y - .9) / Math.cos(.35)); R.col.position.y = -R.col.scale.y / 2; }); }
       for (const R of CU.ROUES) R.ROUE.rotation.z = vir; CU.pTE.rotation.z = -1.1 * sm(168, 169, t) + .3; CU.AIG.forEach((a, k) => { a.rotation.y = -1.8 + 2.4 * sm(165 + k * .4, 171 + k * .3, t) + Math.sin(now / 300 + k) * .04; }); CU.LEV.forEach((l, k) => { l.rotation.x = -.3 + .7 * sm(168 + k * .3, 169 + k * .3, t); });
       lumC.intensity = 3; lumCB.intensity = 5 + 4 * sm(170, 174, t); lumCB.color.copy(CC).lerp(new THREE.Color(0x80e8ff), .6); }
-    if (t > 159.95 && t < 160.95) voile.style.opacity = "1"; else if (t >= 160.95 && t < 174 && voile.style.opacity === "1") voile.style.opacity = "0";
+    if (!TI && t > 159.95 && t < 160.95) voile.style.opacity = "1"; else if (t >= 160.95 && t < 174 && voile.style.opacity === "1") voile.style.opacity = "0";
     // les paroles (à nous : ni le roman, ni le film — des mots pour ce voyage)
+    t = t9; if (TI && RB) { RB.userData.HEL.forEach((h, k) => { h.rotation.z = t * (k % 2 ? 9 : -9) * sm(150, 152, t); }); RB.position.y = RBP[1] + .03 * Math.sin(t * 1.4); if (t > 146) { NE.userData.poser("debout", now); NE.rotation.y = Math.atan2(RBP[0] - NE.position.x, RBP[2] - NE.position.z); if (t > 147.5 && t < 152) NE.userData.parts.bras[0].e.rotation.x = -1.1; }
+      if (t > 146) { p.g.rotation.y = Math.atan2(RBP[0] - (p.g.position.x - OFF.x), RBP[2] - (p.g.position.z - OFF.z)); } }
     dire2(99.5, t, "Bienvenue à bord du Nautilus. Ici, sous la mer, nous sommes libres.", 5200);
     dire2(105, t, "Accrochez-vous… Plongée !", 3200);
-    dire2(123, t, "Les profondeurs de la Seine cachent bien des choses… bien plus que les Parisiens ne l’imaginent.", 5000);
+    if (TI) { dire2(123, t, "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.", 6200); dire2(146.5, t, "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.", 6800);
+      dire2(153.6, t, "Mon robot d'exploration. Une coque de laiton, deux projecteurs, des hélices… et un œil de verre qui verra tout pour nous.", 7600); dire2(161.4, t, "C'est vous qui le piloterez. Doucement : l'épave est fragile.", 4800); }
+    else { dire2(123, t, "Les profondeurs de la Seine cachent bien des choses… bien plus que les Parisiens ne l’imaginent.", 5000);
     dire2(146.5, t, "Regardez. Peu d'hommes ont vu ce que vous voyez en ce moment.", 5600);
     dire2(156, t, "La créature se cache au-delà de l'Atlantide. Venez… au poste de pilotage !", 4200);
     dire2(162, t, "Asseyez-vous. Prenez les commandes : le Nautilus vous obéira.", 5200);
-    dire2(168, t, "En avant… toute !", 3200);
-    if (t > 174) { voile.style.background = "radial-gradient(circle, #bff4ff, #0a6aa0)"; voile.style.opacity = "1"; }
+    dire2(168, t, "En avant… toute !", 3200); }
+    if (TI && t > 166.2) { voile.style.background = "#000"; voile.style.opacity = "1"; }
+    if (!TI && t > 174) { voile.style.background = "radial-gradient(circle, #bff4ff, #0a6aa0)"; voile.style.opacity = "1"; }
     // la caméra
-    let i = 0; while (i < PL2.length - 1 && t >= PL2[i + 1].t) i++; const P = PL2[i], tb = i < PL2.length - 1 ? PL2[i + 1].t : FIN, uu = Math.min(1, Math.max(0, (t - P.t) / (tb - P.t))), e = uu * uu * (3 - 2 * uu);
+    const PLc = TI ? PL2T : PL2; let i = 0; while (i < PLc.length - 1 && t >= PLc[i + 1].t) i++; const P = PLc[i], tb = i < PLc.length - 1 ? PLc[i + 1].t : FIN, uu = Math.min(1, Math.max(0, (t - P.t) / (tb - P.t))), e = uu * uu * (3 - 2 * uu);
     const v = typeof P.v === "function" ? P.v() : W2(...P.v), vv = Array.isArray(v) ? v : [v.x, v.y, v.z], sh = P.sh ? .025 : 0;
     const roulis = t > 108 && t < 122 ? Math.sin(t * 1.3) * .04 * (1 - sm(116, 122, t)) : 0;
     c.position.set(...W2(P.a[0] + (P.b[0] - P.a[0]) * e + Math.sin(now / 90) * sh, P.a[1] + (P.b[1] - P.a[1]) * e + Math.sin(now / 70) * sh, P.a[2] + (P.b[2] - P.a[2]) * e)); c.up.set(Math.sin(roulis), Math.cos(roulis), 0); c.lookAt(vv[0], vv[1], vv[2]); c.up.set(0, 1, 0); M.cine.fov = P.fov; };
@@ -687,9 +776,10 @@ function sortieNautilus(L, o) {
       // la trappe, le rai de lumière, Nemo qui monte
       U.ouvrir(sm(48.5, 50.5, t)); U.trou.material.emissiveIntensity = 1.4 * sm(48.5, 50, t); rai.material.opacity = .32 * sm(48.5, 50, t) * (1 - sm(51.5, 53, t) * .85); lumT.intensity = 10 * sm(48.5, 50, t);
       { const de = NA.position.y + 2.33, mt = sm(50, 52.5, t); NE.visible = t > 50; NE.position.set(XH, de - 1.9 * (1 - mt), Z0 + .1); NE.rotation.y = 0; NE.userData.poser && NE.userData.poser("debout", now); const Pb = NE.userData.parts; if (t > 53 && t < 58) Pb.bras[0].e.rotation.x = -1.2 - Math.sin(t * 2) * .1; if (t > 64 && t < 70) { Pb.bras[0].e.rotation.x = -1.9; Pb.bras[0].e.rotation.z = -.4; } }   // (il nous fait signe, puis montre la trappe)
-      dire(53.2, t, "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.", 5000);
+      if (TI) { dire(53.2, t, "Le Titanic. Le plus grand paquebot de son temps, que l'on disait insubmersible.", 5200); dire(58.6, t, "Dans la nuit du 14 au 15 avril 1912, il a heurté un iceberg. En moins de trois heures, il a sombré dans l'Atlantique Nord.", 8300); dire(67.2, t, "Il repose à près de quatre mille mètres de fond. Descendons.", 4600); }   /* (10.407) */
+      else { dire(53.2, t, "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.", 5000);
       dire(58.6, t, "Une créature s'est éveillée dans les profondeurs. Si elle remonte la Seine, Paris est perdu.", 5200);
-      dire(64.5, t, "J'ai besoin de vous. Vite, montez à bord !", 5000);
+      dire(64.5, t, "J'ai besoin de vous. Vite, montez à bord !", 5000); }
       // la passerelle, puis on monte à bord
       const ps = sm(69, 71.5, t); pas.scale.z = Math.max(.001, ps * pas.userData.lg); pas.position.y = NA.position.y + 2.33; pas.rotation.x = Math.atan2(pas.position.y - YB, pas.userData.lg) * ps;   /* (10.388 : en pente, posée sur le quai) */
       if (t > 71.5) { const w = sm(71.5, 76.8, t), A = [-59.2, YB, 20.3], B = [XH, YB, 17.9], C = [XH, pas.position.y, Z0 + .95], D2 = [XH, pas.position.y, Z0 + .1]; let q;
@@ -1586,6 +1676,30 @@ function nMeduse(col) {
         pos[k++] = px; pos[k++] = py; pos[k++] = pz; pos[k++] = nx; pos[k++] = ny; pos[k++] = nz; px = nx; py = ny; pz = nz; } } geo.attributes.position.needsUpdate = true; };
   return { g, maj };
 }
+/* (10.407) la trappe ouverte sous le Nautilus et son puits éclairé : pour la promenade en scaphandre, et pour la sortie du robot devant le Titanic */
+function nSasOuvert(NA) {
+    const U = NA.userData; if (U.sasB) U.sasB.visible = false; const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
+    { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLa); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); TR.add(an);
+      /* (10.405) le puits du sas : la coque, la quille et le cerclage sont vraiment ouverts au-dessus de la trappe ; dedans, un puits de tôle rivetée, éclairé, avec son échelle et son plafond */
+      const HP = 2.3, AX = 1.24, AZ = .92, mPu = new THREE.MeshStandardMaterial({ color: 0xb08860, metalness: .5, roughness: .55, emissive: 0x4a2c12, emissiveIntensity: .55, side: THREE.BackSide });
+      const pu = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, HP, 36, 1, true), mPu); pu.scale.set(AX, 1, AZ); pu.position.y = HP / 2 - .12; TR.add(pu);
+      const pla = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshStandardMaterial({ color: 0x8a6440, metalness: .5, roughness: .5, emissive: 0x3a220e, emissiveIntensity: .6 })); pla.rotation.x = Math.PI / 2; pla.scale.set(AX, AZ, 1); pla.position.y = HP - .12; TR.add(pla);
+      const lp = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false })); lp.position.y = HP - .22; TR.add(lp); const cg = new THREE.Mesh(new THREE.TorusGeometry(.19, .025, 6, 16), mLa); cg.rotation.x = Math.PI / 2; cg.position.y = HP - .2; TR.add(cg);
+      for (const y of [.35, 1.05, 1.75]) { const ce = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 6, 40), mLa); ce.rotation.x = Math.PI / 2; ce.scale.set(AX - .03, AZ - .03, 1); ce.position.y = y; TR.add(ce); }
+      for (const sx of [-.24, .24]) { const mo = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, HP, 6), mLa); mo.position.set(sx, HP / 2 - .3, -AZ + .1); TR.add(mo); }
+      for (let k = 0; k < 7; k++) { const ba = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .48, 6), mLa); ba.rotation.z = Math.PI / 2; ba.position.set(0, -.1 + k * .32, -AZ + .1); TR.add(ba); } }
+    /* la découpe : un octogone inscrit dans l'ovale de la trappe (le bord est caché sous l'anneau de laiton) ; tous les matériaux du Nautilus, sauf ceux du sas */
+    const CLM = new Set(); NA.traverse(o => { if (o.isMesh && !TR.getObjectById(o.id) && o !== TR) for (const m of [].concat(o.material)) CLM.add(m); });
+    const CLP = []; for (let k = 0; k < 8; k++) CLP.push(new THREE.Plane()); CLP.push(new THREE.Plane(), new THREE.Plane()); const CLl = [];
+    for (let k = 0; k < 8; k++) { const ph = (k + .5) / 8 * Math.PI * 2, n = new THREE.Vector3(Math.cos(ph) / 1.24, 0, Math.sin(ph) / .92), l = n.length(); CLl.push(new THREE.Plane(n.divideScalar(l), -Math.cos(Math.PI / 8) / l)); }
+    CLl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), -.75), new THREE.Plane(new THREE.Vector3(0, 1, 0), -.9));
+    const majClip = () => { TR.updateWorldMatrix(true, false); for (let k = 0; k < CLl.length; k++) CLP[k].copy(CLl[k]).applyMatrix4(TR.matrixWorld); };
+    const clip0 = M.rendu.localClippingEnabled; M.rendu.localClippingEnabled = true; majClip(); for (const m of CLM) { m.clippingPlanes = CLP; m.clipIntersection = true; m.needsUpdate = true; }
+    const sansClip = () => { M.rendu.localClippingEnabled = clip0; for (const m of CLM) { m.clippingPlanes = null; m.clipIntersection = false; m.needsUpdate = true; } };
+    const PT = new THREE.Group(); PT.position.set(-1.25, -.02, 0); TR.add(PT); { const ge = new THREE.CircleGeometry(.92, 36); ge.scale(1.35, 1, 1); ge.translate(1.25, 0, 0); const d = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0x6a4a30, metalness: .7, roughness: .4, side: THREE.DoubleSide })); d.rotation.x = Math.PI / 2; PT.add(d);
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), mLa); b.position.set(1.25 + Math.cos(a) * 1.15, -.03, Math.sin(a) * .8); PT.add(b); } const vo = new THREE.Mesh(new THREE.TorusGeometry(.3, .04, 8, 20), mLa); vo.position.set(1.25, -.06, 0); vo.rotation.x = Math.PI / 2; PT.add(vo); }
+    const LT = new THREE.PointLight(0xffc070, 0, 14, 1.6); LT.position.set(0, -1, 0); TR.add(LT);
+  return { TR, PT, LT, majClip, sansClip: () => { sansClip(); if (U.sasB) U.sasB.visible = true; } }; }
 function nPromenade(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { retourNautilus(L, o, X); return; } L.cineNaut = true;
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
@@ -1611,27 +1725,7 @@ function nPromenade(L, o, X) {
   const G = new THREE.Group(); W.G.add(G);
   // le Nautilus posé au-dessus de la place ; la trappe ovale sous sa coque
   const thN = -.62, rN = 104, nx = CX + Math.cos(thN) * rN, nz = CZ + Math.sin(thN) * rN, ny = gnd(nx, nz) + 8.2; NA.visible = true; NA.rotation.set(0, -(thN + Math.PI / 2), 0); NA.position.set(nx, ny, nz);
-  if (U.sasB) U.sasB.visible = false; const TR = new THREE.Group(); TR.position.set(1.2, -2.18, 0); NA.add(TR); const mLa = new THREE.MeshStandardMaterial({ color: 0xd8ac48, metalness: .9, roughness: .28 });
-  { const an = new THREE.Mesh(new THREE.TorusGeometry(.95, .09, 10, 40), mLa); an.rotation.x = Math.PI / 2; an.scale.set(1.35, 1, 1); TR.add(an);
-    /* (10.405) le puits du sas : la coque, la quille et le cerclage sont vraiment ouverts au-dessus de la trappe ; dedans, un puits de tôle rivetée, éclairé, avec son échelle et son plafond */
-    const HP = 2.3, AX = 1.24, AZ = .92, mPu = new THREE.MeshStandardMaterial({ color: 0xb08860, metalness: .5, roughness: .55, emissive: 0x4a2c12, emissiveIntensity: .55, side: THREE.BackSide });
-    const pu = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, HP, 36, 1, true), mPu); pu.scale.set(AX, 1, AZ); pu.position.y = HP / 2 - .12; TR.add(pu);
-    const pla = new THREE.Mesh(new THREE.CircleGeometry(1, 36), new THREE.MeshStandardMaterial({ color: 0x8a6440, metalness: .5, roughness: .5, emissive: 0x3a220e, emissiveIntensity: .6 })); pla.rotation.x = Math.PI / 2; pla.scale.set(AX, AZ, 1); pla.position.y = HP - .12; TR.add(pla);
-    const lp = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false })); lp.position.y = HP - .22; TR.add(lp); const cg = new THREE.Mesh(new THREE.TorusGeometry(.19, .025, 6, 16), mLa); cg.rotation.x = Math.PI / 2; cg.position.y = HP - .2; TR.add(cg);
-    for (const y of [.35, 1.05, 1.75]) { const ce = new THREE.Mesh(new THREE.TorusGeometry(1, .035, 6, 40), mLa); ce.rotation.x = Math.PI / 2; ce.scale.set(AX - .03, AZ - .03, 1); ce.position.y = y; TR.add(ce); }
-    for (const sx of [-.24, .24]) { const mo = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, HP, 6), mLa); mo.position.set(sx, HP / 2 - .3, -AZ + .1); TR.add(mo); }
-    for (let k = 0; k < 7; k++) { const ba = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .48, 6), mLa); ba.rotation.z = Math.PI / 2; ba.position.set(0, -.1 + k * .32, -AZ + .1); TR.add(ba); } }
-  /* la découpe : un octogone inscrit dans l'ovale de la trappe (le bord est caché sous l'anneau de laiton) ; tous les matériaux du Nautilus, sauf ceux du sas */
-  const CLM = new Set(); NA.traverse(o => { if (o.isMesh && !TR.getObjectById(o.id) && o !== TR) for (const m of [].concat(o.material)) CLM.add(m); });
-  const CLP = []; for (let k = 0; k < 8; k++) CLP.push(new THREE.Plane()); CLP.push(new THREE.Plane(), new THREE.Plane()); const CLl = [];
-  for (let k = 0; k < 8; k++) { const ph = (k + .5) / 8 * Math.PI * 2, n = new THREE.Vector3(Math.cos(ph) / 1.24, 0, Math.sin(ph) / .92), l = n.length(); CLl.push(new THREE.Plane(n.divideScalar(l), -Math.cos(Math.PI / 8) / l)); }
-  CLl.push(new THREE.Plane(new THREE.Vector3(0, -1, 0), -.75), new THREE.Plane(new THREE.Vector3(0, 1, 0), -.9));
-  const majClip = () => { TR.updateWorldMatrix(true, false); for (let k = 0; k < CLl.length; k++) CLP[k].copy(CLl[k]).applyMatrix4(TR.matrixWorld); };
-  const clip0 = M.rendu.localClippingEnabled; M.rendu.localClippingEnabled = true; majClip(); for (const m of CLM) { m.clippingPlanes = CLP; m.clipIntersection = true; m.needsUpdate = true; }
-  const sansClip = () => { M.rendu.localClippingEnabled = clip0; for (const m of CLM) { m.clippingPlanes = null; m.clipIntersection = false; m.needsUpdate = true; } };
-  const PT = new THREE.Group(); PT.position.set(-1.25, -.02, 0); TR.add(PT); { const ge = new THREE.CircleGeometry(.92, 36); ge.scale(1.35, 1, 1); ge.translate(1.25, 0, 0); const d = new THREE.Mesh(ge, new THREE.MeshStandardMaterial({ color: 0x6a4a30, metalness: .7, roughness: .4, side: THREE.DoubleSide })); d.rotation.x = Math.PI / 2; PT.add(d);
-    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), mLa); b.position.set(1.25 + Math.cos(a) * 1.15, -.03, Math.sin(a) * .8); PT.add(b); } const vo = new THREE.Mesh(new THREE.TorusGeometry(.3, .04, 8, 20), mLa); vo.position.set(1.25, -.06, 0); vo.rotation.x = Math.PI / 2; PT.add(vo); }
-  const LT = new THREE.PointLight(0xffc070, 0, 14, 1.6); LT.position.set(0, -1, 0); TR.add(LT); W.G.updateMatrixWorld(true);
+  const SAS = nSasOuvert(NA), TR = SAS.TR, PT = SAS.PT, LT = SAS.LT, majClip = SAS.majClip, sansClip = SAS.sansClip; W.G.updateMatrixWorld(true);
   const sas = TR.getWorldPosition(new THREE.Vector3()).sub(OFF2), sol0 = gnd(sas.x, sas.z); const sasP = TR.localToWorld(V3(-.42, 0, 0)).sub(OFF2), sasN = TR.localToWorld(V3(.42, 0, 0)).sub(OFF2), yH = sas.y + .5;   /* (10.405 : les deux plongeurs sortent du puits, l'un derrière l'autre) */
   // les deux scaphandriers
   const inf = p.info || {}, pe = inf.peau || "#d9ab86";
@@ -1702,7 +1796,7 @@ function nPromenade(L, o, X) {
   const finir = (vite) => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2400; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { for (const d of [mano, aide, joy, btn]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
-      W.G.remove(G); NA.remove(TR); sansClip(); if (U.sasB) U.sasB.visible = true; NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
+      W.G.remove(G); NA.remove(TR); sansClip(); NA.position.copy(sv.np); NA.rotation.copy(sv.nr); NA.visible = sv.nv; SC.fog = sv.fog; SC.background = sv.bg; c.far = sv.far; c.near = sv.near; c.updateProjectionMatrix(); if (W.KR) W.KR.visible = sv.kv; if (X.B1) X.B1.style.height = sv.B1; if (X.B2) X.B2.style.height = sv.B2;
       window.__promFin = true; retourNautilus(L, o, X); }, vite ? 950 : 1000); };
   M.passerBtn = boutonPasser(() => finir(true));
   // (10.398) la balade à dos de dauphin : le tour de l'Atlantide — la ronde, la tour de lumière en spirale, le cristal, la gardienne, retour près de Nemo
@@ -1932,6 +2026,347 @@ function nPromenade(L, o, X) {
   const QW = new THREE.Quaternion(), TNA = new THREE.Vector3(1, 0, 0);
   const R3 = { p: null, n: null }; window.__promDbg = () => ({ sas, off: OFF2, B: BAL, NA, phase, u: BAL && +BAL.u.toFixed(3), plan: BAL && BAL.plan, seg: BAL && BAL.seg, RD: BAL && BAL.RD, tB });
 }
+/* (10.407) L'ÉPAVE DU TITANIC, d'après les photos : la proue, ses rambardes et ses rusticles, les ancres, la coque rivetée et ses hublots, le gaillard d'avant (cabestans, bittes, chaînes),
+   le mât couché vers la passerelle, la colonne du télémoteur, le puits du grand escalier, la galerie du pont A et ses fenêtres, les cabines aux lits de fer, la cassure et le champ de débris.
+   Repère : la proue en x = 0, la cassure en x = 140, le sédiment vers y = 0 ; bâbord du côté des z positifs. */
+function nEpave(PEU) {
+  const G = new THREE.Group(), XB = 140, W0 = 14, rnd = (a, b) => a + Math.random() * (b - a), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const yPont = x => x < 38 ? 14 + 1.7 * Math.pow(Math.max(0, 1 - x / 38), 2) : x < 58 ? 11 : 14;   // (le pont : le gaillard qui se relève vers l'étrave, le puits avant plus bas)
+  const yBord = x => x < 38 ? yPont(x) : x < 58 ? 12.3 : 14;
+  const demi = (x, y) => { if (x < 0) return .12; const f = x < 46 ? 1 - Math.pow(1 - x / 46, 2.3) : 1, fl = x < 34 ? 1 - .16 * (1 - x / 34) * (1 - Math.min(1, Math.max(0, (y + 4) / 19))) : 1; return Math.max(.12, W0 * f * fl); };
+  const sol = (x, z) => { const az = Math.abs(z), w = demi(Math.max(0, Math.min(XB, x)), 0); let h = .35 * Math.sin(x * .09 + z * .05) * Math.sin(z * .11 - x * .03) + .18 * Math.sin(x * .31 + 1.3) * Math.sin(z * .27);
+    if (x > -12 && x < XB + 8) { const k = (x < 0 ? Math.max(0, 1 + x / 12) : x > XB ? Math.max(0, 1 - (x - XB) / 8) : 1) * (x < 80 ? 1.8 + 1.8 * (1 - Math.max(0, x) / 80) : 1.8 - (Math.min(XB, x) - 80) / 60 * .6); h += k * Math.exp(-Math.pow(Math.max(0, az - w), 2) / 30); }   // (le bourrelet de vase que la proue a soulevé)
+    return h; };
+  // ---------- les textures
+  const tex = (cv) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const tache = (c, w, h, n, cols, r0, r1) => { for (let i = 0; i < n; i++) { const [r, g, b, a] = cols[(Math.random() * cols.length) | 0], rr = r0 + Math.random() * (r1 - r0); c.fillStyle = `rgba(${r},${g},${b},${a * Math.random()})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, rr, rr * (.4 + Math.random() * .6), Math.random() * 3, 0, 7); c.fill(); } };
+  const coulures = (c, w, h, n, col, l0, l1) => { for (let i = 0; i < n; i++) { const x = Math.random() * w, y = Math.random() * h, l = l0 + Math.random() * (l1 - l0), lw = 2 + Math.random() * 9, gr = c.createLinearGradient(0, y, 0, y + l); gr.addColorStop(0, `rgba(${col},${.25 + Math.random() * .45})`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.fillRect(x - lw / 2, y, lw, l); } };
+  const cvC = toile(1024, 1024, (c, w, h) => { c.fillStyle = "#22160f"; c.fillRect(0, 0, w, h);   // (la coque : 16 m par 16 m ; des virures de 2 m, rivetées)
+    tache(c, w, h, 900, [[12, 8, 5, .8], [92, 40, 16, .6], [120, 58, 26, .5], [60, 30, 16, .7], [140, 120, 100, .2]], 6, 60);
+    for (let r = 0; r < 8; r++) { const y = r * 128; c.fillStyle = "rgba(6,4,2,.85)"; c.fillRect(0, y, w, 3); const o = (r % 2) * 224; for (let x = o; x < w + 448; x += 448) c.fillRect(x % w, y, 3, 128);
+      for (let x = 0; x < w; x += 9) for (const yy of [y + 7, y + 14]) { c.fillStyle = "rgba(170,110,60,.5)"; c.beginPath(); c.arc(x, yy, 1.8, 0, 7); c.fill(); c.fillStyle = "rgba(10,6,4,.7)"; c.beginPath(); c.arc(x + .9, yy + .9, 1.2, 0, 7); c.fill(); } }
+    coulures(c, w, h, 280, "150,62,22", 40, 380); coulures(c, w, h, 90, "190,110,50", 20, 140); coulures(c, w, h, 60, "8,5,3", 30, 260); tache(c, w, h, 300, [[170, 150, 120, .18], [200, 190, 170, .12]], 1, 5); });
+  const cvR = toile(512, 512, (c, w, h) => { c.fillStyle = "#4a2614"; c.fillRect(0, 0, w, h); tache(c, w, h, 700, [[110, 50, 20, .7], [70, 34, 16, .8], [150, 80, 36, .5], [30, 16, 8, .7], [160, 140, 110, .2]], 3, 30); coulures(c, w, h, 120, "140,60,22", 20, 200); coulures(c, w, h, 40, "20,10,6", 20, 160); tache(c, w, h, 200, [[190, 170, 140, .2]], 1, 3); });
+  const cvP = toile(512, 512, (c, w, h) => { c.fillStyle = "#3e2a1c"; c.fillRect(0, 0, w, h);   // (le pont : les bordages de bois mangés, l'acier dessous)
+    for (let y = 0; y < h; y += 16) { const k = Math.random(); c.fillStyle = k < .55 ? `rgb(${60 + Math.random() * 25},${50 + Math.random() * 18},${42 + Math.random() * 14})` : k < .8 ? "#5a2c14" : "#1a0e08"; c.fillRect(0, y + 1, w, 14); c.fillStyle = "rgba(10,6,4,.8)"; c.fillRect(0, y, w, 2); }
+    for (let i = 0; i < 160; i++) { c.fillStyle = "rgba(8,5,3,.7)"; c.fillRect(Math.random() * w, ((Math.random() * 32) | 0) * 16, 2, 16); } tache(c, w, h, 400, [[110, 52, 22, .5], [20, 12, 8, .6], [150, 135, 110, .2]], 4, 40); });
+  const cvS = toile(512, 512, (c, w, h) => { c.fillStyle = "#57524a"; c.fillRect(0, 0, w, h); tache(c, w, h, 1400, [[80, 76, 66, .5], [110, 104, 92, .4], [50, 46, 40, .5], [130, 120, 100, .3]], 2, 26); tache(c, w, h, 500, [[170, 165, 150, .5]], .5, 1.5); });
+  const cvF = toile(256, 192, (c, w, h) => { c.drawImage(cvR, 0, 0, 512, 384, 0, 0, w, h); c.fillStyle = "rgba(6,4,3,.96)"; c.fillRect(78, 46, 100, 84); c.strokeStyle = "#6a3a1c"; c.lineWidth = 6; c.strokeRect(78, 46, 100, 84); c.lineWidth = 3; c.beginPath(); c.moveTo(128, 46); c.lineTo(128, 130); c.stroke(); coulures(c, w, h, 14, "140,60,22", 10, 60); });
+  const cvB = toile(256, 256, (c, w, h) => { c.drawImage(cvR, 0, 0, w, h); c.fillStyle = "rgba(5,3,2,.95)"; for (const [x, y, r] of [[128, 150, 46], [70, 92, 34], [186, 92, 34]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }   // (le fond d'une chaudière : ses foyers)
+    c.strokeStyle = "rgba(150,80,30,.7)"; c.lineWidth = 5; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.stroke(); for (let a = 0; a < 6.28; a += .16) { c.fillStyle = "#a06030"; c.beginPath(); c.arc(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112, 3, 0, 7); c.fill(); } });
+  const tC = tex(cvC), tR = tex(cvR), tP = tex(cvP), tS = tex(cvS), tF = tex(cvF), tB = tex(cvB);
+  const mC = new THREE.MeshStandardMaterial({ map: tC, bumpMap: tC, bumpScale: 2, roughness: .9, metalness: .2, side: THREE.DoubleSide }), mR = new THREE.MeshStandardMaterial({ map: tR, bumpMap: tR, bumpScale: 2, roughness: .95, metalness: .15 });
+  const mP = new THREE.MeshStandardMaterial({ map: tP, bumpMap: tP, bumpScale: 2, roughness: .95, metalness: .05 }), mS = new THREE.MeshStandardMaterial({ map: tS, roughness: 1, metalness: 0 }), mF = new THREE.MeshStandardMaterial({ map: tF, roughness: .95, metalness: .15 });
+  const mFer = new THREE.MeshStandardMaterial({ color: 0x5a3220, roughness: .8, metalness: .45 }), mBr = new THREE.MeshStandardMaterial({ color: 0x7a7046, roughness: .45, metalness: .8 }), mNoir = new THREE.MeshStandardMaterial({ color: 0x0a0604, roughness: 1 });
+  const mPorc = new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: .4 }), mChd = new THREE.MeshStandardMaterial({ map: tB, roughness: .95, metalness: .1 });
+  // ---------- les morceaux : tout est cuit en un seul maillage par matière ; les boîtes pleines servent aussi aux collisions
+  const GEO = new Map(), COL = [], VID = [], RIS = [];
+  const ajG = (m, g) => { if (!GEO.has(m)) GEO.set(m, []); GEO.get(m).push(g); };
+  const uvM = (g, s, y0 = 0, sy) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; if (!uv || !n) return g; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v;
+      if (ay >= ax && ay >= az) { u = p.getX(i); v = p.getZ(i); } else if (ax >= az) { u = p.getZ(i); v = p.getY(i) - y0; } else { u = p.getX(i); v = p.getY(i) - y0; } uv.setXY(i, u / s, v / (sy || s)); } return g; };
+  const boite = (m, x0, x1, y0, y1, z0, z1, solide = true, s = 4, y0u, syu) => { const a = Math.min(x0, x1), b = Math.max(x0, x1), za = Math.min(z0, z1), zb = Math.max(z0, z1); if (b - a < 1e-3 || y1 - y0 < 1e-3 || zb - za < 1e-3) return;
+    const g = new THREE.BoxGeometry(b - a, y1 - y0, zb - za); g.translate((a + b) / 2, (y0 + y1) / 2, (za + zb) / 2); uvM(g, s, y0u, syu); ajG(m, g); if (solide) COL.push([a, b, y0, y1, za, zb]); };
+  const Qt = new THREE.Quaternion(), Yv = V3(0, 1, 0);
+  const barre = (m, a, b, r, r2, seg = 7, ouvert = false) => { const d = b.clone().sub(a), l = d.length(); if (l < 1e-4) return; const g = new THREE.CylinderGeometry(r2 ?? r, r, l, seg, 1, ouvert); Qt.setFromUnitVectors(Yv, d.normalize()); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), Qt, V3(1, 1, 1))); uvM(g, 2); ajG(m, g); };
+  const colLigne = (a, b, r) => { const l = a.distanceTo(b), n = Math.max(1, Math.ceil(l / Math.max(.3, r * 1.5))); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); COL.push([p.x - r, p.x + r, p.y - r, p.y + r, p.z - r, p.z + r]); } };
+  const cuire = (o) => { o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) { const g = m.geometry.clone().applyMatrix4(m.matrixWorld); uvM(g, m.userData.s || 2); ajG(m.material, g); } }); };
+  const mk = (g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, par) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); if (par) par.add(o); return o; };
+  const pente = (x, y) => (demi(x + .1, y) - demi(x - .1, y)) / .2;
+  // ---------- la coque : les deux flancs, du bulbe de vase jusqu'au plat-bord
+  { const XS = []; for (let x = 0; x < 12; x += x < 2 ? .5 : 1) XS.push(x); for (let x = 12; x <= XB; x += 2) XS.push(x); XS.push(37.9, 38.1, 57.9, 58.1); XS.sort((a, b) => a - b);
+    const NJ = 16, P = [], UV = [], I = [];
+    for (const s of [1, -1]) { const b0 = P.length / 3; for (const x of XS) { const yt = yBord(x); for (let j = 0; j <= NJ; j++) { const y = -4 + (yt + 4) * j / NJ; P.push(x, y, s * demi(x, y)); UV.push(x / 16, (y + 4) / 16); } }
+      for (let i = 0; i < XS.length - 1; i++) for (let j = 0; j < NJ; j++) { const a = b0 + i * (NJ + 1) + j, b = a + NJ + 1; if (s > 0) I.push(a, b, b + 1, a, b + 1, a + 1); else I.push(a, b + 1, b, a, a + 1, b + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals(); ajG(mC, g);
+    barre(mC, V3(.02, -4, 0), V3(.02, yPont(0) + .05, 0), .16, .16, 8);   // (l'étrave)
+    // les ponts : le gaillard, le puits avant, le pont C sous les superstructures
+    const pont = (x0, x1, dx, yf, ins) => { const P2 = [], U2 = [], I2 = [], xs = []; for (let x = x0; x < x1 - 1e-6; x += dx) xs.push(x); xs.push(x1); const NZ = 6;
+      xs.forEach(x => { const y = yf(x), w = Math.max(.05, demi(x, y) - ins); for (let k = 0; k <= NZ; k++) { const u = k / NZ * 2 - 1; P2.push(x, y + .2 * (1 - u * u), u * w); U2.push(x / 4, u * w / 4); } });
+      for (let i = 0; i < xs.length - 1; i++) for (let k = 0; k < NZ; k++) { const a = i * (NZ + 1) + k, b = a + NZ + 1; I2.push(a, a + 1, b + 1, a, b + 1, b); }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute("position", new THREE.Float32BufferAttribute(P2, 3)); g2.setAttribute("uv", new THREE.Float32BufferAttribute(U2, 2)); g2.setIndex(I2); g2.computeVertexNormals(); ajG(mP, g2); };
+    pont(0, 38, .5, yPont, .04); pont(38, 58, 2, () => 11, .3); pont(58, XB, 4, () => 14, .02); }
+  // les cloisons du puits avant, ses pavois
+  boite(mR, 37.8, 38.1, 11, 14.1, -demi(38, 11) + .1, demi(38, 11) - .1); boite(mR, 57.9, 58.2, 11, 14.05, -13.9, 13.9);
+  for (const s of [1, -1]) { boite(mNoir, 38.1, 38.13, 11, 13, s * 3, s * 4.2, false); boite(mNoir, 57.87, 57.9, 11, 13, s * 3.4, s * 4.6, false); boite(mR, 38, 46, 11, 12.3, s * 13.45, s * 13.8); boite(mR, 46, 58, 11, 12.3, s * 13.7, s * 14); }
+  // ---------- les rambardes : trois lisses, des chandeliers ; à tribord, une travée tordue
+  const rambarde = (pts, h, sag) => { for (const [k, r] of [[1, .045], [.66, .026], [.33, .026]]) { const Q = pts.map(p => V3(p.x, p.y + h * k - (sag ? sag(p) * k : 0), p.z)), cv = new THREE.CatmullRomCurve3(Q);
+      const g = new THREE.TubeGeometry(cv, Math.max(8, Q.length * 3), r, 5, false); uvM(g, 1); ajG(mFer, g); Q.forEach((q, i) => { if (i % 2 === 0 && Math.random() < .55) RIS.push([q.x, q.y - r, q.z, k > .9 ? rnd(.2, .7) : rnd(.1, .4)]); }); }
+    pts.forEach((p, i) => { const sg = sag ? sag(p) : 0; if (i % 2 === 0 && sg < .05) barre(mFer, p, V3(p.x, p.y + h, p.z), .032, .028, 5); else if (i % 2 === 0 && Math.random() < .4) barre(mFer, p, V3(p.x + .3, p.y + h - sg, p.z + Math.sign(p.z) * .35), .032, .028, 5);
+      COL.push([p.x - .12, p.x + .12, p.y, p.y + h - sg, p.z - .12, p.z + .12]); }); };
+  { const P1 = []; for (let x = 38; x > .7; x -= .7) P1.push(V3(x, yPont(x) + .02, demi(x, yPont(x)) - .2)); P1.push(V3(.35, yPont(.35) + .02, 0)); const P2 = P1.slice(0, -1).reverse().map(p => V3(p.x, p.y, -p.z)), PP = [...P1, ...P2];
+    rambarde(PP, 1.12, p => (p.z < 0 && p.x > 19 && p.x < 27) ? .6 * Math.sin((p.x - 19) / 8 * Math.PI) : 0);
+    for (const s of [1, -1]) { const Q = []; for (let x = 38.3; x < 57.8; x += .7) Q.push(V3(x, 12.3, s * 13.75)); rambarde(Q, .9); }
+    for (const s of [1, -1]) { let Q = []; for (let x = 60.4; x < 128; x += .7) { if ((x > 79 && x < 84) || (x > 103 && x < 107.5)) { if (Q.length > 2) rambarde(Q, 1.0); Q = []; continue; } Q.push(V3(x, 20.4, s * 13.2)); } if (Q.length > 2) rambarde(Q, 1.0); }
+    const Q = []; for (let z = -15.2; z <= 15.21; z += .7) Q.push(V3(60.25, 20.4, z)); rambarde(Q, 1.05); }
+  // ---------- les hublots (des anneaux de laiton, le verre noir), le nom sur l'étrave
+  const HUB = []; const ligneHub = (y, x0, x1, pas, motif) => { let k = 0; for (let x = x0; x < x1; x += pas, k++) if (motif(k)) for (const s of [1, -1]) { const w = demi(x, y); HUB.push([x, y, s * (w + .02), Math.atan2(-pente(x, y), s)]); if (Math.random() < .35) RIS.push([x, y - .22, s * (w + .05), rnd(.15, .5)]); } };
+  ligneHub(12.6, 3, 36, 1.6, k => k % 5 !== 2); ligneHub(12.6, 60, XB - 1, 1.4, k => k % 6 !== 5); ligneHub(10.3, 5, XB - 1, 1.5, k => k % 7 !== 3); ligneHub(8, 9, XB - 1, 1.6, k => k % 4 !== 1); ligneHub(5.7, 16, XB - 1, 1.8, k => k % 5 !== 0);
+  { const gA = new THREE.TorusGeometry(.2, .045, 6, 14), gV = new THREE.CircleGeometry(.19, 14), mA = new THREE.MeshStandardMaterial({ color: 0x6a5634, roughness: .5, metalness: .75 }), mV = new THREE.MeshStandardMaterial({ color: 0x050707, roughness: .15, metalness: .7 });
+    const IA = new THREE.InstancedMesh(gA, mA, HUB.length), IV = new THREE.InstancedMesh(gV, mV, HUB.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = V3(1, 1, 1);
+    HUB.forEach(([x, y, z, th], i) => { q.setFromEuler(e.set(0, th, 0)); m4.compose(V3(x, y, z), q, one); IA.setMatrixAt(i, m4); m4.compose(V3(x - Math.sin(th) * .01, y, z - Math.cos(th) * .01), q, one); IV.setMatrixAt(i, m4); }); G.add(IA); G.add(IV); }
+  { const LET = {}; for (const ch of "TIANC") LET[ch] = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(toile(96, 96, (c, w, h) => { c.font = "bold 80px Georgia,serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "rgba(196,160,104,.62)"; c.fillText(ch, 48, 52); c.globalCompositeOperation = "destination-out"; tache(c, w, h, 60, [[0, 0, 0, .9]], 2, 9); })), transparent: true, roughness: .9, depthWrite: false });
+    const gL = new THREE.PlaneGeometry(.78, .78); for (const s of [1, -1]) [..."TITANIC"].forEach((ch, i) => { const x = s > 0 ? 4.4 + i * .95 : 10.1 - i * .95, y = 13.55, th = Math.atan2(-pente(x, y), s), w = demi(x, y) + .03; const me = new THREE.Mesh(gL, LET[ch]); me.position.set(x, y, s * w); me.rotation.y = th; G.add(me); }); }
+  // ---------- les ancres, au ras des écubiers
+  for (const s of [1, -1]) { const x = 8.2, y = 9.6, w = demi(x, y), A = new THREE.Group(); A.position.set(x, y, s * (w + .26)); A.rotation.y = Math.atan2(-pente(x, y), s); G.add(A);
+    mk(new THREE.BoxGeometry(.34, 3.1, .28), mFer, 0, -1.05, 0, 0, 0, 0, A); mk(new THREE.BoxGeometry(1.9, .55, .44), mFer, 0, -2.5, 0, 0, 0, 0, A);
+    for (const k of [-1, 1]) { mk(new THREE.CylinderGeometry(.08, .3, 1.55, 4), mFer, k * .78, -1.75, .03, 0, Math.PI / 4, k * .42, A); }
+    mk(new THREE.TorusGeometry(.56, .12, 8, 20), mFer, 0, .62, -.12, 0, 0, 0, A); mk(new THREE.CircleGeometry(.48, 18), mNoir, 0, .62, -.16, 0, 0, 0, A); mk(new THREE.TorusGeometry(.22, .06, 6, 12), mFer, 0, .45, 0, 0, Math.PI / 2, 0, A);
+    cuire(A); G.remove(A); COL.push([x - 1.2, x + 1.2, y - 3, y + .9, s > 0 ? w - .2 : -w - .7, s > 0 ? w + .7 : -w + .2]); for (let i = 0; i < 8; i++) RIS.push([x + rnd(-.9, .9), y - rnd(.5, 2.8), s * (w + .5), rnd(.15, .6)]); }
+  // ---------- le gaillard d'avant : écubiers de pont, chaînes, guindeaux, cabestans, bittes, écoutille, grues, le pied du mât
+  { const yp = yPont, cloche = (r0, r1, h) => new THREE.LatheGeometry([[r0 * .95, 0], [r0, .08], [r1, h * .5], [r1 * .92, h * .75], [r0 * .9, h * .92], [r0 * .4, h], [0, h + .02]].map(([a, b]) => new THREE.Vector2(a, b)), 18);
+    const GR = new THREE.Group(); G.add(GR);
+    for (const s of [1, -1]) { mk(new THREE.CylinderGeometry(.48, .5, .14, 16), mFer, 5, yp(5) + .07, s * 2.9, 0, 0, 0, GR); mk(cloche(.5, .62, .75), mFer, 11, yp(11), s * 2.1, 0, 0, 0, GR); mk(cloche(.48, .36, .9), mFer, 16, yp(16), s * 4.8, 0, 0, 0, GR); mk(cloche(.42, .32, .8), mFer, 31, yp(31), s * 5.6, 0, 0, 0, GR);
+      for (const xb of [6.5, 18, 29.5]) { const z = s * (demi(xb, yp(xb)) - 1.2), y = yp(xb); mk(new THREE.BoxGeometry(1.5, .12, .62), mFer, xb, y + .06, z, 0, 0, 0, GR); for (const k of [-1, 1]) { mk(new THREE.CylinderGeometry(.22, .24, .72, 12), mFer, xb + k * .42, y + .42, z, 0, 0, 0, GR); mk(new THREE.CylinderGeometry(.29, .29, .08, 12), mFer, xb + k * .42, y + .8, z, 0, 0, 0, GR); }
+        COL.push([xb - .8, xb + .8, y, y + .85, z - .35, z + .35]); }
+      COL.push([10.4, 11.6, yp(11), yp(11) + .8, s * 2.1 - .65, s * 2.1 + .65], [15.5, 16.5, yp(16), yp(16) + .9, s * 4.8 - .5, s * 4.8 + .5], [30.6, 31.4, yp(31), yp(31) + .8, s * 5.6 - .45, s * 5.6 + .45]); }
+    mk(cloche(.5, .6, .7), mFer, 12.6, yp(12.6), 0, 0, 0, 0, GR); COL.push([12, 13.2, yp(12.6), yp(12.6) + .75, -.6, .6]);
+    // les écoutilles : un surbau, un trou noir
+    const ecout = (x0, x1, hw, y) => { for (const [a, b, c2, d] of [[x0, x1, -hw, -hw + .16], [x0, x1, hw - .16, hw], [x0, x0 + .16, -hw, hw], [x1 - .16, x1, -hw, hw]]) boite(mR, a, b, y, y + .62, c2, d); boite(mNoir, x0 + .16, x1 - .16, y + .1, y + .12, -hw + .16, hw - .16, false); };
+    ecout(19.5, 23, 2, yp(23) - .02); ecout(42, 45.5, 2.2, 11); ecout(50.5, 54, 2.2, 11);
+    // les grues de charge
+    const grue = (x, z, y, ry) => { const g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = ry; GR.add(g2); mk(new THREE.CylinderGeometry(.32, .4, 2.1, 12), mFer, 0, 1.05, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(1.1, .9, .9), mR, 0, 2.4, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(.22, .26, 5.2), mFer, 0, 3.3, 2.3, -.42, 0, 0, g2); COL.push([x - .6, x + .6, y, y + 2.9, z - .6, z + .6]); };
+    grue(33, 3.6, yp(33), -.6); grue(33, -3.6, yp(33), .9 + Math.PI); grue(55, 3.5, 11, .2); grue(55, -3.5, 11, Math.PI - .3);
+    cuire(GR); G.remove(GR); }
+  // le mât de misaine, tombé vers la passerelle, avec son nid-de-pie
+  { const A = V3(35.6, 14.3, .3), B = V3(61.4, 22.6, 1.6); barre(mFer, A, B, .48, .3, 10); colLigne(A, B, .45); const N2 = A.clone().lerp(B, .55), d = B.clone().sub(A).normalize(); barre(mR, N2.clone().addScaledVector(d, -.6), N2.clone().addScaledVector(d, .6), .78, .78, 14, true); colLigne(N2.clone().addScaledVector(d, -.6), N2.clone().addScaledVector(d, .6), .8);
+    mk(new THREE.CylinderGeometry(.7, .75, .2, 12), mFer); barre(mFer, V3(35.2, 14.05, .3), V3(35.2, 14.5, .3), .7, .62, 12);
+    for (let u = .05; u < .95; u += .04) { const q = A.clone().lerp(B, u); RIS.push([q.x, q.y - .4, q.z + rnd(-.2, .2), rnd(.2, .8)]); } for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; RIS.push([N2.x + Math.cos(a) * .7 * .4, N2.y - .7, N2.z + Math.sin(a) * .7, rnd(.3, 1)]); } }
+  // ---------- les superstructures : pont B fermé (fenêtres), pont A (la galerie et les cabines), pont des embarcations
+  const ZO = 13.4, murLong = (m, x0, x1, zA, zB, y0, y1, trous) => { let x = x0; for (const [a, b, ya, yb] of trous) { if (a > x) boite(m, x, a, y0, y1, zA, zB); if (ya > y0) boite(m, a, b, y0, ya, zA, zB); if (yb < y1) boite(m, a, b, yb, y1, zA, zB); x = b; } if (x < x1) boite(m, x, x1, y0, y1, zA, zB); };
+  const murTrav = (m, xA, xB, z0, z1, y0, y1, trous) => { let z = z0; for (const [a, b, ya, yb] of trous) { if (a > z) boite(m, xA, xB, y0, y1, z, a); if (ya > y0) boite(m, xA, xB, y0, ya, a, b); if (yb < y1) boite(m, xA, xB, yb, y1, a, b); z = b; } if (z < z1) boite(m, xA, xB, y0, y1, z, z1); };
+  { const bloc = (x0, x1, z0, z1) => boite(mF, x0, x1, 14, 17, z0, z1, true, 4, 14, 3);
+    bloc(60, 76, -ZO, ZO); bloc(76, 81, 2.6, ZO); bloc(76, 81, -ZO, -2.6); bloc(81, 87, -ZO, ZO); bloc(87, 92, 3.2, ZO); bloc(87, 92, -ZO, -3.2); bloc(92, 134, -ZO, ZO); }
+  // pont A : le mur des fenêtres de la galerie, le mur des cabines, le cœur (les tambours des cheminées), les cloisons
+  for (const s of [1, -1]) { const zo = [s * 13, s * ZO], T = []; for (let x = 61.2; x < 132; x += 3.2) T.push([x, x + 2.4, 17.9, 19.4]); murLong(mR, 60.4, 134, ...zo, 17, 20, T);
+    T.forEach(([a, b]) => { for (let x = a + .2; x < b; x += .35) if (Math.random() < .6) RIS.push([x, 19.38, s * rnd(13, ZO), rnd(.1, .45)]); });
+    const T2 = []; for (let x0 = 62; x0 < 132; x0 += 5) { if (x0 === 87) T2.push([87.4, 91.6, 17, 19.6]); else T2.push([x0 + 1.4, x0 + 2.8, 17, 19.3], [x0 + 3.4, x0 + 4.5, 17.9, 19.2]); } murLong(mR, 60.4, 132.2, s * 9.2, s * 9.6, 17, 20, T2);
+    for (let x0 = 62; x0 <= 132; x0 += 5) boite(mR, x0 - .1, x0 + .1, 17, 20, s * 3.2, s * 9.2); boite(mR, 76, 81, 17, 20, s * 2.6, s * 3.2); }
+  murTrav(mR, 60, 60.4, -ZO, ZO, 17, 20, [[-11, -8.6, 17.9, 19.4], [-5.5, -3.1, 17.9, 19.4], [3.1, 5.5, 17.9, 19.4], [8.6, 11, 17.9, 19.4]]); boite(mR, 60.4, 62, 17, 20, -9.6, 9.6);
+  boite(mR, 62, 76, 17, 20, -3.2, 3.2); boite(mR, 81, 87, 17, 20, -3.2, 3.2); boite(mR, 92, 132.2, 17, 20, -3.2, 3.2); boite(mR, 132.2, 134, 17, 20, -13, 13);
+  // le pont des embarcations, troué par la cheminée et par la verrière de l'escalier
+  { const pl = (x0, x1, z0, z1) => boite(mP, x0, x1, 20, 20.4, z0, z1);
+    pl(60, 76, -ZO, ZO); pl(76, 81, 2.6, ZO); pl(76, 81, -ZO, -2.6); pl(81, 87, -ZO, ZO); pl(87, 92, 3.2, ZO); pl(87, 92, -ZO, -3.2); pl(92, 126, -ZO, ZO);
+    { const g = new THREE.BoxGeometry(8, .4, 2 * ZO); g.applyMatrix4(nM4(130, 19.3, 0, .05, 0, -.22)); uvM(g, 4); ajG(mP, g); COL.push([126, 134, 18.2, 20.4, -ZO, ZO]); }   // (l'arrière, affaissé)
+    for (const [x0, x1, hw] of [[76, 81, 2.6], [87, 92, 3.2]]) for (const [a, b, c2, d] of [[x0, x1, -hw - .2, -hw], [x0, x1, hw, hw + .2], [x0 - .2, x0, -hw - .2, hw + .2], [x1, x1 + .2, -hw - .2, hw + .2]]) boite(mFer, a, b, 20.4, 20.75, c2, d);
+    for (const s of [1, -1]) for (let x = 60.5; x < 126; x += .45) if (Math.random() < .5) RIS.push([x, 19.98, s * (ZO + .02), rnd(.2, 1.1)]); }
+  // les vides : le puits de la cheminée (noir de suie) et celui du grand escalier, jusqu'au pont D
+  VID.push([76, 81, 10.9, 21, -2.6, 2.6], [87, 92, 10.9, 21, -3.2, 3.2]);
+  boite(mNoir, 76, 81, 10.6, 11, -2.6, 2.6); for (const s of [1, -1]) boite(mNoir, 76, 81, 11, 14, s * 2.6, s * 2.8); boite(mNoir, 75.8, 76, 11, 14, -2.8, 2.8); boite(mNoir, 81, 81.2, 11, 14, -2.8, 2.8);
+  boite(mP, 87, 92, 10.6, 11, -3.2, 3.2); for (const s of [1, -1]) boite(mR, 87, 92, 11, 14, s * 3.2, s * 3.4); boite(mR, 86.8, 87, 11, 14, -3.4, 3.4); boite(mR, 92, 92.2, 11, 14, -3.4, 3.4);
+  { // ce qui reste de l'escalier : les limons, des bouts de rampe, les arcs de la verrière, le lustre
+    for (const z of [-1.6, 1.6]) { barre(mFer, V3(87.4, 11, z), V3(91.4, 14.2, z), .1, .1, 6); colLigne(V3(87.4, 11, z), V3(91.4, 14.2, z), .15); }
+    barre(mFer, V3(87.4, 14, -1.6), V3(89.4, 11.6, -1.4), .08, .08, 6);
+    for (const s of [1, -1]) { const cv = new THREE.CatmullRomCurve3([V3(87.3, 17.95, s * 3.1), V3(88.6, 17.95, s * 2.6), V3(89.5, 17.92, s * 2.45), V3(90.4, 17.6, s * 2.7)]); const g = new THREE.TubeGeometry(cv, 20, .035, 5, false); uvM(g, 1); ajG(mFer, g); }
+    for (const [x, a0, ar] of [[87.8, .3, 1.1], [89.5, .2, .8], [91.2, .5, 1.3]]) { const g = new THREE.TorusGeometry(3.2, .07, 5, 18, ar); g.applyMatrix4(nM4(x, 20.6, 0, 0, Math.PI / 2, a0)); uvM(g, 1); ajG(mFer, g); }
+    barre(mFer, V3(89.5, 20, 0), V3(89.5, 17.7, 0), .03, .03, 5); const LU = new THREE.Group(); LU.position.set(89.5, 17.55, 0); G.add(LU); mk(new THREE.TorusGeometry(.42, .05, 6, 18), mBr, 0, 0, 0, Math.PI / 2, 0, 0, LU); mk(new THREE.SphereGeometry(.16, 10, 8), mBr, 0, -.08, 0, 0, 0, 0, LU);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28; mk(new THREE.CylinderGeometry(.02, .02, .45, 4), mBr, Math.cos(a) * .22, -.04, Math.sin(a) * .22, 0, -a, Math.PI / 2, LU); mk(new THREE.SphereGeometry(.06, 6, 5), mBr, Math.cos(a) * .44, .04, Math.sin(a) * .44, 0, 0, 0, LU); RIS.push([89.5 + Math.cos(a) * .42, 17.5, Math.sin(a) * .42, rnd(.2, .5)]); }
+    cuire(LU); G.remove(LU); }
+  // les cabines : un lit de fer (montants, barreaux, sommier), une table de toilette et sa cuvette
+  { const LT = new THREE.Group(); G.add(LT); const tub = (a, b, r = .028) => { const d = b.clone().sub(a), l = d.length(), m = mk(new THREE.CylinderGeometry(r, r, l, 5), mFer); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(Yv, d.normalize()); return m; };
+    for (const s of [1, -1]) for (let x0 = 62; x0 < 132; x0 += 5) { if (x0 === 87) continue; const lit = new THREE.Group(); lit.position.set(x0 + .82, 17, s * 4.6); lit.rotation.y = rnd(-.06, .06); lit.rotation.z = rnd(-.04, .04); LT.add(lit);
+      const xa = -.45, xb = .45, za = -1, zb = 1, zt = s > 0 ? za : zb, zp = s > 0 ? zb : za;   // (la tête contre le mur du fond)
+      for (const [x, z, h] of [[xa, zt, 1.15], [xb, zt, 1.15], [xa, zp, .85], [xb, zp, .85]]) lit.add(tub(V3(x, 0, z), V3(x, h, z), .035));
+      for (const x of [xa, xb]) lit.add(tub(V3(x, .42, za), V3(x, .42, zb)));
+      for (const [z, h] of [[zt, 1.15], [zp, .85]]) { lit.add(tub(V3(xa, h, z), V3(xb, h, z), .032)); lit.add(tub(V3(xa, .55, z), V3(xb, .55, z))); for (let k = 1; k < 6; k++) { const x = xa + (xb - xa) * k / 6; lit.add(tub(V3(x, .55, z), V3(x, h, z), .018)); } }
+      for (let k = 1; k < 5; k++) { const z = za + (zb - za) * k / 5; lit.add(tub(V3(xa, .42 - (k === 2 || k === 3 ? .08 : 0), z), V3(xb, .42 - (k === 2 || k === 3 ? .08 : 0), z), .02)); }
+      COL.push([x0 + .3, x0 + 1.35, 17, 17.75, s * 4.6 - 1.05, s * 4.6 + 1.05].map((v, i) => i >= 4 ? v : v)); const lo = COL[COL.length - 1]; if (lo[4] > lo[5]) [lo[4], lo[5]] = [lo[5], lo[4]];
+      boite(mR, x0 + 3.9, x0 + 4.6, 17, 17.8, s * 3.25, s * 3.75); const cu = mk(new THREE.CylinderGeometry(.2, .14, .12, 14), mPorc, x0 + 4.25, 17.86, s * 3.5); LT.add(cu); RIS.push([x0 + 4.25, 17.78, s * 3.78, rnd(.1, .3)]); }
+    cuire(LT); G.remove(LT); }
+  // la maison des officiers, sur le pont des embarcations ; à tribord, sa paroi effondrée découvre la baignoire du commandant
+  { const y0 = 20.4, y1 = 23.2, F = (a) => [a, a + 1, 21.3, 22.4];
+    murTrav(mR, 63, 63.3, -5.5, 5.5, y0, y1, [[-4, -3, 21.3, 22.4], [-1.6, -.6, 21.3, 22.4], [.6, 1.6, 21.3, 22.4], [3, 4, 21.3, 22.4]]);
+    murLong(mR, 63, 75, 5.2, 5.5, y0, y1, [F(64), F(66.5), F(69), F(71.5), [73.4, 74.2, 21.3, 22.4]]); murLong(mR, 63, 75, -5.5, -5.2, y0, y1, [F(64), [66.6, 71.2, y0, y1], F(72.4)]); boite(mR, 74.7, 75, y0, y1, -5.5, 5.5);
+    boite(mR, 63, 66.6, y1, y1 + .25, -5.5, 5.5); boite(mR, 66.6, 71.2, y1, y1 + .25, -2, 5.5); boite(mR, 71.2, 75, y1, y1 + .25, -5.5, 5.5);
+    for (const [x, a] of [[67.6, .5], [69.9, -.4]]) { const g = new THREE.BoxGeometry(1.9, 2.4, .1); g.applyMatrix4(nM4(x, 21.3, -6.2, a, .2, .15)); uvM(g, 2); ajG(mR, g); }
+    const BA = new THREE.Group(); BA.position.set(69, y0, -3.6); BA.rotation.y = .08; G.add(BA); for (const [w, h, d, x, y, z] of [[1.7, .08, .72, 0, .04, 0], [1.7, .62, .07, 0, .31, -.33], [1.7, .62, .07, 0, .31, .33], [.07, .62, .72, -.82, .31, 0], [.07, .62, .72, .82, .31, 0]]) mk(new THREE.BoxGeometry(w, h, d), mPorc, x, y, z, 0, 0, 0, BA);
+    for (const z of [-.15, .15]) mk(new THREE.CylinderGeometry(.03, .03, .9, 6), mFer, -.9, .9, z, 0, 0, 0, BA); cuire(BA); G.remove(BA); COL.push([68.1, 69.9, y0, y0 + .65, -4, -3.2]); for (let i = 0; i < 9; i++) RIS.push([68.2 + i * .2, y0 + .6, -3.25 - (i % 2) * .7, rnd(.1, .3)]);
+    // la passerelle : ses ailes au-dessus de la mer, et, seule debout, la colonne du télémoteur
+    for (const s of [1, -1]) boite(mP, 60.4, 62, 20.15, 20.4, s * ZO, s * 15.4);
+    const TM = new THREE.Group(); TM.position.set(61.6, y0, 0); G.add(TM); mk(new THREE.CylinderGeometry(.34, .38, .12, 16), mBr, 0, .06, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.16, .21, 1.05, 16), mBr, 0, .64, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.24, .2, .14, 16), mBr, 0, 1.2, 0, 0, 0, 0, TM);
+    mk(new THREE.BoxGeometry(.3, .32, .36), mBr, 0, 1.42, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.08, .08, .2, 10), mBr, -.22, 1.42, 0, 0, 0, Math.PI / 2, TM); mk(new THREE.CylinderGeometry(.11, .11, .03, 14), mBr, 0, 1.6, 0, 0, 0, 0, TM); cuire(TM); G.remove(TM); COL.push([61.25, 61.95, y0, y0 + 1.65, -.35, .35]); }
+  // les bossoirs, vides, le long du pont des embarcations
+  { const BO = new THREE.Group(); G.add(BO); for (const x of [65, 69.5, 94, 98.5, 103, 108, 112.5, 117, 121.5]) for (const s of [1, -1]) { if (x === 103 && s < 0) continue; const b = new THREE.Group(); b.position.set(x, 20.4, s * 12.5); BO.add(b); mk(new THREE.BoxGeometry(.5, .45, .55), mFer, 0, .22, 0, 0, 0, 0, b);
+      const cv = new THREE.CatmullRomCurve3([V3(0, .3, 0), V3(0, 1.9, -s * .1), V3(0, 2.7, s * .45), V3(0, 2.75, s * 1.05), V3(0, 2.35, s * 1.35)]); mk(new THREE.TubeGeometry(cv, 14, .09, 6, false), mFer, 0, 0, 0, 0, 0, 0, b);
+      colLigne(V3(x, 20.6, s * 12.5), V3(x, 23, s * 12.6), .3); RIS.push([x, 23.05, s * 13.4, rnd(.2, .6)], [x, 22.6, s * 13.8, rnd(.2, .5)]); }
+    cuire(BO); G.remove(BO); }
+  // ---------- la cassure : le bout déchiré, les ponts qui dépassent, les poutres tordues, des tôles arrachées
+  { boite(mNoir, 139.6, 139.85, -4, 14, -13.8, 13.8); boite(mNoir, 133.8, 134, 14, 20, -13, 13);
+    for (const y of [2.4, 5, 7.6, 10.2, 12.4]) for (let z = -12; z < 12; z += rnd(1.5, 4)) { const l = rnd(.3, 2.2), wz = rnd(1, 3), g = new THREE.BoxGeometry(l, .12, wz); g.applyMatrix4(nM4(139.8 + l / 2, y + rnd(-.3, .3), z, rnd(-.15, .15), 0, rnd(-.35, .2))); uvM(g, 2); ajG(mR, g); RIS.push([139.8 + l, y - .1, z, rnd(.3, 1.2)]); }
+    for (let i = 0; i < 26; i++) { const s = Math.random() < .5 ? 1 : -1, cote = Math.random() < .7, y = cote ? rnd(-1, 13.6) : 14, z = cote ? s * 13.9 : rnd(-13, 13), l = rnd(.8, 2.6), g = new THREE.BoxGeometry(l, rnd(.8, 2.5), .08); g.applyMatrix4(nM4(140 + l * .4, y, z, rnd(-.3, .3), cote ? s * rnd(.2, .8) : Math.PI / 2 + rnd(-.4, .4), rnd(-.4, .4))); uvM(g, 2); ajG(Math.random() < .6 ? mC : mR, g); }
+    for (let i = 0; i < 14; i++) { const a = V3(139.8, rnd(0, 14), rnd(-12, 12)), b = a.clone().add(V3(rnd(1, 4.5), rnd(-2.2, 1.6), rnd(-2, 2))); barre(mFer, a, b, .12, .09, 5); RIS.push([b.x, b.y - .1, b.z, rnd(.3, 1)]); }
+    for (let i = 0; i < 8; i++) { const g = new THREE.BoxGeometry(rnd(1.5, 3), .1, rnd(1.5, 4)); g.applyMatrix4(nM4(rnd(128, 134), rnd(20.6, 22.5), rnd(-12, 12), rnd(-.6, .6), rnd(0, 3), rnd(-.6, .6))); uvM(g, 2); ajG(mR, g); }
+    for (let z = -13.5; z < 13.5; z += .3) if (Math.random() < .7) RIS.push([139.9, 14 - rnd(0, .3), z, rnd(.4, 2)]); for (let y = 0; y < 14; y += .35) for (const s of [1, -1]) if (Math.random() < .6) RIS.push([139.95, y, s * rnd(12.5, 14), rnd(.3, 1.5)]); }
+  // ---------- les rusticles du plat-bord (de longues coulées de rouille pendues au bord de la coque)
+  for (let x = .5; x < XB; x += .32) for (const s of [1, -1]) if (Math.random() < (x < 40 ? .75 : .55)) { const y = yBord(x) - .03; RIS.push([x, y, s * (demi(x, y) + .04), Math.random() < .12 ? rnd(1.2, 2.6) : rnd(.25, 1.1)]); }
+  for (let y = 1; y < 15; y += .4) if (Math.random() < .7) RIS.push([-.1, y, rnd(-.1, .1), rnd(.2, .9)]);
+  // ---------- le champ de débris : les chaudières, des tôles, des poutres, une grue renversée, du charbon, de la vaisselle
+  { for (const [x, z, ry, y] of [[158, 9, .3, 1.5], [168, -7, 1.4, 1.7], [178, 15, 2.2, 1.2]]) { const g = new THREE.CylinderGeometry(2.4, 2.4, 5.6, 28, 1, true); const m4 = nM4(x, y, z, 0, ry, Math.PI / 2); g.applyMatrix4(m4); uvM(g, 3); ajG(mR, g);
+      for (const k of [-1, 1]) { const g2 = new THREE.CircleGeometry(2.4, 28); g2.applyMatrix4(new THREE.Matrix4().multiplyMatrices(m4, nM4(0, k * 2.8, 0, -k * Math.PI / 2, 0, 0))); ajG(mChd, g2); }
+      const d = V3(Math.cos(ry), 0, -Math.sin(ry)); colLigne(V3(x, y, z).addScaledVector(d, -2), V3(x, y, z).addScaledVector(d, 2), 2.2); for (let i = 0; i < 16; i++) { const u = rnd(-2.6, 2.6); RIS.push([x + d.x * u, y + 2.35, z + d.z * u + rnd(-.8, .8), rnd(.1, .4)]); } }
+    for (let i = 0; i < (PEU ? 12 : 20); i++) { const g = new THREE.BoxGeometry(rnd(2, 6), .12, rnd(1.5, 3.5)), x = rnd(145, 198), z = rnd(-30, 30); g.applyMatrix4(nM4(x, sol(x, z) + rnd(.1, .7), z, rnd(-.5, .5), rnd(0, 3.1), rnd(-.5, .5))); uvM(g, 2); ajG(Math.random() < .5 ? mC : mR, g); }
+    for (let i = 0; i < 12; i++) { const x = rnd(144, 196), z = rnd(-28, 28), a = V3(x, sol(x, z) + .2, z), b = a.clone().add(V3(rnd(-6, 6), rnd(.3, 2.5), rnd(-6, 6))); barre(mFer, a, b, .18, .14, 5); }
+    { const GG = new THREE.Group(); GG.position.set(186, sol(186, -14) + .5, -14); GG.rotation.set(0, .7, 1.45); G.add(GG); mk(new THREE.CylinderGeometry(.32, .4, 2.1, 12), mFer, 0, 1.05, 0, 0, 0, 0, GG); mk(new THREE.BoxGeometry(1.1, .9, .9), mR, 0, 2.4, 0, 0, 0, 0, GG); mk(new THREE.BoxGeometry(.22, .26, 5.2), mFer, 0, 3.3, 2.3, -.42, 0, 0, GG); cuire(GG); G.remove(GG); }
+    const n1 = PEU ? 120 : 260, IC = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.22, 0), new THREE.MeshStandardMaterial({ color: 0x141210, roughness: .7, metalness: .1 }), n1), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    for (let i = 0; i < n1; i++) { const cx = [158, 168, 178][i % 3], cz = [9, -7, 15][i % 3], x = cx + rnd(-6, 6), z = cz + rnd(-6, 6), s = rnd(.5, 1.6); m4.compose(V3(x, sol(x, z) + .05, z), q.setFromEuler(e.set(rnd(0, 3), rnd(0, 3), rnd(0, 3))), V3(s, s * .7, s)); IC.setMatrixAt(i, m4); } G.add(IC);
+    const n2 = 44, IV = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .09, .03, 16), mPorc, n2); for (let i = 0; i < n2; i++) { const x = rnd(146, 172), z = rnd(-16, 16); m4.compose(V3(x, sol(x, z) + .03, z), q.setFromEuler(e.set(rnd(-.4, .4), rnd(0, 3), rnd(-.4, .4))), V3(1, 1, 1)); IV.setMatrixAt(i, m4); } G.add(IV); }
+  // ---------- tout assembler
+  const fusionUV = (list) => { let n = 0; const L2 = list.map(g => { const q = g.index ? g.toNonIndexed() : g; if (!q.attributes.normal) q.computeVertexNormals(); n += q.attributes.position.count; return q; }); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2); let o = 0;
+    for (const q of L2) { P.set(q.attributes.position.array, o * 3); N.set(q.attributes.normal.array, o * 3); if (q.attributes.uv) U.set(q.attributes.uv.array, o * 2); o += q.attributes.position.count; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.BufferAttribute(U, 2)); g.computeBoundingSphere(); return g; };
+  for (const [m, L2] of GEO) G.add(new THREE.Mesh(fusionUV(L2), m));
+  { const g = new THREE.PlaneGeometry(760, 520, 190, 130); g.rotateX(-Math.PI / 2); g.translate(85, 0, 0); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { p.setY(i, sol(p.getX(i), p.getZ(i))); uv.setXY(i, p.getX(i) / 8, p.getZ(i) / 8); } g.computeVertexNormals(); G.add(new THREE.Mesh(g, mS)); }
+  // les rusticles : de petits cônes pendants, de la rouille vivante
+  { const NMAX = PEU ? 1000 : 2400, L2 = RIS.length > NMAX ? RIS.sort(() => Math.random() - .5).slice(0, NMAX) : RIS, g = new THREE.ConeGeometry(.075, 1, 5, 1); g.rotateX(Math.PI); g.translate(0, -.5, 0);
+    const IR = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), L2.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), C = new THREE.Color();
+    L2.forEach(([x, y, z, l], i) => { const r = .6 + Math.random() * 1.6 * Math.min(1, l + .3); m4.compose(V3(x, y, z), q.setFromEuler(e.set(rnd(-.12, .12), rnd(0, 3), rnd(-.12, .12))), V3(r, l, r)); IR.setMatrixAt(i, m4); IR.setColorAt(i, C.setHSL(rnd(.04, .07), rnd(.55, .75), rnd(.2, .32))); }); G.add(IR); }
+  G.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  // ---------- les collisions (une sphère contre le sol, la coque, les boîtes ; rangées par tranches de 4 m)
+  const BK = new Map(), bk = x => Math.floor(x / 4); for (const b of COL) for (let k = bk(b[0] - 1); k <= bk(b[1] + 1); k++) { if (!BK.has(k)) BK.set(k, []); BK.get(k).push(b); }
+  const dansVide = (x, y, z) => VID.some(v => x > v[0] && x < v[1] && y > v[2] && y < v[3] && z > v[4] && z < v[5]);
+  const coque = (x, y, z, r) => { if (x < -r || x > XB + r) return null; const xc = Math.max(0, Math.min(XB, x)), yp = yPont(xc); if (y > yp + r) return null; const w = demi(xc, Math.min(y, 14)); if (Math.abs(z) > w + r) return null; if (dansVide(x, y, z)) return null; return { up: yp + r - y, side: w + r - Math.abs(z), back: XB + r - x }; };
+  const pousser = (P, r) => { let hit = false; for (let it = 0; it < 3; it++) { let mv = false; const s0 = sol(P.x, P.z) + r; if (P.y < s0) { P.y = s0; hit = mv = true; }
+      const c = coque(P.x, P.y, P.z, r); if (c) { if (c.up <= c.side && c.up <= c.back) P.y += c.up; else if (c.side <= c.back) P.z += Math.sign(P.z || 1) * c.side; else P.x += c.back; hit = mv = true; }
+      const L2 = BK.get(bk(P.x)); if (L2) for (const b of L2) { const cx = Math.max(b[0], Math.min(b[1], P.x)), cy = Math.max(b[2], Math.min(b[3], P.y)), cz = Math.max(b[4], Math.min(b[5], P.z)), dx = P.x - cx, dy = P.y - cy, dz = P.z - cz, d2 = dx * dx + dy * dy + dz * dz; if (d2 >= r * r) continue; hit = mv = true;
+        if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (r - d) / d; P.x += dx * k; P.y += dy * k; P.z += dz * k; } else { const o = [P.x - b[0] + r, b[1] - P.x + r, P.y - b[2] + r, b[3] - P.y + r, P.z - b[4] + r, b[5] - P.z + r]; let m = 0; for (let i = 1; i < 6; i++) if (o[i] < o[m]) m = i; if (m === 0) P.x -= o[0]; else if (m === 1) P.x += o[1]; else if (m === 2) P.y -= o[2]; else if (m === 3) P.y += o[3]; else if (m === 4) P.z -= o[4]; else P.z += o[5]; } }
+      if (!mv) break; } return hit; };
+  const solide = (x, y, z, r) => { if (y < sol(x, z) + r) return true; if (coque(x, y, z, r)) return true; const L2 = BK.get(bk(x)); if (L2) for (const b of L2) if (x > b[0] - r && x < b[1] + r && y > b[2] - r && y < b[3] + r && z > b[4] - r && z < b[5] + r) return true; return false; };
+  return { G, sol, demi, yPont, pousser, solide, XB, ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length };
+}
+/* (10.407) LE TITANIC — la descente dans la nuit de l'Atlantique, la proue qui sort de l'ombre sous le phare du Nautilus, la trappe ; puis le robot, qu'on pilote dans l'épave */
+function fondsTitanic(L, o) {
+  if (!M) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
+  const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, OFF3 = new THREE.Vector3(-30000, -4000, 30000), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const voile = document.createElement("div"); voile.style.cssText = "position:absolute;inset:0;background:#000;opacity:1;transition:opacity 2s;pointer-events:none;z-index:40"; C0.appendChild(voile);
+  const bande = (h) => { const b = document.createElement("div"); b.style.cssText = `position:absolute;left:0;right:0;${h}:0;height:11vh;background:#000;transition:height 1.6s ease;z-index:39;pointer-events:none`; C0.appendChild(b); return b; }, B1 = bande("top"), B2 = bande("bottom");
+  const ui = (css, html) => { const d = document.createElement("div"); d.style.cssText = "position:absolute;z-index:44;transition:opacity .8s;" + css; d.innerHTML = html || ""; C0.appendChild(d); return d; };
+  const titre = ui("left:0;right:0;top:26%;text-align:center;opacity:0;pointer-events:none;transition:opacity 2.4s;font:700 clamp(34px,8vw,92px)/1 Georgia,serif;letter-spacing:.32em;color:#e8dcc0;text-shadow:0 0 30px rgba(140,190,220,.45),0 4px 10px #000",
+    "TITANIC<div style='margin-top:14px;font:italic 400 clamp(14px,2.4vw,24px)/1.8 Georgia,serif;letter-spacing:.24em;color:#9fc8d8'>Atlantique Nord · 3 800 mètres</div>");
+  // le monde, le Nautilus, le robot
+  const E = nEpave(PEU), G = E.G; G.position.copy(OFF3); SC.add(G);
+  const NA = nautilus3D(), U = NA.userData; NA.rotation.order = "YZX"; G.add(NA); U.vitre.emissiveIntensity = 1.4; NA.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+  const RB = nRobot(), RU = RB.userData; RB.rotation.order = "YXZ"; G.add(RB); RB.visible = false;
+  // les lumières : une lueur bleue à peine, le phare du Nautilus, les projecteurs du robot
+  const hemi = new THREE.HemisphereLight(0xa8f0ff, 0x18303a, 1.4); G.add(hemi); const sun = new THREE.DirectionalLight(0xd8f8ff, 1.3); sun.position.set(20, 60, 30); G.add(sun); G.add(sun.target); sun.target.position.set(60, 0, 0);
+  const spot = new THREE.SpotLight(0xe8f2ff, 0, 170, .5, .65, 1); spot.position.set(13.6, .6, 0); NA.add(spot); const cibN = new THREE.Object3D(); cibN.position.set(10, 12, 0); G.add(cibN); spot.target = cibN;
+  const fais = new THREE.Mesh(new THREE.ConeGeometry(5, 32, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); fais.rotation.z = Math.PI / 2; fais.position.set(13.6 + 16, .3, 0); NA.add(fais); fais.visible = false;
+  const faisceau = (lg, r0, k) => { const g = new THREE.ConeGeometry(r0, lg, 20, 1, true); g.translate(0, -lg / 2, 0); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const f = Math.max(0, 1 - p.getZ(i) / lg) * k; col[i * 3] = f; col[i * 3 + 1] = f * .97; col[i * 3 + 2] = f * .9; } g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); m.renderOrder = 6; return m; };
+  const SPR = RU.PRJ.map(P => { const s = new THREE.SpotLight(0xfff0d8, 0, 40, .44, .55, 1.15); s.position.set(0, 0, .12); P.pj.add(s); const t = new THREE.Object3D(); t.position.set(0, -.25, 6); P.pj.add(t); s.target = t; const f = faisceau(8, 1.3, .09); f.position.z = .12; P.pj.add(f); return { s, f }; });
+  const lumR = new THREE.PointLight(0xffe8c8, 0, 8, 1.5); lumR.position.set(0, .3, 1.4); RB.add(lumR);
+  // l'eau : noire, la neige marine qui tombe
+  const fog0 = SC.fog, far0 = c.far, near0 = c.near, sob0 = SC.onBeforeRender, FOG = new THREE.FogExp2(0x125a80, .017), fogC = FOG.color;
+  const CACH = SC.children.filter(ob => ob !== G && ob.visible && !ob.isLight); CACH.forEach(ob => { ob.visible = false; });
+  SC.fog = FOG; nCielMer(SC); const FC = new THREE.Color(0x125a80); SC.onBeforeRender = function (...a) { if (sob0) sob0.apply(this, a); FOG.color.copy(FC); if (SC.background && SC.background.isColor) SC.background.copy(FC); else SC.background = FC; };   /* (le ciel de Notre-Dame se repeignait à chaque image) */
+  const DOME = new THREE.Mesh(new THREE.SphereGeometry(300, 16, 10), new THREE.MeshBasicMaterial({ color: 0x125a80, side: THREE.BackSide, fog: false, depthWrite: false })); DOME.renderOrder = -2; G.add(DOME); c.far = 400; c.near = .05; c.updateProjectionMatrix(); p.g.visible = false;
+  const NS = PEU ? 900 : 1800, sp = new Float32Array(NS * 3), sv = []; for (let i = 0; i < NS; i++) { sv.push([Math.random() * 36, Math.random() * 36, Math.random() * 36, .1 + Math.random() * .3, Math.random() * 6]); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const NEI = new THREE.Points(sg, new THREE.PointsMaterial({ size: .07, map: nTexPt(), color: 0xcfdcd8, transparent: true, opacity: .8, depthWrite: false })); NEI.frustumCulled = false; G.add(NEI);
+  const majNeige = (dt, t, cam) => { for (let i = 0; i < NS; i++) { const q = sv[i]; q[1] -= q[3] * dt; q[0] += Math.sin(t * .3 + q[4]) * .05 * dt; const m = (v, o) => ((v - o) % 36 + 36) % 36 + o - 18; sp[i * 3] = m(q[0], cam.x); sp[i * 3 + 1] = m(q[1], cam.y); sp[i * 3 + 2] = m(q[2], cam.z); } sg.attributes.position.needsUpdate = true; };
+  try { M.rendu.compile(SC, c); } catch (e) {}
+  // la musique (en attendant celle de l'exploration), l'horloge, les paroles
+  nVoixPrime(); const mus = new Audio("sons/titanic-exploration.mp3"); mus.loop = true; mus.addEventListener("error", () => { if (!mus._repli) { mus._repli = true; mus.src = "sons/nautilus-retour.mp3"; mus.play().catch(() => {}); } }, { once: false }); nMusFondu(mus, 3000); mus.play().catch(() => {});
+  let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
+  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms]); };
+  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms] = FILE.shift(); occupe = now + ms + 600; stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
+  // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
+  const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
+    "<div>🔋 <span style='display:inline-block;vertical-align:middle;width:90px;height:10px;border-radius:5px;background:#0008;border:1px solid #d8b060;overflow:hidden'><span id='tiBat' style='display:block;height:100%;width:100%;background:linear-gradient(90deg,#d84a2a,#e8c050,#7ad870)'></span></span></div><div id='tiProf'>⚓ 3 800 m</div><div id='tiNau'></div>");
+  const batE = tab.querySelector("#tiBat"), nauE = tab.querySelector("#tiNau");
+  const aide = ui("left:0;right:0;top:12px;text-align:center;font:600 clamp(12px,1.8vw,16px)/1.4 Lato,Arial,sans-serif;color:#fff;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none", "🕹️ Joystick, Z Q S D ou les flèches : avancer et tourner · ▲ ▼, Espace ou Maj : monter, descendre<br>Ramène le robot sous la trappe du Nautilus pour remonter");
+  const tact = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+  const joy = ui("left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,230,170,.16);border:2px solid rgba(255,220,150,.55);touch-action:none;opacity:0;pointer-events:none;display:" + (tact ? "block" : "none"), "<div style='position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a8,#b07a28);box-shadow:0 2px 8px #0008'></div>");
+  const knob = joy.firstChild, JS = { x: 0, y: 0, id: null }, VB = { h: 0, b: 0 };
+  const jm = (e) => { const r = joy.getBoundingClientRect(); let dx = e.clientX - r.left - 62, dy = e.clientY - r.top - 62; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l; } JS.x = dx / 50; JS.y = dy / 50; knob.style.transform = `translate(${dx}px,${dy}px)`; };
+  joy.addEventListener("pointerdown", e => { JS.id = e.pointerId; joy.setPointerCapture(e.pointerId); jm(e); e.preventDefault(); e.stopPropagation(); });
+  joy.addEventListener("pointermove", e => { if (e.pointerId === JS.id) { jm(e); e.stopPropagation(); } });
+  const jup = e => { if (e.pointerId === JS.id) { JS.id = null; JS.x = JS.y = 0; knob.style.transform = ""; } }; joy.addEventListener("pointerup", jup); joy.addEventListener("pointercancel", jup);
+  const bV = (txt, bas, k) => { const b = ui(`right:22px;bottom:${bas}px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a8,#b07a28);color:#3a2408;font:900 26px/64px Lato,Arial,sans-serif;text-align:center;opacity:0;pointer-events:none;touch-action:none;user-select:none;box-shadow:0 2px 8px #0008;display:` + (tact ? "block" : "none"), txt);
+    b.addEventListener("pointerdown", e => { VB[k] = 1; e.preventDefault(); e.stopPropagation(); }); const up = () => { VB[k] = 0; }; b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up); return b; };
+  const bH = bV("▲", 104, "h"), bB = bV("▼", 30, "b");
+  const DR = { id: null, x: 0, y: 0, v: 0, vy: 0, t: -1e9 };
+  const dDn = e => { if (JS.id === e.pointerId || joy.contains(e.target) || bH.contains(e.target) || bB.contains(e.target) || (e.target && e.target.closest && e.target.closest("button"))) return; DR.id = e.pointerId; DR.x = e.clientX; DR.y = e.clientY; }, dMv = e => { if (e.pointerId === DR.id) { DR.v -= (e.clientX - DR.x) * .007; DR.vy += (e.clientY - DR.y) * .005; DR.x = e.clientX; DR.y = e.clientY; DR.t = performance.now(); } }, dUp = e => { if (e.pointerId === DR.id) DR.id = null; };
+  addEventListener("pointerdown", dDn, true); addEventListener("pointermove", dMv, true); addEventListener("pointerup", dUp, true);
+  if (typeof ecouterClavier === "function") ecouterClavier();
+  const entree = () => { let lx = JS.x, ly = JS.y, vz = VB.h - VB.b, rx = 0; const K = (typeof CLAV !== "undefined") ? CLAV : {};
+    lx += (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.KeyQ || K.ArrowLeft ? 1 : 0); ly += (K.KeyS || K.ArrowDown ? 1 : 0) - (K.KeyW || K.KeyZ || K.ArrowUp ? 1 : 0); vz += (K.Space || K.KeyR || K.PageUp ? 1 : 0) - (K.ShiftLeft || K.ShiftRight || K.KeyF || K.PageDown ? 1 : 0);
+    try { for (const gp of (navigator.getGamepads ? navigator.getGamepads() : [])) if (gp && gp.axes && gp.axes.length >= 2) { const f = v => Math.abs(v) < .2 ? 0 : v; lx += f(gp.axes[0]); ly += f(gp.axes[1]); if (gp.axes.length >= 4) { rx += f(gp.axes[2]); vz -= f(gp.axes[3]); } if (gp.buttons) { if (gp.buttons[0] && gp.buttons[0].pressed) vz += 1; if (gp.buttons[1] && gp.buttons[1].pressed) vz -= 1; } break; } } catch (e) {}
+    if (window.__titIn) [lx, ly, vz] = window.__titIn; return [Math.max(-1, Math.min(1, lx)), Math.max(-1, Math.min(1, ly)), Math.max(-1, Math.min(1, vz)), rx]; };
+  // la mise en scène
+  const HN = V3(-26, 27, 6), thN = .2, yawN = Math.PI / 2 + thN, NK = [[0, -78, 78, 30], [12, -50, 47, 17], [20, -31, 30.5, 8.5], [23, HN.x, HN.y, HN.z]];
+  const nPosT = (t, out) => { let i = 0; while (i < NK.length - 2 && t >= NK[i + 1][0]) i++; const a = NK[i], b = NK[i + 1], u = sm(a[0], b[0], t); return out.set(a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u); };
+  let SAS = null; const sasW = V3(0, 0, 0), sasL = () => { SAS.TR.getWorldPosition(sasW); return sasW.sub(OFF3); };
+  const P = V3(0, 0, 0), Vv = V3(0, 0, 0), fwd = V3(0, 0, 1), Wv = V3(0, 0, 0), Wv2 = V3(0, 0, 0), cam = V3(0, 0, 0), vue = V3(0, 0, 0), avant = V3(0, 0, 0);
+  let yaw = yawN, yawV = 0, cp = .28, dS = 4.4, phase = "intro", TJ = 31, tJeu = null, tRet = null, R0 = null, tPrec = 0, fini = false, bat = 1, quitte = false, z65 = null, tAuto = null; const DURB = 300;
+  const finir = () => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2000; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
+    voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
+    setTimeout(() => { for (const d of [tab, aide, joy, bH, bB, titre]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
+      if (SAS) { NA.remove(SAS.TR); SAS.sansClip(); } G.remove(RB); spot.intensity = 0; window.__titFin = true;
+      const X = { W: { G }, NA, spot, fais, hemi, sun, fog0, far0, near0, sob0, FOG, fogC, voile, B1, B2, CACH, titanic: true }; retourNautilus(L, { ...o, mode: "titanic" }, X); }, 950); };
+  const passer = () => { if (phase === "intro") { const now = performance.now(), t = (now - t0) / 1000; if (t < TJ) t0 -= (TJ - t) * 1000; M.passerBtn = boutonPasser(passer); } else finir(); };
+  M.passerBtn = boutonPasser(passer);
+  const lampes = (k) => { RU.lampes(k); for (const S of SPR) { S.s.intensity = 70 * k; S.f.material.opacity = k; } lumR.intensity = 5 * k; };
+  const plan = (L2, t) => { let i = 0; while (i < L2.length - 1 && t >= L2[i + 1].t) i++; const Pq = L2[i], tb = i < L2.length - 1 ? L2[i + 1].t : TJ, u = Math.min(1, Math.max(0, (t - Pq.t) / (tb - Pq.t))); return [Pq, u * u * (3 - 2 * u)]; };
+  const PLI = [   // les plans de la descente (positions dans le repère de l'épave)
+    { t: 0, f: (t, e) => [NA.position.clone().add(Wv.set(10 - 3 * e, -3 + 2 * e, 16)), NA.position.clone()], fov: [50, 62] },
+    { t: 8, f: (t, e) => [NA.position.clone().add(Wv.set(-15 + 3 * e, 6 - e, -10)), NA.position.clone().add(Wv.set(26, -15, -2))], fov: [52, 64] },
+    { t: 14, f: (t, e) => [V3(-17 + 3.5 * e, 5 + 1.5 * e, -12 + 2.5 * e), V3(6, 12.5, 1)], fov: [44, 56] },
+    { t: 22, f: (t, e) => { const s = sasL(); return [s.clone().add(Wv.set(-4 + e, -4.6 + .6 * e, 4.6 - .6 * e)), s.clone().add(Wv.set(0, -.6, 0))]; }, fov: [50, 62] },
+    { t: 26.5, f: (t, e) => { const r = RB.position; return [r.clone().add(Wv.set(-2.6 + 1.2 * e, -.4 + .6 * e, 2.2 + .6 * e)), r.clone().add(Wv.set(1.5 * e, 0, 0))]; }, fov: [52, 64] }];
+  window.__titDbg = () => ({ phase, P: P.toArray().map(v => +v.toFixed(2)), bat: +bat.toFixed(3), yaw: +yaw.toFixed(2), nCol: E.nCol, dits: [...dits] });
+  M.cine = { gel: true, fov: [50, 62], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__titForceT != null ? window.__titForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
+      if (!M || M.L !== L) { finir(); return; } parler(now);
+      if (SAS) SAS.majClip();
+      // ---------- I. la descente, la proue, la trappe, le robot qui sort
+      if (phase === "intro") {
+        if (t < 23) { nPosT(t, NA.position); NA.rotation.set(0, .62 - .42 * sm(4, 22, t), .16 * (1 - sm(14, 23, t))); U.anime(t * 1.6); } else { NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); }
+        const sN = sm(13, 16, t); spot.intensity = 220 * sN; fais.visible = sN > .01; fais.material.opacity = .05 * sN; FOG.density = .017 - .003 * sm(12, 18, t);
+        titre.style.opacity = t > 3 && t < 10 ? "1" : "0";
+        if (t > 2.5) dire(61, "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.", 6400); if (t > 11) dire(62, "Trois mille huit cents mètres. Nous y sommes.", 3600); if (t > 16.5) dire(63, "Regardez… la proue.", 2600); if (t > 23) dire(64, "J'ouvre la trappe. Le robot est à vous.", 3800);
+        if (t > 21.5 && !SAS) { SAS = nSasOuvert(NA); }
+        if (SAS) { const ouv = sm(23.5, 25.5, t); SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; const s = sasL(); RB.visible = t > 23.6; RB.rotation.set(0, yawN, 0);
+          const dn = sm(26, 28.4, t), av = sm(29, 31, t); RB.position.set(s.x, s.y + .5 - 3 * dn, s.z); fwd.set(Math.sin(yawN), 0, Math.cos(yawN)); RB.position.addScaledVector(fwd, 1.4 * av); RB.position.y -= .3 * av; RB.rotation.x = .1 * Math.sin(av * Math.PI);
+          lampes(sm(28.4, 29.6, t)); for (const h of RU.HEL) h.rotation.z += dt * (dn > 0 && dn < 1 || av > 0 ? 18 : 2); }
+        const [Pq, e] = plan(PLI, t), [A, Vq] = Pq.f(t, e); cam.copy(A); vue.copy(Vq); M.cine.fov = Pq.fov;
+        if (t >= TJ) { phase = "jeu"; tJeu = t; P.copy(RB.position); yaw = yawN; Vv.set(0, 0, 0); B1.style.height = "0"; B2.style.height = "0"; for (const d of [tab, aide, joy, bH, bB]) { d.style.opacity = "1"; } joy.style.pointerEvents = bH.style.pointerEvents = bB.style.pointerEvents = "auto"; setTimeout(() => { aide.style.opacity = "0"; }, 10000); dS = 3; } }
+      // ---------- II. le pilotage
+      else if (phase === "jeu" || phase === "auto") { const tj = t - tJeu; NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
+        bat = Math.max(0, 1 - tj / DURB); batE.style.width = (bat * 100).toFixed(1) + "%"; const s = sasL();
+        let [lx, ly, vz, rx] = phase === "auto" ? [0, 0, 0, 0] : entree(); if (window.__titP) { P.fromArray(window.__titP); yaw = window.__titYaw ?? yaw; window.__titP = null; Vv.set(0, 0, 0); }
+        yawV += (-lx * 1.35 - yawV) * Math.min(1, dt * 4); yaw += yawV * dt; const th = -ly; fwd.set(Math.sin(yaw), 0, Math.cos(yaw));
+        Wv.copy(fwd).multiplyScalar(th * (th > 0 ? 3.4 : 1.8)); Wv.y = vz * 1.8; Vv.lerp(Wv, Math.min(1, dt * 1.5)); P.addScaledVector(Vv, dt); Wv2.copy(P);
+        if (E.pousser(P, .5)) { Wv2.subVectors(P, Wv2); const l = Wv2.length(); if (l > 1e-6) { Wv2.divideScalar(l); const vn = Vv.dot(Wv2); if (vn < 0) Vv.addScaledVector(Wv2, -vn); } }
+        P.x = Math.max(-60, Math.min(205, P.x)); P.z = Math.max(-45, Math.min(45, P.z)); P.y = Math.min(45, P.y);
+        RB.position.copy(P); RB.rotation.set(th * .07 - Vv.y * .08, yaw, -yawV * .22); for (const h of RU.HEL) h.rotation.z += dt * (5 + 24 * Math.abs(th) + 10 * Math.abs(vz) + 8 * Math.abs(lx)); RU.balise.material.color.setHex((t * 1.2) % 1 < .12 ? 0xff4020 : 0x401008);
+        lampes(phase === "auto" ? Math.max(.25, 1 - (t - tAuto)) : bat < .1 ? .55 + .45 * Math.abs(Math.sin(t * 9)) * (Math.random() < .9 ? 1 : .3) : 1);
+        // le Nautilus : où il est
+        const dN = P.distanceTo(s); Wv.subVectors(s, P); const ang = Math.atan2(Wv.x, Wv.z) - (yaw + DR.v); nauE.innerHTML = `<span style="display:inline-block;transform:rotate(${(-ang * 180 / Math.PI).toFixed(0)}deg)">⬆</span> Nautilus ${dN.toFixed(0)} m`;
+        if (dN > 6) quitte = true;
+        // les paroles, selon l'endroit
+        if (P.x < 15 && P.distanceTo(Wv.set(4, 15, 0)) < 15) { dire(65, "La proue… Les rambardes sont encore là, couvertes de rouille.", 4600); if (z65 == null) z65 = t; }
+        if ((z65 != null && t > z65 + 9) || (P.x < 60 && Math.abs(Math.abs(P.z) - E.demi(Math.max(0, P.x), P.y)) < 5 && P.y < 14)) dire(66, "Ces stalactites rousses, ce sont des « rusticles » : des bactéries qui dévorent le fer, lentement.", 6400);
+        if (P.distanceTo(E.ANC) < 7) dire(67, "L'ancre de bâbord, toujours à sa place depuis plus d'un siècle.", 4600);
+        if (P.distanceTo(E.TEL) < 6.5) dire(69, "La passerelle… Il ne reste du gouvernail de commande que cette colonne de bronze.", 5600);
+        if (P.distanceTo(E.ESC) < 7.5) dire(68, "Ici s'élevait le grand escalier, sous sa verrière. Il n'en reste qu'un puits ouvert.", 5800);
+        if (P.x > 62 && P.x < 132 && P.y > 17 && P.y < 20 && Math.abs(P.z) > 3.2 && Math.abs(P.z) < 9.4) dire(70, "Des cabines. Un lit de fer, des fenêtres… C'était la vie de quelqu'un.", 5200);
+        if (P.x > 128) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
+        if (bat < .18) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
+        if (phase === "jeu" && bat <= 0) { phase = "auto"; tAuto = t; voile.style.transition = "opacity 1s"; voile.style.opacity = "1"; }
+        if (phase === "auto" && t > tAuto + 1.2) { P.copy(s).add(Wv.set(0, -3, 0)).addScaledVector(fwd.set(Math.sin(yaw), 0, Math.cos(yaw)), 0); RB.position.copy(P); voile.style.opacity = "0"; phase = "rentre"; tRet = t; R0 = P.clone(); }
+        // retour : sous la trappe
+        if (phase === "jeu" && quitte && tj > 6 && Math.hypot(P.x - s.x, P.z - s.z) < 1.9 && P.y < s.y && P.y > s.y - 4) { phase = "rentre"; tRet = t; R0 = P.clone(); }
+        if (phase === "rentre") { for (const d of [tab, aide, joy, bH, bB]) { d.style.opacity = "0"; d.style.pointerEvents = "none"; } }
+        // la caméra : derrière le robot ; on la tourne en glissant ; elle ne traverse pas les murs
+        if (DR.id == null && now - DR.t > 2500) DR.v *= 1 - Math.min(1, dt * 1.6); DR.v -= rx * dt * 2; cp = Math.max(-.45, Math.min(1.1, cp + DR.vy)); DR.vy = 0;
+        const cy = yaw + DR.v; Wv.set(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp)); let dm = 4.4; for (let d = .45; d <= 4.4; d += .25) { avant.copy(P).addScaledVector(Wv, d); if (E.solide(avant.x, avant.y + .2, avant.z, .2)) { dm = Math.max(.55, d - .3); break; } }
+        dS = dm < dS ? dm : dS + (dm - dS) * Math.min(1, dt * 1.5); cam.copy(P).addScaledVector(Wv, dS); cam.y += .2; vue.copy(P).addScaledVector(fwd, 1.6); vue.y += .1; M.cine.fov = [58, 70]; }
+      // ---------- III. le robot rentre, la trappe se ferme, le Nautilus remonte
+      else if (phase === "rentre") { const k = t - tRet, s = sasL(); NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12 + 22 * sm(7, 15, k); NA.position.x -= 14 * sm(8, 15, k); NA.rotation.set(0, thN, .1 * sm(7, 10, k)); U.anime(t * (k > 7 ? 2 : .5));
+        const B = s.clone().add(Wv.set(0, -1.6, 0)), I = s.clone().add(Wv2.set(0, .5, 0)); if (k < 2) P.lerpVectors(R0, B, sm(0, 2, k)); else P.lerpVectors(B, I, sm(2, 4, k));
+        const dy = Math.atan2(Math.sin(yawN - yaw), Math.cos(yawN - yaw)); yaw += dy * Math.min(1, dt * 2.5); RB.position.copy(P); RB.rotation.set(0, yaw, 0); RB.visible = k < 4.2; lampes(1 - sm(3, 4, k)); for (const h of RU.HEL) h.rotation.z += dt * 12;
+        const ouv = 1 - sm(4.2, 6.2, k); if (SAS) { SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; } if (k > 4.6) dire(73, "Laissons-les en paix. Remontons.", 3800);
+        spot.intensity = 220 * (1 - sm(9, 12, k)); fais.material.opacity = .05 * (1 - sm(9, 12, k)); if (k > 13.5) { voile.style.transition = "opacity 1.2s"; voile.style.opacity = "1"; } if (k > 15) { finir(); return; }
+        if (k < 6.5) { cam.copy(s).add(Wv.set(-3.6, -4.4, 4.2)); vue.copy(P); } else { cam.set(4, 17.4, -6); vue.copy(NA.position); } M.cine.fov = [50, 62]; }
+      majNeige(dt, t, cam); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
+}
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
   const PEU = PETIT || MOBILE || GPU_MODESTE, SC = M.scene, c = M.camera, C0 = M.ctx.conteneur || document.body, sm = nSm, W = X.W, NA = X.NA, U = NA.userData, OFF2 = W.G.position.clone(), voile = X.voile;
@@ -1962,9 +2397,11 @@ function retourNautilus(L, o, X) {
   const titre2 = document.createElement("div"); titre2.style.cssText = "position:absolute;left:0;right:0;top:calc(30% + clamp(60px,11vw,130px));text-align:center;z-index:41;pointer-events:none;opacity:0;transition:opacity 3s ease;font:italic 400 clamp(15px,2.6vw,28px)/1.6 Georgia,serif;letter-spacing:.3em;color:#bfeee8;text-shadow:0 2px 8px #000"; titre2.textContent = "Le Nautilus reviendra."; C0.appendChild(titre2); X.titre2 = titre2;
   // tout compiler derrière l'écran
   NA.position.set(1100, -30, -72); NA.rotation.set(0, .32, .35); X.spot.intensity = 0; X.fais.material.opacity = 0; try { M.rendu.compile(SC, c); } catch (e) {}
-  nVoixPrime(); const mus = new Audio("sons/nautilus-fonds.mp3"); nMusFondu(mus, 2200); mus.play().catch(() => {}); let t0 = performance.now(); mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
+  nVoixPrime(); const mus = new Audio("sons/nautilus-fonds.mp3"); nMusFondu(mus, 2200); mus.play().catch(() => {}); let t0 = performance.now(); if (X.titanic) { t0 -= 12000; mus.addEventListener("loadedmetadata", () => { try { mus.currentTime = 12; } catch (e) {} }, { once: true }); }   /* (10.407 : du Titanic, on revient droit au salon : on saute la remontée dans la lumière de l'Atlantide) */ mus.addEventListener("playing", () => { const d = (performance.now() - t0) / 1000 - mus.currentTime; if (d > 0 && d < 3) t0 += d * 1000; }, { once: true });
   voile.style.transition = "opacity 1.8s"; setTimeout(() => { voile.style.opacity = "0"; }, 200);
-  const dits = new Set(), dire = (k, t, txt, ms, nom) => { if (t >= k && !dits.has(k)) { dits.add(k); stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
+  /* (10.407) au retour du Titanic, Nemo ne parle pas de la créature */
+  const TTX = { "Il est reparti dans les abysses. Il ne reviendra pas de sitôt.": null, "Paris ne saura jamais ce qu'il vous doit… mais moi, je le sais.": null, "Nous voici chez vous.": "Voilà Paris. Le Titanic dort là-bas… et vous l'avez vu de vos yeux.", "Le Nautilus n'oubliera jamais votre courage.": null };
+  const dits = new Set(), dire = (k, t, txt, ms, nom) => { if (t >= k && !dits.has(k)) { dits.add(k); if (X.titanic && txt in TTX) { txt = TTX[txt]; if (!txt) return; ms = Math.max(ms, 6200); } stFilm(txt, ms, nom || "Capitaine Nemo"); if (!nom) nVoix(txt, mus); } };
   const FIN = 177, Wv = new THREE.Vector3(), Q = new THREE.Quaternion(), tete = () => { NE.userData.parts.tete.getWorldPosition(Wv); return Wv.clone(); }, moiT = () => p.g.position.clone().add(new THREE.Vector3(0, 1.55, 0));
   const C1 = new THREE.Color(0x0a4a70), C2 = new THREE.Color(0x2aa0d0), C3 = new THREE.Color(0x4a6a48), CC = new THREE.Color(); let tPrec = 0, fini = false, etape = 0, tCur = 0;
   const fin = () => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 1500; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
@@ -2036,4 +2473,4 @@ function retourNautilus(L, o, X) {
       const [P, e] = plan(PLN, t), v = typeof P.v === "function" ? P.v() : P.v, vv = Array.isArray(v) ? v : [v.x, v.y, v.z]; c.position.set(P.a[0] + (P.b[0] - P.a[0]) * e, P.a[1] + (P.b[1] - P.a[1]) * e, P.a[2] + (P.b[2] - P.a[2]) * e); c.lookAt(vv[0], vv[1], vv[2]); M.cine.fov = P.fov; } };
 }
 
-({ sortieNautilus, fondsNautilus, retourNautilus, nautilus3D, fabNemo })
+({ sortieNautilus, choixNautilus, fondsNautilus, fondsTitanic, retourNautilus, nautilus3D, fabNemo })
