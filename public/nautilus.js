@@ -2462,14 +2462,18 @@ function fondsTitanic(L, o) {
         if (A.pose === "assis" && !A.joue) { for (const B of Pa.bras) { B.e.rotation.x = -.55; B.c.rotation.x = -.9; } }
         for (let i = 0; i < 26; i++) { const q = A.pv[i]; q[2] = (q[2] + dt * q[3] * .35) % 1; A.pp[i * 3] = N.position.x + Math.cos(q[0] + t * .3) * (.25 + q[1]); A.pp[i * 3 + 1] = N.position.y + q[2] * A.T * 1.15; A.pp[i * 3 + 2] = N.position.z + Math.sin(q[0] + t * .3) * (.25 + q[1]); } A.pg.attributes.position.needsUpdate = true; }
       A.PS.material.opacity = a * .8; A.PS.visible = N.visible; if (a > .05 && d < bd) { bd = d; best = A; } }
-    if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); } };
+    if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
+    /* les âmes qui parlent, vite fait, quand le robot s'approche : le commandant et la fillette */
+    for (const [A, cle, txt, ms, nom, son] of [[AMES[0], "cmd", "Si seulement je l'avais vue plus tôt… cette montagne de glace, dans la nuit.", 5200, "Le commandant", "ame-commandant"], [AMES[6], "fille", "Vous avez vu ma maman ? Elle m'a dit de l'attendre ici… Elle va revenir, hein ?", 5400, "La petite fille", "ame-fillette"]])
+      if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && dits.has(78)) dire(cle, txt, ms, nom, son); };
   let uTA = 0;
   try { M.rendu.compile(SC, c); } catch (e) {}
   // la musique (en attendant celle de l'exploration), l'horloge, les paroles
   nVoixPrime(); const mus = new Audio("sons/titanic-exploration.mp3"); mus.loop = true; mus.addEventListener("error", () => { if (!mus._repli) { mus._repli = true; mus.src = "sons/nautilus-retour.mp3"; mus.play().catch(() => {}); } }, { once: false }); nMusFondu(mus, 3000); mus.play().catch(() => {});
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
-  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms]); };
-  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms] = FILE.shift(); occupe = now + ms + 600; stFilm(txt, ms, "Capitaine Nemo"); nVoix(txt, mus); } };
+  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son) => { if (dits.has(cle)) return; dits.add(cle); FILE.push([txt, ms, nom, son]); };
+  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms, nom, son] = FILE.shift(); occupe = now + ms + 600; stFilm(txt, ms, nom || "Capitaine Nemo");
+      if (!son) nVoix(txt, mus); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); mus.volume = vg * .45; const rend = () => { mus.volume = vg; }; v.onended = rend; v.onerror = rend; v.play().catch(rend); } catch (e) {} } };
   // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
   const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
     "<div>🔋 <span style='display:inline-block;vertical-align:middle;width:90px;height:10px;border-radius:5px;background:#0008;border:1px solid #d8b060;overflow:hidden'><span id='tiBat' style='display:block;height:100%;width:100%;background:linear-gradient(90deg,#d84a2a,#e8c050,#7ad870)'></span></span></div><div id='tiProf'>⚓ 3 800 m</div><div id='tiNau'></div>");
