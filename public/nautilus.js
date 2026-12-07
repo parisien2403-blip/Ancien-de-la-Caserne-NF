@@ -498,6 +498,9 @@ const nVOIX = {
   "Les batteries du robot faiblissent. Ramenez-le vers la trappe.": 72,
   "Laissons-les en paix. Remontons.": 73,
   "Voilà Paris. Le Titanic dort là-bas… et vous l'avez vu de vos yeux.": 74,
+  "La salle à manger des premières classes… Les vitraux ont résisté à tout.": 75,
+  "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.": 76,
+  "La cale avant… Des caisses, des malles, tout ce que l'on emportait vers l'Amérique.": 77,
   "Ce n'est pas un adieu…": 40,
   "…c'est un au revoir.": 41,
   "Non… plutôt un à bientôt.": 42,
@@ -2121,8 +2124,8 @@ function nEpave(PEU) {
       COL.push([10.4, 11.6, yp(11), yp(11) + .8, s * 2.1 - .65, s * 2.1 + .65], [15.5, 16.5, yp(16), yp(16) + .9, s * 4.8 - .5, s * 4.8 + .5], [30.6, 31.4, yp(31), yp(31) + .8, s * 5.6 - .45, s * 5.6 + .45]); }
     mk(cloche(.5, .6, .7), mFer, 12.6, yp(12.6), 0, 0, 0, 0, GR); COL.push([12, 13.2, yp(12.6), yp(12.6) + .75, -.6, .6]);
     // les écoutilles : un surbau, un trou noir
-    const ecout = (x0, x1, hw, y) => { for (const [a, b, c2, d] of [[x0, x1, -hw, -hw + .16], [x0, x1, hw - .16, hw], [x0, x0 + .16, -hw, hw], [x1 - .16, x1, -hw, hw]]) boite(mR, a, b, y, y + .62, c2, d); boite(mNoir, x0 + .16, x1 - .16, y + .1, y + .12, -hw + .16, hw - .16, false); };
-    ecout(19.5, 23, 2, yp(23) - .02); ecout(42, 45.5, 2.2, 11); ecout(50.5, 54, 2.2, 11);
+    const ecout = (x0, x1, hw, y, trou) => { for (const [a, b, c2, d] of [[x0, x1, -hw, -hw + .16], [x0, x1, hw - .16, hw], [x0, x0 + .16, -hw, hw], [x1 - .16, x1, -hw, hw]]) boite(mR, a, b, y, y + .62, c2, d); if (!trou) boite(mNoir, x0 + .16, x1 - .16, y + .1, y + .12, -hw + .16, hw - .16, false); };
+    ecout(19.5, 23, 2, yp(23) - .02, true); ecout(42, 45.5, 2.2, 11); ecout(50.5, 54, 2.2, 11);
     // les grues de charge
     const grue = (x, z, y, ry) => { const g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = ry; GR.add(g2); mk(new THREE.CylinderGeometry(.32, .4, 2.1, 12), mFer, 0, 1.05, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(1.1, .9, .9), mR, 0, 2.4, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(.22, .26, 5.2), mFer, 0, 3.3, 2.3, -.42, 0, 0, g2); COL.push([x - .6, x + .6, y, y + 2.9, z - .6, z + .6]); };
     grue(33, 3.6, yp(33), -.6); grue(33, -3.6, yp(33), .9 + Math.PI); grue(55, 3.5, 11, .2); grue(55, -3.5, 11, Math.PI - .3);
@@ -2150,9 +2153,9 @@ function nEpave(PEU) {
     for (const [x0, x1, hw] of [[76, 81, 2.6], [87, 92, 3.2]]) for (const [a, b, c2, d] of [[x0, x1, -hw - .2, -hw], [x0, x1, hw, hw + .2], [x0 - .2, x0, -hw - .2, hw + .2], [x1, x1 + .2, -hw - .2, hw + .2]]) boite(mFer, a, b, 20.4, 20.75, c2, d);
     for (const s of [1, -1]) for (let x = 60.5; x < 126; x += .45) if (Math.random() < .5) RIS.push([x, 19.98, s * (ZO + .02), rnd(.2, 1.1)]); }
   // les vides : le puits de la cheminée (noir de suie) et celui du grand escalier, jusqu'au pont D
-  VID.push([76, 81, 10.9, 21, -2.6, 2.6], [87, 92, 10.9, 21, -3.2, 3.2]);
+  VID.push([76, 81, 10.9, 21, -2.6, 2.6], [87, 92, 8.1, 21, -3.2, 3.2]);
   boite(mNoir, 76, 81, 10.6, 11, -2.6, 2.6); for (const s of [1, -1]) boite(mNoir, 76, 81, 11, 14, s * 2.6, s * 2.8); boite(mNoir, 75.8, 76, 11, 14, -2.8, 2.8); boite(mNoir, 81, 81.2, 11, 14, -2.8, 2.8);
-  boite(mP, 87, 92, 10.6, 11, -3.2, 3.2); for (const s of [1, -1]) boite(mR, 87, 92, 11, 14, s * 3.2, s * 3.4); boite(mR, 86.8, 87, 11, 14, -3.4, 3.4); boite(mR, 92, 92.2, 11, 14, -3.4, 3.4);
+  for (const s of [1, -1]) boite(mR, 87, 92, 11, 14, s * 3.2, s * 3.4); boite(mR, 86.8, 87, 11, 14, -3.4, 3.4); boite(mR, 92, 92.2, 11, 14, -3.4, 3.4);
   { // ce qui reste de l'escalier : les limons, des bouts de rampe, les arcs de la verrière, le lustre
     for (const z of [-1.6, 1.6]) { barre(mFer, V3(87.4, 11, z), V3(91.4, 14.2, z), .1, .1, 6); colLigne(V3(87.4, 11, z), V3(91.4, 14.2, z), .15); }
     barre(mFer, V3(87.4, 14, -1.6), V3(89.4, 11.6, -1.4), .08, .08, 6);
@@ -2190,12 +2193,69 @@ function nEpave(PEU) {
       colLigne(V3(x, 20.6, s * 12.5), V3(x, 23, s * 12.6), .3); RIS.push([x, 23.05, s * 13.4, rnd(.2, .6)], [x, 22.6, s * 13.8, rnd(.2, .5)]); }
     cuire(BO); G.remove(BO); }
   // ---------- la cassure : le bout déchiré, les ponts qui dépassent, les poutres tordues, des tôles arrachées
-  { boite(mNoir, 139.6, 139.85, -4, 14, -13.8, 13.8); boite(mNoir, 133.8, 134, 14, 20, -13, 13);
+  { murTrav(mNoir, 139.6, 139.85, -13.8, 13.8, -4, 14, [[4.5, 7, 5.2, 7.8]]); boite(mNoir, 133.8, 134, 14, 20, -13, 13);
     for (const y of [2.4, 5, 7.6, 10.2, 12.4]) for (let z = -12; z < 12; z += rnd(1.5, 4)) { const l = rnd(.3, 2.2), wz = rnd(1, 3), g = new THREE.BoxGeometry(l, .12, wz); g.applyMatrix4(nM4(139.8 + l / 2, y + rnd(-.3, .3), z, rnd(-.15, .15), 0, rnd(-.35, .2))); uvM(g, 2); ajG(mR, g); RIS.push([139.8 + l, y - .1, z, rnd(.3, 1.2)]); }
     for (let i = 0; i < 26; i++) { const s = Math.random() < .5 ? 1 : -1, cote = Math.random() < .7, y = cote ? rnd(-1, 13.6) : 14, z = cote ? s * 13.9 : rnd(-13, 13), l = rnd(.8, 2.6), g = new THREE.BoxGeometry(l, rnd(.8, 2.5), .08); g.applyMatrix4(nM4(140 + l * .4, y, z, rnd(-.3, .3), cote ? s * rnd(.2, .8) : Math.PI / 2 + rnd(-.4, .4), rnd(-.4, .4))); uvM(g, 2); ajG(Math.random() < .6 ? mC : mR, g); }
     for (let i = 0; i < 14; i++) { const a = V3(139.8, rnd(0, 14), rnd(-12, 12)), b = a.clone().add(V3(rnd(1, 4.5), rnd(-2.2, 1.6), rnd(-2, 2))); barre(mFer, a, b, .12, .09, 5); RIS.push([b.x, b.y - .1, b.z, rnd(.3, 1)]); }
     for (let i = 0; i < 8; i++) { const g = new THREE.BoxGeometry(rnd(1.5, 3), .1, rnd(1.5, 4)); g.applyMatrix4(nM4(rnd(128, 134), rnd(20.6, 22.5), rnd(-12, 12), rnd(-.6, .6), rnd(0, 3), rnd(-.6, .6))); uvM(g, 2); ajG(mR, g); }
     for (let z = -13.5; z < 13.5; z += .3) if (Math.random() < .7) RIS.push([139.9, 14 - rnd(0, .3), z, rnd(.4, 2)]); for (let y = 0; y < 14; y += .35) for (const s of [1, -1]) if (Math.random() < .6) RIS.push([139.95, y, s * rnd(12.5, 14), rnd(.3, 1.5)]); }
+  /* (10.407) L'INTÉRIEUR, qu'on traverse : la cale avant sous l'écoutille, le grand couloir du pont E jusqu'à la cassure, l'escalier de service,
+     la salle à manger des premières classes au pont D, sous le puits du grand escalier. (Les vides percent la coque ; leurs parois sont des boîtes pleines.) */
+  { const mRi = mR.clone(), mPi = mP.clone(), mFi = mFer.clone(); for (const m of [mRi, mPi]) m.color.setHex(0x8a8a8a);
+    const cvV = toile(128, 320, (c, w, h) => { c.fillStyle = "#1c1810"; c.fillRect(0, 0, w, h);
+      for (let y = 8; y < h - 8; y += 9) for (let x = 30; x < w - 30; x += 9) { const k = Math.random(); c.fillStyle = k < .6 ? `rgb(${170 + Math.random() * 40},${205 + Math.random() * 30},${225 + Math.random() * 25})` : k < .85 ? "#8ab8d8" : "#e8eef0"; c.fillRect(x, y, 8, 8); }
+      for (const x0 of [6, w - 28]) { c.fillStyle = "#1a3a7a"; c.fillRect(x0, 6, 22, h - 12); for (let y = 20; y < h - 12; y += 30) { c.fillStyle = "#d8a838"; c.beginPath(); c.arc(x0 + 11, y, 9, 0, 7); c.fill(); c.fillStyle = "#c86a28"; c.beginPath(); c.arc(x0 + 11, y, 4.5, 0, 7); c.fill(); c.strokeStyle = "#e8d8a0"; c.lineWidth = 1.5; c.beginPath(); c.arc(x0 + 11, y, 9, 0, 7); c.stroke(); } }
+      c.strokeStyle = "#2a1a0c"; c.lineWidth = 5; c.strokeRect(3, 3, w - 6, h - 6); c.beginPath(); c.moveTo(28, 0); c.lineTo(28, h); c.moveTo(w - 28, 0); c.lineTo(w - 28, h); c.stroke();
+      tache(c, w, h, 90, [[50, 26, 10, .55], [20, 14, 8, .5]], 3, 16); coulures(c, w, h, 20, "70,34,12", 20, 120); });
+    const tV = new THREE.CanvasTexture(cvV); tV.colorSpace = THREE.SRGBColorSpace; const mVit = new THREE.MeshStandardMaterial({ map: tV, emissiveMap: tV, emissive: 0xffffff, emissiveIntensity: .55, roughness: .4, metalness: .2 });
+    // une salle : son sol, son plafond, ses parois, avec des trous ; et le vide correspondant
+    const salle = (x0, x1, y0, y1, z0, z1, T, mS2 = mRi, mSol = mPi) => { VID.push([x0, x1, y0, y1, z0, z1]); const e = .22;
+      const plaque = (yA, yB, tr) => { const xs = [x0 - e, x1 + e]; let x = xs[0]; const L2 = (tr || []).slice().sort((a, b) => a[0] - b[0]);
+        for (const [a, b, za, zb] of L2) { if (a > x) boite(mSol, x, a, yA, yB, z0 - e, z1 + e); boite(mSol, a, b, yA, yB, z0 - e, za); boite(mSol, a, b, yA, yB, zb, z1 + e); x = b; } if (x < xs[1]) boite(mSol, x, xs[1], yA, yB, z0 - e, z1 + e); };
+      plaque(y0 - e, y0, T.sol); plaque(y1, y1 + e, T.haut);
+      murLong(mS2, x0, x1, z0 - e, z0, y0, y1, (T.zm || []).slice().sort((a, b) => a[0] - b[0])); murLong(mS2, x0, x1, z1, z1 + e, y0, y1, (T.zp || []).slice().sort((a, b) => a[0] - b[0]));
+      murTrav(mS2, x0 - e, x0, z0, z1, y0, y1, (T.xm || []).slice().sort((a, b) => a[0] - b[0])); murTrav(mS2, x1, x1 + e, z0, z1, y0, y1, (T.xp || []).slice().sort((a, b) => a[0] - b[0])); };
+    // la cale avant : on y descend par l'écoutille ; au fond, la porte du couloir
+    salle(12, 36.2, 5.2, 13.7, -5, 5, { haut: [[19.66, 22.84, -1.84, 1.84]], zp: [[30, 36.2, 5.2, 7.8]] });
+    VID.push([19.66, 22.84, 13.5, 15.6, -1.84, 1.84]); for (const s of [1, -1]) boite(mRi, 19.66, 22.84, 13.9, yPont(22) - .02, s * 1.84, s * 2.04); boite(mRi, 19.46, 19.66, 13.9, yPont(20) - .02, -2.04, 2.04); boite(mRi, 22.84, 23.04, 13.9, yPont(23) - .02, -2.04, 2.04);
+    for (let x = 13; x < 36; x += 1.2) for (const s of [1, -1]) boite(mFi, x, x + .18, 5.2, 13.7, s * 4.75, s * 5, false);
+    for (const x of [16, 25.5, 31]) for (const z of [-2.6, 2.6]) { barre(mFi, V3(x, 5.2, z), V3(x, 13.7, z), .16, .16, 8); colLigne(V3(x, 5.6, z), V3(x, 13.3, z), .2); }
+    for (const [x, z, w, h, d, r] of [[14.5, -3.2, 1.6, 1.2, 1.4, .2], [15.6, -3.6, 1.2, .9, 1.1, -.3], [28, 3.4, 2, 1.4, 1.5, .1], [33.5, -3.4, 1.5, 1, 1.3, .5], [24, -3.9, 1.2, .8, 1, .9]]) { const g = new THREE.BoxGeometry(w, h, d); g.applyMatrix4(nM4(x, 5.2 + h / 2 - .1, z, 0, r, .06)); uvM(g, 1.5); ajG(mRi, g); COL.push([x - w / 2, x + w / 2, 5.2, 5.2 + h, z - d / 2, z + d / 2]); }
+    for (let i = 0; i < 40; i++) RIS.push([rnd(12.5, 36), 13.68, rnd(-4.8, 4.8), rnd(.2, .9)]);
+    // le grand couloir du pont E, de la cale jusqu'à la cassure, ses portes de cabines, ses tuyaux
+    salle(30, 140.2, 5.2, 7.8, 4.5, 7, { zm: [[29.9, 36.3, 5.2, 7.8]], xp: [[4.5, 7, 5.2, 7.8]], haut: [[108, 111, 4.5, 7]] });
+    for (let x = 38; x < 139; x += 2.6) for (const [z0, z1] of [[4.5, 4.52], [6.98, 7]]) if (Math.random() < .85) boite(Math.random() < .3 ? mNoir : mFi, x, x + .9, 5.2, 7.2, z0, z1, false);
+    for (const [z, y, r] of [[6.75, 7.55, .09], [6.45, 7.6, .06], [4.8, 7.6, .05]]) { const g = new THREE.CylinderGeometry(r, r, 104, 6); g.applyMatrix4(nM4(88, y, z, 0, 0, Math.PI / 2)); uvM(g, 1); ajG(mFi, g); }
+    for (let x = 40; x < 139; x += 6) { mk; const g = new THREE.SphereGeometry(.12, 8, 6); g.translate(x, 7.7, 5.75); uvM(g, 1); ajG(mBr, g); }
+    for (let i = 0; i < (PEU ? 60 : 130); i++) RIS.push([rnd(36.5, 139.5), 7.78, rnd(4.6, 6.9), rnd(.15, .7)]);
+    for (let i = 0; i < 10; i++) { const x = rnd(40, 136), g = new THREE.BoxGeometry(rnd(.6, 1.4), .06, rnd(.4, 1)); g.applyMatrix4(nM4(x, 5.25, rnd(4.9, 6.6), rnd(-.2, .2), rnd(0, 3), rnd(-.2, .2))); uvM(g, 1); ajG(mRi, g); }
+    // l'escalier de service, du couloir à la salle à manger
+    salle(108, 111, 7.8, 8.2, 4.5, 7, { sol: [[108, 111, 4.5, 7]], haut: [[108, 111, 4.5, 7]] }); VID.push([108, 111, 5.2, 10.8, 4.5, 7]);
+    for (const z of [4.7, 6.8]) barre(mFi, V3(108.2, 5.2, z), V3(110.8, 8.2, z), .06, .06, 5); for (let k = 0; k < 9; k++) boite(mFi, 108.2 + k * .29, 108.5 + k * .29, 5.2 + k * .33, 5.28 + k * .33, 4.75, 6.75, false);
+    // la salle à manger des premières classes : colonnes, vitraux, pieds de tables, le lustre tombé
+    salle(82, 112, 8.2, 10.8, -11, 11, { haut: [[87, 92, -3.2, 3.2]], sol: [[108, 111, 4.5, 7]] });
+    for (let x = 83.5; x < 111; x += 3) for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(1.25, 2.25); g.applyMatrix4(nM4(x, 9.5, s * 10.97, 0, s > 0 ? Math.PI : 0, 0)); ajG(mVit, g); }
+    for (const x of [85, 94.5, 99, 103.5, 107]) for (const z of [-8, -4.4, 4.4, 8]) { if (x > 106 && z > 4 && z < 8) continue; barre(mFi, V3(x, 8.2, z), V3(x, 10.8, z), .22, .2, 10); barre(mRi, V3(x, 10.4, z), V3(x, 10.8, z), .22, .42, 10); for (let k = 0; k < 3; k++) RIS.push([x + rnd(-.3, .3), 10.4, z + rnd(-.3, .3), rnd(.3, 1.2)]); colLigne(V3(x, 8.6, z), V3(x, 10.4, z), .25); }
+    for (let i = 0; i < 18; i++) { const x = 84 + (i % 6) * 4.2 + rnd(-.4, .4), z = [-6.2, 0, 6.2][(i / 6) | 0] + rnd(-.5, .5); if (x > 86 && x < 93 && Math.abs(z) < 3.4) continue; if (x > 107 && z > 4) continue; barre(mFi, V3(x, 8.2, z), V3(x, 8.95, z), .22, .07, 8); barre(mFi, V3(x, 8.95, z), V3(x, 9.0, z), .32, .32, 10); COL.push([x - .35, x + .35, 8.2, 9, z - .35, z + .35]); }
+    { const LU = new THREE.Group(); LU.position.set(100.5, 8.3, -1.6); LU.rotation.set(.5, .4, .3); G.add(LU); mk(new THREE.TorusGeometry(.6, .06, 6, 20), mBr, 0, 0, 0, Math.PI / 2, 0, 0, LU); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; mk(new THREE.SphereGeometry(.07, 6, 5), mPorc, Math.cos(a) * .6, -.05, Math.sin(a) * .6, 0, 0, 0, LU); } cuire(LU); G.remove(LU); }
+    for (let i = 0; i < (PEU ? 50 : 110); i++) RIS.push([rnd(82.5, 111.5), 10.78, rnd(-10.8, 10.8), Math.random() < .25 ? rnd(1, 2.1) : rnd(.15, .8)]);
+    for (let x = 82.8; x < 111.5; x += 3) for (const s of [1, -1]) boite(mFi, x - .2, x + .2, 8.2, 10.8, s * 10.75, s * 11, false);   // (les pilastres entre les vitraux)
+    // la vase entrée par les brèches : des dunes molles sur les sols
+    const mVa = mS.clone(); mVa.color.setHex(0x9a9080); const dune = (x, y, z, rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(rx, ry, rz); g.translate(x, y - .02, z); uvM(g, 3); ajG(mVa, g); };
+    for (let i = 0; i < 14; i++) dune(rnd(83, 111), 8.2, rnd(-10, 10), rnd(1.2, 3.5), rnd(.15, .5), rnd(1, 3));
+    for (let i = 0; i < 22; i++) dune(rnd(37, 139), 5.2, rnd(4.8, 6.7), rnd(.8, 2.4), rnd(.08, .25), rnd(.5, 1.2)); for (let i = 0; i < 8; i++) dune(rnd(13, 35), 5.2, rnd(-4, 4), rnd(1.5, 3.5), rnd(.2, .6), rnd(1.2, 3));
+    for (let i = 0; i < (PEU ? 30 : 70); i++) RIS.push([rnd(12.5, 36), 13.68, rnd(-4.8, 4.8), Math.random() < .3 ? rnd(1.2, 2.6) : rnd(.3, 1)]);
+    // la rampe du grand escalier : fer forgé, volutes, médaillons dorés, autour du puits au pont A et au pont D
+    const mOr = new THREE.MeshStandardMaterial({ color: 0xc8a048, metalness: .9, roughness: .35 }), BAL = new THREE.Group(); G.add(BAL);
+    const rampe = (a, b, y) => { const d = b.clone().sub(a), l = d.length(), n = Math.max(1, Math.round(l / .9)), dir = d.clone().normalize(), ry = Math.atan2(dir.x, dir.z) + Math.PI / 2;
+      for (let k = 0; k < n; k++) { if (Math.random() < .18) continue; const p = a.clone().addScaledVector(dir, (k + .5) * l / n), pn = new THREE.Group(); pn.position.set(p.x, y, p.z); pn.rotation.y = ry; BAL.add(pn);
+        mk(new THREE.BoxGeometry(.82, .04, .04), mFi, 0, .85, 0, 0, 0, 0, pn); mk(new THREE.BoxGeometry(.82, .04, .04), mFi, 0, .08, 0, 0, 0, 0, pn); for (const x of [-.41, .41]) mk(new THREE.BoxGeometry(.04, .8, .04), mFi, x, .46, 0, 0, 0, 0, pn);
+        for (const [x, yy, r] of [[-.22, .3, .12], [.22, .3, .12], [-.22, .62, .12], [.22, .62, .12]]) mk(new THREE.TorusGeometry(r, .012, 4, 14), mFi, x, yy, 0, 0, 0, 0, pn);
+        mk(new THREE.CylinderGeometry(.09, .09, .02, 14), mOr, 0, .46, 0, Math.PI / 2, 0, 0, pn); mk(new THREE.TorusGeometry(.13, .018, 5, 16), mOr, 0, .46, 0, 0, 0, 0, pn); } };
+    for (const s of [1, -1]) { rampe(V3(87.2, 0, s * 3.1), V3(91.8, 0, s * 3.1), 17); rampe(V3(87.2, 0, s * 3.1), V3(91.8, 0, s * 3.1), 11.05); } rampe(V3(91.9, 0, -3.1), V3(91.9, 0, 3.1), 17); rampe(V3(91.9, 0, -3.1), V3(91.9, 0, 3.1), 11.05);
+    // le bas du grand escalier, au pont D : deux volées de marches qui s'ouvrent, et le palier où se tenait la statue au flambeau
+    for (let k = 0; k < 10; k++) boite(mPi, 87.2 + k * .22, 87.45 + k * .22, 8.2, 8.2 + (10 - k) * .17, -1.6, 1.6, k < 4);
+    cuire(BAL); G.remove(BAL); }
   // ---------- les rusticles du plat-bord (de longues coulées de rouille pendues au bord de la coque)
   for (let x = .5; x < XB; x += .32) for (const s of [1, -1]) if (Math.random() < (x < 40 ? .75 : .55)) { const y = yBord(x) - .03; RIS.push([x, y, s * (demi(x, y) + .04), Math.random() < .12 ? rnd(1.2, 2.6) : rnd(.25, 1.1)]); }
   for (let y = 1; y < 15; y += .4) if (Math.random() < .7) RIS.push([-.1, y, rnd(-.1, .1), rnd(.2, .9)]);
@@ -2230,7 +2290,7 @@ function nEpave(PEU) {
         if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (r - d) / d; P.x += dx * k; P.y += dy * k; P.z += dz * k; } else { const o = [P.x - b[0] + r, b[1] - P.x + r, P.y - b[2] + r, b[3] - P.y + r, P.z - b[4] + r, b[5] - P.z + r]; let m = 0; for (let i = 1; i < 6; i++) if (o[i] < o[m]) m = i; if (m === 0) P.x -= o[0]; else if (m === 1) P.x += o[1]; else if (m === 2) P.y -= o[2]; else if (m === 3) P.y += o[3]; else if (m === 4) P.z -= o[4]; else P.z += o[5]; } }
       if (!mv) break; } return hit; };
   const solide = (x, y, z, r) => { if (y < sol(x, z) + r) return true; if (coque(x, y, z, r)) return true; const L2 = BK.get(bk(x)); if (L2) for (const b of L2) if (x > b[0] - r && x < b[1] + r && y > b[2] - r && y < b[3] + r && z > b[4] - r && z < b[5] + r) return true; return false; };
-  return { G, sol, demi, yPont, pousser, solide, XB, MATS: [mC, mR, mP, mS, mF, mFer, mChd], ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length };
+  return { G, sol, demi, yPont, pousser, solide, XB, MATS: [mC, mR, mP, mS, mF, mFer, mChd], ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), DIN: [82, 112, 8.2, 10.8, -11, 11], COU: [36, 140, 5.2, 7.8, 4.5, 7], CAL: [12, 36, 5.2, 13.7, -5, 5], TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length };
 }
 /* (10.407) LE TITANIC — la descente dans la nuit de l'Atlantique, la proue qui sort de l'ombre sous le phare du Nautilus, la trappe ; puis le robot, qu'on pilote dans l'épave */
 function fondsTitanic(L, o) {
@@ -2296,7 +2356,7 @@ function fondsTitanic(L, o) {
   const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
     "<div>🔋 <span style='display:inline-block;vertical-align:middle;width:90px;height:10px;border-radius:5px;background:#0008;border:1px solid #d8b060;overflow:hidden'><span id='tiBat' style='display:block;height:100%;width:100%;background:linear-gradient(90deg,#d84a2a,#e8c050,#7ad870)'></span></span></div><div id='tiProf'>⚓ 3 800 m</div><div id='tiNau'></div>");
   const batE = tab.querySelector("#tiBat"), nauE = tab.querySelector("#tiNau");
-  const aide = ui("left:0;right:0;top:12px;text-align:center;font:600 clamp(12px,1.8vw,16px)/1.4 Lato,Arial,sans-serif;color:#fff;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none", "🕹️ Joystick, Z Q S D ou les flèches : avancer et tourner · ▲ ▼, Espace ou Maj : monter, descendre<br>Ramène le robot sous la trappe du Nautilus pour remonter");
+  const aide = ui("left:0;right:0;top:12px;text-align:center;font:600 clamp(12px,1.8vw,16px)/1.4 Lato,Arial,sans-serif;color:#fff;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none", "🕹️ Joystick, Z Q S D ou les flèches : avancer et tourner · ▲ ▼, Espace ou Maj : monter, descendre<br>Entre dans l'épave par l'écoutille avant, le puits du grand escalier ou la cassure · ramène le robot sous la trappe du Nautilus pour remonter");
   const tact = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
   const joy = ui("left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(255,230,170,.16);border:2px solid rgba(255,220,150,.55);touch-action:none;opacity:0;pointer-events:none;display:" + (tact ? "block" : "none"), "<div style='position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a8,#b07a28);box-shadow:0 2px 8px #0008'></div>");
   const knob = joy.firstChild, JS = { x: 0, y: 0, id: null }, VB = { h: 0, b: 0 };
@@ -2372,7 +2432,11 @@ function fondsTitanic(L, o) {
         if (P.distanceTo(E.TEL) < 6.5) dire(69, "La passerelle… Il ne reste du gouvernail de commande que cette colonne de bronze.", 5600);
         if (P.distanceTo(E.ESC) < 7.5) dire(68, "Ici s'élevait le grand escalier, sous sa verrière. Il n'en reste qu'un puits ouvert.", 5800);
         if (P.x > 62 && P.x < 132 && P.y > 17 && P.y < 20 && Math.abs(P.z) > 3.2 && Math.abs(P.z) < 9.4) dire(70, "Des cabines. Un lit de fer, des fenêtres… C'était la vie de quelqu'un.", 5200);
-        if (P.x > 128) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
+        const dans = (B) => P.x > B[0] && P.x < B[1] && P.y > B[2] && P.y < B[3] && P.z > B[4] && P.z < B[5];
+        if (dans(E.CAL)) dire(77, "La cale avant… Des caisses, des malles, tout ce que l'on emportait vers l'Amérique.", 5400);
+        if (dans(E.COU)) dire(76, "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.", 5400);
+        if (dans(E.DIN)) dire(75, "La salle à manger des premières classes… Les vitraux ont résisté à tout.", 5200);
+        if (P.x > 128 && !dans(E.COU)) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
         if (bat < .18) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
         if (phase === "jeu" && bat <= 0) { phase = "auto"; tAuto = t; voile.style.transition = "opacity 1s"; voile.style.opacity = "1"; }
         if (phase === "auto" && t > tAuto + 1.2) { P.copy(s).add(Wv.set(0, -3, 0)).addScaledVector(fwd.set(Math.sin(yaw), 0, Math.cos(yaw)), 0); RB.position.copy(P); voile.style.opacity = "0"; phase = "rentre"; tRet = t; R0 = P.clone(); }
