@@ -2464,7 +2464,7 @@ function fondsTitanic(L, o) {
       A.PS.material.opacity = a * .8; A.PS.visible = N.visible; if (a > .05 && d < bd) { bd = d; best = A; } }
     if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
     /* les âmes qui parlent, vite fait, quand le robot s'approche : le commandant et la fillette */
-    for (const [A, cle, txt, ms, nom, son] of [[AMES[0], "cmd", "Si seulement je l'avais vue plus tôt… cette montagne de glace, dans la nuit.", 5200, "Le commandant", "ame-commandant"], [AMES[6], "fille", "Vous avez vu ma maman ? Elle m'a dit de l'attendre ici… Elle va revenir, hein ?", 5400, "La petite fille", "ame-fillette"]])
+    for (const [A, cle, txt, ms, nom, son] of [[AMES[0], "cmd", "Si seulement je l'avais vue plus tôt… cette montagne de glace, dans la nuit.", 5200, "Le commandant", "ame-commandant"], [AMES[6], "fille", "Vous avez vu ma maman ? Elle m'a dit de l'attendre ici… Elle va revenir, hein ?", 5800, "La petite fille", "ame-fillette"]])
       if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && dits.has(78)) dire(cle, txt, ms, nom, son); };
   let uTA = 0;
   try { M.rendu.compile(SC, c); } catch (e) {}
