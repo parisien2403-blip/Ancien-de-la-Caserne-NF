@@ -2527,7 +2527,7 @@ function fondsTitanic(L, o) {
         if (t < 23) { nPosT(t, NA.position); NA.rotation.set(0, .62 - .42 * sm(4, 22, t), .16 * (1 - sm(14, 23, t))); U.anime(t * 1.6); } else { NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); }
         const sN = sm(13, 16, t); spot.intensity = 220 * sN; fais.visible = sN > .01; fais.material.opacity = .05 * sN; FOG.density = .017 - .003 * sm(12, 18, t);
         titre.style.opacity = t > 3 && t < 10 ? "1" : "0";
-        if (t > 2.5) dire(61, "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.", 5600); if (t > 11) dire(62, "Trois mille huit cents mètres. Nous y sommes.", 3200); if (t > 16.5) dire(63, "Regardez… la proue.", 2600); if (t > 23) dire(64, "J'ouvre la trappe. Le robot est à vous.", 3800);
+        if (t > 2.5) dire(61, "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.", 5600); if (t > 11) dire(62, "Trois mille huit cents mètres. Nous y sommes.", 3200); if (t > 16.5) dire(63, "Regardez… la proue.", 2600); if (t > 23) dire(64, "J'ouvre la trappe. Le robot est à vous.", 3200);
         if (t > 21.5 && !SAS) { SAS = nSasOuvert(NA); }
         if (SAS) { const ouv = sm(23.5, 25.5, t); SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; const s = sasL(); RB.visible = t > 23.6; RB.rotation.set(0, yawN, 0);
           const dn = sm(26, 28.4, t), av = sm(29, 31, t); RB.position.set(s.x, s.y + .5 - 3 * dn, s.z); fwd.set(Math.sin(yawN), 0, Math.cos(yawN)); RB.position.addScaledVector(fwd, 1.4 * av); RB.position.y -= .3 * av; RB.rotation.x = .1 * Math.sin(av * Math.PI);
@@ -2548,8 +2548,8 @@ function fondsTitanic(L, o) {
         const dN = P.distanceTo(s); Wv.subVectors(s, P); const ang = Math.atan2(Wv.x, Wv.z) - (yaw + DR.v); nauE.innerHTML = `<span style="display:inline-block;transform:rotate(${(-ang * 180 / Math.PI).toFixed(0)}deg)">⬆</span> Nautilus ${dN.toFixed(0)} m`;
         if (dN > 6) quitte = true;
         // les paroles, selon l'endroit
-        if (P.x < 15 && P.distanceTo(Wv.set(4, 15, 0)) < 15) { dire(65, "La proue… Les rambardes sont encore là, couvertes de rouille.", 4600); if (z65 == null) z65 = t; }
-        if ((z65 != null && t > z65 + 9) || (P.x < 60 && Math.abs(Math.abs(P.z) - E.demi(Math.max(0, P.x), P.y)) < 5 && P.y < 14)) dire(66, "Ces stalactites rousses, ce sont des « rusticles » : des bactéries qui dévorent le fer, lentement.", 6400);
+        if (P.x < 15 && P.distanceTo(Wv.set(4, 15, 0)) < 15) { dire(65, "La proue… Les rambardes sont encore là, couvertes de rouille.", 5300); if (z65 == null) z65 = t; }
+        if ((z65 != null && t > z65 + 9) || (P.x < 60 && Math.abs(Math.abs(P.z) - E.demi(Math.max(0, P.x), P.y)) < 5 && P.y < 14)) dire(66, "Ces stalactites rousses, ce sont des « rusticles » : des bactéries qui dévorent le fer, lentement.", 6900);
         if (P.distanceTo(E.ANC) < 7) dire(67, "L'ancre de bâbord, toujours à sa place depuis plus d'un siècle.", 4600);
         if (P.distanceTo(E.TEL) < 6.5) dire(69, "La passerelle… Il ne reste du gouvernail de commande que cette colonne de bronze.", 5600);
         if (P.distanceTo(E.ESC) < 7.5) dire(68, "Ici s'élevait le grand escalier, sous sa verrière. Il n'en reste qu'un puits ouvert.", 5800);
