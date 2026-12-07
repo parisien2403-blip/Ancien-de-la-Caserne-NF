@@ -592,8 +592,21 @@ function choixNautilus(L, o) {
   C0.appendChild(d); requestAnimationFrame(() => { d.style.opacity = "1"; });
   const txt = "Deux voyages vous attendent : la cité engloutie de l'Atlantide… ou le plus célèbre naufrage de l'histoire. Choisissez."; setTimeout(() => { if (d.parentNode) { stFilm(txt, 8100, "Capitaine Nemo"); nVoix(txt, null); } }, 350);
   const fermer = () => { d.style.opacity = "0"; setTimeout(() => d.remove(), 600); try { if (nVX) nVX.pause(); } catch (e) {} };
-  d.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; e.preventDefault(); e.stopPropagation(); const m = b.dataset.m; fermer(); if (m === "x") return;
-    sortieNautilus(L, { ...o, mode: m === "Le Titanic" ? "titanic" : "atlantide" }); }, true); }
+  let pris = false; const choisir = (m) => { if (pris) return; pris = true; fermer(); if (m === "x") return; sortieNautilus(L, { ...o, mode: m === "Le Titanic" ? "titanic" : "atlantide" }); };
+  d.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; e.preventDefault(); e.stopPropagation(); choisir(b.dataset.m); }, true);
+  /* (10.409) à la manette (ou aux flèches et Entrée) : gauche / droite pour choisir, A pour valider, B pour « Plus tard » */
+  const BT = [...d.querySelectorAll("button")]; let sel = 0, lache = false, prec = {}, rep = 0;
+  const marque = () => BT.forEach((b, i) => { b.style.outline = i === sel ? "4px solid #ffe08a" : "none"; b.style.outlineOffset = "4px"; b.style.transform = i === sel ? "scale(1.05)" : ""; b.style.transition = "transform .15s"; }); marque();
+  const bouge = (k) => { sel = (sel + k + BT.length) % BT.length; marque(); };
+  const kd = (e) => { if (!d.parentNode || pris) return; const k = e.key; if (k === "ArrowRight" || k === "ArrowDown") bouge(1); else if (k === "ArrowLeft" || k === "ArrowUp") bouge(-1); else if (k === "Enter" || k === " ") choisir(BT[sel].dataset.m); else if (k === "Escape") choisir("x"); else return; e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener("keydown", kd, true);
+  const boucle = (now) => { if (!d.parentNode || pris) { window.removeEventListener("keydown", kd, true); return; } requestAnimationFrame(boucle);
+    let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (!g) return;
+    const B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0, dir = B(15) || ax > .5 ? 1 : B(14) || ax < -.5 ? -1 : B(13) || (g.axes[1] || 0) > .5 ? 2 : B(12) || (g.axes[1] || 0) < -.5 ? -2 : 0;
+    if (!lache) { if (!B(0) && !B(1) && !dir) lache = true; return; }   /* (on attend que le bouton qui a ouvert le panneau soit relâché) */
+    if (dir && (dir !== prec.dir || now > rep)) { bouge(dir === 2 ? (sel < 2 ? 2 - sel : -2) : dir === -2 ? (sel === 2 ? -2 : 0) : dir); rep = now + 350; } prec.dir = dir;
+    if (B(0) && !prec.a) choisir(BT[sel].dataset.m); else if (B(1) && !prec.b) choisir("x"); prec.a = B(0); prec.b = B(1); };
+  requestAnimationFrame(boucle); }
 function sortieNautilus(L, o) {
   if (!M || M.cine || L.cineNaut) return; const p = M.gens.get(M.moiNum); if (!p) return; L.cineNaut = true;
   if (M.prets) for (const k of Object.keys(M.prets)) { const q = M.prets[k]; delete M.prets[k]; try { if (q && q.scene) libererScene(q.scene); } catch (e) {} }   /* (10.402 : le lieu voisin préparé d'avance est libéré : sur téléphone, la carte graphique saturait en montant à bord) */
@@ -2234,10 +2247,28 @@ function nEpave(PEU) {
     salle(108, 111, 7.8, 8.2, 4.5, 7, { sol: [[108, 111, 4.5, 7]], haut: [[108, 111, 4.5, 7]] }); VID.push([108, 111, 5.2, 10.8, 4.5, 7]);
     for (const z of [4.7, 6.8]) barre(mFi, V3(108.2, 5.2, z), V3(110.8, 8.2, z), .06, .06, 5); for (let k = 0; k < 9; k++) boite(mFi, 108.2 + k * .29, 108.5 + k * .29, 5.2 + k * .33, 5.28 + k * .33, 4.75, 6.75, false);
     // la salle à manger des premières classes : colonnes, vitraux, pieds de tables, le lustre tombé
+    const TBL = [];
     salle(82, 112, 8.2, 10.8, -11, 11, { haut: [[87, 92, -3.2, 3.2]], sol: [[108, 111, 4.5, 7]] });
     for (let x = 83.5; x < 111; x += 3) for (const s of [1, -1]) { const g = new THREE.PlaneGeometry(1.25, 2.25); g.applyMatrix4(nM4(x, 9.5, s * 10.97, 0, s > 0 ? Math.PI : 0, 0)); ajG(mVit, g); }
     for (const x of [85, 94.5, 99, 103.5, 107]) for (const z of [-8, -4.4, 4.4, 8]) { if (x > 106 && z > 4 && z < 8) continue; barre(mFi, V3(x, 8.2, z), V3(x, 10.8, z), .22, .2, 10); barre(mRi, V3(x, 10.4, z), V3(x, 10.8, z), .22, .42, 10); for (let k = 0; k < 3; k++) RIS.push([x + rnd(-.3, .3), 10.4, z + rnd(-.3, .3), rnd(.3, 1.2)]); colLigne(V3(x, 8.6, z), V3(x, 10.4, z), .25); }
-    for (let i = 0; i < 18; i++) { const x = 84 + (i % 6) * 4.2 + rnd(-.4, .4), z = [-6.2, 0, 6.2][(i / 6) | 0] + rnd(-.5, .5); if (x > 86 && x < 93 && Math.abs(z) < 3.4) continue; if (x > 107 && z > 4) continue; barre(mFi, V3(x, 8.2, z), V3(x, 8.95, z), .22, .07, 8); barre(mFi, V3(x, 8.95, z), V3(x, 9.0, z), .32, .32, 10); COL.push([x - .35, x + .35, 8.2, 9, z - .35, z + .35]); }
+    for (let i = 0; i < 18; i++) { const x = 84 + (i % 6) * 4.2 + rnd(-.4, .4), z = [-6.2, 0, 6.2][(i / 6) | 0] + rnd(-.5, .5); if (x > 86 && x < 93 && Math.abs(z) < 3.4) continue; if (x > 107 && z > 4) continue; barre(mFi, V3(x, 8.2, z), V3(x, 8.95, z), .22, .07, 8); barre(mFi, V3(x, 8.95, z), V3(x, 9.0, z), .32, .32, 10); COL.push([x - .35, x + .35, 8.2, 9, z - .35, z + .35]); TBL.push([x, z]); }
+    /* (10.409) la vaisselle, restée sur les tables ou tombée dans la vase : assiettes, tasses, saucières, carafes, bouteilles, couverts ; des chaises de fer renversées */
+    { const VA = new THREE.Group(), mPorc = new THREE.MeshStandardMaterial({ color: 0x8e8674, roughness: .7 }), mVe = new THREE.MeshStandardMaterial({ color: 0x3a5a40, roughness: .25, metalness: .2 }), mAr = new THREE.MeshStandardMaterial({ color: 0x8a8a80, roughness: .45, metalness: .7 });
+      const assiette = (x, y, z, rx = 0, rz = 0) => mk(new THREE.CylinderGeometry(.12, .085, .018, 16), mPorc, x, y + .009, z, rx, rnd(0, 6), rz, VA);
+      const tasse = (x, y, z, cou) => { const t2 = new THREE.Group(); t2.position.set(x, y, z); t2.rotation.set(cou ? 1.5 : 0, rnd(0, 6), 0); VA.add(t2); mk(new THREE.CylinderGeometry(.045, .035, .06, 12, 1, true), mPorc, 0, .03, 0, 0, 0, 0, t2); mk(new THREE.TorusGeometry(.022, .006, 4, 10), mPorc, .05, .03, 0, 0, 0, 0, t2); mk(new THREE.CylinderGeometry(.07, .05, .01, 12), mPorc, 0, .005, 0, 0, 0, 0, t2); };
+      const bout = (x, y, z, cou) => { const b = new THREE.Group(); b.position.set(x, y, z); b.rotation.set(cou ? Math.PI / 2 : 0, rnd(0, 6), 0); VA.add(b); mk(new THREE.CylinderGeometry(.04, .04, .2, 10), mVe, 0, .1, 0, 0, 0, 0, b); mk(new THREE.CylinderGeometry(.015, .035, .09, 10), mVe, 0, .245, 0, 0, 0, 0, b); };
+      const couvert = (x, y, z) => mk(new THREE.BoxGeometry(.012, .005, .2), mAr, x, y + .003, z, 0, rnd(0, 6), 0, VA);
+      for (const [x, z] of TBL) { const yT = 9.0; for (let k = 0; k < 4; k++) { if (Math.random() < .3) continue; const a = k / 4 * 6.28 + rnd(-.3, .3); assiette(x + Math.cos(a) * .2, yT, z + Math.sin(a) * .2); if (Math.random() < .5) couvert(x + Math.cos(a) * .27, yT, z + Math.sin(a) * .27); }
+        if (Math.random() < .6) tasse(x + rnd(-.1, .1), yT, z + rnd(-.1, .1), Math.random() < .4); if (Math.random() < .5) bout(x + rnd(-.12, .12), yT, z + rnd(-.12, .12), Math.random() < .5);
+        for (let k = 0; k < 3; k++) { const a = rnd(0, 6.28), r = rnd(.5, 1.3); assiette(x + Math.cos(a) * r, 8.2 + rnd(-.01, .03), z + Math.sin(a) * r, rnd(-.4, .4), rnd(-.4, .4)); }
+        if (Math.random() < .5) tasse(x + rnd(-1, 1), 8.21, z + rnd(-1, 1), true); if (Math.random() < .35) bout(x + rnd(-1, 1), 8.24, z + rnd(-1, 1), true); }
+      for (let i = 0; i < (PEU ? 40 : 90); i++) { const x = rnd(82.6, 111.4), z = rnd(-10.6, 10.6); if (x > 86.8 && x < 92.9 && Math.abs(z) < 3.3) continue; const r = Math.random(); if (r < .55) assiette(x, 8.2 + rnd(-.01, .02), z, rnd(-.5, .5), rnd(-.5, .5)); else if (r < .75) tasse(x, 8.21, z, true); else if (r < .9) bout(x, 8.24, z, true); else couvert(x, 8.2, z); }
+      for (let i = 0; i < (PEU ? 8 : 16); i++) { const x = rnd(83, 111), z = rnd(-10, 10); if (x > 86.8 && x < 92.9 && Math.abs(z) < 3.3) continue; const ch = new THREE.Group(); ch.position.set(x, 8.2, z); ch.rotation.set(Math.random() < .6 ? Math.PI / 2 : 0, rnd(0, 6.28), 0); if (ch.rotation.x) ch.position.y += .23; VA.add(ch);
+        mk(new THREE.BoxGeometry(.42, .04, .4), mFi, 0, .45, 0, 0, 0, 0, ch); mk(new THREE.BoxGeometry(.42, .45, .03), mFi, 0, .7, -.19, 0, 0, 0, ch); for (const [px, pz] of [[-.18, -.17], [.18, -.17], [-.18, .17], [.18, .17]]) mk(new THREE.CylinderGeometry(.016, .016, .45, 5), mFi, px, .225, pz, 0, 0, 0, ch); }
+      // dans le couloir et la cale : des malles, des valises, des caisses éventrées, un chariot de service
+      for (let i = 0; i < (PEU ? 10 : 22); i++) { const inC = Math.random() < .45, x = inC ? rnd(13, 35) : rnd(37, 138), z = inC ? rnd(-4.4, 4.4) : rnd(4.8, 6.7), y = 5.2, w = rnd(.4, .9), h = rnd(.2, .45), d = rnd(.3, .55); const m = new THREE.Group(); m.position.set(x, y, z); m.rotation.set(rnd(-.15, .15), rnd(0, 6.28), rnd(-.15, .15)); VA.add(m);
+        mk(new THREE.BoxGeometry(w, h, d), Math.random() < .5 ? mFi : mRi, 0, h / 2, 0, 0, 0, 0, m); for (const sx of [-.3, .3]) mk(new THREE.BoxGeometry(.03, h + .01, d + .01), mBr, sx * w, h / 2, 0, 0, 0, 0, m); if (Math.random() < .4) assiette(x + rnd(-.6, .6), 5.2, z + rnd(-.4, .4), rnd(-.4, .4), rnd(-.4, .4)); }
+      cuire(VA); G.remove(VA); }
     { const LU = new THREE.Group(); LU.position.set(100.5, 8.3, -1.6); LU.rotation.set(.5, .4, .3); G.add(LU); mk(new THREE.TorusGeometry(.6, .06, 6, 20), mBr, 0, 0, 0, Math.PI / 2, 0, 0, LU); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; mk(new THREE.SphereGeometry(.07, 6, 5), mPorc, Math.cos(a) * .6, -.05, Math.sin(a) * .6, 0, 0, 0, LU); } cuire(LU); G.remove(LU); }
     for (let i = 0; i < (PEU ? 50 : 110); i++) RIS.push([rnd(82.5, 111.5), 10.78, rnd(-10.8, 10.8), Math.random() < .25 ? rnd(1, 2.1) : rnd(.15, .8)]);
     for (let x = 82.8; x < 111.5; x += 3) for (const s of [1, -1]) boite(mFi, x - .2, x + .2, 8.2, 10.8, s * 10.75, s * 11, false);   // (les pilastres entre les vitraux)
@@ -2255,7 +2286,16 @@ function nEpave(PEU) {
         mk(new THREE.CylinderGeometry(.09, .09, .02, 14), mOr, 0, .46, 0, Math.PI / 2, 0, 0, pn); mk(new THREE.TorusGeometry(.13, .018, 5, 16), mOr, 0, .46, 0, 0, 0, 0, pn); } };
     for (const s of [1, -1]) { rampe(V3(87.2, 0, s * 3.1), V3(91.8, 0, s * 3.1), 17); rampe(V3(87.2, 0, s * 3.1), V3(91.8, 0, s * 3.1), 11.05); } rampe(V3(91.9, 0, -3.1), V3(91.9, 0, 3.1), 17); rampe(V3(91.9, 0, -3.1), V3(91.9, 0, 3.1), 11.05);
     // le bas du grand escalier, au pont D : deux volées de marches qui s'ouvrent, et le palier où se tenait la statue au flambeau
-    for (let k = 0; k < 10; k++) boite(mPi, 87.2 + k * .22, 87.45 + k * .22, 8.2, 8.2 + (10 - k) * .17, -1.6, 1.6, k < 4);
+    /* (10.409) le grand escalier monte vraiment : une large volée du pont D au palier du pont C, puis deux volées en retour, de part et d'autre du puits, jusqu'au pont A (le robot passe à côté) */
+    const vol = (xa, ya, xb, yb, z0, z1, plein) => { const n = Math.round((yb - ya) / .175), dx = (xb - xa) / n, dy = (yb - ya) / n;
+      for (let k = 0; k < n; k++) { const x0 = xa + dx * k, x1 = x0 + dx, y1 = ya + dy * (k + 1); boite(mPi, x0, x1, plein ? ya : y1 - .32, y1, z0, z1, true); }
+      const L2 = Math.hypot(xb - xa, yb - ya), ang = Math.atan2(yb - ya, xb - xa);   // les rampes : main courante dorée, balustres de fer
+      for (const z of [z0 + .05, z1 - .05]) { const mx = (xa + xb) / 2, my = (ya + yb) / 2 + .9; mk(new THREE.BoxGeometry(L2, .05, .06), mOr, mx, my, z, 0, 0, ang, BAL); mk(new THREE.BoxGeometry(L2, .03, .03), mFi, mx, my - .78, z, 0, 0, ang, BAL);
+        for (let u = .06; u < 1; u += .09) { const bx = xa + (xb - xa) * u, by = ya + (yb - ya) * u; mk(new THREE.CylinderGeometry(.014, .014, .82, 5), mFi, bx, by + .45, z, 0, 0, 0, BAL); if (Math.random() < .3) mk(new THREE.TorusGeometry(.07, .01, 4, 12), mFi, bx, by + .5, z, 0, Math.PI / 2, 0, BAL); } } };
+    vol(92.7, 8.2, 88.45, 11.02, -1.6, 1.6, true); boite(mPi, 87.05, 88.45, 10.7, 11.02, -3.15, 3.15, true);   // la grande volée et le palier du pont C
+    vol(88.45, 11.02, 91.15, 14.0, 1.7, 3.15, false); boite(mPi, 91.15, 91.95, 13.68, 14.0, -3.15, 3.15, true);   // à droite, jusqu'au palier du pont B
+    vol(91.15, 14.0, 88.45, 17.0, -3.15, -1.7, false); boite(mPi, 87.05, 88.45, 16.68, 17.0, -3.15, 3.15, true);   // à gauche, jusqu'au pont A
+    for (const z of [-1.62, 1.62]) { mk(new THREE.CylinderGeometry(.07, .09, 1.1, 10), mOr, 92.6, 8.75, z, 0, 0, 0, BAL); mk(new THREE.SphereGeometry(.12, 10, 8), mOr, 92.6, 9.38, z, 0, 0, 0, BAL); }   // les pilastres du bas
     cuire(BAL); G.remove(BAL); }
   // ---------- les rusticles du plat-bord (de longues coulées de rouille pendues au bord de la coque)
   for (let x = .5; x < XB; x += .32) for (const s of [1, -1]) if (Math.random() < (x < 40 ? .75 : .55)) { const y = yBord(x) - .03; RIS.push([x, y, s * (demi(x, y) + .04), Math.random() < .12 ? rnd(1.2, 2.6) : rnd(.25, 1.1)]); }
@@ -2295,98 +2335,42 @@ function nEpave(PEU) {
 }
 /* (10.407) LES ÂMES DU TITANIC, d'après les fiches de personnages : des figurines rondes, en tenues de 1912, translucides, bordées de lumière bleue,
    qui vivent encore leur traversée, paisibles, pour l'éternité : le commandant, les dîneurs, un couple, une fillette, un steward, l'orchestre. */
-function nJouet(o) {
-  const g = new THREE.Group(), C = new THREE.Group(); g.add(C); C.scale.setScalar((o.T || 1.72) / 1.72 * (o.enfant ? 1.15 : 1));
-  const me = (geo, col, par, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo); m.userData.col = col; m.position.set(x, y, z); m.rotation.set(rx, ry, rz); par.add(m); return m; };
-  const bassin = new THREE.Group(); bassin.position.y = .8; C.add(bassin);
-  const jambes = [1, -1].map(sg => { const h = new THREE.Group(); h.position.x = sg * .1; bassin.add(h); me(new THREE.CylinderGeometry(.09, .084, .4, 12), o.bas, h, 0, -.2, 0);
-    const gen = new THREE.Group(); gen.position.y = -.4; h.add(gen); me(new THREE.CylinderGeometry(.082, .076, .34, 12), o.bas, gen, 0, -.17, 0); me(new THREE.BoxGeometry(.14, .09, .26), o.chaus || 0x1a1410, gen, 0, -.36, .04); return { h, gen }; });
-  const buste = new THREE.Group(); bassin.add(buste);
-  me(new THREE.CapsuleGeometry(.205, .24, 6, 16), o.haut, buste, 0, .34, 0).scale.set(1, 1, .7);
-  if (o.basques) me(new THREE.CylinderGeometry(.21, .24, .26, 18, 1, true), o.haut, buste, 0, .02, 0).scale.z = .74;
-  if (o.jupe) { const lj = o.enfant ? .55 : .8; me(new THREE.CylinderGeometry(.2, o.enfant ? .27 : .3, lj, 22), o.jupe, bassin, 0, .08 - lj / 2, 0).scale.z = .86; }
-  me(new THREE.BoxGeometry(.11, .2, .03), o.chemise || 0xf2efe6, buste, 0, .5, .13, -.12);
-  me(new THREE.CylinderGeometry(.065, .075, .08, 12), o.peau || 0xf0c4a8, buste, 0, .66, 0);
-  const tete = new THREE.Group(); tete.position.y = .84; buste.add(tete); const pe = o.peau || 0xf0c4a8;
-  me(new THREE.SphereGeometry(.165, 20, 16), pe, tete, 0, 0, 0).scale.set(1, 1.06, 1); me(new THREE.SphereGeometry(.03, 10, 8), pe, tete, 0, -.01, .163);
-  for (const sx of [-1, 1]) { me(new THREE.SphereGeometry(.019, 8, 6), 0x0a0808, tete, sx * .058, .03, .148); me(new THREE.SphereGeometry(.032, 10, 8), 0xf08080, tete, sx * .092, -.035, .128).scale.set(1, .7, .4); me(new THREE.SphereGeometry(.035, 8, 6), pe, tete, sx * .162, 0, 0).scale.set(.5, 1, .8); }
-  const bras = [1, -1].map(sg => { const e = new THREE.Group(); e.position.set(sg * .25, .56, 0); buste.add(e); me(new THREE.CylinderGeometry(.072, .066, .29, 12), o.haut, e, 0, -.14, 0); me(new THREE.SphereGeometry(.074, 10, 8), o.haut, e, 0, 0, 0);
-    const c = new THREE.Group(); c.position.y = -.29; e.add(c); me(new THREE.CylinderGeometry(.065, .062, .25, 12), o.haut, c, 0, -.125, 0); me(new THREE.SphereGeometry(.075, 12, 10), pe, c, 0, -.3, 0).scale.set(1, 1.1, .85);
-    if (o.galons) for (let k = 0; k < o.galons; k++) me(new THREE.TorusGeometry(.066, .011, 5, 16), 0xd8a838, c, 0, -.2 + k * .032, 0, Math.PI / 2); return { e, c }; });
-  const Pa = { bassin, buste, jambes, bras, tete, C };
-  g.userData.parts = Pa;
-  g.userData.poser = (pose, now) => { const t = now / 1000; C.position.y = 0; for (const [i, J] of jambes.entries()) { J.h.rotation.set(0, 0, 0); J.gen.rotation.set(0, 0, 0); } for (const [i, B] of bras.entries()) { B.e.rotation.set(0, 0, (i ? -1 : 1) * .12); B.c.rotation.set(-.12, 0, 0); } buste.rotation.set(0, 0, 0); tete.rotation.set(0, 0, 0);
-    if (pose === "marche") { const s2 = Math.sin(t * 4.2); jambes.forEach((J, i) => { const sg = i ? -1 : 1; J.h.rotation.x = s2 * .38 * sg; J.gen.rotation.x = Math.max(0, s2 * sg) * .5; }); bras.forEach((B, i) => { B.e.rotation.x = -s2 * .3 * (i ? -1 : 1); }); C.position.y = Math.abs(Math.cos(t * 4.2)) * .02; }
-    if (pose === "assis") { C.position.y = -.33; for (const J of jambes) { J.h.rotation.x = -1.52; J.gen.rotation.x = 1.52; } } };
-  return { g, me, Pa }; }
 function nAmes(G, PEU) {
-  const L = [], V3 = (x, y, z) => new THREE.Vector3(x, y, z), CYAN = new THREE.Color(0xa8e4ff);
+  /* (10.409) les âmes d'après tes fiches de personnages : des images découpées (de face, de profil), translucides et bleutées comme Jeanne, avec un halo et des paillettes */
+  const L = [], V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const vs = `varying vec3 vN; varying vec3 vV; varying float vY; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = position.y; gl_Position = projectionMatrix * mv; }`;
-  const fsC = `uniform float uA; uniform float uT; uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying float vY; void main() { float r = 1. - abs(dot(normalize(vN), normalize(vV))), f = pow(r, 2.); float w = .88 + .12 * sin(vY * 40. - uT * 2.5);
-    vec3 c = uC * (.85 + .35 * (1. - r)) * w + vec3(.55, .85, 1.) * f * 1.0; gl_FragColor = vec4(c, uA * (.5 + .45 * f)); }`;
   const fs = `uniform float uA; uniform float uT; uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying float vY; void main() { float r = 1. - abs(dot(normalize(vN), normalize(vV))), f = pow(r, 2.); float w = .8 + .2 * sin(vY * 30. - uT * 2.5); gl_FragColor = vec4(uC * (.3 + f * 1.7) * w * uA, 1.); }`;
-  const ame = (o, deco) => { const J = nJouet(o), N = J.g, U = { uA: { value: 0 }, uT: { value: 0 } }, cache = new Map();
-    if (deco) deco(J);
-    const mat = (col) => { if (!cache.has(col)) { const cc = new THREE.Color(col).lerp(CYAN, .14); cc.offsetHSL(0, .1, .1); cache.set(col, new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: cc } }, vertexShader: vs, fragmentShader: fsC, transparent: true, depthWrite: true, fog: false })); } return cache.get(col); };
-    N.traverse(m => { if (m.isMesh) { m.material = mat(m.userData.col ?? 0x808080); m.renderOrder = 7; m.castShadow = m.receiveShadow = false; } });
-    G.add(N); N.visible = false;
+  const hT = new THREE.CanvasTexture(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(220,240,255,.9)"); g.addColorStop(1, "rgba(160,210,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
+  const VU = { titcmd: [["face", .4033, .496], ["profil", .2816, .621]], titvio: [["face", .5756, .548], ["profil", .301, .477]], tithom: [["face", .3983, .504], ["profil", .3983, .504]],
+    titdma: [["face", .3665, .529], ["profil", .3665, .529]], titdmb: [["face", .3327, .481], ["profil", .3327, .481]], titfil: [["face", .3661, .497], ["profil", .2945, .577]] };
+  const GAU = { titdmb: true };
+  const ame = (nom, HT, x, y, z, ry) => { const N = new THREE.Group(); N.position.set(x, y, z); N.rotation.y = ry || 0; G.add(N); N.visible = false;
+    const sp = vuesImage(nom, VU[nom], HT, !!GAU[nom], { fantome: true, alpha: .02, fog: false }); sp.renderOrder = 7; N.add(sp);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: hT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.position.y = HT * .52; halo.scale.set(HT * .95, HT * 1.35, 1); halo.renderOrder = 6; N.add(halo);
     const NP = 26, pp = new Float32Array(NP * 3), pv = Array.from({ length: NP }, () => [Math.random() * 6.3, .15 + Math.random() * .3, Math.random(), .2 + Math.random() * .3]), pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
-    const PS = new THREE.Points(pg, new THREE.PointsMaterial({ size: .06, map: nTexPt(), color: 0xbff0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); PS.frustumCulled = false; G.add(PS);
-    const A = { N, Pa: J.Pa, U, PS, pp, pv, pg, a: 0, T: (o.T || 1.72) * (o.enfant ? .8 : 1) }; L.push(A); return A; };
-  const OR = 0xd8a838, BL = 0xf2efe6, NO = 0x101012;
-  const noeud = ({ me, Pa }, col = NO) => { for (const sx of [-1, 1]) me(new THREE.ConeGeometry(.035, .07, 8), col, Pa.buste, sx * .034, .6, .15, 0, 0, sx * Math.PI / 2); me(new THREE.SphereGeometry(.018, 6, 5), col, Pa.buste, 0, .6, .155); };
-  const revers = ({ me, Pa }, col) => { for (const sx of [-1, 1]) me(new THREE.BoxGeometry(.07, .26, .02), col, Pa.buste, sx * .085, .47, .135, -.1, 0, sx * .32); };
-  const etoile = ({ me, Pa }) => { for (const sx of [-1, 1]) me(new THREE.OctahedronGeometry(.02, 0), 0xffffff, Pa.buste, sx * .095, .44, .15, 0, 0, .4); };
-  const boutons = ({ me, Pa }, n = 4, rangs = 2) => { for (let k = 0; k < n; k++) for (const sx of rangs === 2 ? [-1, 1] : [0]) me(new THREE.SphereGeometry(.016, 6, 5), OR, Pa.buste, sx * .06, .2 + k * .085, .145); };
-  const cheveux = ({ me, Pa }, col, chignon) => { me(new THREE.SphereGeometry(.172, 18, 12, 0, Math.PI * 2, 0, Math.PI * .5), col, Pa.tete, 0, .01, -.012).scale.set(1, 1.05, 1); me(new THREE.SphereGeometry(.17, 16, 10, Math.PI * .6, Math.PI * .8, Math.PI * .3, Math.PI * .45), col, Pa.tete, 0, 0, -.01); if (chignon) me(new THREE.SphereGeometry(.08, 10, 8), col, Pa.tete, 0, .1, -.15); };
-  const chapeauDame = ({ me, Pa }, plumes) => { const h = new THREE.Group(); h.position.set(0, .14, -.01); h.rotation.set(-.12, 0, plumes ? .12 : -.08); Pa.tete.add(h); me(new THREE.CylinderGeometry(.36, .36, .018, 30), NO, h, 0, 0, 0); me(new THREE.CylinderGeometry(.16, .18, .13, 22), NO, h, 0, .07, 0); me(new THREE.CylinderGeometry(.182, .182, .035, 22), 0x2a2a30, h, 0, .025, 0);
-    if (plumes) for (let k = 0; k < 4; k++) me(new THREE.SphereGeometry(.12, 10, 6), 0x2a2a34, h, .04 + k * .03, .15 + k * .02, -.03 - k * .03, .4, k * .5, .3 + k * .2).scale.set(1.6, .25, .45); };
-  const dentelle = ({ me, Pa }) => { me(new THREE.CylinderGeometry(.075, .085, .11, 14, 1, true), BL, Pa.buste, 0, .66, 0); me(new THREE.BoxGeometry(.13, .14, .02), BL, Pa.buste, 0, .55, .14, -.15); };
-  // 1. le commandant : casquette blanche à bandeau noir et insigne doré, barbe blanche, vareuse croisée à boutons dorés, trois galons, ses médailles
-  const CMD = ame({ haut: 0x1c2442, bas: 0x1c2442, basques: true, galons: 3, peau: 0xf0c4ae }, J => { const { me, Pa } = J; const k = new THREE.Group(); k.position.set(0, .14, -.005); k.rotation.x = -.06; Pa.tete.add(k);
-      me(new THREE.CylinderGeometry(.21, .175, .075, 24), 0xf6f6f4, k, 0, .07, -.01); me(new THREE.CylinderGeometry(.172, .172, .07, 24), NO, k, 0, .0, 0); me(new THREE.CylinderGeometry(.17, .17, .015, 20, 1, false, -Math.PI / 2, Math.PI), NO, k, 0, -.035, .05, .28).scale.z = .8; me(new THREE.CircleGeometry(.03, 12), OR, k, 0, .005, .174);
-      me(new THREE.SphereGeometry(.15, 16, 10, 0, Math.PI * 2, Math.PI * .42, Math.PI * .58), 0xf8f8f6, Pa.tete, 0, -.03, .045).scale.set(1.05, 1.15, 1); me(new THREE.CapsuleGeometry(.024, .12, 4, 8), 0xf8f8f6, Pa.tete, 0, -.055, .155, 0, 0, Math.PI / 2);
-      for (const sx of [-1, 1]) me(new THREE.SphereGeometry(.06, 8, 6), 0xf0f0ee, Pa.tete, sx * .14, .03, -.04); boutons(J, 4, 2); revers(J, 0x232c4e); me(new THREE.BoxGeometry(.03, .14, .02), NO, Pa.buste, 0, .53, .15);
-      for (const [x, cc] of [[.1, 0x3a8a6a], [.135, 0xc8c8d0]]) { me(new THREE.BoxGeometry(.025, .02, .01), cc, Pa.buste, x, .5, .15); me(new THREE.CylinderGeometry(.014, .014, .006, 10), OR, Pa.buste, x, .46, .152, Math.PI / 2); } });
-  CMD.N.position.set(62.1, 20.4, -1.1); CMD.N.rotation.y = -Math.PI / 2; CMD.pose = "debout"; CMD.salut = true;
-  // 2. les dîneurs : deux dames aux grands chapeaux (l'une à plumes, avec son sautoir), un jeune homme en costume trois pièces et nœud papillon
+    const PS = new THREE.Points(pg, new THREE.PointsMaterial({ size: .06, map: hT, color: 0xbff0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); PS.frustumCulled = false; G.add(PS);
+    const A = { N, sp, halo, U: { uA: { value: 0 }, uT: { value: 0 } }, PS, pp, pv, pg, a: 0, T: HT, ph: Math.random() * 6 }; L.push(A); return A; };
+  // 0. le commandant, sur la passerelle, face à la mer
+  const CMD = ame("titcmd", 1.8, 62.1, 20.4, -1.1, -Math.PI / 2);
+  // 1-3. les dîneurs, debout autour de leur table : le jeune homme, les deux dames aux grands chapeaux
   const TAB = V3(96.6, 8.2, -6.2), NAP = new THREE.Group(); NAP.position.copy(TAB); G.add(NAP);
-  const dame = (plumes, veste, jupe) => J => { cheveux(J, 0x5a3a24, true); chapeauDame(J, plumes); dentelle(J); if (plumes) J.me(new THREE.TorusGeometry(.13, .005, 4, 24), OR, J.Pa.buste, 0, .5, .1, .3).scale.set(.8, 1.5, 1); for (let k = 0; k < 4; k++) J.me(new THREE.SphereGeometry(.012, 6, 5), NO, J.Pa.buste, .07, .25 + k * .07, .145); };
-  const homme = J => { cheveux(J, 0x8a6a42); noeud(J, 0xd8d8dc); revers(J, 0x30343e); J.me(new THREE.BoxGeometry(.13, .16, .02), 0x22262e, J.Pa.buste, 0, .38, .142); for (let k = 0; k < 3; k++) J.me(new THREE.SphereGeometry(.011, 6, 5), NO, J.Pa.buste, 0, .32 + k * .05, .155); };
-  const DIN = [[{ haut: 0x1c1c24, bas: 0x1c1c24, jupe: 0x1e2436, peau: 0xf2c8b0, T: 1.64 }, dame(false)], [{ haut: 0x262a33, bas: 0x262a33, T: 1.76, peau: 0xf0c6a8 }, homme], [{ haut: 0x1a1a22, bas: 0x1a1a22, jupe: 0x1c2232, peau: 0xf2c6ae, T: 1.62 }, dame(true)]].map(([o, f], i) => { const A = ame(o, f), a = i / 3 * Math.PI * 2 + .4; A.N.position.set(TAB.x + Math.sin(a) * .92, 8.2, TAB.z + Math.cos(a) * .92); A.N.rotation.y = a + Math.PI; A.pose = "assis"; return A; });
-  { const U = DIN[1].U, mT = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0xe8fbff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
+  const DIN = [["tithom", 1.76], ["titdma", 1.72], ["titdmb", 1.74]].map(([n, h], i) => { const a = i / 3 * Math.PI * 2 + .4; return ame(n, h, TAB.x + Math.sin(a) * 1.05, 8.2, TAB.z + Math.cos(a) * 1.05, a + Math.PI); });
+  { const U = DIN[0].U, mT = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0xe8fbff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
     const T2 = (g, x, y, z, par = NAP) => { const m = new THREE.Mesh(g, mT); m.position.set(x, y, z); m.renderOrder = 7; par.add(m); return m; }; T2(new THREE.CylinderGeometry(.62, .66, .04, 32), 0, .78, 0); T2(new THREE.CylinderGeometry(.66, .7, .22, 32, 1, true), 0, .67, 0);
     for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + .4; T2(new THREE.CylinderGeometry(.1, .08, .015, 16), Math.sin(a) * .42, .81, Math.cos(a) * .42); T2(new THREE.CylinderGeometry(.03, .02, .12, 10), Math.sin(a + .4) * .36, .87, Math.cos(a + .4) * .36); }
     T2(new THREE.CylinderGeometry(.015, .04, .35, 8), 0, .97, 0); for (const s2 of [-1, 1]) T2(new THREE.SphereGeometry(.03, 8, 6), s2 * .08, 1.16, 0);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + .4, ch = new THREE.Group(); ch.position.set(Math.sin(a) * 1.05, 0, Math.cos(a) * 1.05); ch.rotation.y = a; NAP.add(ch); T2(new THREE.BoxGeometry(.44, .05, .42), 0, .46, 0, ch); T2(new THREE.BoxGeometry(.44, .5, .04), 0, .74, .2, ch); for (const [x, z] of [[-.19, -.18], [.19, -.18], [-.19, .18], [.19, .18]]) T2(new THREE.CylinderGeometry(.02, .02, .46, 6), x, .23, z, ch); }
-    NAP.visible = false; DIN[1].lie = NAP; }
-  // 3. un couple, bras dessus, bras dessous, dans la galerie de bâbord ; lui, un canotier
-  const CO = [ame({ haut: 0x1c1c24, bas: 0x1c1c24, jupe: 0x22283a, peau: 0xf2c8b0, T: 1.63 }, dame(true)), ame({ haut: 0x262a33, bas: 0x262a33, T: 1.78, peau: 0xf0c6a8 }, J => { homme(J); const h = new THREE.Group(); h.position.set(0, .15, 0); J.Pa.tete.add(h); J.me(new THREE.CylinderGeometry(.25, .25, .015, 24), 0xe8d8a8, h, 0, 0, 0); J.me(new THREE.CylinderGeometry(.165, .17, .09, 20), 0xe8d8a8, h, 0, .05, 0); J.me(new THREE.CylinderGeometry(.172, .172, .03, 20), NO, h, 0, .025, 0); })];
-  CO.forEach((A, i) => { A.pose = "marche"; A.prom = { x0: 66, x1: 84, z: 11.3 + (i ? -.3 : .3), y: 17, v: .45 }; A.braq = i ? 0 : 1; });
-  // 4. une fillette sur les marches du grand escalier, sa poupée dans les bras, un nœud dans les cheveux
-  const FI = ame({ enfant: true, T: 1.12, haut: 0x1c2440, bas: 0xf2f0ea, jupe: 0x1c2440, peau: 0xf4ccb4, chaus: 0x121014 }, J => { cheveux(J, 0x4a3426); for (const sx of [-1, 1]) J.me(new THREE.CapsuleGeometry(.06, .2, 4, 8), 0x4a3426, J.Pa.tete, sx * .12, -.14, -.07); dentelle(J);
-    J.me(new THREE.TorusGeometry(.215, .025, 6, 24), 0x9a2028, J.Pa.bassin, 0, .1, 0, Math.PI / 2).scale.set(1, .82, 1); for (const sx of [-1, 1]) J.me(new THREE.ConeGeometry(.04, .09, 8), 0x9a2028, J.Pa.bassin, sx * .05, .1, -.2, 0, 0, sx * Math.PI / 2);
-    const nd = new THREE.Group(); nd.position.set(0, -.02, -.17); J.Pa.tete.add(nd); for (const sx of [-1, 1]) J.me(new THREE.ConeGeometry(.035, .08, 8), 0x9a2028, nd, sx * .045, 0, 0, 0, 0, sx * Math.PI / 2);
-    const h = new THREE.Group(); h.position.set(0, .13, -.01); h.rotation.x = -.1; J.Pa.tete.add(h); J.me(new THREE.CylinderGeometry(.27, .27, .016, 26), 0x1c2440, h, 0, 0, 0); J.me(new THREE.CylinderGeometry(.15, .17, .12, 22), 0x1c2440, h, 0, .06, 0); J.me(new THREE.CylinderGeometry(.172, .172, .03, 22), 0x101012, h, 0, .02, 0); });
-  FI.N.position.set(89.25, 8.36, .3); FI.N.rotation.y = Math.PI / 2 + .3; FI.pose = "debout"; FI.berce = true;
-  // 5. un steward en veste blanche, son plateau à la main, dans le grand couloir
-  const ST = ame({ haut: 0xeeece4, bas: 0x15161a, peau: 0xf0c6a8, T: 1.74 }, J => { cheveux(J, 0x3a2a1c); boutons(J, 4, 1); noeud(J); const pl = J.me(new THREE.CylinderGeometry(.22, .22, .015, 24), 0xd8d8d8, J.Pa.bras[1].c, 0, -.3, .12); for (const x of [-.07, .07]) J.me(new THREE.CylinderGeometry(.03, .025, .12, 8), 0xffffff, pl, x, .065, 0); });
-  ST.pose = "marche"; ST.prom = { x0: 44, x1: 104, z: 5.75, y: 5.2, v: .55, bout: true }; ST.plateau = true;
-  // 6. l'orchestre : vestes vertes à étoiles brodées, deux galons, nœud papillon, cheveux blonds ; le chef a des lunettes rondes
+    NAP.visible = false; DIN[0].lie = NAP; }
+  // 4-5. un couple qui se promène dans la galerie de bâbord
+  const CO = [ame("titdma", 1.72, 66, 17, 11.6), ame("tithom", 1.76, 66, 17, 11.0)];
+  CO.forEach((A) => { A.prom = { x0: 66, x1: 84, z: A.N.position.z, y: 17, v: .45 }; });
+  // 6. la fillette, sur les marches du grand escalier : elle attend sa maman
+  const FI = ame("titfil", 1.15, 91.4, 8.2 + (92.7 - 91.4) / 4.25 * 2.82 + .02, .3, Math.PI / 2 + .3);
+  // 7. un passager qui arpente le grand couloir, sans fin
+  const ST = ame("tithom", 1.76, 44, 5.2, 5.75); ST.prom = { x0: 44, x1: 104, z: 5.75, y: 5.2, v: .55, bout: true };
+  // 8-10. l'orchestre, sur le pont A : trois violonistes devant leurs pupitres
   const ORC = new THREE.Group(); G.add(ORC); const mO = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uT: { value: 0 }, uC: { value: new THREE.Color(0xd8f6ff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
   const pupitre = (x, z, ry) => { const p = new THREE.Group(); p.position.set(x, 20.4, z); p.rotation.y = ry; ORC.add(p); const D2 = (g, X, Y, Z, rx = 0) => { const m = new THREE.Mesh(g, mO); m.position.set(X, Y, Z); m.rotation.x = rx; m.renderOrder = 7; p.add(m); }; D2(new THREE.CylinderGeometry(.012, .012, 1.05, 5), 0, .52, 0); D2(new THREE.BoxGeometry(.48, .34, .01), 0, 1.12, -.02, -.5); for (const k of [-1, 1]) D2(new THREE.CylinderGeometry(.008, .008, .3, 4), k * .12, .06, 0, k * .6); };
-  const VERT = 0x1e3a2a, BOIS = 0x8a4220;
-  const musicien = (lunettes) => J => { cheveux(J, 0xd8c08a); J.me(new THREE.SphereGeometry(.15, 14, 8, 0, Math.PI * 2, 0, Math.PI * .22), pe0, J.Pa.tete, 0, .04, .03); noeud(J); revers(J, 0x2a4a38); etoile(J); boutons(J, 2, 1);
-    if (lunettes) for (const sx of [-1, 1]) { J.me(new THREE.TorusGeometry(.035, .006, 5, 16), 0xc8c8c8, J.Pa.tete, sx * .058, .03, .168); } };
-  const pe0 = 0xf0c6a8;
-  const violon = (J, k) => { const vi = new THREE.Group(); vi.position.set(.1, .6, .16); vi.rotation.set(-.35, .45, -1.0); vi.scale.setScalar(k); J.Pa.buste.add(vi); J.me(new THREE.SphereGeometry(.09, 14, 10), BOIS, vi, 0, 0, 0).scale.set(.7, 1.25, .25); J.me(new THREE.SphereGeometry(.07, 12, 8), BOIS, vi, 0, .12, 0).scale.set(.6, .9, .25); J.me(new THREE.BoxGeometry(.025, .2, .025), 0x2a1408, vi, 0, .28, 0);
-    J.me(new THREE.CylinderGeometry(.006, .006, .66, 4), 0x6a3a18, J.Pa.bras[1].c, 0, -.3, .05, 0, 0, Math.PI / 2); };
-  [[95.2, 3.4, 1.74, 1, true], [95.6, 5.0, 1.7, 1, false], [95.4, 9.2, 1.72, 1.2, false]].forEach(([x, z, T, k, lu], i) => { const A = ame({ haut: VERT, bas: VERT, basques: true, galons: 2, T, peau: pe0 }, J => { musicien(lu)(J); violon(J, k); }); A.N.position.set(x, 20.4, z); A.N.rotation.y = -Math.PI / 2 + (z - 6.2) * .08; A.pose = "debout"; A.joue = "violon"; A.ph = i * 1.7; if (i === 0) A.lie = ORC; pupitre(x - .75, z, Math.PI / 2 + (z - 6.2) * .08); });
-  { const A = ame({ haut: VERT, bas: VERT, basques: true, galons: 2, T: 1.76, peau: pe0 }, J => { musicien(false)(J); const vc = new THREE.Group(); vc.position.set(0, -.25, .42); vc.rotation.x = -.2; J.Pa.bassin.add(vc);
-      J.me(new THREE.SphereGeometry(.24, 16, 12), BOIS, vc, 0, .1, 0).scale.set(.85, 1.5, .32); J.me(new THREE.SphereGeometry(.19, 14, 10), BOIS, vc, 0, .42, 0).scale.set(.8, 1, .32); J.me(new THREE.BoxGeometry(.04, .5, .04), 0x2a1408, vc, 0, .8, 0); J.me(new THREE.CylinderGeometry(.01, .01, .3, 4), 0x2a2a2a, vc, 0, -.38, 0);
-      J.me(new THREE.CylinderGeometry(.007, .007, .72, 4), 0x6a3a18, J.Pa.bras[1].c, 0, -.3, .05, 0, 0, Math.PI / 2); }); A.N.position.set(96.4, 20.4, 7.2); A.N.rotation.y = -Math.PI / 2 - .2; A.pose = "assis"; A.joue = "violoncelle";
-    const ch = new THREE.Group(); ch.position.set(96.5, 20.4, 7.22); ch.rotation.y = -Math.PI / 2 - .2; ORC.add(ch); for (const [g, x, y, z] of [[new THREE.BoxGeometry(.44, .05, .42), 0, .46, -.05], [new THREE.BoxGeometry(.44, .5, .04), 0, .74, -.25]]) { const m = new THREE.Mesh(g, mO); m.position.set(x, y, z); m.renderOrder = 7; ch.add(m); } pupitre(95.2, 7.2, Math.PI / 2 - .2); }
-  { const A = ame({ haut: VERT, bas: VERT, basques: true, galons: 2, T: 1.78, peau: pe0 }, J => { musicien(true)(J); J.me(new THREE.CylinderGeometry(.006, .006, .36, 4), 0xf0f0f0, J.Pa.bras[1].c, 0, -.34, .1, Math.PI / 2); }); A.N.position.set(94.1, 20.4, 6.3); A.N.rotation.y = Math.PI / 2; A.pose = "debout"; A.joue = "chef"; }
+  [[95.2, 3.6], [95.5, 6.2], [95.2, 8.8]].forEach(([x, z], i) => { const A = ame("titvio", 1.72, x, 20.4, z, -Math.PI / 2 + (z - 6.2) * .08); if (i === 0) A.lie = ORC; pupitre(x - .8, z, Math.PI / 2 + (z - 6.2) * .08); });
   L.mO = mO;
   return L; }
 /* (10.407) LE TITANIC — la descente dans la nuit de l'Atlantique, la proue qui sort de l'ombre sous le phare du Nautilus, la trappe ; puis le robot, qu'on pilote dans l'épave */
@@ -2401,7 +2385,7 @@ function fondsTitanic(L, o) {
   // le monde, le Nautilus, le robot
   const E = nEpave(PEU), G = E.G; G.position.copy(OFF3); SC.add(G);
   const NA = nautilus3D(), U = NA.userData; NA.rotation.order = "YZX"; G.add(NA); U.vitre.emissiveIntensity = 1.4; NA.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
-  const RB = nRobot(), RU = RB.userData; RB.rotation.order = "YXZ"; G.add(RB); RB.visible = false;
+  const RB = nRobot(), RU = RB.userData; RB.scale.setScalar(.72); RB.rotation.order = "YXZ";   /* (10.409 : un peu plus petit, plus facile à piloter) */ G.add(RB); RB.visible = false;
   // les lumières : une lueur bleue à peine, le phare du Nautilus, les projecteurs du robot
   const hemi = new THREE.HemisphereLight(0xa8f0ff, 0x18303a, 1.4); G.add(hemi); const sun = new THREE.DirectionalLight(0xd8f8ff, 1.3); sun.position.set(20, 60, 30); G.add(sun); G.add(sun.target); sun.target.position.set(60, 0, 0);
   const spot = new THREE.SpotLight(0xe8f2ff, 0, 170, .5, .65, 1); spot.position.set(13.6, .6, 0); NA.add(spot); const cibN = new THREE.Object3D(); cibN.position.set(10, 12, 0); G.add(cibN); spot.target = cibN;
@@ -2443,15 +2427,16 @@ function fondsTitanic(L, o) {
   const majVie = (t, dt, cam) => { uTc.value = t; majBulles(dt); majPoissons(t); for (const j of MEDT) { j.me.maj(t + j.ph); j.me.g.position.set(j.x + Math.sin(t * .05 + j.ph) * 4, j.y + Math.sin(t * .4 + j.ph) * 1.2, j.z + Math.cos(t * .06 + j.ph) * 4); }
     for (const R of RAI) { const m = (v, o) => ((v - o) % 90 + 90) % 90 + o - 45; const x = m(R.x + Math.sin(t * .05 + R.ph) * 3, cam.x), z = m(R.z, cam.z), d = Math.hypot(x - cam.x, z - cam.z); R.m.position.set(x, 34, z); R.m.scale.set(R.w, 70, 1); R.m.rotation.set(0, Math.atan2(cam.x - x, cam.z - z), .12);
       R.m.material.opacity = (.05 + .04 * Math.sin(t * R.v + R.ph)) * Math.min(1, d / 10); } };
-  const AMES = (window.__titAmes = nAmes(G, PEU)), NAP_ = AMES.find(A => A.lie && A.pose === "assis")?.lie, lumA = new THREE.PointLight(0x9fe8ff, 0, 7, 1.4); G.add(lumA); let vuAme = false;
+  const AMES = (window.__titAmes = nAmes(G, PEU)), NAP_ = AMES[1] && AMES[1].lie, lumA = new THREE.PointLight(0x9fe8ff, 0, 7, 1.4); G.add(lumA); let vuAme = false;
   const majAmes = (t, dt, now, R) => { let best = null, bd = 1e9; uTA = t;
     for (const A of AMES) { const N = A.N;
       if (A.prom) { const Pm = A.prom, Lg = Pm.x1 - Pm.x0, u = (t * Pm.v) % (2 * Lg), x = u < Lg ? Pm.x0 + u : Pm.x1 - (u - Lg); if (Pm.bout) { N.position.set(Pm.x0 + (t * Pm.v) % Lg, Pm.y, Pm.z); N.rotation.y = Math.PI / 2; } else { N.position.set(x, Pm.y, Pm.z); N.rotation.y = u < Lg ? Math.PI / 2 : -Math.PI / 2; } }
       const d = N.position.distanceTo(R) - .6; let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
       A.a += (cible - A.a) * Math.min(1, dt * (cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
       A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
-      if (N.visible) { if (N.userData.poser) N.userData.poser(A.pose, now); if (A.dy) N.position.y = (A.dy0 ?? 8.2) + A.dy; else if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03;
-        const Pa = A.Pa; if (A.salut && d < 9) { Pa.bras[1].e.rotation.set(-2.7, 0, .5); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.9; }
+      if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
+        if (A.sp) { const h = .55 + Math.sin(t * .35 + A.ph) * .06; A.sp.material.opacity = Math.min(.62, a * .7) * (.9 + .1 * Math.sin(t * 1.3 + A.ph)); A.sp.material.color.setHSL(h, .55, .84 + Math.sin(t * 2.1 + A.ph) * .05); A.halo.material.opacity = a * (.45 + Math.sin(t * 1.7 + A.ph) * .12); A.halo.material.color.setHSL((h + .05) % 1, .8, .7); }
+        const Pa = A.Pa; if (Pa) { if (A.salut && d < 9) { Pa.bras[1].e.rotation.set(-2.7, 0, .5); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.9; }
         if (A.berce) { Pa.bras[0].e.rotation.set(-1.1, 0, .5); Pa.bras[1].e.rotation.set(-1.1, 0, -.5); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -.9; if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.9; Pa.buste.rotation.z = Math.sin(t * .9) * .06; }
         if (A.joue === "violon") { const ph = t * 2.2 + (A.ph || 0); Pa.bras[0].e.rotation.set(-1.6, 0, .9); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.4; Pa.bras[1].e.rotation.set(-1.2 + Math.sin(ph) * .35, 0, -.6); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.2; Pa.tete.rotation.z = .25; Pa.buste.rotation.z = Math.sin(ph * .5) * .04; }
         if (A.joue === "violoncelle") { Pa.bras[0].e.rotation.set(-1.0, 0, .35); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.2; Pa.bras[1].e.rotation.set(-.6, 0, -.5 + Math.sin(t * 1.6) * .3); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.6; Pa.tete.rotation.y = .3; }
@@ -2459,7 +2444,7 @@ function fondsTitanic(L, o) {
         if (A.lie === NAP_) Pa.bras[0].e.rotation.x = -.9 - .2 * Math.sin(t * .7);
         if (A.braq) { Pa.bras[1].e.rotation.set(-.35, 0, .55); Pa.bras[1].c.rotation.x = -1.1; } if (A.prom && A.prom.z < 11.3 && A.prom.y === 17) { Pa.bras[0].e.rotation.set(-.2, 0, -.15); }
         if (A.plateau) { Pa.bras[1].e.rotation.set(-.3, 0, -.15); Pa.bras[1].c.rotation.x = -1.35; }
-        if (A.pose === "assis" && !A.joue) { for (const B of Pa.bras) { B.e.rotation.x = -.55; B.c.rotation.x = -.9; } }
+        if (A.pose === "assis" && !A.joue) { for (const B of Pa.bras) { B.e.rotation.x = -.55; B.c.rotation.x = -.9; } } }
         for (let i = 0; i < 26; i++) { const q = A.pv[i]; q[2] = (q[2] + dt * q[3] * .35) % 1; A.pp[i * 3] = N.position.x + Math.cos(q[0] + t * .3) * (.25 + q[1]); A.pp[i * 3 + 1] = N.position.y + q[2] * A.T * 1.15; A.pp[i * 3 + 2] = N.position.z + Math.sin(q[0] + t * .3) * (.25 + q[1]); } A.pg.attributes.position.needsUpdate = true; }
       A.PS.material.opacity = a * .8; A.PS.visible = N.visible; if (a > .05 && d < bd) { bd = d; best = A; } }
     if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
@@ -2503,7 +2488,7 @@ function fondsTitanic(L, o) {
   let SAS = null; const sasW = V3(0, 0, 0), sasL = () => { SAS.TR.getWorldPosition(sasW); return sasW.sub(OFF3); };
   const P = V3(0, 0, 0), Vv = V3(0, 0, 0), fwd = V3(0, 0, 1), Wv = V3(0, 0, 0), Wv2 = V3(0, 0, 0), cam = V3(0, 0, 0), vue = V3(0, 0, 0), avant = V3(0, 0, 0);
   let yaw = yawN, yawV = 0, cp = .28, dS = 4.4, phase = "intro", TJ = 31, tJeu = null, tRet = null, R0 = null, tPrec = 0, fini = false, bat = 1, quitte = false, z65 = null, tAuto = null; const DURB = 300;
-  const finir = () => { if (fini) return; fini = true; const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2000; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
+  const finir = () => { if (fini) return; fini = true; try { MAL.stop(); VIG.remove(); } catch (e) {} const v0 = mus.volume, ta = performance.now(); const fo = () => { const k = (performance.now() - ta) / 2000; if (k >= 1) { try { mus.pause(); } catch (e) {} return; } mus.volume = v0 * (1 - k); requestAnimationFrame(fo); }; fo();
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { for (const d of [tab, aide, joy, bH, bB, titre]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
       if (SAS) { NA.remove(SAS.TR); SAS.sansClip(); } G.remove(RB); spot.intensity = 0; window.__titFin = true;
@@ -2511,6 +2496,28 @@ function fondsTitanic(L, o) {
   const passer = () => { if (phase === "intro") { const now = performance.now(), t = (now - t0) / 1000; if (t < TJ) t0 -= (TJ - t) * 1000; M.passerBtn = boutonPasser(passer); } else finir(); };
   M.passerBtn = boutonPasser(passer);
   const lampes = (k) => { RU.lampes(k); for (const S of SPR) { S.s.intensity = 70 * k; S.f.material.opacity = k; } lumR.intensity = 5 * k; };
+  /* (10.409) la poussière, et un léger malaise : la vase en suspension dans les salles, les nuages que soulève le robot au ras du sol ;
+     un grondement sourd, des grincements de tôle au loin, les projecteurs qui vacillent parfois, l'image qui s'assombrit sur les bords */
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const inW = (p) => (p.x > 12 && p.x < 36.2 && p.y > 5.2 && p.y < 13.7 && Math.abs(p.z) < 5) || (p.x > 30 && p.x < 140.2 && p.y > 5.2 && p.y < 7.8 && p.z > 4.5 && p.z < 7) || (p.x > 82 && p.x < 112 && p.y > 8.2 && p.y < 10.8 && Math.abs(p.z) < 11) || (p.x > 87 && p.x < 92 && p.y > 8 && p.y < 21 && Math.abs(p.z) < 3.2);
+  const POU = (() => { const n = PEU ? 500 : 1100, pos = new Float32Array(n * 3), V = []; const zones = [[12, 36, 5.2, 13.7, -5, 5, .2], [30, 140, 5.2, 7.8, 4.5, 7, .3], [82, 112, 8.2, 10.8, -11, 11, .35], [87, 92, 8.2, 21, -3.2, 3.2, .15]];
+      for (let i = 0; i < n; i++) { let r = Math.random(), Z = zones[0]; for (const z of zones) { if (r < z[6]) { Z = z; break; } r -= z[6]; } V.push([Z, rnd(Z[0], Z[1]), rnd(Z[2], Z[3]), rnd(Z[4], Z[5]), Math.random() * 6.3, .02 + Math.random() * .05]); }
+      const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .035, color: 0xb8aa90, transparent: true, opacity: .55, depthWrite: false, fog: true })); pts.frustumCulled = false; G.add(pts);
+      return (t, dt) => { for (let i = 0; i < n; i++) { const q = V[i], Z = q[0]; q[2] -= q[5] * dt * .3; if (q[2] < Z[2]) q[2] = Z[3]; pos[i * 3] = q[1] + Math.sin(t * .2 + q[4]) * .3; pos[i * 3 + 1] = q[2]; pos[i * 3 + 2] = q[3] + Math.cos(t * .17 + q[4]) * .3; } g.attributes.position.needsUpdate = true; }; })();
+  const NUA = (() => { const tx = new THREE.CanvasTexture(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(150,135,110,.55)"); g.addColorStop(1, "rgba(120,110,90,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
+      const L2 = Array.from({ length: 36 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, opacity: 0, depthWrite: false, fog: true })); sp.visible = false; G.add(sp); return { sp, v: 0, age: 9 }; }); let k = 0, tE = 0;
+      return (dt, p, vit, haut) => { tE -= dt; if (haut < 1.1 && vit > .4 && tE < 0) { tE = .12; const D = L2[k++ % L2.length]; D.age = 0; D.sp.visible = true; D.sp.position.set(p.x + rnd(-.3, .3), p.y - haut + .15, p.z + rnd(-.3, .3)); D.v = rnd(.15, .35); }
+        for (const D of L2) { if (D.age > 4) { D.sp.visible = false; continue; } D.age += dt; const u = D.age / 4; D.sp.scale.setScalar(.4 + u * 2.4); D.sp.position.y += D.v * dt * (1 - u); D.sp.material.opacity = .7 * Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u); } }; })();
+  const VIG = ui("inset:0;pointer-events:none;opacity:0;transition:opacity 2.5s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,8,14,.75) 100%)", "");
+  const MAL = (() => { let ac = null, gM = null, prochain = 6; try { ac = new (window.AudioContext || window.webkitAudioContext)(); gM = ac.createGain(); gM.gain.value = 0; gM.connect(ac.destination);
+      for (const f of [38, 38.6, 57]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.value = f > 50 ? .12 : .35; o.connect(g).connect(gM); o.start(); }
+      const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = (b + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; }
+      const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160; const gn = ac.createGain(); gn.gain.value = .5; ns.connect(lp).connect(gn).connect(gM); ns.start(); } catch (e) { ac = null; }
+    const grince = () => { if (!ac) return; const tt = ac.currentTime, o = ac.createOscillator(), bp = ac.createBiquadFilter(), g = ac.createGain(), f0 = rnd(70, 140); o.type = "sawtooth"; o.frequency.setValueAtTime(f0, tt); o.frequency.linearRampToValueAtTime(f0 * rnd(.6, .8), tt + 2.2); bp.type = "bandpass"; bp.frequency.value = f0 * 3; bp.Q.value = 9;
+      g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.05 * (M.volumeGeneral ?? 1), tt + .5); g.gain.linearRampToValueAtTime(0, tt + 2.4); const pn = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pn) pn.pan.value = rnd(-.8, .8); o.connect(bp).connect(g); (pn ? g.connect(pn) : g).connect(ac.destination); o.start(tt); o.stop(tt + 2.5); };
+    return { maj: (dt, dedans) => { if (!ac) return; if (ac.state === "suspended") ac.resume().catch(() => {}); const cible = (dedans ? .16 : .07) * (M.volumeGeneral ?? 1); gM.gain.value += (cible - gM.gain.value) * Math.min(1, dt * .8); prochain -= dt * (dedans ? 1.6 : 1); if (prochain < 0) { prochain = rnd(9, 22); grince(); } },
+      stop: () => { try { if (ac) { const g = gM.gain; g.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => ac.close().catch(() => {}), 1500); } } catch (e) {} } }; })();
+  let fliT = 12, fliK = 1;
   const plan = (L2, t) => { let i = 0; while (i < L2.length - 1 && t >= L2[i + 1].t) i++; const Pq = L2[i], tb = i < L2.length - 1 ? L2[i + 1].t : TJ, u = Math.min(1, Math.max(0, (t - Pq.t) / (tb - Pq.t))); return [Pq, u * u * (3 - 2 * u)]; };
   const PLI = [   // les plans de la descente (positions dans le repère de l'épave)
     { t: 0, f: (t, e) => [NA.position.clone().add(Wv.set(10 - 3 * e, -3 + 2 * e, 16)), NA.position.clone()], fov: [50, 62] },
@@ -2518,7 +2525,7 @@ function fondsTitanic(L, o) {
     { t: 14, f: (t, e) => [V3(-17 + 3.5 * e, 5 + 1.5 * e, -12 + 2.5 * e), V3(6, 12.5, 1)], fov: [44, 56] },
     { t: 22, f: (t, e) => { const s = sasL(); return [s.clone().add(Wv.set(-4 + e, -4.6 + .6 * e, 4.6 - .6 * e)), s.clone().add(Wv.set(0, -.6, 0))]; }, fov: [50, 62] },
     { t: 26.5, f: (t, e) => { const r = RB.position; return [r.clone().add(Wv.set(-2.6 + 1.2 * e, -.4 + .6 * e, 2.2 + .6 * e)), r.clone().add(Wv.set(1.5 * e, 0, 0))]; }, fov: [52, 64] }];
-  window.__titE = E; window.__titDbg = () => ({ phase, P: P.toArray().map(v => +v.toFixed(2)), bat: +bat.toFixed(3), yaw: +yaw.toFixed(2), nCol: E.nCol, dits: [...dits] });
+  let batAj = 0, tjV = 0; window.__titE = E; window.__titBat = (v) => { batAj = (1 - v) * DURB - tjV; }; window.__titDbg = () => ({ phase, s: sasL().toArray().map(v => +v.toFixed(2)), P: P.toArray().map(v => +v.toFixed(2)), bat: +bat.toFixed(3), yaw: +yaw.toFixed(2), nCol: E.nCol, dits: [...dits] });
   M.cine = { gel: true, fov: [50, 62], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__titForceT != null ? window.__titForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now;
       if (!M || M.L !== L) { finir(); return; } parler(now);
       if (SAS) SAS.majClip();
@@ -2536,14 +2543,16 @@ function fondsTitanic(L, o) {
         if (t >= TJ) { phase = "jeu"; tJeu = t; P.copy(RB.position); yaw = yawN; Vv.set(0, 0, 0); B1.style.height = "0"; B2.style.height = "0"; for (const d of [tab, aide, joy, bH, bB]) { d.style.opacity = "1"; } joy.style.pointerEvents = bH.style.pointerEvents = bB.style.pointerEvents = "auto"; setTimeout(() => { aide.style.opacity = "0"; }, 10000); dS = 3; } }
       // ---------- II. le pilotage
       else if (phase === "jeu" || phase === "auto") { const tj = t - tJeu; NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
-        bat = Math.max(0, 1 - tj / DURB); batE.style.width = (bat * 100).toFixed(1) + "%"; const s = sasL();
+        tjV = tj; bat = Math.max(0, 1 - (tj + batAj) / DURB); batE.style.width = (bat * 100).toFixed(1) + "%"; const s = sasL();
+        { const dedans = inW(P); POU(t, dt); MAL.maj(dt, dedans); VIG.style.opacity = dedans ? "1" : ".45"; NUA(dt, P, Vv.length(), P.y - E.sol(P.x, P.z) > 20 ? 99 : Math.min(P.y - E.sol(P.x, P.z), dedans ? (P.x > 82 && P.x < 112 && P.y < 11 ? P.y - 8.2 : P.x < 36 ? P.y - 5.2 : P.y - 5.2) : 99));
+          fliT -= dt * (dedans ? 1.5 : .6); if (fliT < 0) { fliT = rnd(14, 30); fliK = 0; } fliK = Math.min(1, fliK + dt * .9); }
         let [lx, ly, vz, rx] = phase === "auto" ? [0, 0, 0, 0] : entree(); if (window.__titP) { P.fromArray(window.__titP); yaw = window.__titYaw ?? yaw; window.__titP = null; Vv.set(0, 0, 0); }
         yawV += (-lx * 1.35 - yawV) * Math.min(1, dt * 4); yaw += yawV * dt; const th = -ly; fwd.set(Math.sin(yaw), 0, Math.cos(yaw));
         Wv.copy(fwd).multiplyScalar(th * (th > 0 ? 3.4 : 1.8)); Wv.y = vz * 1.8; Vv.lerp(Wv, Math.min(1, dt * 1.5)); P.addScaledVector(Vv, dt); Wv2.copy(P);
-        if (E.pousser(P, .5)) { Wv2.subVectors(P, Wv2); const l = Wv2.length(); if (l > 1e-6) { Wv2.divideScalar(l); const vn = Vv.dot(Wv2); if (vn < 0) Vv.addScaledVector(Wv2, -vn); } }
+        if (E.pousser(P, .38)) { Wv2.subVectors(P, Wv2); const l = Wv2.length(); if (l > 1e-6) { Wv2.divideScalar(l); const vn = Vv.dot(Wv2); if (vn < 0) Vv.addScaledVector(Wv2, -vn); } }
         P.x = Math.max(-60, Math.min(205, P.x)); P.z = Math.max(-45, Math.min(45, P.z)); P.y = Math.min(45, P.y);
         RB.position.copy(P); RB.rotation.set(th * .07 - Vv.y * .08, yaw, -yawV * .22); for (const h of RU.HEL) h.rotation.z += dt * (5 + 24 * Math.abs(th) + 10 * Math.abs(vz) + 8 * Math.abs(lx)); if (Math.random() < (Math.abs(th) + Math.abs(vz) * .6) * dt * 30) { for (const h of RU.HEL) if (Math.random() < .5) { h.getWorldPosition(Wv2); bulle(Wv2.sub(OFF3)); } } RU.balise.material.color.setHex((t * 1.2) % 1 < .12 ? 0xff4020 : 0x401008);
-        lampes(phase === "auto" ? Math.max(.25, 1 - (t - tAuto)) : bat < .1 ? .55 + .45 * Math.abs(Math.sin(t * 9)) * (Math.random() < .9 ? 1 : .3) : 1);
+        lampes((phase === "auto" ? Math.max(.25, 1 - (t - tAuto)) : bat < .1 ? .55 + .45 * Math.abs(Math.sin(t * 9)) * (Math.random() < .9 ? 1 : .3) : 1) * (fliK < 1 ? .35 + .65 * Math.abs(Math.sin(fliK * 31)) * (fliK > .6 ? 1 : Math.random() < .5 ? 1 : .2) : 1));
         // le Nautilus : où il est
         const dN = P.distanceTo(s); Wv.subVectors(s, P); const ang = Math.atan2(Wv.x, Wv.z) - (yaw + DR.v); nauE.innerHTML = `<span style="display:inline-block;transform:rotate(${(-ang * 180 / Math.PI).toFixed(0)}deg)">⬆</span> Nautilus ${dN.toFixed(0)} m`;
         if (dN > 6) quitte = true;
@@ -2567,7 +2576,7 @@ function fondsTitanic(L, o) {
         if (phase === "rentre") { for (const d of [tab, aide, joy, bH, bB]) { d.style.opacity = "0"; d.style.pointerEvents = "none"; } }
         // la caméra : derrière le robot ; on la tourne en glissant ; elle ne traverse pas les murs
         if (DR.id == null && now - DR.t > 2500) DR.v *= 1 - Math.min(1, dt * 1.6); DR.v -= rx * dt * 2; cp = Math.max(-.45, Math.min(1.1, cp + DR.vy)); DR.vy = 0;
-        const cy = yaw + DR.v; Wv.set(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp)); let dm = 4.4; for (let d = .45; d <= 4.4; d += .25) { avant.copy(P).addScaledVector(Wv, d); if (E.solide(avant.x, avant.y + .2, avant.z, .2)) { dm = Math.max(.55, d - .3); break; } }
+        const cy = yaw + DR.v; Wv.set(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp)); let dm = 3.6; for (let d = .45; d <= 3.6; d += .25) { avant.copy(P).addScaledVector(Wv, d); if (E.solide(avant.x, avant.y + .2, avant.z, .2)) { dm = Math.max(.55, d - .3); break; } }
         dS = dm < dS ? dm : dS + (dm - dS) * Math.min(1, dt * 1.5); cam.copy(P).addScaledVector(Wv, dS); cam.y += .2; vue.copy(P).addScaledVector(fwd, 1.6); vue.y += .1; M.cine.fov = [58, 70]; }
       // ---------- III. le robot rentre, la trappe se ferme, le Nautilus remonte
       else if (phase === "rentre") { const k = t - tRet, s = sasL(); NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12 + 22 * sm(7, 15, k); NA.position.x -= 14 * sm(8, 15, k); NA.rotation.set(0, thN, .1 * sm(7, 10, k)); U.anime(t * (k > 7 ? 2 : .5));
@@ -2641,7 +2650,7 @@ function retourNautilus(L, o, X) {
       if (t > FIN || (window.__nautForceT3 == null && tr > 185) || !M || M.L !== L) { fin(); return; }
       // ---------- A. on remonte dans la lumière
       if (X.CACH) { for (const ob of X.CACH) ob.visible = false; nCielMer(SC); }
-      if (t < 14) { const u = sm(0, 14, t), N = Wv.set(1100 + 12 * u, -30 + 27 * u, -72 - 4 * u).clone(); NA.position.copy(N); NA.rotation.set(Math.sin(t * .4) * .03, .32, .3 - .2 * u); W.raiV = 1; U.anime(t * 2);
+      if (t < 14 && !X.titanic) { const u = sm(0, 14, t), N = Wv.set(1100 + 12 * u, -30 + 27 * u, -72 - 4 * u).clone(); NA.position.copy(N); NA.rotation.set(Math.sin(t * .4) * .03, .32, .3 - .2 * u); W.raiV = 1; U.anime(t * 2);
         CC.copy(C1).lerp(C2, u); X.fogC.copy(CC); X.FOG.color.copy(CC); X.FOG.far = 110; X.FOG.near = 6; W.ciel.material.color.copy(CC).multiplyScalar(1.7); X.hemi.intensity = 1.8 + u; X.sun.intensity = 2.2 + u;
         const [P, e] = plan(PLA, t), [A, V] = P.f(t, N); c.position.copy(A).add(OFF2); c.lookAt(V.x + OFF2.x, V.y + OFF2.y, V.z + OFF2.z); M.cine.fov = P.fov; c.getWorldQuaternion(Q);
         W.anime(t, dt, A, Q, N, new THREE.Vector3(1, 0, 0), { rais: 1, cau: 0, neige: .5, reve: .3, bio: 0, surf: .4 + .6 * u, soleil: .4 + .5 * u }); if (t > 13.2) { voile.style.transition = "opacity .7s"; voile.style.background = "#000"; voile.style.opacity = "1"; } return; }
