@@ -590,7 +590,7 @@ function choixNautilus(L, o) {
     <div style="display:flex;gap:clamp(10px,3vw,28px);flex-wrap:wrap;justify-content:center">${carte("🏛️", "L'Atlantide", "la cité engloutie, ses temples, ses dauphins", "linear-gradient(160deg,#0f5a78,#062a40)")}${carte("🚢", "Le Titanic", "l'épave, à quatre mille mètres sous l'Atlantique", "linear-gradient(160deg,#23303a,#05090d)")}</div>
     <button data-m="x" style="all:unset;cursor:pointer;color:#cfd8dc;font:600 15px Lato,Arial,sans-serif;padding:8px 18px;border-radius:99px;border:1px solid #fff4">Plus tard</button></div>`;
   C0.appendChild(d); requestAnimationFrame(() => { d.style.opacity = "1"; });
-  const txt = "Deux voyages vous attendent : la cité engloutie de l'Atlantide… ou le plus célèbre naufrage de l'histoire. Choisissez."; setTimeout(() => { if (d.parentNode) { stFilm(txt, 6500, "Capitaine Nemo"); nVoix(txt, null); } }, 350);
+  const txt = "Deux voyages vous attendent : la cité engloutie de l'Atlantide… ou le plus célèbre naufrage de l'histoire. Choisissez."; setTimeout(() => { if (d.parentNode) { stFilm(txt, 8100, "Capitaine Nemo"); nVoix(txt, null); } }, 350);
   const fermer = () => { d.style.opacity = "0"; setTimeout(() => d.remove(), 600); try { if (nVX) nVX.pause(); } catch (e) {} };
   d.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest("button"); if (!b) return; e.preventDefault(); e.stopPropagation(); const m = b.dataset.m; fermer(); if (m === "x") return;
     sortieNautilus(L, { ...o, mode: m === "Le Titanic" ? "titanic" : "atlantide" }); }, true); }
@@ -738,7 +738,7 @@ function sortieNautilus(L, o) {
       if (t > 146) { p.g.rotation.y = Math.atan2(RBP[0] - (p.g.position.x - OFF.x), RBP[2] - (p.g.position.z - OFF.z)); } }
     dire2(99.5, t, "Bienvenue à bord du Nautilus. Ici, sous la mer, nous sommes libres.", 5200);
     dire2(105, t, "Accrochez-vous… Plongée !", 3200);
-    if (TI) { dire2(123, t, "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.", 6200); dire2(146.5, t, "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.", 6800);
+    if (TI) { dire2(123, t, "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.", 5800); dire2(146.5, t, "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.", 6800);
       dire2(153.6, t, "Mon robot d'exploration. Une coque de laiton, deux projecteurs, des hélices… et un œil de verre qui verra tout pour nous.", 7600); dire2(161.4, t, "C'est vous qui le piloterez. Doucement : l'épave est fragile.", 4800); }
     else { dire2(123, t, "Les profondeurs de la Seine cachent bien des choses… bien plus que les Parisiens ne l’imaginent.", 5000);
     dire2(146.5, t, "Regardez. Peu d'hommes ont vu ce que vous voyez en ce moment.", 5600);
@@ -780,7 +780,7 @@ function sortieNautilus(L, o) {
       // la trappe, le rai de lumière, Nemo qui monte
       U.ouvrir(sm(48.5, 50.5, t)); U.trou.material.emissiveIntensity = 1.4 * sm(48.5, 50, t); rai.material.opacity = .32 * sm(48.5, 50, t) * (1 - sm(51.5, 53, t) * .85); lumT.intensity = 10 * sm(48.5, 50, t);
       { const de = NA.position.y + 2.33, mt = sm(50, 52.5, t); NE.visible = t > 50; NE.position.set(XH, de - 1.9 * (1 - mt), Z0 + .1); NE.rotation.y = 0; NE.userData.poser && NE.userData.poser("debout", now); const Pb = NE.userData.parts; if (t > 53 && t < 58) Pb.bras[0].e.rotation.x = -1.2 - Math.sin(t * 2) * .1; if (t > 64 && t < 70) { Pb.bras[0].e.rotation.x = -1.9; Pb.bras[0].e.rotation.z = -.4; } }   // (il nous fait signe, puis montre la trappe)
-      if (TI) { dire(53.2, t, "Le Titanic. Le plus grand paquebot de son temps, que l'on disait insubmersible.", 5200); dire(58.6, t, "Dans la nuit du 14 au 15 avril 1912, il a heurté un iceberg. En moins de trois heures, il a sombré dans l'Atlantique Nord.", 8300); dire(67.2, t, "Il repose à près de quatre mille mètres de fond. Descendons.", 4600); }   /* (10.407) */
+      if (TI) { dire(53.2, t, "Le Titanic. Le plus grand paquebot de son temps, que l'on disait insubmersible.", 6000); dire(59.4, t, "Dans la nuit du 14 au 15 avril 1912, il a heurté un iceberg. En moins de trois heures, il a sombré dans l'Atlantique Nord.", 9600); dire(69.2, t, "Il repose à près de quatre mille mètres de fond. Descendons.", 4300); }   /* (10.407) */
       else { dire(53.2, t, "Ne craignez rien. Je suis le capitaine Nemo… et voici le Nautilus.", 5000);
       dire(58.6, t, "Une créature s'est éveillée dans les profondeurs. Si elle remonte la Seine, Paris est perdu.", 5200);
       dire(64.5, t, "J'ai besoin de vous. Vite, montez à bord !", 5000); }
