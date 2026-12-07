@@ -2555,8 +2555,8 @@ function fondsTitanic(L, o) {
         if (P.distanceTo(E.ESC) < 7.5) dire(68, "Ici s'élevait le grand escalier, sous sa verrière. Il n'en reste qu'un puits ouvert.", 5800);
         if (P.x > 62 && P.x < 132 && P.y > 17 && P.y < 20 && Math.abs(P.z) > 3.2 && Math.abs(P.z) < 9.4) dire(70, "Des cabines. Un lit de fer, des fenêtres… C'était la vie de quelqu'un.", 5700);
         const dans = (B) => P.x > B[0] && P.x < B[1] && P.y > B[2] && P.y < B[3] && P.z > B[4] && P.z < B[5];
-        if (dans(E.CAL)) dire(77, "La cale avant… Des caisses, des malles, tout ce que l'on emportait vers l'Amérique.", 5400);
-        if (dans(E.COU)) dire(76, "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.", 5400);
+        if (dans(E.CAL)) dire(77, "La cale avant… Des caisses, des malles, tout ce que l'on emportait vers l'Amérique.", 5600);
+        if (dans(E.COU)) dire(76, "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.", 5900);
         if (dans(E.DIN)) dire(75, "La salle à manger des premières classes… Les vitraux ont résisté à tout.", 5200);
         if (P.x > 128 && !dans(E.COU)) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
         if (bat < .18) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
