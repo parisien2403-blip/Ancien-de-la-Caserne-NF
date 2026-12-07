@@ -698,7 +698,7 @@ function sortieNautilus(L, o) {
     { t: 146.5, a: [-.2, 1.75, .6], b: [-1.2, 1.6, .5], v: () => rbV(), fov: [40, 50] },   // Nemo se tourne : le robot sur son socle
     { t: 153.4, a: [-2.15, 1.25, -.05], b: [-2.6, 1.2, -.3], v: () => rbV(-.05), fov: [36, 44] },   // de près : le laiton, l'œil de verre, les hélices qui tournent
     { t: 158.5, a: [-3.3 + 1.6 * Math.sin(1.9), 1.4, -1.15 + 1.6 * Math.cos(1.9)], b: [-3.3 + 1.7 * Math.sin(2.9), 1.5, -1.15 + 1.7 * Math.cos(2.9)], v: () => rbV(), fov: [40, 50] },   // on en fait le tour
-    { t: 161.2, a: [1.4, 1.62, .4], b: [1.0, 1.62, .2], v: () => tete(), fov: [40, 50] }]);   // Nemo : « C'est vous qui le piloterez »
+    { t: 162.5, a: [1.4, 1.62, .4], b: [1.0, 1.62, .2], v: () => tete(), fov: [40, 50] }]);   // Nemo : « C'est vous qui le piloterez »
   const salon = (t, dt, now) => { const t9 = t; if (TI) t = Math.min(t, 154.6);
     if (!entre && TI) { RB = nRobot(); RB.position.set(RBP[0], RBP[1], RBP[2]); RB.rotation.y = RBP[3]; IN.add(RB); RB.userData.lampes(1); const so = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, RBP[1] - .55, 28), new THREE.MeshStandardMaterial({ color: 0x5a3418, metalness: .3, roughness: .5 })); so.position.set(RBP[0], (RBP[1] - .55) / 2, RBP[2]); IN.add(so); const cs = new THREE.Mesh(new THREE.TorusGeometry(.56, .04, 8, 32), new THREE.MeshStandardMaterial({ color: 0xe8c060, metalness: .95, roughness: .25 })); cs.rotation.x = Math.PI / 2; cs.position.set(RBP[0], RBP[1] - .55, RBP[2]); IN.add(cs); const lr = new THREE.PointLight(0xffd8a0, 4, 4, 1.6); lr.position.set(RBP[0] + .4, RBP[1] + 1.4, RBP[2] + .6); IN.add(lr); }
     if (!entre) { entre = true; SU.BARRE.visible = false; IN.visible = true; G.visible = false; SC.fog = null; hemi.intensity = .5; p.g.visible = true; IN.add(NE); NE.visible = true; NE.position.set(-5.2, 0, -.4); voile.style.opacity = "0"; }
@@ -738,8 +738,8 @@ function sortieNautilus(L, o) {
       if (t > 146) { p.g.rotation.y = Math.atan2(RBP[0] - (p.g.position.x - OFF.x), RBP[2] - (p.g.position.z - OFF.z)); } }
     dire2(99.5, t, "Bienvenue à bord du Nautilus. Ici, sous la mer, nous sommes libres.", 5200);
     dire2(105, t, "Accrochez-vous… Plongée !", 3200);
-    if (TI) { dire2(123, t, "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.", 5800); dire2(146.5, t, "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.", 6800);
-      dire2(153.6, t, "Mon robot d'exploration. Une coque de laiton, deux projecteurs, des hélices… et un œil de verre qui verra tout pour nous.", 7600); dire2(161.4, t, "C'est vous qui le piloterez. Doucement : l'épave est fragile.", 4800); }
+    if (TI) { dire2(123, t, "Plus de mille cinq cents âmes ont péri cette nuit-là. Nous irons là-bas avec respect.", 5800); dire2(146.5, t, "À cette profondeur, aucun scaphandre ne résiste : l'eau vous écraserait. C'est pourquoi j'ai construit ceci.", 7500);
+      dire2(154.1, t, "Mon robot d'exploration. Une coque de laiton, deux projecteurs, des hélices… et un œil de verre qui verra tout pour nous.", 8500); dire2(162.7, t, "C'est vous qui le piloterez. Doucement : l'épave est fragile.", 4100); }
     else { dire2(123, t, "Les profondeurs de la Seine cachent bien des choses… bien plus que les Parisiens ne l’imaginent.", 5000);
     dire2(146.5, t, "Regardez. Peu d'hommes ont vu ce que vous voyez en ce moment.", 5600);
     dire2(156, t, "La créature se cache au-delà de l'Atlantide. Venez… au poste de pilotage !", 4200);
@@ -2527,7 +2527,7 @@ function fondsTitanic(L, o) {
         if (t < 23) { nPosT(t, NA.position); NA.rotation.set(0, .62 - .42 * sm(4, 22, t), .16 * (1 - sm(14, 23, t))); U.anime(t * 1.6); } else { NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); }
         const sN = sm(13, 16, t); spot.intensity = 220 * sN; fais.visible = sN > .01; fais.material.opacity = .05 * sN; FOG.density = .017 - .003 * sm(12, 18, t);
         titre.style.opacity = t > 3 && t < 10 ? "1" : "0";
-        if (t > 2.5) dire(61, "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.", 6400); if (t > 11) dire(62, "Trois mille huit cents mètres. Nous y sommes.", 3600); if (t > 16.5) dire(63, "Regardez… la proue.", 2600); if (t > 23) dire(64, "J'ouvre la trappe. Le robot est à vous.", 3800);
+        if (t > 2.5) dire(61, "Plus un rayon de soleil… Ce qui tombe autour de nous, c'est la neige marine.", 5600); if (t > 11) dire(62, "Trois mille huit cents mètres. Nous y sommes.", 3200); if (t > 16.5) dire(63, "Regardez… la proue.", 2600); if (t > 23) dire(64, "J'ouvre la trappe. Le robot est à vous.", 3800);
         if (t > 21.5 && !SAS) { SAS = nSasOuvert(NA); }
         if (SAS) { const ouv = sm(23.5, 25.5, t); SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; const s = sasL(); RB.visible = t > 23.6; RB.rotation.set(0, yawN, 0);
           const dn = sm(26, 28.4, t), av = sm(29, 31, t); RB.position.set(s.x, s.y + .5 - 3 * dn, s.z); fwd.set(Math.sin(yawN), 0, Math.cos(yawN)); RB.position.addScaledVector(fwd, 1.4 * av); RB.position.y -= .3 * av; RB.rotation.x = .1 * Math.sin(av * Math.PI);
