@@ -2486,7 +2486,7 @@ function nEpave(PEU) {
       const mCar = S({ map: tCar, roughness: .35, emissive: 0x1a160e, emissiveMap: tCar }), tCarR = tCar.clone(); tCarR.needsUpdate = true; tCarR.repeat.set(4, 4);
       const tDome = tex(256, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#f2ead6"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = "#1c1a18"; c.lineWidth = 3;
           for (let x = 0; x <= w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 12; y < h; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.lineWidth = 1.5; for (let x = 8; x < w; x += 16) for (let y = 22; y < h; y += 20) { c.beginPath(); c.arc(x, y, 4, 0, 6.3); c.stroke(); } }, 1, 1);
-      const mDome = new THREE.MeshBasicMaterial({ map: tDome, side: THREE.DoubleSide, color: 0xfff8ec });
+      const mDome = new THREE.MeshBasicMaterial({ map: tDome, side: THREE.DoubleSide, color: 0xfff8ec, transparent: true }); S12.userData.mDome = mDome;   /* (10.417) vue d'en haut : la verrière laisse voir le puits de l'escalier */
       // les murs de chêne du puits, en trois étages (ponts C, B, A)
       ad(mPE, new THREE.PlaneGeometry(6.4, 9), 87.02, 15.52, 0, 0, Math.PI / 2); ad(mPE, new THREE.PlaneGeometry(6.4, 9), 91.98, 15.52, 0, 0, -Math.PI / 2);
       for (const s of [1, -1]) ad(mPZ, new THREE.PlaneGeometry(5, 9), 89.5, 15.52, s * 3.18, 0, s > 0 ? Math.PI : 0);
@@ -2900,7 +2900,7 @@ function fondsTitanic(L, o) {
         const ouv = 1 - sm(4.2, 6.2, k); if (SAS) { SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; } if (k > 4.6 && !finAuto) dire(73, "Laissons-les en paix. Remontons.", 3800);
         spot.intensity = 220 * (1 - sm(9, 12, k)); fais.material.opacity = .05 * (1 - sm(9, 12, k)); if (k > 13.5) { voile.style.transition = "opacity 1.2s"; voile.style.opacity = "1"; } if (k > 15) { finir(); return; }
         if (k < 6.5) { cam.copy(s).add(Wv.set(-3.6, -4.4, 4.2)); vue.copy(P); } else { cam.set(4, 17.4, -6); vue.copy(NA.position); } M.cine.fov = [50, 62]; }
-      majNeige(dt, t, cam); majVie(t, dt, cam); majAmes(t, dt, now, phase === "intro" ? Wv.set(1e5, 0, 0) : P); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
+      majNeige(dt, t, cam); if (E.S12.visible && E.S12.userData.mDome) E.S12.userData.mDome.opacity = cam.position.y > 20.9 ? .16 : 1; majVie(t, dt, cam); majAmes(t, dt, now, phase === "intro" ? Wv.set(1e5, 0, 0) : P); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
 }
 function retourNautilus(L, o, X) {
   if (!M) return; const p = M.gens.get(M.moiNum); if (!p) { nautFinTout(L, o, X, null); return; } L.cineNaut = true;
