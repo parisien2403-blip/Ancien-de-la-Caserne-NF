@@ -2090,6 +2090,7 @@ function nEpave(PEU) {
   const boite = (m, x0, x1, y0, y1, z0, z1, solide = true, s = 4, y0u, syu) => { const a = Math.min(x0, x1), b = Math.max(x0, x1), za = Math.min(z0, z1), zb = Math.max(z0, z1); if (b - a < 1e-3 || y1 - y0 < 1e-3 || zb - za < 1e-3) return;
     const g = new THREE.BoxGeometry(b - a, y1 - y0, zb - za); g.translate((a + b) / 2, (y0 + y1) / 2, (za + zb) / 2); uvM(g, s, y0u, syu); ajG(m, g); if (solide) COL.push([a, b, y0, y1, za, zb]); };
   const Qt = new THREE.Quaternion(), Yv = V3(0, 1, 0);
+  const mFerP = mFer.clone(); M1912.add(mFerP);   /* (10.418) les rambardes et les bossoirs du pont des embarcations s'effacent au souvenir de 1912 */
   const barre = (m, a, b, r, r2, seg = 7, ouvert = false) => { const d = b.clone().sub(a), l = d.length(); if (l < 1e-4) return; const g = new THREE.CylinderGeometry(r2 ?? r, r, l, seg, 1, ouvert); Qt.setFromUnitVectors(Yv, d.normalize()); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), Qt, V3(1, 1, 1))); uvM(g, 2); ajG(m, g); };
   const colLigne = (a, b, r) => { const l = a.distanceTo(b), n = Math.max(1, Math.ceil(l / Math.max(.3, r * 1.5))); for (let i = 0; i <= n; i++) { const p = a.clone().lerp(b, i / n); COL.push([p.x - r, p.x + r, p.y - r, p.y + r, p.z - r, p.z + r]); } };
   const cuire = (o) => { o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) { const g = m.geometry.clone().applyMatrix4(m.matrixWorld); uvM(g, m.userData.s || 2); ajG(m.material, g); } }); };
@@ -2115,15 +2116,15 @@ function nEpave(PEU) {
   boite(mR, 37.8, 38.1, 11, 14.1, -demi(38, 11) + .1, demi(38, 11) - .1); boite(mR, 57.9, 58.2, 11, 14.05, -13.9, 13.9);
   for (const s of [1, -1]) { boite(mNoir, 38.1, 38.13, 11, 13, s * 3, s * 4.2, false); boite(mNoir, 57.87, 57.9, 11, 13, s * 3.4, s * 4.6, false); boite(mR, 38, 46, 11, 12.3, s * 13.45, s * 13.8); boite(mR, 46, 58, 11, 12.3, s * 13.7, s * 14); }
   // ---------- les rambardes : trois lisses, des chandeliers ; à tribord, une travée tordue
-  const rambarde = (pts, h, sag) => { for (const [k, r] of [[1, .045], [.66, .026], [.33, .026]]) { const Q = pts.map(p => V3(p.x, p.y + h * k - (sag ? sag(p) * k : 0), p.z)), cv = new THREE.CatmullRomCurve3(Q);
-      const g = new THREE.TubeGeometry(cv, Math.max(8, Q.length * 3), r, 5, false); uvM(g, 1); ajG(mFer, g); Q.forEach((q, i) => { if (i % 2 === 0 && Math.random() < .55) RIS.push([q.x, q.y - r, q.z, k > .9 ? rnd(.2, .7) : rnd(.1, .4)]); }); }
-    pts.forEach((p, i) => { const sg = sag ? sag(p) : 0; if (i % 2 === 0 && sg < .05) barre(mFer, p, V3(p.x, p.y + h, p.z), .032, .028, 5); else if (i % 2 === 0 && Math.random() < .4) barre(mFer, p, V3(p.x + .3, p.y + h - sg, p.z + Math.sign(p.z) * .35), .032, .028, 5);
+  const rambarde = (pts, h, sag, mF = mFer) => { for (const [k, r] of [[1, .045], [.66, .026], [.33, .026]]) { const Q = pts.map(p => V3(p.x, p.y + h * k - (sag ? sag(p) * k : 0), p.z)), cv = new THREE.CatmullRomCurve3(Q);
+      const g = new THREE.TubeGeometry(cv, Math.max(8, Q.length * 3), r, 5, false); uvM(g, 1); ajG(mF, g); Q.forEach((q, i) => { if (i % 2 === 0 && Math.random() < .55) RIS.push([q.x, q.y - r, q.z, k > .9 ? rnd(.2, .7) : rnd(.1, .4)]); }); }
+    pts.forEach((p, i) => { const sg = sag ? sag(p) : 0; if (i % 2 === 0 && sg < .05) barre(mF, p, V3(p.x, p.y + h, p.z), .032, .028, 5); else if (i % 2 === 0 && Math.random() < .4) barre(mF, p, V3(p.x + .3, p.y + h - sg, p.z + Math.sign(p.z) * .35), .032, .028, 5);
       COL.push([p.x - .12, p.x + .12, p.y, p.y + h - sg, p.z - .12, p.z + .12]); }); };
   { const P1 = []; for (let x = 38; x > .7; x -= .7) P1.push(V3(x, yPont(x) + .02, demi(x, yPont(x)) - .2)); P1.push(V3(.35, yPont(.35) + .02, 0)); const P2 = P1.slice(0, -1).reverse().map(p => V3(p.x, p.y, -p.z)), PP = [...P1, ...P2];
-    rambarde(PP, 1.12, p => (p.z < 0 && p.x > 19 && p.x < 27) ? .6 * Math.sin((p.x - 19) / 8 * Math.PI) : 0);
+    rambarde(PP, 1.12, p => (p.z < 0 && p.x > 19 && p.x < 27) ? .6 * Math.sin((p.x - 19) / 8 * Math.PI) : 0, mFerP);
     for (const s of [1, -1]) { const Q = []; for (let x = 38.3; x < 57.8; x += .7) Q.push(V3(x, 12.3, s * 13.75)); rambarde(Q, .9); }
-    for (const s of [1, -1]) { let Q = []; for (let x = 60.4; x < 128; x += .7) { if ((x > 79 && x < 84) || (x > 103 && x < 107.5)) { if (Q.length > 2) rambarde(Q, 1.0); Q = []; continue; } Q.push(V3(x, 20.4, s * 13.2)); } if (Q.length > 2) rambarde(Q, 1.0); }
-    const Q = []; for (let z = -15.2; z <= 15.21; z += .7) Q.push(V3(60.25, 20.4, z)); rambarde(Q, 1.05); }
+    for (const s of [1, -1]) { let Q = []; for (let x = 60.4; x < 128; x += .7) { if ((x > 79 && x < 84) || (x > 103 && x < 107.5)) { if (Q.length > 2) rambarde(Q, 1.0, null, mFerP); Q = []; continue; } Q.push(V3(x, 20.4, s * 13.2)); } if (Q.length > 2) rambarde(Q, 1.0, null, mFerP); }
+    const Q = []; for (let z = -15.2; z <= 15.21; z += .7) Q.push(V3(60.25, 20.4, z)); rambarde(Q, 1.05, null, mFerP); }
   // ---------- les hublots (des anneaux de laiton, le verre noir), le nom sur l'étrave
   const HUB = []; const ligneHub = (y, x0, x1, pas, motif) => { let k = 0; for (let x = x0; x < x1; x += pas, k++) if (motif(k)) for (const s of [1, -1]) { const w = demi(x, y); HUB.push([x, y, s * (w + .02), Math.atan2(-pente(x, y), s)]); if (Math.random() < .35) RIS.push([x, y - .22, s * (w + .05), rnd(.15, .5)]); } };
   ligneHub(12.6, 3, 36, 1.6, k => k % 5 !== 2); ligneHub(12.6, 60, XB - 1, 1.4, k => k % 6 !== 5); ligneHub(10.3, 5, XB - 1, 1.5, k => k % 7 !== 3); ligneHub(8, 9, XB - 1, 1.6, k => k % 4 !== 1); ligneHub(5.7, 16, XB - 1, 1.8, k => k % 5 !== 0);
@@ -2141,16 +2142,16 @@ function nEpave(PEU) {
   // ---------- le gaillard d'avant : écubiers de pont, chaînes, guindeaux, cabestans, bittes, écoutille, grues, le pied du mât
   { const yp = yPont, cloche = (r0, r1, h) => new THREE.LatheGeometry([[r0 * .95, 0], [r0, .08], [r1, h * .5], [r1 * .92, h * .75], [r0 * .9, h * .92], [r0 * .4, h], [0, h + .02]].map(([a, b]) => new THREE.Vector2(a, b)), 18);
     const GR = new THREE.Group(); G.add(GR);
-    for (const s of [1, -1]) { mk(new THREE.CylinderGeometry(.48, .5, .14, 16), mFer, 5, yp(5) + .07, s * 2.9, 0, 0, 0, GR); mk(cloche(.5, .62, .75), mFer, 11, yp(11), s * 2.1, 0, 0, 0, GR); mk(cloche(.48, .36, .9), mFer, 16, yp(16), s * 4.8, 0, 0, 0, GR); mk(cloche(.42, .32, .8), mFer, 31, yp(31), s * 5.6, 0, 0, 0, GR);
-      for (const xb of [6.5, 18, 29.5]) { const z = s * (demi(xb, yp(xb)) - 1.2), y = yp(xb); mk(new THREE.BoxGeometry(1.5, .12, .62), mFer, xb, y + .06, z, 0, 0, 0, GR); for (const k of [-1, 1]) { mk(new THREE.CylinderGeometry(.22, .24, .72, 12), mFer, xb + k * .42, y + .42, z, 0, 0, 0, GR); mk(new THREE.CylinderGeometry(.29, .29, .08, 12), mFer, xb + k * .42, y + .8, z, 0, 0, 0, GR); }
+    for (const s of [1, -1]) { mk(new THREE.CylinderGeometry(.48, .5, .14, 16), mFerP, 5, yp(5) + .07, s * 2.9, 0, 0, 0, GR); mk(cloche(.5, .62, .75), mFerP, 11, yp(11), s * 2.1, 0, 0, 0, GR); mk(cloche(.48, .36, .9), mFerP, 16, yp(16), s * 4.8, 0, 0, 0, GR); mk(cloche(.42, .32, .8), mFerP, 31, yp(31), s * 5.6, 0, 0, 0, GR);
+      for (const xb of [6.5, 18, 29.5]) { const z = s * (demi(xb, yp(xb)) - 1.2), y = yp(xb); mk(new THREE.BoxGeometry(1.5, .12, .62), mFerP, xb, y + .06, z, 0, 0, 0, GR); for (const k of [-1, 1]) { mk(new THREE.CylinderGeometry(.22, .24, .72, 12), mFerP, xb + k * .42, y + .42, z, 0, 0, 0, GR); mk(new THREE.CylinderGeometry(.29, .29, .08, 12), mFerP, xb + k * .42, y + .8, z, 0, 0, 0, GR); }
         COL.push([xb - .8, xb + .8, y, y + .85, z - .35, z + .35]); }
       COL.push([10.4, 11.6, yp(11), yp(11) + .8, s * 2.1 - .65, s * 2.1 + .65], [15.5, 16.5, yp(16), yp(16) + .9, s * 4.8 - .5, s * 4.8 + .5], [30.6, 31.4, yp(31), yp(31) + .8, s * 5.6 - .45, s * 5.6 + .45]); }
-    mk(cloche(.5, .6, .7), mFer, 12.6, yp(12.6), 0, 0, 0, 0, GR); COL.push([12, 13.2, yp(12.6), yp(12.6) + .75, -.6, .6]);
+    mk(cloche(.5, .6, .7), mFerP, 12.6, yp(12.6), 0, 0, 0, 0, GR); COL.push([12, 13.2, yp(12.6), yp(12.6) + .75, -.6, .6]);
     // les écoutilles : un surbau, un trou noir
     const ecout = (x0, x1, hw, y, trou) => { for (const [a, b, c2, d] of [[x0, x1, -hw, -hw + .16], [x0, x1, hw - .16, hw], [x0, x0 + .16, -hw, hw], [x1 - .16, x1, -hw, hw]]) boite(mR, a, b, y, y + .62, c2, d); if (!trou) boite(mNoir, x0 + .16, x1 - .16, y + .26, y + .28, -hw + .16, hw - .16, false); };
     ecout(19.5, 23, 2, yp(23) - .02, true); ecout(42, 45.5, 2.2, 11); ecout(50.5, 54, 2.2, 11);
     // les grues de charge
-    const grue = (x, z, y, ry) => { const g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = ry; GR.add(g2); mk(new THREE.CylinderGeometry(.32, .4, 2.1, 12), mFer, 0, 1.05, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(1.1, .9, .9), mR, 0, 2.4, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(.22, .26, 5.2), mFer, 0, 3.3, 2.3, -.42, 0, 0, g2); COL.push([x - .6, x + .6, y, y + 2.9, z - .6, z + .6]); };
+    const grue = (x, z, y, ry) => { const g2 = new THREE.Group(); g2.position.set(x, y, z); g2.rotation.y = ry; GR.add(g2); mk(new THREE.CylinderGeometry(.32, .4, 2.1, 12), mFerP, 0, 1.05, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(1.1, .9, .9), mR, 0, 2.4, 0, 0, 0, 0, g2); mk(new THREE.BoxGeometry(.22, .26, 5.2), mFerP, 0, 3.3, 2.3, -.42, 0, 0, g2); COL.push([x - .6, x + .6, y, y + 2.9, z - .6, z + .6]); };
     grue(33, 3.6, yp(33), -.6); grue(33, -3.6, yp(33), .9 + Math.PI); grue(55, 3.5, 11, .2); grue(55, -3.5, 11, Math.PI - .3);
     cuire(GR); G.remove(GR); }
   // le mât de misaine, tombé vers la passerelle, avec son nid-de-pie
@@ -2211,8 +2212,8 @@ function nEpave(PEU) {
     const TM = new THREE.Group(); TM.position.set(61.6, y0, 0); G.add(TM); mk(new THREE.CylinderGeometry(.34, .38, .12, 16), mBr, 0, .06, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.16, .21, 1.05, 16), mBr, 0, .64, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.24, .2, .14, 16), mBr, 0, 1.2, 0, 0, 0, 0, TM);
     mk(new THREE.BoxGeometry(.3, .32, .36), mBr, 0, 1.42, 0, 0, 0, 0, TM); mk(new THREE.CylinderGeometry(.08, .08, .2, 10), mBr, -.22, 1.42, 0, 0, 0, Math.PI / 2, TM); mk(new THREE.CylinderGeometry(.11, .11, .03, 14), mBr, 0, 1.6, 0, 0, 0, 0, TM); cuire(TM); G.remove(TM); COL.push([61.25, 61.95, y0, y0 + 1.65, -.35, .35]); }
   // les bossoirs, vides, le long du pont des embarcations
-  { const BO = new THREE.Group(); G.add(BO); for (const x of [65, 69.5, 94, 98.5, 103, 108, 112.5, 117, 121.5]) for (const s of [1, -1]) { if (x === 103 && s < 0) continue; const b = new THREE.Group(); b.position.set(x, 20.4, s * 12.5); BO.add(b); mk(new THREE.BoxGeometry(.5, .45, .55), mFer, 0, .22, 0, 0, 0, 0, b);
-      const cv = new THREE.CatmullRomCurve3([V3(0, .3, 0), V3(0, 1.9, -s * .1), V3(0, 2.7, s * .45), V3(0, 2.75, s * 1.05), V3(0, 2.35, s * 1.35)]); mk(new THREE.TubeGeometry(cv, 14, .09, 6, false), mFer, 0, 0, 0, 0, 0, 0, b);
+  { const BO = new THREE.Group(); G.add(BO); for (const x of [65, 69.5, 94, 98.5, 103, 108, 112.5, 117, 121.5]) for (const s of [1, -1]) { if (x === 103 && s < 0) continue; const b = new THREE.Group(); b.position.set(x, 20.4, s * 12.5); BO.add(b); mk(new THREE.BoxGeometry(.5, .45, .55), mFerP, 0, .22, 0, 0, 0, 0, b);
+      const cv = new THREE.CatmullRomCurve3([V3(0, .3, 0), V3(0, 1.9, -s * .1), V3(0, 2.7, s * .45), V3(0, 2.75, s * 1.05), V3(0, 2.35, s * 1.35)]); mk(new THREE.TubeGeometry(cv, 14, .09, 6, false), mFerP, 0, 0, 0, 0, 0, 0, b);
       colLigne(V3(x, 20.6, s * 12.5), V3(x, 23, s * 12.6), .3); RIS.push([x, 23.05, s * 13.4, rnd(.2, .6)], [x, 22.6, s * 13.8, rnd(.2, .5)]); }
     cuire(BO); G.remove(BO); }
   // ---------- la cassure : le bout déchiré, les ponts qui dépassent, les poutres tordues, des tôles arrachées
@@ -2354,7 +2355,7 @@ function nEpave(PEU) {
      plafond crème à caissons dorés, renfoncement ovale et lustres de cristal, fenêtres lumineuses à vitraux ovales, miroirs ovales, appliques dorées,
      bibliothèque vitrée et pendule dorée. Caché ; on l'allume le temps d'un souvenir. Tout est fusionné par matière (une poignée de maillages). */
   const H1912 = []; G.traverse(m => { if ((m.isMesh || m.isInstancedMesh) && M1912.has(m.material)) H1912.push(m); });
-  const S19 = new THREE.Group(); S19.visible = false; G.add(S19); const S12 = new THREE.Group(), SPR = new THREE.Group(); S12.visible = SPR.visible = false; G.add(S12); G.add(SPR);
+  const S19 = new THREE.Group(); S19.visible = false; G.add(S19); const S12 = new THREE.Group(), SPR = new THREE.Group(), SPT = new THREE.Group(), SPQ = new THREE.Group(); S12.visible = SPR.visible = SPT.visible = SPQ.visible = false; G.add(S12); G.add(SPR); G.add(SPT); G.add(SPQ);
   { const tex = (w, h, f, rx, ry) => { const t = new THREE.CanvasTexture(toile(w, h, f)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
     const GM = new Map(), Mt = new THREE.Matrix4(), Qt = new THREE.Quaternion(), Et = new THREE.Euler();
     const ad = (m, g, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, par = null) => { g.applyMatrix4(Mt.compose(V3(x, y, z), Qt.setFromEuler(Et.set(rx, ry, rz)), V3(sx, sy, sz))); if (par) g.applyMatrix4(par); if (!GM.has(m)) GM.set(m, []); GM.get(m).push(g); };
@@ -2543,9 +2544,103 @@ function nEpave(PEU) {
         for (let x = 63; x < 131; x += 2.5) { if (x > 86.6 && x < 92.4) continue; for (const d of [0, .62]) { const P2 = new THREE.Matrix4().compose(V3(x + d, 17, zi + s * .28), new THREE.Quaternion().setFromEuler(new THREE.Euler(s * .26, 0, 0)), V3(1, 1, 1));
             for (const lx of [-.25, .25]) bx(mTk, .05, 1.35, .05, lx, .66, 0, 0, P2); for (let y = .12; y < 1.3; y += .085) bx(mTk, .5, .05, .018, 0, y, .01, 0, P2); bx(mTk, .56, .05, .05, 0, 1.33, 0, 0, P2); } } }
       for (const [m, L] of GM) { const o = new THREE.Mesh(fusionUV(L), m); o.frustumCulled = false; SPR.add(o); } }
+    /* (10.418) LE PONT DES EMBARCATIONS DE 1912, d'après les images : le teck clair, les roufs blancs à fenêtres cintrées, les quatre cheminées chamois
+       coiffées de noir et leurs haubans, les canots blancs sous leurs bossoirs, les bancs de bois, les manches à air, le ciel nuageux et la mer */
+    GM.clear();
+    { const tPl = tex(256, 64, (c, w, h) => { c.fillStyle = "#c8a47c"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { c.fillStyle = `rgb(${200 + rnd(-14, 14)},${166 + rnd(-12, 12)},${126 + rnd(-10, 10)})`; c.fillRect(0, y, w, 7); c.fillStyle = "#7a5e44"; c.fillRect(0, y + 7, w, 1); const j = (y * 41) % w; c.fillRect(j, y, 1, 7); }
+          for (let i = 0; i < 260; i++) { c.fillStyle = "rgba(110,80,50,.1)"; c.fillRect(Math.random() * w, Math.random() * h, 6 + Math.random() * 20, 1); } }, 1, 1);
+      const mPl = S({ map: tPl, roughness: .75, emissive: 0x3a3024, emissiveMap: tPl });
+      const tRouf = tex(256, 128, (c, w, h) => { c.fillStyle = "#f4f2ec"; c.fillRect(0, 0, w, h); c.fillStyle = "#dedbd2"; c.fillRect(0, h - 8, w, 8); c.fillRect(0, 0, w, 5); c.fillStyle = "#e6e3dc"; for (let x = 0; x < w; x += 32) c.fillRect(x, 5, 2, h - 13);
+          c.fillStyle = "#ebe9e3"; c.fillRect(20, 30, 46, h - 38); c.strokeStyle = "#b4b0a6"; c.lineWidth = 2; c.strokeRect(20, 30, 46, h - 38); c.fillStyle = "#c8a048"; c.fillRect(58, 76, 4, 4);
+          for (const x0 of [112, 176]) { c.fillStyle = "#5a4030"; c.beginPath(); c.moveTo(x0, 102); c.lineTo(x0, 54); c.arc(x0 + 16, 54, 16, Math.PI, 0); c.lineTo(x0 + 32, 102); c.fill(); c.fillStyle = "#8aa6b4"; c.beginPath(); c.moveTo(x0 + 3, 99); c.lineTo(x0 + 3, 54); c.arc(x0 + 16, 54, 13, Math.PI, 0); c.lineTo(x0 + 29, 99); c.fill();
+            c.strokeStyle = "#5a4030"; c.lineWidth = 2; c.beginPath(); c.moveTo(x0 + 16, 41); c.lineTo(x0 + 16, 99); for (const y of [62, 76, 90]) { c.moveTo(x0 + 3, y); c.lineTo(x0 + 29, y); } c.stroke(); }
+          c.fillStyle = "#c8a048"; c.beginPath(); c.arc(92, 44, 7, 0, 6.3); c.fill(); c.fillStyle = "#9ab8c4"; c.beginPath(); c.arc(92, 44, 5, 0, 6.3); c.fill(); }, 1, 1);
+      const tCiel = tex(512, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7ea6cc"); g.addColorStop(.42, "#c4d6e4"); g.addColorStop(.5, "#eef1f2"); g.addColorStop(.51, "#7a98a8"); g.addColorStop(1, "#4a6a7c"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 70; i++) { const x = Math.random() * w, y = 18 + Math.random() * 100, r = 14 + Math.random() * 34; const rg = c.createRadialGradient(x, y, 1, x, y, r); rg.addColorStop(0, "rgba(255,255,255,.85)"); rg.addColorStop(.6, "rgba(240,242,246,.45)"); rg.addColorStop(1, "rgba(230,236,242,0)"); c.fillStyle = rg; c.beginPath(); c.ellipse(x, y, r * 1.8, r * .7, 0, 0, 6.3); c.fill(); } }, 1, 1);
+      const mRouf = S({ map: tRouf, roughness: .6, emissive: 0x3a3a36, emissiveMap: tRouf, side: THREE.DoubleSide }), mBl = S({ color: 0xf2f0ea, roughness: .55, emissive: 0x3a3834 }), mBois = S({ color: 0x7a4a2a, roughness: .6, emissive: 0x24160c }),
+        mNo = S({ color: 0x1c1c1c, roughness: .6, emissive: 0x0c0c0c }), mCham = S({ color: 0xd8a868, roughness: .6, emissive: 0x4a3620 }), mCab = S({ color: 0x5a5c5e, roughness: .5, emissive: 0x1c1c1e }),
+        mCiel = new THREE.MeshBasicMaterial({ map: tCiel, side: THREE.BackSide, fog: false }), mMer2 = new THREE.MeshBasicMaterial({ color: 0x5a7c8c, fog: false });
+      const fil = (m, a, b, r) => { const d = b.clone().sub(a), l = d.length(), g = new THREE.CylinderGeometry(r, r, l, 5); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize()), V3(1, 1, 1))); if (!GM.has(m)) GM.set(m, []); GM.get(m).push(g); };
+      const pU = (L, H, ru) => { const g = new THREE.PlaneGeometry(L, H), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * L / ru); return g; };
+      const X0 = 58, X1 = 168, XM = (X0 + X1) / 2, LX = X1 - X0, ZB = 13.35, Y = 20.42, HR = 2.6;
+      // le ciel et la mer
+      ad(mCiel, new THREE.SphereGeometry(300, 32, 16), XM, Y, 0); ad(mMer2, new THREE.PlaneGeometry(1400, 1400), XM, 2, 0, -Math.PI / 2);
+      // le pont de teck, son liston, son bastingage
+      ad(mPl, (() => { const g = new THREE.PlaneGeometry(LX, 2 * ZB), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * LX / 4, u.getY(i) * 2 * ZB); return g; })(), XM, Y, 0, -Math.PI / 2);
+      bx(mBl, 3, 3, 2 * ZB, X0 - 1.5, Y + .3, 0);
+      for (const s of [1, -1]) { const z = s * (ZB - .05); bx(mBl, LX, .16, .2, XM, Y + .08, z);
+        for (let x = X0 + .4; x < X1; x += 1.6) bx(mBl, .07, 1.1, .07, x, Y + .55, z);
+        for (const y of [.55, 1.08]) ad(mBl, new THREE.CylinderGeometry(.04, .04, LX, 6), XM, Y + y, z, 0, 0, Math.PI / 2); }
+      // les roufs : murs blancs à portes et fenêtres cintrées, toit bordé d'une rambarde
+      /* (10.418) à l'avant, les quartiers des officiers : fenêtres carrées à cadre d'acajou, une bande noire, et la barrière « Notice » */
+      const tOff = tex(256, 128, (c, w, h) => { c.fillStyle = "#f4f2ec"; c.fillRect(0, 0, w, h); c.fillStyle = "#dedbd2"; c.fillRect(0, h - 8, w, 8); c.fillRect(0, 0, w, 5);
+          for (const x0 of [30, 92]) { c.fillStyle = "#7a4424"; c.fillRect(x0, 30, 42, 52); c.beginPath(); c.arc(x0 + 21, 84, 8, 0, Math.PI); c.fill(); c.fillStyle = "#2a3438"; c.fillRect(x0 + 5, 35, 32, 42); c.fillStyle = "rgba(160,190,200,.35)"; c.fillRect(x0 + 7, 37, 12, 38); c.fillStyle = "#7a4424"; c.fillRect(x0 + 5, 55, 32, 3); }
+          c.fillStyle = "#2c2a28"; c.fillRect(170, 0, 16, h - 8); c.fillStyle = "#c8a048"; c.beginPath(); c.arc(216, 40, 7, 0, 6.3); c.fill(); c.fillStyle = "#e8e0c0"; c.beginPath(); c.arc(216, 40, 5, 0, 6.3); c.fill(); c.fillStyle = "#1a1a1a"; c.beginPath(); c.arc(230, 104, 7, 0, 6.3); c.fill(); }, 1, 1);
+      const mOff = S({ map: tOff, roughness: .6, emissive: 0x3a3a36, emissiveMap: tOff, side: THREE.DoubleSide });
+      const tNot = tex(128, 96, (c, w, h) => { c.fillStyle = "#d8b890"; c.fillRect(0, 0, w, h); c.strokeStyle = "#5a3a20"; c.lineWidth = 4; c.strokeRect(3, 3, w - 6, h - 6); c.fillStyle = "#5a2a18"; c.textAlign = "center"; c.font = "italic bold 20px Georgia,serif"; c.fillText("Notice", w / 2, 28); c.font = "bold 13px Georgia,serif"; c.fillText("PASSENGERS ARE", w / 2, 50); c.fillText("NOT ALLOWED", w / 2, 66); c.fillText("FORWARD OF THIS", w / 2, 82); }, 1, 1);
+      const mNot = S({ map: tNot, roughness: .7, emissive: 0x3a3028, emissiveMap: tNot });
+      for (const s of [1, -1]) { const za = s * 4.75, zb = s * 13.1; bx(mBois, .16, .14, Math.abs(zb - za), 77.2, Y + 1.05, (za + zb) / 2); for (const z of [za + s * .3, (za + zb) / 2, zb - s * .3]) { bx(mBl, .07, 1.05, .07, 77.2, Y + .52, z); } bx(mBl, .05, .05, Math.abs(zb - za), 77.2, Y + .5, (za + zb) / 2);
+        ad(mNot, new THREE.PlaneGeometry(.75, .56), 77.3, Y + .7, s * 7.2, 0, Math.PI / 2); ad(mNot, new THREE.PlaneGeometry(.75, .56), 77.1, Y + .7, s * 7.2, 0, -Math.PI / 2); }
+      const RF = [[62.8, 75.3], [83, 86.6], [92.6, 124], [131, 146], [155, 163]];
+      for (const [a, b] of RF) { const L = b - a, xm = (a + b) / 2, OF = a < 70, WR = OF ? 5.7 : 4.6, HR = OF ? 3.2 : 2.6;
+        for (const s of [1, -1]) { ad(OF ? mOff : mRouf, pU(L, HR, OF ? 6.5 : 6), xm, Y + HR / 2, s * WR, 0, s > 0 ? 0 : Math.PI, 0);
+          for (let x = a + .2; x < b; x += 1.5) bx(mBl, .05, .9, .05, x, Y + HR + .45, s * (WR - .1)); ad(mBl, new THREE.CylinderGeometry(.035, .035, L, 6), xm, Y + HR + .9, s * (WR - .1), 0, 0, Math.PI / 2); }
+        for (const x of [a, b]) ad(OF ? mOff : mBl, OF ? pU(2 * WR, HR, 6.5) : new THREE.PlaneGeometry(2 * WR, HR), x, Y + HR / 2, 0, 0, Math.PI / 2);
+        bx(mBl, L + .2, .14, 2 * WR + .2, xm, Y + HR + .07, 0); bx(mBl, L + .3, .2, 2 * WR + .3, xm, Y + .1, 0); }
+      const WR = 4.6;
+      // la verrière du grand escalier (au-dessus du puits)
+      ad(mBl, new THREE.SphereGeometry(1, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), 89.5, Y + .3, 0, 0, 0, 0, 2.5, 1.1, 3.2); bx(mBl, 5.4, .6, 6.8, 89.5, Y + .3, 0);
+      // les quatre cheminées, chamois coiffées de noir, un peu inclinées vers l'arrière, leurs tuyaux et leurs haubans
+      const RK = .07;
+      for (const fx of [78.5, 102.5, 126.5, 150.5]) { const at = (h) => V3(fx + Math.sin(RK) * h, Y + h, 0);
+        { const p = at(8); ad(mCham, new THREE.CylinderGeometry(1, 1, 16, 32), p.x, p.y, 0, 0, 0, -RK, 3.6, 1, 2.9); }
+        { const p = at(18.3); ad(mNo, new THREE.CylinderGeometry(1, 1, 4.6, 32), p.x, p.y, 0, 0, 0, -RK, 3.62, 1, 2.92); }
+        { const p = at(15.9); ad(mNo, new THREE.CylinderGeometry(1, 1, .25, 32), p.x, p.y, 0, 0, 0, -RK, 3.66, 1, 2.96); }
+        for (const dz of [-1.1, 1.1]) fil(mCham, V3(fx + 3.75, Y, dz), V3(fx + 3.75 + Math.sin(RK) * 17, Y + 17, dz * .9), .16);
+        for (const s of [1, -1]) for (const d of [-9, -3.5, 3, 8.5]) fil(mCab, at(14.5).add(V3(d * .1, 0, s * 2.6)), V3(fx + d, Y + .7, s * (ZB - .3)), .035); }
+      // les canots, blancs, sur leurs cales, sous leurs bossoirs, avec leurs garants
+      for (const s of [1, -1]) for (const cx of [64, 73.5, 110, 119.5, 136, 145.5]) { const g = new THREE.BoxGeometry(8.4, 1.2, 2.3, 24, 3, 6), p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) { const t = p.getX(i) / 4.2, y = p.getY(i), w = Math.max(.08, 1 - Math.pow(Math.abs(t), 3)), f = .4 + .6 * (y + .6) / 1.2; p.setZ(i, p.getZ(i) * w * f); p.setY(i, y + (y > 0 ? .14 * t * t : 0)); }
+        g.computeVertexNormals(); const zc = s * 11.5; ad(mBl, g, cx, Y + 1.45, zc); bx(mBl, 7.4, .08, 1.7, cx, Y + 2.08, zc);
+        for (const d of [-2.4, 2.4]) bx(mBois, .3, .85, 1.1, cx + d, Y + .42, zc);
+        for (const e of [-4.7, 4.7]) { bx(mBl, .7, .5, .8, cx + e, Y + .25, s * 12.6); fil(mBl, V3(cx + e, Y + .4, s * 12.7), V3(cx + e, Y + 3.6, s * 12.4), .16); fil(mBl, V3(cx + e, Y + 3.6, s * 12.4), V3(cx + e * .93, Y + 3.9, s * 11.4), .13);
+          ad(mBl, new THREE.CylinderGeometry(.22, .22, .12, 12), cx + e * .93, Y + 3.7, s * 11.45, Math.PI / 2); fil(mCab, V3(cx + e * .93, Y + 3.7, s * 11.45), V3(cx + e * .86, Y + 2.15, zc), .025); fil(mCab, V3(cx + e * .93, Y + 3.9, s * 11.4), V3(cx + e * .5, Y + 3.95, s * 12.6), .02); } }
+      // les bancs de bois (pieds de fonte noire), le long des roufs
+      for (const s of [1, -1]) for (const x of [79.5, 96, 99.5, 105, 114, 118, 135, 140, 158]) { const z = s * (WR + .45);
+        bx(mBois, 1.9, .06, .45, x, Y + .45, z); for (const dy of [.62, .78, .94]) bx(mBois, 1.9, .1, .03, x, Y + dy, s * (WR + .2)); for (const d of [-.85, .85]) { bx(mNo, .06, .45, .45, x + d, Y + .22, z); bx(mNo, .06, .55, .05, x + d, Y + .78, s * (WR + .2)); } }
+      // les manches à air : un fût blanc et sa coiffe tournée vers l'avant
+      for (const s of [1, -1]) for (const [x, z] of [[80.5, 6.2], [97.5, 6.3], [122, 5.6], [141, 5.8], [88, 3.9]]) { ad(mBl, new THREE.CylinderGeometry(.28, .3, 1.9, 12), x, Y + .95, s * z); ad(mBl, new THREE.SphereGeometry(.5, 14, 8, 0, Math.PI * 2, 0, Math.PI * .6), x - .15, Y + 2.05, s * z, 0, 0, Math.PI / 2); }
+      for (const [m, L] of GM) { const o = new THREE.Mesh(fusionUV(L), m); o.frustumCulled = false; SPT.add(o); }
+      /* (10.418) LA PROUE DE 1912, d'après l'image : le teck du gaillard d'avant, la rambarde blanche qui se rejoint à l'étrave, le puits noir de l'ancre
+         centrale et sa grande ancre, les guindeaux et les cabestans noirs, leurs chaînes, les bittes, l'écoutille, le mât de misaine debout */
+      GM.clear(); const yp = yPont, ED = (x) => demi(x, yp(x)) - .12;
+      ad(mCiel, new THREE.SphereGeometry(300, 32, 16), 20, 14, 0); ad(mMer2, new THREE.PlaneGeometry(1400, 1400), 20, 5, 0, -Math.PI / 2);
+      { const g = new THREE.PlaneGeometry(1, 1, 60, 16), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = .35 + (p.getX(i) + .5) * 37.5, z = -p.getY(i) * 2 * ED(x); const uq = z / (ED(x) + .12); p.setXYZ(i, x, yp(x) + .05 + .2 * (1 - uq * uq), z); u.setXY(i, x / 4, z); } g.computeVertexNormals(); const mPlD = mPl.clone(); mPlD.side = THREE.DoubleSide; ad(mPlD, g, 0, 0, 0); }
+      // la rambarde blanche : trois lisses, des chandeliers
+      { const E2 = []; for (let x = 37.6; x > .5; x -= .7) E2.push(V3(x, yp(x), ED(x) + .02)); E2.push(V3(.3, yp(.3), 0)); const PP = [...E2, ...E2.slice(0, -1).reverse().map(p => V3(p.x, p.y, -p.z))];
+        for (const k of [.36, .72, 1.08]) for (let i = 0; i < PP.length - 1; i++) fil(mBl, PP[i].clone().setY(PP[i].y + k), PP[i + 1].clone().setY(PP[i + 1].y + k), k > 1 ? .035 : .022);
+        PP.forEach((p, i) => { if (i % 2 === 0) fil(mBl, p, p.clone().setY(p.y + 1.1), .03); });
+        for (let i = 0; i < PP.length - 1; i++) if (PP[i].x < 4.5) { const a = PP[i], b = PP[i + 1], m = a.clone().add(b).multiplyScalar(.5), L = a.distanceTo(b); ad(mBl, new THREE.BoxGeometry(L + .02, .75, .08), m.x, m.y + .38, m.z, 0, -Math.atan2(b.z - a.z, b.x - a.x), 0); } }
+      // le puits de l'ancre centrale, noir, sa grille, la grande ancre couchée et sa grue
+      { const y0 = yp(4.5); bx(mNo, 4.6, .06, 3.1, 4.6, y0 + .03, 0); for (let x = 2.6; x < 6.9; x += .22) bx(mCab, .06, .04, 3.0, x, y0 + .07, 0); bx(mNo, 4.2, .28, .5, 3.4, y0 + .2, .6, -.12); ad(mNo, new THREE.BoxGeometry(2.6, .32, .9), 5.4, y0 + .25, -.3, 0, .25, 0);
+        ad(mNo, new THREE.TorusGeometry(.95, .16, 8, 16, Math.PI), 4.1, y0 + .3, -.5, -Math.PI / 2, 0, .3); ad(mNo, new THREE.TorusGeometry(.22, .06, 6, 12), 6.7, y0 + .35, -.1, Math.PI / 2);
+        for (const s of [1, -1]) bx(mBl, 4.8, .5, .14, 4.6, y0 + .25, s * 1.6); bx(mBl, .14, .5, 3.3, 7, y0 + .25, 0);
+        ad(mBl, new THREE.CylinderGeometry(.22, .28, 2.6, 12), 8.4, y0 + 1.3, 0); ad(mBl, new THREE.CylinderGeometry(.34, .34, .3, 12), 8.4, y0 + 1.2, 0); }
+      // guindeaux et cabestans noirs, leurs chaînes vers les écubiers ; les bittes ; l'écoutille ; le mât de misaine
+      const cab = (x, z, r, h) => { const y = yp(x); ad(mNo, new THREE.CylinderGeometry(r * 1.25, r * 1.3, .16, 18), x, y + .08, z); ad(mNo, new THREE.CylinderGeometry(r * .85, r, h, 18), x, y + h / 2 + .1, z); ad(mNo, new THREE.CylinderGeometry(r * 1.05, r * .9, .18, 18), x, y + h + .14, z); };
+      for (const s of [1, -1]) { cab(5, s * 2.9, .5, .3); cab(11, s * 2.1, .62, .78); cab(16, s * 4.8, .5, .9); cab(31, s * 5.6, .42, .82);
+        for (let u = 0; u < 1; u += .07) { const a = V3(11 - u * 9, yp(11 - u * 9) + .08, s * (2.1 + u * 1.1)); ad(mNo, new THREE.TorusGeometry(.13, .04, 5, 8), a.x, a.y, a.z, Math.PI / 2, 0, u * 40); }
+        for (const xb of [6.5, 18, 29.5]) { const z = s * (ED(xb) - 1.1), y = yp(xb); bx(mNo, 1.5, .12, .62, xb, y + .06, z); for (const k of [-1, 1]) ad(mNo, new THREE.CylinderGeometry(.22, .24, .75, 12), xb + k * .42, y + .42, z); } }
+      cab(12.6, 0, .5, .7);
+      { const y = yp(21); bx(mBl, 3.5, .62, 4, 21.25, y + .31, 0); bx(mCab, 3.3, .06, 3.8, 21.25, y + .64, 0); }
+      ad(mCham, new THREE.CylinderGeometry(.32, .5, 30, 14), 35.6, 14 + 15, .3); ad(mBl, new THREE.CylinderGeometry(.9, .8, 1.3, 14), 35.6, 14 + 13, .3);
+      for (const s of [1, -1]) for (const d of [-6, 2]) fil(mCab, V3(35.6, 41, .3), V3(35.6 + d, 14.3, s * (ED(35.6 + d) - .1)), .03);
+      // le front du gaillard, blanc, au-dessus du puits avant
+      ad(mBl, new THREE.PlaneGeometry(2 * ED(37.9), 3.1), 37.95, 12.5, 0, 0, Math.PI / 2);
+      for (const [m, L] of GM) { const o = new THREE.Mesh(fusionUV(L), m); o.frustumCulled = false; SPQ.add(o); } }
     /* (10.411) les lumières de 1912 restent dans la scène, éteintes : les allumer ou les cacher ferait tout recompiler (l'image se figerait au flash) */
     const LU = []; for (const [x, z] of [[89, -4], [104, 3]]) { const l = new THREE.PointLight(0xffc98e, 0, 16, 1.3); l.position.set(x, 10.3, z); G.add(l); LU.push([l, 12]); }
-    { const h = new THREE.HemisphereLight(0xffe6c0, 0x5a2418, 0); h.position.set(97, 10, 0); G.add(h); LU.push([h, .75]); } S19.userData.lum = (on) => { for (const [l, i] of LU) l.intensity = on ? i : 0; }; S12.userData.lum = SPR.userData.lum = S19.userData.lum; }
+    { const h = new THREE.HemisphereLight(0xffe6c0, 0x5a2418, 0); h.position.set(97, 10, 0); G.add(h); LU.push([h, .75]); } S19.userData.lum = (on) => { for (const [l, i] of LU) l.intensity = on ? i : 0; }; S12.userData.lum = SPR.userData.lum = SPT.userData.lum = SPQ.userData.lum = S19.userData.lum; }
   G.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
   // ---------- les collisions (une sphère contre le sol, la coque, les boîtes ; rangées par tranches de 4 m)
   const BK = new Map(), bk = x => Math.floor(x / 4); for (const b of COL) for (let k = bk(b[0] - 1); k <= bk(b[1] + 1); k++) { if (!BK.has(k)) BK.set(k, []); BK.get(k).push(b); }
@@ -2557,7 +2652,7 @@ function nEpave(PEU) {
         if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (r - d) / d; P.x += dx * k; P.y += dy * k; P.z += dz * k; } else { const o = [P.x - b[0] + r, b[1] - P.x + r, P.y - b[2] + r, b[3] - P.y + r, P.z - b[4] + r, b[5] - P.z + r]; let m = 0; for (let i = 1; i < 6; i++) if (o[i] < o[m]) m = i; if (m === 0) P.x -= o[0]; else if (m === 1) P.x += o[1]; else if (m === 2) P.y -= o[2]; else if (m === 3) P.y += o[3]; else if (m === 4) P.z -= o[4]; else P.z += o[5]; } }
       if (!mv) break; } return hit; };
   const solide = (x, y, z, r) => { if (y < sol(x, z) + r) return true; if (coque(x, y, z, r)) return true; const L2 = BK.get(bk(x)); if (L2) for (const b of L2) if (x > b[0] - r && x < b[1] + r && y > b[2] - r && y < b[3] + r && z > b[4] - r && z < b[5] + r) return true; return false; };
-  return { G, sol, demi, yPont, pousser, solide, XB, MATS: [mC, mR, mP, mS, mF, mFer, mChd], ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), DIN: [82, 112, 8.2, 10.8, -11, 11], COU: [36, 140, 5.2, 7.8, 4.5, 7], CAL: [12, 36, 5.2, 13.7, -5, 5], TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length, S19, S12, SPR, H1912 };
+  return { G, sol, demi, yPont, pousser, solide, XB, MATS: [mC, mR, mP, mS, mF, mFer, mChd], ANC: V3(8.2, 8.6, demi(8.2, 9.6) + 1), DIN: [82, 112, 8.2, 10.8, -11, 11], COU: [36, 140, 5.2, 7.8, 4.5, 7], CAL: [12, 36, 5.2, 13.7, -5, 5], TEL: V3(61.6, 21.2, 0), ESC: V3(89.5, 18.5, 0), nCol: COL.length, S19, S12, SPR, SPT, SPQ, H1912 };
 }
 /* (10.407) LES ÂMES DU TITANIC, d'après les fiches de personnages : des figurines rondes, en tenues de 1912, translucides, bordées de lumière bleue,
    qui vivent encore leur traversée, paisibles, pour l'éternité : le commandant, les dîneurs, un couple, une fillette, un steward, l'orchestre. */
@@ -2786,27 +2881,30 @@ function fondsTitanic(L, o) {
   const FL = ui("inset:0;pointer-events:none;opacity:0;background:#fff8e8;z-index:45", ""), VT = ui("left:14px;top:14px;opacity:0;pointer-events:none;padding:6px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:italic 600 13px Georgia,serif", "⚓ Visite guidée du capitaine Nemo");
   const eclair = (k = 1, ms = 1600) => { FL.style.transition = "none"; FL.style.opacity = String(k); void FL.offsetWidth; FL.style.transition = "opacity " + ms + "ms ease-out"; FL.style.opacity = "0"; };
   /* (10.412) trois souvenirs : le salon, le grand escalier, le pont promenade (au jour : brume claire) */
-  const FLG = { salle: E.S19, esc: E.S12, prom: E.SPR }, FLX = { salle: [.006, 0x2a1d14], esc: [.006, 0x2a1d14], prom: [.004, 0x9fbccc] };
+  const FLG = { salle: E.S19, esc: E.S12, prom: E.SPR, pont: E.SPT, proue: E.SPQ }, FLX = { salle: [.006, 0x2a1d14], esc: [.006, 0x2a1d14], prom: [.004, 0x9fbccc], pont: [.0018, 0xdce4ea], proue: [.0018, 0xdce4ea] };
   const fl1912 = (on, k = "salle") => { const key = on ? k : null; if (key === flashOn) return; if (flashOn) FLG[flashOn].visible = false; flashOn = key; eclair(key ? .85 : .5, key ? 450 : 300); if (key) FLG[key].visible = true; E.S19.userData.lum(!!key);
     for (const m of E.H1912) m.visible = !key; NEI.visible = !key; if (POU_P) POU_P.visible = !key; if (AMES[1] && AMES[1].lie) AMES[1].lie.userData.cache1912 = !!key;
     FOG.density = key ? FLX[key][0] : .017; FC.setHex(key ? FLX[key][1] : 0x125a80); }; window.__titFl = fl1912;
   /* (10.411) le souvenir est furtif : trois éclairs sur le grand coup de la musique, la salle de 1912 apparaît… disparaît… réapparaît, puis l'épave revient */
-  const VL1 = 238 / 355.4, bur = (t0, L, k) => L.map(([a, b]) => [t0 + a * VL1, t0 + b * VL1, k]), SOUV = [...bur(54, [[0, 1.3], [1.9, 2.5], [3.1, 3.4]], "salle"), ...bur(86.5, [[0, 1.2], [1.8, 2.2]], "salle"), ...bur(108.7, [[0, 1.1], [1.6, 1.9]], "esc"), ...bur(147.6, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "esc"), ...bur(161, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "prom"), ...bur(169.5, [[0, 1.2], [1.8, 2.2]], "prom")];   /* (10.417) plus de souvenirs : le salon une seconde fois, le puits de l'escalier vu d'en haut, le pont promenade */   /* (les éclairs gardent leur durée réelle, furtive) */
+  const VL1 = 238 / 355.4, bur = (t0, L, k) => L.map(([a, b]) => [t0 + a * VL1, t0 + b * VL1, k]), SOUV = [...bur(15.4, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "proue"), ...bur(54, [[0, 1.3], [1.9, 2.5], [3.1, 3.4]], "salle"), ...bur(86.5, [[0, 1.2], [1.8, 2.2]], "salle"), ...bur(108.7, [[0, 1.1], [1.6, 1.9]], "esc"), ...bur(147.6, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "esc"), ...bur(124.6, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "pont"), ...bur(128.6, [[0, 1.2], [1.8, 2.2]], "pont"), ...bur(161, [[0, 1.4], [2.0, 2.6], [3.2, 3.5]], "prom"), ...bur(169.5, [[0, 1.2], [1.8, 2.2]], "prom")];   /* (10.417) plus de souvenirs : le salon une seconde fois, le puits de l'escalier vu d'en haut, le pont promenade */   /* (les éclairs gardent leur durée réelle, furtive) */
   const majFlash = (tv) => { if (flashFait === 2) return; const s2 = SOUV.find(([a, b]) => tv >= a && tv < b), k = s2 ? s2[2] || "salle" : null; if (k !== flashOn) fl1912(!!k, k); };
   /* (10.412) en solo : la première fois qu'on entre dans le salon, dans le puits du grand escalier ou sur le pont promenade (ou quand le couple s'y promène), le souvenir passe — trois éclairs */
   const zVu = new Set(), BUR = [[.2, 1.4], [1.9, 2.5], [3.0, 3.3]]; let zK = null, zT = 0;
-  const ZON = [["salle", p => p.x > 82.5 && p.x < 111.5 && p.y > 8.2 && p.y < 10.8 && Math.abs(p.z) < 10.5], ["esc", p => p.x > 87 && p.x < 92 && p.y > 11.4 && p.y < 20 && Math.abs(p.z) < 3.2], ["prom", p => p.x > 61 && p.x < 131 && p.y > 17 && p.y < 20 && Math.abs(p.z) > 9.7 && Math.abs(p.z) < 13]];
+  const ZON = [["salle", p => p.x > 82.5 && p.x < 111.5 && p.y > 8.2 && p.y < 10.8 && Math.abs(p.z) < 10.5], ["esc", p => p.x > 87 && p.x < 92 && p.y > 11.4 && p.y < 20 && Math.abs(p.z) < 3.2], ["prom", p => p.x > 61 && p.x < 131 && p.y > 17 && p.y < 20 && Math.abs(p.z) > 9.7 && Math.abs(p.z) < 13], ["proue", p => p.x > 1 && p.x < 36 && p.y > 14.2 && p.y < 18], ["pont", p => p.x > 60 && p.x < 126 && p.y > 20.5 && p.y < 24 && Math.abs(p.z) > 4.8 && Math.abs(p.z) < 13.3]];
   const majZones = (now) => { if (phase === "intro" || (phase === "visite" && !zK && !(MOM && MOM.fl))) return; if (!zK) { if (MOM && MOM.fl && !zVu.has(MOM.fl)) { zVu.add(zK = MOM.fl); zT = MOM.t0 + 1200; } else if (phase === "jeu") for (const [k, f] of ZON) if (!zVu.has(k) && f(P)) { zVu.add(zK = k); zT = now; break; } } if (!zK) return;
     const d = (now - zT) / 1000; if (d < 0) return; const on = BUR.some(([a, b]) => d >= a && d < b); if (on !== !!flashOn) fl1912(on, zK); if (d > 3.5) { if (flashOn) fl1912(false); zK = null; } };
   // les plans de la visite (sinon, la caméra suit le robot)
   const camV = (tv, t) => { const S = (a, b) => tv >= a && tv < b; const vu = (x, y, z, X, Y, Z) => { cam.set(x, y, z); vue.set(X, Y, Z); };
     if (S(7, 13)) { cam.set(1, 12.5, 17.5); vue.copy(P); M.cine.fov = [50, 62]; }
+    else if (S(15, 20.5)) { const u = sm(15, 20.5, tv); vu(15.5 - u * 2, 20.6 - u * .6, 6.8 - u * .8, 2, 14.6, 0); M.cine.fov = [54, 66]; }   /* (10.418) la proue, vue de l'arrière et d'en haut */
     else if (S(20.5, 25.5)) { cam.set(24.6, 19.8, 3.6); vue.copy(P); }
     else if (S(49, 54)) { cam.set(105.4, 6.0, 5.3); vue.copy(P); M.cine.fov = [52, 64]; }
     else if (S(54, 62)) { const u = sm(54, 62, tv); vu(110.9 - u * 1.2, 10.45, -10.2 + u * .6, 97 + u * 4, 9.2, 0); M.cine.fov = [62, 74]; }
     else if (S(72, 78)) { const u = sm(72, 78, tv); vu(99.1 - u * .5, 10.05, -6.0 - u * .2, 96.6, 9.2, -6.2); M.cine.fov = [50, 62]; }
     else if (S(100.5, 105.8)) { vu(95.0, 10.2, -.9, 91.8, 9.4, 1.4); M.cine.fov = [50, 62]; }
     else if (S(107.5, 114)) { cam.set(91.7, 9.6, -2.75); vue.copy(P); M.cine.fov = [60, 72]; }
+    else if (S(124, 128.3)) { const u = sm(124, 128.3, tv); vu(95 + u * 7, 22.3, 9.2, 165, 26, 5.5); M.cine.fov = [58, 70]; }
+    else if (S(128.3, 131)) { const u = sm(128.3, 131, tv); vu(84 - u * 2.5, 22.2, 10.4, 58, 22.6, 6.2); M.cine.fov = [56, 68]; }   /* (vers l'avant : les quartiers des officiers et la barrière) */   /* (10.418) le pont des embarcations, à hauteur d'homme, vers l'arrière */
     else if (S(133.5, 139)) { const u = sm(133.5, 139, tv); vu(133.5 + u * 1.5, 25.6 - u * .6, 7.2 - u * 1.2, 141, 21.5, 0); M.cine.fov = [52, 64]; }   /* (la cassure, vue de l'arrière du pont des embarcations) */
     else if (S(114, 123)) { const a = Math.PI * .95 + (tv - 114) * .32; vu(ORCH.x + Math.cos(a) * 6.2, 23.4 + Math.sin(tv * .4) * .4, ORCH.z + Math.sin(a) * 6.2, ORCH.x - .6, 21.2, ORCH.z); M.cine.fov = [52, 64]; }
     else if (S(84, 99.5)) { const z = P.z < 0 ? 3.6 : -3.6; vu(P.x + 1.2, P.y + .9, P.z + z, P.x - .8, P.y + .2, P.z); M.cine.fov = [56, 68]; }
