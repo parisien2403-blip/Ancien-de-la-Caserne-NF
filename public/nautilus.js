@@ -2441,7 +2441,7 @@ function nEpave(PEU) {
     { const x = 101.5; ad(mRec, new THREE.CircleGeometry(1, 40), x, 10.74, 0, Math.PI / 2, 0, 0, 3.1, 2.1, 1); for (const [r, t] of [[1, .045], [.94, .02], [1.08, .03]]) ad(mDo, new THREE.TorusGeometry(r, t, 6, 48), x, 10.7, 0, Math.PI / 2, 0, 0, 3.1, 2.1, 1);
       for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; ad(mDo, new THREE.SphereGeometry(.05, 6, 4), x + Math.cos(a) * 3.35, 10.7, Math.sin(a) * 2.27); } }
     // les lustres de cristal : couronne dorée, pampilles en cascade, une goutte au bout
-    const lustre = (x, z, R, H) => { const y = 10.62; ad(mDo, new THREE.CylinderGeometry(.015, .015, .14, 6), x, y + .05, z); ad(mDo, new THREE.TorusGeometry(R, .02, 6, 24), x, y - .05, z, Math.PI / 2); ad(mDo, new THREE.TorusGeometry(R * .6, .015, 6, 18), x, y - H * .55, z, Math.PI / 2);
+    const lustre = (x, z, R, H, y = 10.62) => { ad(mDo, new THREE.CylinderGeometry(.015, .015, .14, 6), x, y + .05, z); ad(mDo, new THREE.TorusGeometry(R, .02, 6, 24), x, y - .05, z, Math.PI / 2); ad(mDo, new THREE.TorusGeometry(R * .6, .015, 6, 18), x, y - H * .55, z, Math.PI / 2);
       for (let t = 0; t < 4; t++) { const r = R * (1 - t * .22), yy = y - .08 - t * H * .2, n = Math.round(10 + r * 26); for (let k = 0; k < n; k++) { const a = k / n * 6.28 + t * .3; ad(mCri, new THREE.OctahedronGeometry(.032, 0), x + Math.cos(a) * r, yy, z + Math.sin(a) * r, 0, 0, 0, 1, 1.8, 1); } }
       for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; ad(mLu, new THREE.SphereGeometry(.04, 8, 6), x + Math.cos(a) * R * .8, y - .02, z + Math.sin(a) * R * .8); } ad(mCri, new THREE.OctahedronGeometry(.07, 0), x, y - H, z, 0, 0, 0, 1, 2, 1); };
     lustre(101.5, 0, .55, .62); for (const [x, z] of [[84.6, -6.5], [84.6, 6.5], [96.5, -6.5], [96.5, 6.5], [106.5, -6.5], [106.5, 6.5]]) lustre(x, z, .3, .4);
@@ -2515,7 +2515,7 @@ function nEpave(PEU) {
         ad(mDo, new THREE.CapsuleGeometry(.02, .16, 3, 6), x, y + .38, z - .08, -.35, 0, 0); ad(mDo, new THREE.CylinderGeometry(.018, .012, .16, 6), x, y + .53, z - .12); ad(mDo, new THREE.CylinderGeometry(.04, .02, .05, 8), x, y + .62, z - .12); ad(mLu, new THREE.SphereGeometry(.045, 10, 8), x, y + .67, z - .12); }
       // la verrière en dôme et son lustre de cristal
       ad(mDome, new THREE.SphereGeometry(1, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2), 89.5, 20.3, 0, 0, 0, 0, 2.45, 1.1, 3.15); ad(mDo, new THREE.TorusGeometry(1, .03, 6, 40), 89.5, 20.3, 0, Math.PI / 2, 0, 0, 2.48, 3.18, 1); bx(mChe2, 5, .3, .2, 89.5, 20.15, 3.2); bx(mChe2, 5, .3, .2, 89.5, 20.15, -3.2); bx(mChe2, .2, .3, 6.4, 87, 20.15, 0); bx(mChe2, .2, .3, 6.4, 92, 20.15, 0);
-      lustre(89.5, 0, .45, .6);
+      lustre(89.5, 0, .5, .7, 20.9);
       for (const [m, L] of GM) { const o = new THREE.Mesh(fusionUV(L), m); o.frustumCulled = false; S12.add(o); } }
     /* (10.412) LE PONT PROMENADE DE 1912, d'après les photographies : plancher de teck, chaises longues repliées le long de la paroi, paroi blanche
        à fenêtres cintrées et portes à hublot, plafond à poutres et gros tuyaux blancs, poteaux, bastingage plein côté mer, et la lumière du jour */
@@ -2536,8 +2536,8 @@ function nEpave(PEU) {
         ad(mBlanc, new THREE.PlaneGeometry(71.8, W2), 96.3, 19.97, zm, Math.PI / 2);
         for (let x = 61.2; x < 132; x += 1.6) bx(mBlanc, .1, .16, W2, x, 19.89, zm);
         for (const [r, dz, dy] of [[.11, .3, .2], [.07, .58, .14], [.05, .78, .1]]) ad(mBlanc, new THREE.CylinderGeometry(r, r, 71.6, 12), 96.3, 19.97 - dy - r, zi + s * dz, 0, 0, Math.PI / 2);
-        bx(mBlanc, 71.8, 1.1, .16, 96.3, 17.55, zo - s * .06); bx(mTk, 71.8, .07, .26, 96.3, 18.13, zo - s * .1);
-        ad(mMer, new THREE.PlaneGeometry(71.8, 3.2), 96.3, 18.9, s * 13.3, 0, s > 0 ? Math.PI : 0, 0);
+        bx(mBlanc, 71.8, 1.1, .16, 96.3, 17.55, zo - s * .07); bx(mTk, 71.8, .07, .26, 96.3, 18.13, zo - s * .1);
+        ad(mMer, new THREE.PlaneGeometry(71.8, 3.2), 96.3, 18.5, s * 12.99, 0, s > 0 ? Math.PI : 0, 0);
         for (let x = 61.2; x < 132; x += 3.2) { bx(mBlanc, .2, 3, .2, x + 2.8, 18.5, zo - s * .12); bx(mBlanc, .26, .12, .26, x + 2.8, 19.9, zo - s * .12); ad(mLu, new THREE.SphereGeometry(.08, 10, 8), x + 1.2, 19.72, zm); bx(mBlanc, .03, .1, .03, x + 1.2, 19.83, zm); }
         // les chaises longues, repliées contre la paroi, deux par deux
         for (let x = 63; x < 131; x += 2.5) { if (x > 86.6 && x < 92.4) continue; for (const d of [0, .62]) { const P2 = new THREE.Matrix4().compose(V3(x + d, 17, zi + s * .28), new THREE.Quaternion().setFromEuler(new THREE.Euler(s * .26, 0, 0)), V3(1, 1, 1));
