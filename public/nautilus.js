@@ -2691,7 +2691,7 @@ function fondsTitanic(L, o) {
   // la musique (en attendant celle de l'exploration), l'horloge, les paroles
   nVoixPrime(); const mus = new Audio("sons/titanic-exploration.mp3"); mus.loop = true; mus.addEventListener("error", () => { if (!mus._repli) { mus._repli = true; mus.src = "sons/nautilus-retour.mp3"; mus.play().catch(() => {}); } }, { once: false }); nMusFondu(mus, 3000); mus.play().catch(() => {});
   /* (10.410) la visite guidée sur « The Sunken Ballroom », puis la promenade libre sur « Waltz of the Sunken Giant » */
-  const musV = new Audio("sons/titanic-visite.mp3"), musS = new Audio("sons/titanic-hymne.mp3"); musS.loop = true; musV.preload = musS.preload = "auto"; let musCur = mus;
+  const musV = new Audio("sons/titanic-hymne.mp3"); musV.loop = true; musV.preload = "auto";   /* (10.413) « Hymn to the Sea », dès la 6e seconde, pour toute l'exploration : la visite guidée, puis l'exploration libre, sans coupure */ let musCur = mus;
   const fondu = (a, ms) => { const v0 = a.volume, ta = performance.now(); const f = () => { const k = (performance.now() - ta) / ms; if (k >= 1) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * (1 - k); requestAnimationFrame(f); }; f(); };
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
   let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle) || (!nom && phase === "visite")) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
@@ -2726,7 +2726,7 @@ function fondsTitanic(L, o) {
   let SAS = SAS1; const sasW = V3(0, 0, 0), sasL = () => { SAS.TR.getWorldPosition(sasW); return sasW.sub(OFF3); };
   const P = V3(0, 0, 0), Vv = V3(0, 0, 0), fwd = V3(0, 0, 1), Wv = V3(0, 0, 0), Wv2 = V3(0, 0, 0), cam = V3(0, 0, 0), vue = V3(0, 0, 0), avant = V3(0, 0, 0);
   let yaw = yawN, yawV = 0, cp = .28, dS = 4.4, phase = "intro", TJ = 31, tJeu = null, tRet = null, R0 = null, tPrec = 0, fini = false, bat = 1, quitte = false, z65 = null, tAuto = null; const DURB = 180;
-  const finir = () => { if (fini) return; fini = true; try { MAL.stop(); VIG.remove(); } catch (e) {} for (const a of [mus, musV, musS]) if (!a.paused) fondu(a, 2000); try { FL.remove(); VT.remove(); } catch (e) {}
+  const finir = () => { if (fini) return; fini = true; try { MAL.stop(); VIG.remove(); } catch (e) {} for (const a of [mus, musV]) if (!a.paused) fondu(a, 2000); try { FL.remove(); VT.remove(); } catch (e) {}
     voile.style.transition = "opacity .9s"; voile.style.opacity = "1"; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; }
     setTimeout(() => { for (const d of [tab, aide, joy, bH, bB, titre]) d.remove(); removeEventListener("pointerdown", dDn, true); removeEventListener("pointermove", dMv, true); removeEventListener("pointerup", dUp, true);
       if (SAS) { NA.remove(SAS.TR); SAS.sansClip(); } G.remove(RB); spot.intensity = 0; window.__titFin = true;
@@ -2825,7 +2825,7 @@ function fondsTitanic(L, o) {
   // fin de la visite : la musique change, on prend les commandes
   const finVisite = (muet) => { if (phase !== "visite") return; phase = "jeu"; tJeu = tCur; batAj = 0; if (flashOn) fl1912(false); flashFait = 2; VT.style.opacity = "0";
     for (const d of [tab, aide, joy, bH, bB]) d.style.opacity = "1"; joy.style.pointerEvents = bH.style.pointerEvents = bB.style.pointerEvents = "auto"; setTimeout(() => { aide.style.opacity = "0"; }, 10000);
-    if (!muet) { if (!musV.paused) fondu(musV, 2500); musS.currentTime = 0; musS.volume = Math.min(1, M.volumeGeneral ?? 1); musS.play().catch(() => {}); musCur = musS; dire(81, "À vous, maintenant. Explorez librement… mais surveillez les batteries.", 5200); } };
+    if (!muet) { if (musV.paused) { musV.currentTime = 0; musV.play().catch(() => {}); } musV.volume = Math.min(1, M.volumeGeneral ?? 1); musCur = musV; dire(81, "À vous, maintenant. Explorez librement… mais surveillez les batteries.", 5200); } };
   let tCur = 0;
   const plan = (L2, t) => { let i = 0; while (i < L2.length - 1 && t >= L2[i + 1].t) i++; const Pq = L2[i], tb = i < L2.length - 1 ? L2[i + 1].t : TJ, u = Math.min(1, Math.max(0, (t - Pq.t) / (tb - Pq.t))); return [Pq, u * u * (3 - 2 * u)]; };
   const PLI = [   // les plans de la descente (positions dans le repère de l'épave)
