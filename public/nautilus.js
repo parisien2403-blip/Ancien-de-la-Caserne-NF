@@ -2694,7 +2694,7 @@ function fondsTitanic(L, o) {
   const musV = new Audio("sons/titanic-hymne.mp3"); musV.loop = true; musV.preload = "auto";   /* (10.413) « Hymn to the Sea », dès la 6e seconde, pour toute l'exploration : la visite guidée, puis l'exploration libre, sans coupure */ let musCur = mus;
   const fondu = (a, ms) => { const v0 = a.volume, ta = performance.now(); const f = () => { const k = (performance.now() - ta) / ms; if (k >= 1) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * (1 - k); requestAnimationFrame(f); }; f(); };
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
-  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle) || (!nom && phase === "visite")) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
+  let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle) || (!nom && (phase === "visite" || finAuto))) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
   const parler = (now) => { if (MOM && now > MOM.t1 + 500) { MOM = null; if (phase === "jeu" || phase === "visite") rbVis(true); } if (FILE.length && now > occupe && !MOM) { const [txt, ms, nom, son, fin] = FILE.shift(); occupe = now + ms + 600; if (fin) fin(now + ms + 300); stFilm(txt, ms, nom || "Capitaine Nemo");
       if (!son) nVoix(txt, null); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); v.play().catch(() => {}); } catch (e) {} } };   /* (10.415) la musique n'est jamais baissée, ni pour Nemo ni pour les âmes */
   // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
@@ -2856,7 +2856,7 @@ function fondsTitanic(L, o) {
         if (t >= TJ) { tJeu = t; P.copy(RB.position); yaw = yawN; Vv.set(0, 0, 0); B1.style.height = "0"; B2.style.height = "0"; dS = 3;
           if (window.__titSansVisite) { phase = "visite"; finVisite(true); } else { phase = "visite"; tVis = t; tab.style.opacity = "1"; VT.style.opacity = "1"; fondu(mus, 2500); musV.currentTime = 0; musV.volume = Math.min(1, M.volumeGeneral ?? 1); musV.play().catch(() => {}); musCur = musV; } } }
       // ---------- II. le pilotage
-      else if (phase === "jeu" || phase === "auto" || phase === "visite") { const tj = t - tJeu, vis = phase === "visite", tv = vis ? tVisite(t) : 0; if (vis) { batAj = -tj; if (tv >= KV[KV.length - 1][0]) { finVisite(true); phase = "rentre"; tRet = t; R0 = P.clone(); finAuto = true; }   /* (10.416) la visite finie, le robot rentre au Nautilus, sans un mot */ } NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
+      else if (phase === "jeu" || phase === "auto" || phase === "visite") { const tj = t - tJeu, vis = phase === "visite", tv = vis ? tVisite(t) : 0; if (vis) { batAj = -tj; if (tv >= KV[KV.length - 1][0]) { finAuto = true; finVisite(true); phase = "rentre"; tRet = t; R0 = P.clone(); bat = 1; FILE.length = 0; }   /* (10.416) la visite finie, le robot rentre au Nautilus, sans un mot */ } NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
         tjV = tj; bat = Math.max(0, 1 - (tj + batAj) / DURB); batE.style.width = (bat * 100).toFixed(1) + "%"; const s = sasL();
         { const dedans = inW(P); POU(t, dt); MAL.maj(dt, dedans); VIG.style.opacity = dedans ? "1" : ".45"; NUA(dt, P, Vv.length(), P.y - E.sol(P.x, P.z) > 20 ? 99 : Math.min(P.y - E.sol(P.x, P.z), dedans ? (P.x > 82 && P.x < 112 && P.y < 11 ? P.y - 8.2 : P.x < 36 ? P.y - 5.2 : P.y - 5.2) : 99));
           fliT -= dt * (dedans ? 1.5 : .6); if (fliT < 0) { fliT = rnd(14, 30); fliK = 0; } fliK = Math.min(1, fliK + dt * .9); }
@@ -2883,7 +2883,7 @@ function fondsTitanic(L, o) {
         if (dans(E.COU)) dire(76, "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.", 5900);
         if (dans(E.DIN) && !flashOn) dire(75, "La salle à manger des premières classes… Les vitraux ont résisté à tout.", 5200);
         if (P.x > 128 && !dans(E.COU)) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
-        if (bat < .07) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
+        if (bat < .07 && !finAuto) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
         if (phase === "jeu" && bat <= 0) { phase = "auto"; tAuto = t; voile.style.transition = "opacity 1s"; voile.style.opacity = "1"; }
         if (phase === "auto" && t > tAuto + 1.2) { P.copy(s).add(Wv.set(0, -3, 0)).addScaledVector(fwd.set(Math.sin(yaw), 0, Math.cos(yaw)), 0); RB.position.copy(P); voile.style.opacity = "0"; phase = "rentre"; tRet = t; R0 = P.clone(); }
         // retour : sous la trappe
