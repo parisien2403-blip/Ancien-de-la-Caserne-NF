@@ -2496,7 +2496,7 @@ function fondsTitanic(L, o) {
   const majAmes = (t, dt, now, R) => { let best = null, bd = 1e9; uTA = t;
     for (const A of AMES) { const N = A.N;
       if (A.prom) { const Pm = A.prom, Lg = Pm.x1 - Pm.x0, u = (t * Pm.v) % (2 * Lg), x = u < Lg ? Pm.x0 + u : Pm.x1 - (u - Lg); if (Pm.bout) { N.position.set(Pm.x0 + (t * Pm.v) % Lg, Pm.y, Pm.z); N.rotation.y = Math.PI / 2; } else { N.position.set(x, Pm.y, Pm.z); N.rotation.y = u < Lg ? Math.PI / 2 : -Math.PI / 2; } }
-      const d = N.position.distanceTo(R) - .6; if (!A.partA && A !== AMES[0] && A !== AMES[6] && A.a > .6 && d < 7) { A.vuT = (A.vuT || 0) + dt; if (A.vuT > 6) A.partA = now; } let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
+      const d = N.position.distanceTo(R) - .6; let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
       if (A.partA && now > A.partA) { cible = 0; A.parti = (A.parti || 0) + dt; } A.a += (cible - A.a) * Math.min(1, dt * (A.parti ? .55 : cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
       A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible && !A.lie.userData.cache1912; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
       if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03 + Math.pow(A.parti || 0, 1.6) * .25; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
@@ -2515,7 +2515,11 @@ function fondsTitanic(L, o) {
     if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
     /* les âmes qui parlent, vite fait, quand le robot s'approche : le commandant et la fillette */
     for (const [A, cle, txt, ms, nom, son] of [[AMES[0], "cmd", "Si seulement je l'avais vue plus tôt… cette montagne de glace, dans la nuit.", 5200, "Le commandant", "ame-commandant"], [AMES[6], "fille", "Vous avez vu ma maman ? Elle m'a dit de l'attendre ici… Elle va revenir, hein ?", 5800, "La petite fille", "ame-fillette"]])
-      if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && (dits.has(78) || phase === "visite")) dire(cle, txt, ms, nom, son, (tf) => { A.partA = tf + 900; MOM = { A, t0: performance.now(), t1: tf + 3800 }; }); };
+      if (A && A.a > .6 && A.N.position.distanceTo(R) < 4.5 && (dits.has(78) || phase === "visite")) dire(cle, txt, ms, nom, son, (tf) => { A.partA = tf + 900; MOM = { A, t0: performance.now(), t1: tf + 3800 }; });
+    /* (10.411) chaque âme a son moment : les dîneurs, le couple, le passager du couloir, l'orchestre — la caméra s'approche, la musique se tait presque,
+       ils nous regardent un instant… puis s'élèvent et se dissolvent. Un seul moment à la fois, et jamais pendant que quelqu'un parle. */
+    if (!MOM && now > occupe) for (const grp of GRP) { if (grp.fait) continue; const A = grp.m[0]; if (!A) continue; if (grp.m.some(B => B.a > .6 && B.N.position.distanceTo(R) < (grp.r || 5))) { grp.fait = true; const t0 = performance.now(); for (const B of grp.m) B.partA = t0 + 4300; MOM = { A, t0, t1: t0 + 6200, muet: true }; break; } } };
+  const GRP = [{ m: [AMES[1], AMES[2], AMES[3]].filter(Boolean) }, { m: [AMES[4], AMES[5]].filter(Boolean), r: 6 }, { m: [AMES[7]].filter(Boolean), r: 6 }, { m: [AMES[8], AMES[9], AMES[10]].filter(Boolean), r: 6 }];
   let uTA = 0;
   /* (10.411) le sas sous le Nautilus est créé dès le départ, trappe fermée : le créer en route (lumière, découpe de la coque) figeait l'image */
   const SAS1 = nSasOuvert(NA);
@@ -2527,7 +2531,7 @@ function fondsTitanic(L, o) {
   const fondu = (a, ms) => { const v0 = a.volume, ta = performance.now(); const f = () => { const k = (performance.now() - ta) / ms; if (k >= 1) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * (1 - k); requestAnimationFrame(f); }; f(); };
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
   let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle) || (!nom && phase === "visite")) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
-  const parler = (now) => { if (FILE.length && now > occupe) { const [txt, ms, nom, son, fin] = FILE.shift(); occupe = now + ms + 600; if (fin) fin(now + ms + 300); stFilm(txt, ms, nom || "Capitaine Nemo");
+  const parler = (now) => { if (MOM && now > MOM.t1 + 500) { if (MOM.muet) musCur.volume = Math.min(1, M.volumeGeneral ?? 1); MOM = null; if (phase === "jeu" || phase === "visite") rbVis(true); } if (FILE.length && now > occupe && !MOM) { const [txt, ms, nom, son, fin] = FILE.shift(); occupe = now + ms + 600; if (fin) fin(now + ms + 300); stFilm(txt, ms, nom || "Capitaine Nemo");
       if (!son) nVoix(txt, musCur); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); musCur.volume = vg * .12; const rend = () => { musCur.volume = vg; }; v.onended = rend; v.onerror = rend; v.play().catch(rend); } catch (e) {} } };
   // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
   const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
@@ -2632,11 +2636,17 @@ function fondsTitanic(L, o) {
   /* (10.411) les moments poignants : quand le commandant ou la fillette parlent, tout s'arrête — la musique s'efface presque, la caméra s'approche
      doucement de leur visage, leur halo s'avive ; à la fin de leur phrase, ils s'élèvent et se dissolvent dans la lumière, et la caméra les regarde partir */
   const Mq = V3(0, 0, 0), Md = V3(0, 0, 0);
-  const camMom = (now) => { if (!MOM) return; if (now > MOM.t1) { MOM = null; VIG.style.transition = "opacity 2.5s"; return; } const A = MOM.A, q = A.N.position, u = Math.min(1, (now - MOM.t0) / (MOM.t1 - MOM.t0)), e = u * u * (3 - 2 * u), T = A.T || 1.7;
+  const camMom = (now) => { if (!MOM) return; const vg = Math.min(1, M.volumeGeneral ?? 1); if (now > MOM.t1) { if (MOM.muet) musCur.volume = vg; MOM = null; rbVis(true); VIG.style.transition = "opacity 2.5s"; return; } const A = MOM.A, q = A.N.position, u = Math.min(1, (now - MOM.t0) / (MOM.t1 - MOM.t0)), e = u * u * (3 - 2 * u), T = A.T || 1.7;
     // (des places de caméra choisies à la main, libres de tout mur : de trois quarts face, à hauteur de leur regard)
-    const [ox, oy, oz, ly] = A === AMES[6] ? [2.0, .84, 1.5, .7] : [-1.5, 1.5, -1.5, 1.15], f = 1 - e * .3;
-    const kIn = Math.min(1, (now - MOM.t0) / 1600, (MOM.t1 - now) / 1300), kk = kIn * kIn * (3 - 2 * kIn); Mq.set(q.x + ox * f, q.y + oy - e * .1 + (A.parti || 0) * .2, q.z + oz * f);
-    cam.lerp(Mq, kk); vue.lerp(Md.set(q.x, q.y + ly + (A.parti || 0) * .15, q.z), kk); M.cine.fov = [46, 56]; VIG.style.transition = "opacity .8s"; VIG.style.opacity = "1"; };
+    const up = (A.parti || 0), f = 1 - e * .25; let L, C;
+    if (A === AMES[6]) { L = [q.x, q.y + .7 + up * .15, q.z]; C = [q.x + 2.0, q.y + .84, q.z + 1.5]; }
+    else if (A === AMES[0]) { L = [q.x, q.y + 1.15 + up * .15, q.z]; C = [q.x - 1.5, q.y + 1.5, q.z - 1.5]; }
+    else if (A === AMES[1]) { L = [96.6, 9.25 + up * .2, -6.2]; C = [99.1, 10.05, -6.0]; }
+    else if (A === AMES[4]) { const m = AMES[5] ? AMES[5].N.position : q; L = [(q.x + m.x) / 2, q.y + 1.1 + up * .2, (q.z + m.z) / 2]; C = [L[0] - 3.2, q.y + 1.6, L[2] - .9]; }
+    else if (A === AMES[7]) { L = [q.x, q.y + 1.05 + up * .2, q.z]; C = [q.x + 2.8, q.y + 1.3, q.z - .6]; }
+    else { L = [95.3, 21.4 + up * .2, 6.2]; C = [96.8, 23.4, .1]; }
+    const kIn = Math.min(1, (now - MOM.t0) / 1600, (MOM.t1 - now) / 1300), kk = kIn * kIn * (3 - 2 * kIn); Mq.set(L[0] + (C[0] - L[0]) * f, L[1] + (C[1] - L[1]) * f, L[2] + (C[2] - L[2]) * f);
+    cam.lerp(Mq, kk); vue.lerp(Md.set(L[0], L[1], L[2]), kk); if (MOM.muet) musCur.volume = vg * (1 - .8 * kk); rbVis(RB.position.distanceTo(cam) > 1.4 && RB.position.distanceTo(Md) > .9); M.cine.fov = [46, 56]; VIG.style.transition = "opacity .8s"; VIG.style.opacity = "1"; };
   // fin de la visite : la musique change, on prend les commandes
   const finVisite = (muet) => { if (phase !== "visite") return; phase = "jeu"; tJeu = tCur; batAj = 0; if (flashOn) fl1912(false); flashFait = 2; VT.style.opacity = "0";
     for (const d of [tab, aide, joy, bH, bB]) d.style.opacity = "1"; joy.style.pointerEvents = bH.style.pointerEvents = bB.style.pointerEvents = "auto"; setTimeout(() => { aide.style.opacity = "0"; }, 10000);
@@ -2649,7 +2659,7 @@ function fondsTitanic(L, o) {
     { t: 14, f: (t, e) => [V3(-17 + 3.5 * e, 5 + 1.5 * e, -12 + 2.5 * e), V3(6, 12.5, 1)], fov: [44, 56] },
     { t: 22, f: (t, e) => { const s = sasL(); return [s.clone().add(Wv.set(-4 + e, -4.6 + .6 * e, 4.6 - .6 * e)), s.clone().add(Wv.set(0, -.6, 0))]; }, fov: [50, 62] },
     { t: 26.5, f: (t, e) => { const r = RB.position; return [r.clone().add(Wv.set(-2.6 + 1.2 * e, -.4 + .6 * e, 2.2 + .6 * e)), r.clone().add(Wv.set(1.5 * e, 0, 0))]; }, fov: [52, 64] }];
-  let batAj = 0, tjV = 0; window.__titE = E; window.__titBat = (v) => { batAj = (1 - v) * DURB - tjV; }; window.__titDbg = () => ({ phase, s: sasL().toArray().map(v => +v.toFixed(2)), P: P.toArray().map(v => +v.toFixed(2)), bat: +bat.toFixed(3), yaw: +yaw.toFixed(2), nCol: E.nCol, dits: [...dits] });
+  let batAj = 0, tjV = 0; window.__titE = E; window.__titBat = (v) => { batAj = (1 - v) * DURB - tjV; }; window.__titDbg = () => ({ phase, s: sasL().toArray().map(v => +v.toFixed(2)), P: P.toArray().map(v => +v.toFixed(2)), bat: +bat.toFixed(3), yaw: +yaw.toFixed(2), nCol: E.nCol, dits: [...dits], mom: !!MOM });
   M.cine = { gel: true, fov: [50, 62], maj: () => { if (fini) return; const now = performance.now(), tr = (now - t0) / 1000, t = window.__titForceT != null ? window.__titForceT : tr, dt = Math.min(.1, tPrec ? (now - tPrec) / 1000 : .016); tPrec = now; tCur = t;
       if (!M || M.L !== L) { finir(); return; } parler(now);
       if (SAS) SAS.majClip();
