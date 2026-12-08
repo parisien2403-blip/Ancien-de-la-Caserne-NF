@@ -2656,11 +2656,11 @@ function fondsTitanic(L, o) {
   const majVie = (t, dt, cam) => { uTc.value = t; majBulles(dt); majPoissons(t); for (const j of MEDT) { j.me.maj(t + j.ph); j.me.g.position.set(j.x + Math.sin(t * .05 + j.ph) * 4, j.y + Math.sin(t * .4 + j.ph) * 1.2, j.z + Math.cos(t * .06 + j.ph) * 4); }
     for (const R of RAI) { const m = (v, o) => ((v - o) % 90 + 90) % 90 + o - 45; const x = m(R.x + Math.sin(t * .05 + R.ph) * 3, cam.x), z = m(R.z, cam.z), d = Math.hypot(x - cam.x, z - cam.z); R.m.position.set(x, 34, z); R.m.scale.set(R.w, 70, 1); R.m.rotation.set(0, Math.atan2(cam.x - x, cam.z - z), .12);
       R.m.material.opacity = (.05 + .04 * Math.sin(t * R.v + R.ph)) * Math.min(1, d / 10); } };
-  const AMES = (window.__titAmes = nAmes(G, PEU)), NAP_ = AMES[1] && AMES[1].lie, lumA = new THREE.PointLight(0x9fe8ff, 0, 7, 1.4); G.add(lumA); let vuAme = false;
+  const AMES = (window.__titAmes = nAmes(G, PEU)), _rv = AMES[6] && (AMES[6].rv = 7), NAP_ = AMES[1] && AMES[1].lie, lumA = new THREE.PointLight(0x9fe8ff, 0, 7, 1.4); G.add(lumA); let vuAme = false;
   const majAmes = (t, dt, now, R) => { let best = null, bd = 1e9; uTA = t;
     for (const A of AMES) { const N = A.N;
       if (A.prom) { const Pm = A.prom, Lg = Pm.x1 - Pm.x0, u = (t * Pm.v) % (2 * Lg), x = u < Lg ? Pm.x0 + u : Pm.x1 - (u - Lg); if (Pm.bout) { N.position.set(Pm.x0 + (t * Pm.v) % Lg, Pm.y, Pm.z); N.rotation.y = Math.PI / 2; } else { N.position.set(x, Pm.y, Pm.z); N.rotation.y = u < Lg ? Math.PI / 2 : -Math.PI / 2; } }
-      const d = N.position.distanceTo(R) - .6; let cible = d < 18 ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
+      const d = N.position.distanceTo(R) - .6; let cible = d < (A.rv || 18) ? 1 : 0; if (d < .7) cible = 0; if (A.prom && A.prom.bout) { const k = ((t * A.prom.v) % (A.prom.x1 - A.prom.x0)) / (A.prom.x1 - A.prom.x0); cible *= Math.min(1, k * 8, (1 - k) * 8); }
       if (A.partA && now > A.partA) { cible = 0; A.parti = (A.parti || 0) + dt; } A.a += (cible - A.a) * Math.min(1, dt * (A.parti ? .55 : cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
       A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible && !A.lie.userData.cache1912; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
       if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03 + Math.pow(A.parti || 0, 1.6) * .25; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
@@ -2696,7 +2696,7 @@ function fondsTitanic(L, o) {
   let t0 = performance.now(); setTimeout(() => { voile.style.opacity = "0"; }, 300);
   let occupe = 0; const dits = new Set(), FILE = []; const dire = (cle, txt, ms, nom, son, fin) => { if (dits.has(cle) || (!nom && phase === "visite")) return; dits.add(cle); FILE.push([txt, ms, nom, son, fin]); };
   const parler = (now) => { if (MOM && now > MOM.t1 + 500) { MOM = null; if (phase === "jeu" || phase === "visite") rbVis(true); } if (FILE.length && now > occupe && !MOM) { const [txt, ms, nom, son, fin] = FILE.shift(); occupe = now + ms + 600; if (fin) fin(now + ms + 300); stFilm(txt, ms, nom || "Capitaine Nemo");
-      if (!son) nVoix(txt, musCur); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); musCur.volume = vg * .12; const rend = () => { musCur.volume = vg; }; v.onended = rend; v.onerror = rend; v.play().catch(rend); } catch (e) {} } };
+      if (!son) nVoix(txt, null); else try { const vg = M.volumeGeneral ?? 1, v = new Audio("sons/titanic/" + son + ".mp3"); v.volume = Math.min(1, vg); v.play().catch(() => {}); } catch (e) {} } };   /* (10.415) la musique n'est jamais baissée, ni pour Nemo ni pour les âmes */
   // l'écran du pilote : la batterie, la profondeur, le Nautilus ; le joystick, monter et descendre
   const tab = ui("right:14px;top:14px;opacity:0;pointer-events:none;padding:8px 12px;border-radius:12px;background:rgba(10,18,22,.62);border:1px solid rgba(220,190,120,.5);color:#f1e3bd;font:600 13px/1.5 Lato,Arial,sans-serif;min-width:150px",
     "<div>🔋 <span style='display:inline-block;vertical-align:middle;width:90px;height:10px;border-radius:5px;background:#0008;border:1px solid #d8b060;overflow:hidden'><span id='tiBat' style='display:block;height:100%;width:100%;background:linear-gradient(90deg,#d84a2a,#e8c050,#7ad870)'></span></span></div><div id='tiProf'>⚓ 3 800 m</div><div id='tiNau'></div>");
@@ -2761,13 +2761,16 @@ function fondsTitanic(L, o) {
      102 retour au fond de la mer, la fillette sur les marches ; 108-131 l'apogée : on monte par le puits du grand escalier jusqu'à l'orchestre, puis au commandant ;
      132-178 la fin douce : on s'élève au-dessus de l'épave, et Nemo vous laisse les commandes. */
   let tVis = 0, flashOn = null, flashFait = 0;
-  const tVisite = (t) => (window.__titForceT == null && !musV.paused && musV.currentTime > .05) ? musV.currentTime : t - tVis;
-  const TAB = V3(96.6, 9.2, -6.2), FIL = V3(91.4, 9.3, .3), ORCH = V3(95.6, 21.3, 6.2), CMDT = V3(62.1, 21.4, -1.1);
+  const VL = .55, tVisite = (t) => (t - tVis) * VL;   /* (10.415) la visite va doucement : un peu plus de la moitié de son allure d'avant (la musique tourne librement) */
+  const BRK = V3(146, 21, 0), TAB = V3(96.6, 9.2, -6.2), FIL = V3(91.4, 9.3, .3), ORCH = V3(95.6, 21.3, 6.2), CMDT = V3(62.1, 21.4, -1.1);
   const KV = [[0, -23.45, 22.03, 5.48], [7, -7, 16, 4], [12, 7.5, 9.6, 9.5], [15, 10, 17.5, 10.5], [18, 15, 18.2, 6], [21, 21.25, 17.2, 0], [25, 21.25, 12.2, 0], [28, 26, 7.5, 0], [30.5, 33, 7.5, 0], [32, 33.2, 7, 4], [33.5, 33.2, 6.5, 5.75],
     [48, 100, 6.5, 5.75], [50, 109.5, 6.5, 5.75], [52.6, 109.5, 6.55, 5.75], [54, 109.5, 9.5, 5.75], [60, 104.5, 9.6, 2.9], [68, 99.5, 9.6, -2.9], [72, 96.6, 9.65, -3.2, TAB], [78, 96.6, 9.65, -3.2, TAB],
     [84, 101, 9.6, -9.4], [90, 85.6, 9.6, -9.4], [92, 83.6, 9.6, -9], [94.5, 83.5, 9.6, -2.5], [96.5, 84.5, 9.6, 3.6], [99.5, 93.6, 9.6, 3.6], [100.5, 93.6, 9.6, 2.6, FIL], [105.8, 93.6, 9.6, 2.6, FIL],
-    [106.6, 90, 10.6, 2.4], [107.5, 90, 11.2, 0], [114, 90, 21.8, 0], [118, 92.3, 21.9, 6.2, ORCH], [122.5, 92.3, 21.9, 6.2, ORCH], [125, 82, 26, 4], [128, 66, 26, -1.5], [130, 60.5, 23.5, -2.2], [131.5, 59.3, 22.4, -2.2, CMDT], [137, 59.3, 22.4, -2.2, CMDT],
-    [146, 52, 26, -6], [158, 30, 28, 10], [168, 14, 22, 12, V3(2, 15, 0)], [174, 14, 22, 12, V3(2, 15, 0)]];
+    [106.6, 90, 10.6, 2.4], [107.5, 90, 11.2, 0], [114, 90, 21.8, 0], [118, 92.3, 21.9, 6.2, ORCH], [122.5, 92.3, 21.9, 6.2, ORCH],
+    /* (10.415) par l'arrière jusqu'à la cassure, puis on redescend par le puits de l'escalier dans le pont promenade, qu'on longe jusqu'à l'avant */
+    [127, 112, 23.5, 6.5], [132, 132, 24, 4], [135, 137, 23.2, 0, BRK], [138, 137, 23.2, 0, BRK], [143, 112, 23, 1.5], [147, 89.5, 21.6, 1.2], [150, 89.6, 18.4, 0], [153, 89.6, 18.4, 6.5], [156, 89.6, 18.4, 11.3], [159, 86.5, 18.4, 11.3], [175, 63, 18.4, 11.3], [178, 61.2, 18.65, 9.8], [180, 58.8, 18.65, 9.8], [183, 58, 22.8, 3],
+    [185, 60.5, 23.5, -2.2], [186.5, 59.3, 22.4, -2.2, CMDT], [192, 59.3, 22.4, -2.2, CMDT],
+    [201, 52, 26, -6], [213, 30, 28, 10], [223, 14, 22, 12, V3(2, 15, 0)], [229, 14, 22, 12, V3(2, 15, 0)]];
   const CV = new THREE.CatmullRomCurve3(KV.map(k => V3(k[1], k[2], k[3])), false, "centripetal"), NKV = KV.length;
   const segV = (tv) => { let i = 0; while (i < NKV - 2 && tv >= KV[i + 1][0]) i++; let f = Math.max(0, Math.min(1, (tv - KV[i][0]) / (KV[i + 1][0] - KV[i][0])));
     const arret = (j) => j >= 0 && j < NKV - 1 && KV[j][1] === KV[j + 1][1] && KV[j][2] === KV[j + 1][2] && KV[j][3] === KV[j + 1][3]; const a0 = arret(i - 1) || i === 0, a1 = arret(i + 1);
@@ -2788,12 +2791,12 @@ function fondsTitanic(L, o) {
     for (const m of E.H1912) m.visible = !key; NEI.visible = !key; if (POU_P) POU_P.visible = !key; if (AMES[1] && AMES[1].lie) AMES[1].lie.userData.cache1912 = !!key;
     FOG.density = key ? FLX[key][0] : .017; FC.setHex(key ? FLX[key][1] : 0x125a80); }; window.__titFl = fl1912;
   /* (10.411) le souvenir est furtif : trois éclairs sur le grand coup de la musique, la salle de 1912 apparaît… disparaît… réapparaît, puis l'épave revient */
-  const SOUV = [[54, 55.3], [55.9, 56.5], [57.1, 57.4], [108.7, 109.8, "esc"], [110.3, 110.6, "esc"]];
+  const VL1 = .55, bur = (t0, L, k) => L.map(([a, b]) => [t0 + a * VL1, t0 + b * VL1, k]), SOUV = [...bur(54, [[0, 1.3], [1.9, 2.5], [3.1, 3.4]], "salle"), ...bur(108.7, [[0, 1.1], [1.6, 1.9]], "esc")];   /* (les éclairs gardent leur durée réelle, furtive) */
   const majFlash = (tv) => { if (flashFait === 2) return; const s2 = SOUV.find(([a, b]) => tv >= a && tv < b), k = s2 ? s2[2] || "salle" : null; if (k !== flashOn) fl1912(!!k, k); };
   /* (10.412) en solo : la première fois qu'on entre dans le salon, dans le puits du grand escalier ou sur le pont promenade (ou quand le couple s'y promène), le souvenir passe — trois éclairs */
   const zVu = new Set(), BUR = [[.2, 1.4], [1.9, 2.5], [3.0, 3.3]]; let zK = null, zT = 0;
   const ZON = [["salle", p => p.x > 82.5 && p.x < 111.5 && p.y > 8.2 && p.y < 10.8 && Math.abs(p.z) < 10.5], ["esc", p => p.x > 87 && p.x < 92 && p.y > 11.4 && p.y < 20 && Math.abs(p.z) < 3.2], ["prom", p => p.x > 61 && p.x < 131 && p.y > 17 && p.y < 20 && Math.abs(p.z) > 9.7 && Math.abs(p.z) < 13]];
-  const majZones = (now) => { if (phase === "visite" || phase === "intro") return; if (!zK) { if (MOM && MOM.fl && !zVu.has(MOM.fl)) { zVu.add(zK = MOM.fl); zT = MOM.t0 + 1200; } else if (phase === "jeu") for (const [k, f] of ZON) if (!zVu.has(k) && f(P)) { zVu.add(zK = k); zT = now; break; } } if (!zK) return;
+  const majZones = (now) => { if (phase === "intro" || (phase === "visite" && !zK && !(MOM && MOM.fl))) return; if (!zK) { if (MOM && MOM.fl && !zVu.has(MOM.fl)) { zVu.add(zK = MOM.fl); zT = MOM.t0 + 1200; } else if (phase === "jeu") for (const [k, f] of ZON) if (!zVu.has(k) && f(P)) { zVu.add(zK = k); zT = now; break; } } if (!zK) return;
     const d = (now - zT) / 1000; if (d < 0) return; const on = BUR.some(([a, b]) => d >= a && d < b); if (on !== !!flashOn) fl1912(on, zK); if (d > 3.5) { if (flashOn) fl1912(false); zK = null; } };
   // les plans de la visite (sinon, la caméra suit le robot)
   const camV = (tv, t) => { const S = (a, b) => tv >= a && tv < b; const vu = (x, y, z, X, Y, Z) => { cam.set(x, y, z); vue.set(X, Y, Z); };
@@ -2804,10 +2807,11 @@ function fondsTitanic(L, o) {
     else if (S(72, 78)) { const u = sm(72, 78, tv); vu(99.1 - u * .5, 10.05, -6.0 - u * .2, 96.6, 9.2, -6.2); M.cine.fov = [50, 62]; }
     else if (S(100.5, 105.8)) { vu(95.0, 10.2, -.9, 91.8, 9.4, 1.4); M.cine.fov = [50, 62]; }
     else if (S(107.5, 114)) { cam.set(91.7, 9.6, -2.75); vue.copy(P); M.cine.fov = [60, 72]; }
+    else if (S(133.5, 139)) { const u = sm(133.5, 139, tv); vu(133.5 + u * 1.5, 25.6 - u * .6, 7.2 - u * 1.2, 141, 21.5, 0); M.cine.fov = [52, 64]; }   /* (la cassure, vue de l'arrière du pont des embarcations) */
     else if (S(114, 123)) { const a = Math.PI * .95 + (tv - 114) * .32; vu(ORCH.x + Math.cos(a) * 6.2, 23.4 + Math.sin(tv * .4) * .4, ORCH.z + Math.sin(a) * 6.2, ORCH.x - .6, 21.2, ORCH.z); M.cine.fov = [52, 64]; }
     else if (S(84, 99.5)) { const z = P.z < 0 ? 3.6 : -3.6; vu(P.x + 1.2, P.y + .9, P.z + z, P.x - .8, P.y + .2, P.z); M.cine.fov = [56, 68]; }
-    else if (S(131.5, 137.5) && AMES[0]) { const q = AMES[0].N.position, u = sm(131.5, 137.5, tv); vu(q.x - 1.5 - u * .4, q.y + 1.5, q.z - 1.5 - u * .3, q.x, q.y + 1.15, q.z); M.cine.fov = [46, 58]; }
-    else if (S(137.5, 175)) { const a = -2.3 + (tv - 137.5) * .05, k = sm(137.5, 150, tv); cam.copy(P).add(Rv2.set(Math.cos(a) * (3 + 7 * k), 1 + 4 * k, Math.sin(a) * (3 + 7 * k))); vue.copy(P).lerp(Rv2.set(4, 15, 0), .35 * k); M.cine.fov = [52, 64]; } };
+    else if (S(186.5, 192.5) && AMES[0]) { const q = AMES[0].N.position, u = sm(186.5, 192.5, tv); vu(q.x - 1.5 - u * .4, q.y + 1.5, q.z - 1.5 - u * .3, q.x, q.y + 1.15, q.z); M.cine.fov = [46, 58]; }
+    else if (S(192.5, 230)) { const a = -2.3 + (tv - 192.5) * .05, k = sm(192.5, 205, tv); cam.copy(P).add(Rv2.set(Math.cos(a) * (3 + 7 * k), 1 + 4 * k, Math.sin(a) * (3 + 7 * k))); vue.copy(P).lerp(Rv2.set(4, 15, 0), .35 * k); M.cine.fov = [52, 64]; } };
   /* (10.411) les moments poignants : quand le commandant ou la fillette parlent, tout s'arrête — la musique s'efface presque, la caméra s'approche
      doucement de leur visage, leur halo s'avive ; à la fin de leur phrase, ils s'élèvent et se dissolvent dans la lumière, et la caméra les regarde partir */
   const Mq = V3(0, 0, 0), Md = V3(0, 0, 0);
@@ -2879,7 +2883,7 @@ function fondsTitanic(L, o) {
         if (dans(E.COU)) dire(76, "Le grand couloir de l'équipage. Il traversait tout le navire, de l'avant à l'arrière.", 5900);
         if (dans(E.DIN) && !flashOn) dire(75, "La salle à manger des premières classes… Les vitraux ont résisté à tout.", 5200);
         if (P.x > 128 && !dans(E.COU)) dire(71, "Le navire s'est brisé en deux. La poupe repose à six cents mètres d'ici, au milieu des débris.", 6400);
-        if (bat < .18) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
+        if (bat < .07) { dire(72, "Les batteries du robot faiblissent. Ramenez-le vers la trappe.", 4400); aide.innerHTML = "🔋 Batterie faible : ramène le robot sous la trappe du Nautilus"; aide.style.opacity = "1"; }
         if (phase === "jeu" && bat <= 0) { phase = "auto"; tAuto = t; voile.style.transition = "opacity 1s"; voile.style.opacity = "1"; }
         if (phase === "auto" && t > tAuto + 1.2) { P.copy(s).add(Wv.set(0, -3, 0)).addScaledVector(fwd.set(Math.sin(yaw), 0, Math.cos(yaw)), 0); RB.position.copy(P); voile.style.opacity = "0"; phase = "rentre"; tRet = t; R0 = P.clone(); }
         // retour : sous la trappe
