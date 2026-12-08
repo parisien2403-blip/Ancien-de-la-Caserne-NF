@@ -2770,7 +2770,7 @@ function fondsTitanic(L, o) {
     /* (10.415) par l'arrière jusqu'à la cassure, puis on redescend par le puits de l'escalier dans le pont promenade, qu'on longe jusqu'à l'avant */
     [127, 112, 23.5, 6.5], [132, 132, 24, 4], [135, 137, 23.2, 0, BRK], [138, 137, 23.2, 0, BRK], [143, 112, 23, 1.5], [147, 89.5, 21.6, 1.2], [150, 89.6, 18.4, 0], [153, 89.6, 18.4, 6.5], [156, 89.6, 18.4, 11.3], [159, 86.5, 18.4, 11.3], [175, 63, 18.4, 11.3], [178, 61.2, 18.65, 10.3], [180, 58.8, 18.65, 10.3], [183, 58, 22.8, 3],
     [185, 60.5, 23.5, -2.2], [186.5, 59.3, 22.4, -2.2, CMDT], [192, 59.3, 22.4, -2.2, CMDT],
-    [201, 52, 26, -6], [213, 30, 28, 10], [223, 14, 22, 12, V3(2, 15, 0)], [229, 14, 22, 12, V3(2, 15, 0)]];
+    [201, 52, 26, -6], [213, 30, 28, 10], [223, 14, 22, 12, V3(2, 15, 0)], [227, 14, 22, 12, V3(2, 15, 0)], [233, 0, 23, 9], [238, -24.82, 23.2, 5.76]];   /* (et il regagne la trappe du Nautilus) */
   const CV = new THREE.CatmullRomCurve3(KV.map(k => V3(k[1], k[2], k[3])), false, "centripetal"), NKV = KV.length;
   const segV = (tv) => { let i = 0; while (i < NKV - 2 && tv >= KV[i + 1][0]) i++; let f = Math.max(0, Math.min(1, (tv - KV[i][0]) / (KV[i + 1][0] - KV[i][0])));
     const arret = (j) => j >= 0 && j < NKV - 1 && KV[j][1] === KV[j + 1][1] && KV[j][2] === KV[j + 1][2] && KV[j][3] === KV[j + 1][3]; const a0 = arret(i - 1) || i === 0, a1 = arret(i + 1);
@@ -2811,7 +2811,7 @@ function fondsTitanic(L, o) {
     else if (S(114, 123)) { const a = Math.PI * .95 + (tv - 114) * .32; vu(ORCH.x + Math.cos(a) * 6.2, 23.4 + Math.sin(tv * .4) * .4, ORCH.z + Math.sin(a) * 6.2, ORCH.x - .6, 21.2, ORCH.z); M.cine.fov = [52, 64]; }
     else if (S(84, 99.5)) { const z = P.z < 0 ? 3.6 : -3.6; vu(P.x + 1.2, P.y + .9, P.z + z, P.x - .8, P.y + .2, P.z); M.cine.fov = [56, 68]; }
     else if (S(186.5, 192.5) && AMES[0]) { const q = AMES[0].N.position, u = sm(186.5, 192.5, tv); vu(q.x - 1.5 - u * .4, q.y + 1.5, q.z - 1.5 - u * .3, q.x, q.y + 1.15, q.z); M.cine.fov = [46, 58]; }
-    else if (S(192.5, 230)) { const a = -2.3 + (tv - 192.5) * .05, k = sm(192.5, 205, tv); cam.copy(P).add(Rv2.set(Math.cos(a) * (3 + 7 * k), 1 + 4 * k, Math.sin(a) * (3 + 7 * k))); vue.copy(P).lerp(Rv2.set(4, 15, 0), .35 * k); M.cine.fov = [52, 64]; } };
+    else if (S(192.5, 240)) { const a = -2.3 + (tv - 192.5) * .05, k = sm(192.5, 205, tv); cam.copy(P).add(Rv2.set(Math.cos(a) * (3 + 7 * k), 1 + 4 * k, Math.sin(a) * (3 + 7 * k))); vue.copy(P).lerp(Rv2.set(4, 15, 0), .35 * k); M.cine.fov = [52, 64]; } };
   /* (10.411) les moments poignants : quand le commandant ou la fillette parlent, tout s'arrête — la musique s'efface presque, la caméra s'approche
      doucement de leur visage, leur halo s'avive ; à la fin de leur phrase, ils s'élèvent et se dissolvent dans la lumière, et la caméra les regarde partir */
   const Mq = V3(0, 0, 0), Md = V3(0, 0, 0);
@@ -2830,7 +2830,7 @@ function fondsTitanic(L, o) {
   const finVisite = (muet) => { if (phase !== "visite") return; phase = "jeu"; tJeu = tCur; batAj = 0; if (flashOn) fl1912(false); flashFait = 2; VT.style.opacity = "0";
     for (const d of [tab, aide, joy, bH, bB]) d.style.opacity = "1"; joy.style.pointerEvents = bH.style.pointerEvents = bB.style.pointerEvents = "auto"; setTimeout(() => { aide.style.opacity = "0"; }, 10000);
     if (!muet) { if (musV.paused) { musV.currentTime = 0; musV.play().catch(() => {}); } musV.volume = Math.min(1, M.volumeGeneral ?? 1); musCur = musV; dire(81, "À vous, maintenant. Explorez librement… mais surveillez les batteries.", 5200); } };
-  let tCur = 0;
+  let tCur = 0, finAuto = false;
   const plan = (L2, t) => { let i = 0; while (i < L2.length - 1 && t >= L2[i + 1].t) i++; const Pq = L2[i], tb = i < L2.length - 1 ? L2[i + 1].t : TJ, u = Math.min(1, Math.max(0, (t - Pq.t) / (tb - Pq.t))); return [Pq, u * u * (3 - 2 * u)]; };
   const PLI = [   // les plans de la descente (positions dans le repère de l'épave)
     { t: 0, f: (t, e) => [NA.position.clone().add(Wv.set(10 - 3 * e, -3 + 2 * e, 16)), NA.position.clone()], fov: [50, 62] },
@@ -2856,7 +2856,7 @@ function fondsTitanic(L, o) {
         if (t >= TJ) { tJeu = t; P.copy(RB.position); yaw = yawN; Vv.set(0, 0, 0); B1.style.height = "0"; B2.style.height = "0"; dS = 3;
           if (window.__titSansVisite) { phase = "visite"; finVisite(true); } else { phase = "visite"; tVis = t; tab.style.opacity = "1"; VT.style.opacity = "1"; fondu(mus, 2500); musV.currentTime = 0; musV.volume = Math.min(1, M.volumeGeneral ?? 1); musV.play().catch(() => {}); musCur = musV; } } }
       // ---------- II. le pilotage
-      else if (phase === "jeu" || phase === "auto" || phase === "visite") { const tj = t - tJeu, vis = phase === "visite", tv = vis ? tVisite(t) : 0; if (vis) { batAj = -tj; if (tv >= KV[KV.length - 1][0]) finVisite(); } NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
+      else if (phase === "jeu" || phase === "auto" || phase === "visite") { const tj = t - tJeu, vis = phase === "visite", tv = vis ? tVisite(t) : 0; if (vis) { batAj = -tj; if (tv >= KV[KV.length - 1][0]) { finVisite(true); phase = "rentre"; tRet = t; R0 = P.clone(); finAuto = true; }   /* (10.416) la visite finie, le robot rentre au Nautilus, sans un mot */ } NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12; NA.rotation.set(0, thN, Math.sin(t * .4) * .012); U.anime(t * .5); spot.intensity = 220; fais.material.opacity = .05;
         tjV = tj; bat = Math.max(0, 1 - (tj + batAj) / DURB); batE.style.width = (bat * 100).toFixed(1) + "%"; const s = sasL();
         { const dedans = inW(P); POU(t, dt); MAL.maj(dt, dedans); VIG.style.opacity = dedans ? "1" : ".45"; NUA(dt, P, Vv.length(), P.y - E.sol(P.x, P.z) > 20 ? 99 : Math.min(P.y - E.sol(P.x, P.z), dedans ? (P.x > 82 && P.x < 112 && P.y < 11 ? P.y - 8.2 : P.x < 36 ? P.y - 5.2 : P.y - 5.2) : 99));
           fliT -= dt * (dedans ? 1.5 : .6); if (fliT < 0) { fliT = rnd(14, 30); fliK = 0; } fliK = Math.min(1, fliK + dt * .9); }
@@ -2897,7 +2897,7 @@ function fondsTitanic(L, o) {
       else if (phase === "rentre") { const k = t - tRet, s = sasL(); NA.position.copy(HN); NA.position.y += Math.sin(t * .5) * .12 + 22 * sm(7, 15, k); NA.position.x -= 14 * sm(8, 15, k); NA.rotation.set(0, thN, .1 * sm(7, 10, k)); U.anime(t * (k > 7 ? 2 : .5));
         const B = s.clone().add(Wv.set(0, -1.6, 0)), I = s.clone().add(Wv2.set(0, .5, 0)); if (k < 2) P.lerpVectors(R0, B, sm(0, 2, k)); else P.lerpVectors(B, I, sm(2, 4, k));
         const dy = Math.atan2(Math.sin(yawN - yaw), Math.cos(yawN - yaw)); yaw += dy * Math.min(1, dt * 2.5); RB.position.copy(P); RB.rotation.set(0, yaw, 0); rbVis(k < 4.2); lampes(1 - sm(3, 4, k)); for (const h of RU.HEL) h.rotation.z += dt * 12;
-        const ouv = 1 - sm(4.2, 6.2, k); if (SAS) { SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; } if (k > 4.6) dire(73, "Laissons-les en paix. Remontons.", 3800);
+        const ouv = 1 - sm(4.2, 6.2, k); if (SAS) { SAS.PT.rotation.z = -1.9 * ouv; SAS.LT.intensity = 6 * ouv; } if (k > 4.6 && !finAuto) dire(73, "Laissons-les en paix. Remontons.", 3800);
         spot.intensity = 220 * (1 - sm(9, 12, k)); fais.material.opacity = .05 * (1 - sm(9, 12, k)); if (k > 13.5) { voile.style.transition = "opacity 1.2s"; voile.style.opacity = "1"; } if (k > 15) { finir(); return; }
         if (k < 6.5) { cam.copy(s).add(Wv.set(-3.6, -4.4, 4.2)); vue.copy(P); } else { cam.set(4, 17.4, -6); vue.copy(NA.position); } M.cine.fov = [50, 62]; }
       majNeige(dt, t, cam); majVie(t, dt, cam); majAmes(t, dt, now, phase === "intro" ? Wv.set(1e5, 0, 0) : P); DOME.position.copy(cam); for (const ob of SC.children) if (ob !== G && ob !== c && !ob.isLight && ob.visible) { ob.visible = false; if (!CACH.includes(ob)) CACH.push(ob); }   /* (les nuages de Notre-Dame se rallumaient) */ c.position.copy(cam).add(OFF3); c.lookAt(vue.x + OFF3.x, vue.y + OFF3.y, vue.z + OFF3.z); } };
