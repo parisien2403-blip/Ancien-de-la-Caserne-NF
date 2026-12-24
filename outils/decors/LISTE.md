@@ -1,0 +1,44 @@
+# Tout refaire : la liste (rien ne doit être oublié)
+Époque : **Paris, 1990**. Modèle : le vrai lieu. Aucune photo collée. `[x]` = sculpté, éclairé, testé et en ligne.
+
+## Règle pour chaque lieu : on coche seulement si TOUT y est
+murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-corps · corniches, moulures · statues, reliefs · toits, zinc, cheminées, gouttières · trottoirs, bordures, caniveaux, plaques d'égout, pavés · réverbères, feux, panneaux, plaques de rue · bancs, corbeilles, colonnes Morris, kiosques, cabines téléphoniques, sanisettes, boîtes aux lettres · arbres et grilles d'arbre · voitures, bus, vélos · vitrines et leur intérieur · enseignes, affiches, tableaux · gens et animaux · eau, ciel, lumière du soir
+
+## La caserne et ses rues
+- [x] Portail de la rue du Faubourg-Poissonnière (arc, navire, claustras, casques, inscription)
+- [ ] Façade sur rue : bossages, fenêtres à barreaux, étages, corniche, lucarnes, zinc
+- [ ] Grilles, haies, drapeau, tourniquet · voûte d'entrée et poste de garde
+- [ ] Rue du Faubourg-Poissonnière : immeubles, boulangerie, vidéoclub, porte cochère, abribus, voitures
+- [ ] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul
+- [ ] Cour d'honneur, horloge, garages, deuxième et troisième cours, tour-phare
+- [ ] Étages, sous-sol, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
+- [x] Appartement : salon de la télé
+- [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
+
+## Notre-Dame et la Seine
+- [x] Façade : trois portails (Jugement, Vierge, Sainte-Anne), voussures, tympans, pentures, galerie des 28 rois, Vierge et anges, Adam et Ève, rose, baies, grande galerie
+- [x] Tours : baies à abat-sons, crochets, balustrades, gargouilles, chimères
+- [ ] Nef, arcs-boutants, transept et ses roses, portail Saint-Étienne, chevet, flèche et ses statues de cuivre
+- [ ] Intérieur : piliers, voûtes, vitraux, orgue, chœur, Pietà, tableaux
+- [ ] Parvis, point zéro, Charlemagne, fontaine, carrousel, square
+- [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, bouquinistes, la Seine, bateaux-mouches, péniches
+- [ ] Immeubles, cafés, Shakespeare and Company, bouche de métro Guimard
+
+## Montmartre
+- [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque
+- [ ] Square, escaliers, fontaines, funiculaire de 1990, carrousel Saint-Pierre
+- [ ] Place du Tertre : maisons, terrasses, chevalets et tableaux peints, portraitistes
+- [ ] Rues Norvins, Saules, Saint-Rustique, Abreuvoir ; Moulin de la Galette, Maison Rose, Lapin Agile, vigne, Passe-Muraille (1989)
+- [ ] Abbesses, métro Guimard, commerces, street art
+
+## Champs-Élysées
+- [ ] Arc de Triomphe : les quatre groupes (La Marseillaise…), frise, voûte, noms gravés, flamme
+- [ ] Avenue de 1990 : contre-allées et voitures garées, platanes, terrasses, cinémas, enseignes, kiosques
+- [ ] Concorde : obélisque, fontaines des Mers et des Fleuves, statues des villes, chevaux de Marly, hôtels de Gabriel
+
+## Place des Vosges, tour Eiffel et Champ-de-Mars
+- [ ] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
+- [ ] Tour Eiffel, Champ-de-Mars, carrousel, fontaines
+
+## Les autres mondes
+- [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters · Nautilus, Atlantide, Titanic (sans toucher à la musique)

@@ -520,6 +520,7 @@ function construireNotreDame(A, L, scene) {
       const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .09, .74, 6), quaiM, pos.length), m4 = new THREE.Matrix4(); pos.forEach(([x, z], i) => { m4.makeTranslation(x, .5, z); im.setMatrixAt(i, m4); }); scene.add(im); }
     void cx; }
 
+  const NDS = !!(MD.sculpte && MD.sculpte.a("notredame/facade"));   /* (10.422 : la façade et les tours sculptées d'après la vraie ; si le fichier manque, l'ancienne) */
   const i0ND = scene.children.length;
   /* ---------- Notre-Dame ---------- */
   const PIERRE = "#d6cbb0";
@@ -559,7 +560,7 @@ function construireNotreDame(A, L, scene) {
     /* ---------- (en relief, d'après les images) la façade occidentale : les contreforts et leurs retraites ; les trois portails et leurs voussures peuplées de statuettes,
        les statues des ébrasements, les tympans sculptés, les vantaux de bois ; la galerie des rois et ses vingt-huit statues ; la galerie de la Vierge ;
        la grande rose et ses rayons, les baies géminées et leurs oculus ; la grande galerie à colonnettes ; les tours et leurs immenses baies à abat-son ---------- */
-    { const MF = new THREE.Matrix4().set(0, 0, -1, FX, 0, 1, 0, 0, 1, 0, 0, CZ, 0, 0, 0, 1);   // (u : le long de la façade ; v : la hauteur ; w : vers le parvis)
+    if (!NDS) { const MF = new THREE.Matrix4().set(0, 0, -1, FX, 0, 1, 0, 0, 1, 0, 0, CZ, 0, 0, 0, 1);   // (u : le long de la façade ; v : la hauteur ; w : vers le parvis)
       const MSp = new THREE.Matrix4().set(1, 0, 0, FX + 6.6, 0, 1, 0, 0, 0, 0, 1, CZ + 19.9, 0, 0, 0, 1), MSm = new THREE.Matrix4().set(-1, 0, 0, FX + 6.6, 0, 1, 0, 0, 0, 0, -1, CZ - 19.9, 0, 0, 0, 1);   // (les faces de côté des tours)
       const NI = mkInst(), pierreF = mat({ map: pierreFinT, color: 0xe6dcc6, roughness: .85, emissive: 0xffe8c0, emissiveIntensity: 0 }), murF = mat({ map: murT, color: 0xe2d8c2, roughness: .9, emissive: 0xffe8c0, emissiveMap: murT, emissiveIntensity: 0 });
       pierreF.emissive.setHex(0xff9a40); murF.emissive.setHex(0xff9a40); NUIT.push([pierreF, 0, .1], [murF, 0, .08]);   /* (10.154 : une lueur ambrée discrète ; ce sont les projecteurs qui sculptent la pierre) */   /* (10.149 : la nuit, la façade dorée, illuminée comme sur les photos) */
@@ -677,7 +678,8 @@ function construireNotreDame(A, L, scene) {
       for (const M of [MSp, MSm]) for (const du of [-6.5, 6.5]) for (const v of [41.6, 59.8]) garg(du, v, .5, M);
       NI.fin(); }
     // les volumes derrière la façade : les tours, le corps central, les contreforts en saillie
-    for (const sz of [-1, 1]) { box(12, FH - .2, 13, pierre, FX + 6.6, (FH - .2) / 2, CZ + sz * 13.4); box(13.4, 1, 13.4, pierreS, FX + 6.6, FH - .1, CZ + sz * 13.4);
+    if (NDS) for (const sz of [-1, 1]) box(11, 42.2, 12.2, pierre, FX + 7.1, 21.1, CZ + sz * 13);   /* (10.422 : le cœur des tours, derrière la façade sculptée) */
+    else for (const sz of [-1, 1]) { box(12, FH - .2, 13, pierre, FX + 6.6, (FH - .2) / 2, CZ + sz * 13.4); box(13.4, 1, 13.4, pierreS, FX + 6.6, FH - .1, CZ + sz * 13.4);
       for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { cyl(.5, .7, 2.2, pierreS, FX + 6.6 + dx, FH + 1.5, CZ + sz * 13.4 + dz, 8); cyl(.02, .5, 3.4, pierreS, FX + 6.6 + dx, FH + 4.2, CZ + sz * 13.4 + dz, 8); }   // les pinacles aux angles des tours
       cyl(.02, 1.2, 5, plomb, FX + 6.6, FH + 2.5, CZ + sz * 13.4, 4); }
     box(12.6, 1.5, 12, pierre, FX + 6.9, 40.75, CZ);   /* (10.159 : le narthex est creux) */
@@ -715,6 +717,8 @@ function construireNotreDame(A, L, scene) {
   // (la cathédrale est construite en long sur x : on la tourne d'un quart de tour, la façade face au pont et à la Seine, au fond du parvis)
   { const vus = new Set(); for (const o of scene.children.slice(i0ND)) o.traverse(q => { for (const m of [].concat(q.material || [])) { if (!m || !m.isMeshStandardMaterial || vus.has(m) || m.emissiveIntensity > 0) continue; vus.add(m); if (m.emissive && m.emissive.getHex() !== 0) continue; m.emissive = new THREE.Color(0xffb050); const toit = m.metalness > .3; NUIT.push([m, 0, toit ? .04 : .1]); } }); }   // (la nef, les arcs-boutants, le chevet : illuminés eux aussi)
   { const T = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(58, 0, -96); for (const o of scene.children.slice(i0ND)) o.applyMatrix4(T); }
+  if (NDS) { L.facMats = []; const met = (n, x, y, z, ry = 0, sx = 1) => { const o = MD.sculpte.poser("notredame/facade", n); o.position.set(x, y, z); o.rotation.y = ry; o.scale.x = sx; scene.add(o); for (const m of o.material) { const v = n === "verre"; m.emissive.setHex(v ? 0xffffff : 0xff9a40); m.emissiveIntensity = v ? .25 : 0; if (v) m.roughness = .22; else L.facMats.push(m); NUIT.push(v ? [m, .25, 3.2] : [m, 0, .12]); } return o; };
+    for (const n of ["bas", "haut", "verre"]) met(n, -1, 0, -70); for (const s of [-1, 1]) { met("tour", -1 + s * 13.4, 0, -76.6); met("flanc", -1, 0, -70, 0, s); } }
   /* ---------- (10.159) l'intérieur de Notre-Dame, d'après les photos : on entre par le portail central, grand ouvert ; le narthex, la grande rose et l'orgue au-dessus de la porte ;
      la nef et ses piliers ronds à chapiteaux, les grandes arcades, le triforium, les fenêtres hautes et leurs vitraux ; la voûte d'ogives ; les bas-côtés, leurs vitraux et leurs lustres de cristal ;
      le dallage de marbre noir et blanc en losanges ; les rangs de chaises de bois blond ; les fonts baptismaux de bronze ; à la croisée, l'autel de bronze sur ses marches ;
@@ -2579,7 +2583,7 @@ function construireNotreDame(A, L, scene) {
   /* ---------- là où l'on marche, la hauteur du sol ---------- */
   const enRampe = (x, z) => x > RAMPE_C[0] && x < RAMPE_C[1] && z < -22.4 && z > -25.8 && !(z > -23.05 && x > RAMPE_C[0] + 1 && x < RAMPE_C[1] - 3.2) && (z > -25.15 || x > RAMPE_C[1] - 4);
   const enEsc = (x, z) => x > ESC[0] && x < ESC[1] && z > 22.4 && z < 25.25;
-  const libreObs = (x, z) => !(x > -21 && x < 19 && z < -68.4 && z > -208);
+  const libreObs = (x, z) => NDS ? !(x > -21 && x < 19 && z < -66.9 && z > -208 && !(z > -68.4 && Math.abs(x + 1) < 4.3)) && !(Math.abs(x + 1) < 22 && z < -67.4 && z > -84) || (z > -68.4 && Math.abs(x + 1) < 4.3) : !(x > -21 && x < 19 && z < -68.4 && z > -208);
   L.hauteur = (x, z, p) => { if (enEsc(x, z)) return YB * Math.max(0, Math.min(1, (ESC[1] - x) / (ESC[1] - ESC[0])));
     for (const [a, b, c, d] of TR) if (x >= a && x <= b && z >= c && z <= d) return TROT;   // (sur le trottoir)
     if (enRampe(x, z)) return z < -25.15 ? 0 : YB * Math.max(0, Math.min(1, (RAMPE_C[1] - x) / (RAMPE_C[1] - RAMPE_C[0])));
@@ -2755,7 +2759,7 @@ function construireNotreDame(A, L, scene) {
     quitterLieu.add(() => { if (M && M.voileTours) { M.voileTours.remove(); M.voileTours = null; } L.enHaut = false; L.loin = 0; });
     // le parapet de pierre autour de la plate-forme ; deux longues-vues ; des visiteurs qui regardent la ville
     { const pierreH = mat({ color: 0xd8cfb8, roughness: .85 }), fonteH = mat({ color: 0x2a3a30, metalness: .5, roughness: .4 });
-      for (const [w, d, x, z] of [[PX1 - PX0 + 1, .4, PCX, PZ0 - .3], [PX1 - PX0 + 1, .4, PCX, PZ1 + .3], [.4, PZ1 - PZ0 + 1, PX0 - .3, PCZ], [.4, PZ1 - PZ0 + 1, PX1 + .3, PCZ]]) { box(w, 1.05, d, pierreH, x, PY + .52, z); box(w + .1, .1, d + .15, pierreH, x, PY + 1.08, z); }
+      if (!NDS) for (const [w, d, x, z] of [[PX1 - PX0 + 1, .4, PCX, PZ0 - .3], [PX1 - PX0 + 1, .4, PCX, PZ1 + .3], [.4, PZ1 - PZ0 + 1, PX0 - .3, PCZ], [.4, PZ1 - PZ0 + 1, PX1 + .3, PCZ]]) { box(w, 1.05, d, pierreH, x, PY + .52, z); box(w + .1, .1, d + .15, pierreH, x, PY + 1.08, z); }
       for (const [x, z, ry] of [[PX0 + .8, PZ1 - .6, Math.PI * .1], [PX1 - .8, PZ0 + .6, Math.PI * .8]]) { cyl(.05, .07, 1.1, fonteH, x, PY + .55, z, 8); const lv = add(new THREE.CylinderGeometry(.06, .09, .55, 10), fonteH, x, PY + 1.2, z, ry); lv.rotation.z = Math.PI / 2 - .2; }
       for (let k = 0; k < 3; k++) { const m = personne3D({ taille: 1.7, peau: PE[(k + 4) % 6], ch: ["#2a1a12", "#e2c27a", "#5a3a22"][k], haut: ["#c83a2a", "#2a5aa8", "#3a6a3a"][k], bas: "#2a2a30", chaussures: "#1a1a1a", coif: k % 2 ? "long" : "court", pantalon: k !== 1, robe: k === 1 }); m.position.set([PX0 + 1.2, PCX + 2, PX1 - 1.4][k], PY, [PZ1 - 1, PZ1 - .9, PCZ][k]); m.rotation.y = [0, .3, Math.PI / 2][k]; m.userData.poser("debout", 0); m.userData.anime = true; scene.add(m); const P = m.userData.parts; if (k === 0) { P.bras[1].e.rotation.x = -1.6; P.bras[1].c.rotation.x = -1.1; } } }
     // l'intérieur de la tour, à l'écart (on n'y passe qu'en cinématique) : l'escalier en colimaçon dans sa cage de pierre, puis le beffroi et le bourdon
