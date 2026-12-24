@@ -35,8 +35,10 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Avec les personnages : Quasimodo, tête de Clopin, vieux monsieur, chats, rat, pigeon, les deux chiens ; le bus
 
 ## Montmartre
-- [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque
-- [ ] Square, escaliers, fontaines, funiculaire de 1990, carrousel Saint-Pierre
+- [x] Sacré-Cœur, dehors : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile (10.438, `sacrecoeur.py`, `cavaliers.py`)
+- [ ] Sacré-Cœur, dedans : intérieur et mosaïque
+- [x] Square, escaliers, fontaines, ifs, vrais arbres (10.438, `butte.py`)
+- [ ] Funiculaire de 1990 et ses gares, carrousel Saint-Pierre
 - [ ] Place du Tertre : maisons, terrasses, chevalets et tableaux peints, portraitistes
 - [ ] Rues Norvins, Saules, Saint-Rustique, Abreuvoir ; Moulin de la Galette, Maison Rose, Lapin Agile, vigne, Passe-Muraille (1989)
 - [ ] Abbesses, métro Guimard, commerces, street art
@@ -51,4 +53,5 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Tour Eiffel, Champ-de-Mars, carrousel, fontaines
 
 ## Les autres mondes
-- [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters · Nautilus, Atlantide, Titanic (sans toucher à la musique)
+- [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
+- [ ] **Nautilus, Atlantide, Titanic : deux scénarios « hyper importants », à refaire au même niveau** (sans toucher à l'histoire ni à la musique ; l'épave est une tombe)
