@@ -1,7 +1,7 @@
 # Le Sacré-Cœur de Montmartre en 1990, d'après le vrai : la basilique romano-byzantine de Paul Abadie, en pierre blanche de Château-Landon
 #   python sacrecoeur.py <dossier> [échantillons] [leger|compte]     Repère : x à droite quand on la regarde, -y vers les escaliers (le porche est à y = -20), z en haut ; le grand dôme est à l'aplomb de (0, 8)
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from gothique import *
-import gothique
+import gothique, sculpt
 OUT = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 48; t0 = time.time(); TMP = os.environ.get('TMPDIR', '/tmp')+'/sacrecoeur.pkl'
 for n, c, t, e in (('mur', '#f4f1e9', 'assise', 4.), ('mur2', '#e9e5db', 'assise', 4.), ('taille', '#f6f3ec', 'taille', 1.6), ('sculpte', '#f8f5ee', 'taille', 1.6), ('statue', '#f3efe6', 'taille', 1.6), ('ecaille', '#efebe1', 'taille', 1.6), ('ecaille2', '#e4dfd3', 'taille', 1.6), ('dalleT', '#dcd7ca', 'taille', 1.6), ('bronze', '#4d4231', 'taille', 1.6), ('bronze2', '#6f6146', 'taille', 1.6), ('cloche', '#5a4a30', 'taille', 1.6), ('or', '#c79b3b', 'taille', 1.6)): mat(n, c, tex=t, ech=e)
 for i, c in enumerate(('#232a36', '#2c2830', '#302d28', '#262e2c', '#2a2834', '#252d38', '#302a28', '#2d2d2c')): mat(f'v{i}', c)
@@ -131,14 +131,17 @@ for o in AR:
     billettes(o, .99, YP-.18, .26, .55); LEGER or [boule(o.cx+2.7*math.cos(t), YP+.95, 8.3+2.7*math.sin(t), .11, 'sculpte', nu=6, nv=4) for t in np.linspace(.1, pi-.1, 22)]
     for s in S2: nappe([[(o.cx+s*(o.hw+x), YP-e, z) for z in (0, 1.0, 1.15, 1.25)] for x, e in ((-.02, -1.0), (-.02, .25), (1.18, .25))], 'taille', vers=(-s*.3, -1, 0)); nappe([[(o.cx+s*(o.hw+x), y, 1.25) for x in (-.02, 1.18)] for y in (YP-.25, YP+1.)], 'taille', vers=(0, 0, 1))
     # le fond : la porte de bronze à deux vantaux et ses bas-reliefs, le linteau, le tympan sculpté
-    y = YF-.02; mur(o.cx-2.75, o.cx+2.75, 0, 11.1, YF+.25, 'mur2'); bx(o.cx-2.45, o.cx-2.05, YF-.30, YF+.3, 0, 6.6, 'taille', .05, L=2); bx(o.cx+2.05, o.cx+2.45, YF-.30, YF+.3, 0, 6.6, 'taille', .05, L=2); bx(o.cx-2.6, o.cx+2.6, YF-.38, YF+.3, 6.2, 7.1, 'sculpte', .07, L=1.5)
+    y = YF-.02; mur(o.cx-2.75, o.cx+2.75, 0 if o.cx else 6.2, 11.1, YF+.25, 'mur2'); bx(o.cx-2.45, o.cx-2.05, YF-.30, YF+.3, 0, 6.6, 'taille', .05, L=2); bx(o.cx+2.05, o.cx+2.45, YF-.30, YF+.3, 0, 6.6, 'taille', .05, L=2); bx(o.cx-2.6, o.cx+2.6, YF-.38, YF+.3, 6.2, 7.1, 'sculpte', .07, L=1.5)
     LEGER or [(cercle(.24, YF-.40, .05, n=16, x=o.cx+x, z=6.65), boule(o.cx+x, YF-.38, 6.65, .10, 'sculpte', (1, .5, 1), 7, 5)) for x in np.linspace(-2.1, 2.1, 7)]
     for s in S2:
-        a, b = sorted((o.cx+s*.02, o.cx+s*2.05)); bx(a, b, YF-.12, YF+.1, .05, 6.2, 'bronze', .02, L=3)
+        a, b = sorted((o.cx+s*.02, o.cx+s*2.05))
+        if not o.cx: G.st.append((sculpt.rot(s*pi/2*.96, 'z'), np.array([s*2.05, YF-.02, .5])-sculpt.rot(s*pi/2*.96, 'z')@np.array([s*2.05, YF-.02, 0.])))   # (celle du milieu est grande ouverte)
+        bx(a, b, YF-.12, YF+.1, .05, 6.2, 'bronze', .02, L=3)
         for j in range(4):
             z0_, z1_ = .28+j*1.48, .28+j*1.48+1.32; profil([(a+.16, z0_), (b-.16, z0_), (b-.16, z1_), (a+.16, z1_)], [(-.05, 0), (-.05, .05), (0, .09), (.05, .05), (.08, .01)], 'bronze2') if 0 else [bx(*q, YF-.20, YF-.10, *r, 'bronze2', .02, L=9) for q, r in (((a+.10, b-.10), (z0_, z0_+.09)), ((a+.10, b-.10), (z1_-.09, z1_)), ((a+.10, a+.19), (z0_, z1_)), ((b-.19, b-.10), (z0_, z1_)))]
             LEGER or [pose('p_ap' if (i+j) % 2 else 'p_ange', (a+b)/2+(i-1)*.44, YF-.12, z0_+.12, .92+.10*(i == 1), 'bronze2') for i in range(3)]
         LEGER or cercle(.16, YF-.26, .028, 'or', 16, 6, o.cx+s*.30, 2.9); boule(o.cx+s*.30, YF-.22, 3.08, .07, 'or', nu=8, nv=5)
+        if not o.cx: G.st.pop()
     T_ = P1(o.cx, 8.3, 2.7); tore(P1(o.cx, 8.3, 2.35), 0, YF+.05, .16, 'sculpte', 14, 7.1, 7)
     LEGER or [pose(n, o.cx+x, YF+.05, 7.12, h, 'statue') for n, x, h in (('christ_sc', 0, 2.9), ('p_ange', -.95, 2.0), ('p_ange', .95, 2.0), ('p_priant', -1.65, 1.35), ('p_priant', 1.65, 1.35))]
 for c in (-3.7, 3.7):   # entre les arches : le pilastre, sa rosace, sa statue de saint
