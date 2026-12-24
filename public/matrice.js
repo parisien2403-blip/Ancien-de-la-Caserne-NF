@@ -6117,6 +6117,7 @@ function construireAppart(A, L, scene) {
   const piece = (x0, x1, z0, z1, genre, trous = {}, matMur) => { const y = trous.y != null ? trous.y : niveau((z0 + z1) / 2); if (genre) sol(x0, x1, z0, z1, y, genre);
     murTroue("z", x0 + E / 2, z0, z1, trous.x0, y, matMur); murTroue("z", x1 - E / 2, z0, z1, trous.x1, y, matMur);
     murTroue("x", z0 + E / 2, x0 + E, x1 - E, trous.z0, y, matMur); murTroue("x", z1 - E / 2, x0 + E, x1 - E, trous.z1, y, matMur);
+    if (DECOR && x1 - x0 > 1.4) DECOR.piece(scene, { x0: x0 + E, x1: x1 - E, z0: z0 + E, z1: z1 - E }, y, HT, { sol: !!genre, murs: true });   /* (10.419 : la corniche, l'ombre des angles) */
     // la plinthe, tout autour (sauf dans les trous qui descendent jusqu'au sol)
     const pl = A.mat({ color: 0xd8ccb0, roughness: .6 }), plinthe = (axe, pos, de, a, tr, s) => { let u = de; const fin = (u0, u1) => { if (u1 - u0 > .02) A.ajoute(new THREE.BoxGeometry(...(axe === "z" ? [.02, .1, u1 - u0] : [u1 - u0, .1, .02])), pl, ...(axe === "z" ? [pos + s * .06, y + .05, (u0 + u1) / 2] : [(u0 + u1) / 2, y + .05, pos + s * .06]), false); };
       for (const t of (tr || []).filter(t => t.y0 < .05).sort((p, q) => p.c - q.c)) { fin(u, t.c - t.w / 2); u = t.c + t.w / 2; } fin(u, a); };
@@ -6798,7 +6799,7 @@ function construireAppart(A, L, scene) {
     m(new THREE.CylinderGeometry(.014, .012, .025, 12), douille, -.005);   // (le culot à vis)
     m(new THREE.SphereGeometry(.03, 16, 12), verre, -.055, 1, 1.15); m(new THREE.CylinderGeometry(.014, .022, .03, 12), verre, -.025);   // (la poire de verre ambré)
     for (const a of [0, 2.1, 4.2]) { const f = m(new THREE.BoxGeometry(.002, .036, .002), filament, -.05); f.position.x = Math.cos(a) * .008; f.position.z = Math.sin(a) * .008; f.rotation.z = Math.cos(a) * .12; } };
-  for (const [x, z] of [[0, -3.85], [0, 6], [-3.25, -1.9], [-3.25, -6.1], [3.25, -1.9], [3.9, -5.6], [3.25, P.cuisine], [-3.5, 2.1], [-4, 6.8], [-4, 12.15]]) ampoule(x, z);
+  for (const [x, z] of [[0, -3.85], [0, 6], [-3.25, -1.9], [-3.25, -6.1], [3.25, -1.9], [3.9, -5.6], [3.25, P.cuisine], [-3.5, 2.1], [-4, 6.8], [-4, 12.15]]) { ampoule(x, z); if (DECOR && Math.abs(x) > 1) DECOR.rosace(scene, x, HT, z); }   // (10.419 : les rosaces de plâtre)
   const lampes = []; for (const [x, z, i] of [[0, -3.85, 1.6], [0, 6, 1.6], [-4, 12.15, 2.4], [-4, 6.8, 2.4], [-3.25, -3.85, 2.2], [3.25, -2.5, 2.2]]) { const l = new THREE.PointLight(0xffa450, i, 8, 1.5); l.position.set(x, HT - .2, z); scene.add(l); lampes.push({ l, x, z, i }); }
   L.lumieresAppart = { ampoules, lampes, amb: ambAppart, etat: {} };   // (les interrupteurs : chaque pièce, le couloir)
   // ---------- où l'on marche ----------
@@ -7481,7 +7482,7 @@ function construirePoste(A, L, scene) {
     { cy(.03, .04, 1.8, boisF, x1 - .4, .9, z1 - .5, 8); for (let k = 0; k < 3; k++) { const a = k * 2.1, kp = new THREE.Group(); kp.position.set(x1 - .4 + Math.cos(a) * .16, 1.7, z1 - .5 + Math.sin(a) * .16); G.add(kp); cy(.1, .11, .1, M3(0x1a2440), 0, 0, 0, 14, kp); cy(.105, .105, .02, M3(0x8a1a2a), 0, -.04, 0, 14, kp); const v = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .01, 14, 1, false, 0, Math.PI), M3(0x111111)); v.position.y = -.05; kp.add(v); } OBST.push([x1 - .7, x1, z1 - .8, z1 - .2]);
       const tb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .9), new THREE.MeshStandardMaterial({ map: tex(toile(280, 180, (x, w, h) => { x.fillStyle = "#c8a878"; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = ["#f4f0e2", "#f8e8a8", "#e8f0f8"][i % 3]; const px = 14 + (i % 3) * 88, py = 14 + (i / 3 | 0) * 56; x.save(); x.translate(px + 35, py + 22); x.rotate((Math.random() - .5) * .2); x.fillRect(-35, -22, 70, 44); x.fillStyle = "#555"; for (let l = 0; l < 4; l++) x.fillRect(-28, -14 + l * 9, 40 + Math.random() * 14, 2); x.fillStyle = "#c81e2a"; x.beginPath(); x.arc(0, -20, 3, 0, 7); x.fill(); x.restore(); } x.strokeStyle = "#5a3a1a"; x.lineWidth = 8; x.strokeRect(0, 0, w, h); })), roughness: .8 })); tb.position.set(x1 - .03, 1.6, RZ - .5); tb.rotation.y = -Math.PI / 2; G.add(tb); }
 
-  L.interieur = true; L.sansPNJ = true; L.poste = true; L.boite = [x0 + .3, x1 - .3, z0 + .3, z1 - .3]; L.zone = [x0, x1, z0, z1]; L.plafond = HT - .2; L.depart = [RX - 2.5, z1 - 1];
+  L.interieur = true; L.sansPNJ = true; L.poste = true; if (DECOR) DECOR.piece(scene, { x0: x0 + .02, x1: x1 - .02, z0: z0 + .02, z1: z1 - .02 }, 0, HT, { murs: false }); L.boite = [x0 + .3, x1 - .3, z0 + .3, z1 - .3]; L.zone = [x0, x1, z0, z1]; L.plafond = HT - .2; L.depart = [RX - 2.5, z1 - 1];
   { const sl = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshBasicMaterial({ visible: false })); sl.rotation.x = -Math.PI / 2; sl.position.set(RX, .02, RZ); scene.add(sl); L.sol = sl; L.solsPlus = []; }
   L.limites = (x, z) => x > x0 + .3 && x < x1 - .3 && z > z0 + .3 && z < z1 - .2 && !OBST.some(o => !(o.g && L.revue) && x > o[0] && x < o[1] && z > o[2] && z < o[3]);
   // la porte : le cercle jaune, pour ressortir sous la voûte
@@ -7865,7 +7866,7 @@ function construireMess(A, L, scene) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.2), matSang(texSang[(x * 7 | 0) & 3], { sec: true })); m.position.set(x, YB + 1.1, z); m.rotation.y = ry; scene.add(m); } };   // (pour les zombies : chacun reste à son niveau)
   L.contraindreCam = (pos, moi) => { const q = moi.g.position, cour = niv() && q.x > RX1, [a0, a1, b0, b1] = cour ? [CX0, CX1, CZ0, CZ1] : q.z > Z1 ? [RX0, RX1, RZ0, RZ1] : [X0, X1, Z0, Z1];
     pos.x = Math.max(a0 + .3, Math.min(a1 - .3, pos.x)); pos.z = Math.max(b0 + .3, Math.min(b1 - .3, pos.z)); pos.y = Math.min(pos.y, cour ? 4 : niv() && !surEsc(q.x, q.z) ? -.45 : HT - .3); return true; };
-  L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.zone = [X0, X1, Z0, RZ1]; L.boite = [X0, X1, Z0, RZ1]; L.plafond = HT - .3;
+  L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.zone = [X0, X1, Z0, RZ1]; L.boite = [X0, X1, Z0, RZ1]; L.plafond = HT - .3; if (DECOR) { DECOR.piece(scene, { x0: X0 + .16, x1: X1 - .16, z0: Z0 + .16, z1: Z1 - .16 }, 0, HT, { murs: false, k: 1.7 }); }
   L.depart = [0, 10]; L.cam = { pos: [0, 2.4, Z1 - .5], vise: [0, 1.4, Z0] };
 }
 function construireLieu(id, scene, copie = false) {   // copie : la cour vue depuis le sous-sol de la salle des fêtes (sans le bâtiment de droite)
@@ -15401,7 +15402,7 @@ function construireJouffroy(A, L, scene) {
     for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(xm + s * .95, Y2, zf + .05); g.rotation.y = s * 1.9; scene.add(g); box(.92, 2.5, .05, vertS, -s * .46, 1.25, 0, g); pl(.7, 1.6, new THREE.MeshStandardMaterial({ color: 0xc8dce4, transparent: true, opacity: .25 }), -s * .46, 1.5, .03, 0, g); }
     // dehors : le trottoir, la rue, et en face le passage Verdeau (une toile peinte)
     { const p = add(new THREE.PlaneGeometry(8, 5), mat({ color: 0x9a968e }), xm, Y2, zf - 2.5); p.rotation.x = -Math.PI / 2; }
-    const verd = tT(512, 384, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#cfd8e0"); g.addColorStop(1, "#e8e0d0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const kV = DECOR ? 3 : 1, dec = DECOR, verd = tT(512 * kV, 384 * kV, (c, w, h) => { if (dec) { c.drawImage(dec.toileRue("PASSAGE VERDEAU"), 0, 0, w, h); return; } const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#cfd8e0"); g.addColorStop(1, "#e8e0d0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.fillStyle = "#e8dcc4"; c.fillRect(0, 0, w, h * .78); c.fillStyle = "#5a6a78"; for (let r = 0; r < 3; r++) for (let k = 0; k < 6; k++) c.fillRect(20 + k * 82, 16 + r * 70, 36, 50);
       c.fillStyle = "#d8ccb0"; c.fillRect(150, 150, 212, 40); c.fillStyle = "#5a4a3a"; c.font = `bold 22px ${serif}`; c.textAlign = "center"; c.fillText("PASSAGE  VERDEAU", w / 2, 178);
       c.fillStyle = "#2a2a2c"; c.fillRect(176, 196, 160, 104); const g2 = c.createLinearGradient(0, 200, 0, 300); g2.addColorStop(0, "#f4f0e4"); g2.addColorStop(1, "#c8b898"); c.fillStyle = g2; c.fillRect(186, 206, 140, 94);
@@ -15410,7 +15411,7 @@ function construireJouffroy(A, L, scene) {
       for (const x of [60, 430]) { c.fillStyle = "#e8dcc0"; c.beginPath(); c.moveTo(x - 40, 250); c.lineTo(x + 40, 250); c.lineTo(x, 225); c.fill(); c.fillStyle = "#3a3a3a"; c.fillRect(x - 2, 250, 4, 50); } });
     pl(12, 9, new THREE.MeshBasicMaterial({ map: verd }), xm, Y2 + 3.2, zf - 5.5); }
   // à l'autre bout, derrière nous : le boulevard Montmartre, dans l'arche de l'entrée
-  { const bd = tT(512, 384, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#b8c8d8"); g.addColorStop(1, "#d8d4cc"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  { const kT = DECOR ? 3 : 1, dec = DECOR, bd = tT(512 * kT, 384 * kT, (c, w, h) => { if (dec) { c.drawImage(dec.toileRue(), 0, 0, w, h); return; } const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#b8c8d8"); g.addColorStop(1, "#d8d4cc"); c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.fillStyle = "#e4dccb"; c.fillRect(0, 30, w, h * .6); c.fillStyle = "#5a6670"; for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) c.fillRect(14 + k * 56, 44 + r * 50, 26, 34);
       c.fillStyle = "#b8141e"; c.fillRect(0, h * .62, w * .45, 26); c.fillStyle = "#2a5a3a"; for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(30 + k * 90, h * .52, 34, 0, 7); c.fill(); }
       c.fillStyle = "#47484c"; c.fillRect(0, h * .72, w, h * .28); c.fillStyle = "#e8e8e0"; for (let k = 0; k < w; k += 46) c.fillRect(k, h * .86, 26, 4); });
@@ -19312,7 +19313,7 @@ function construireHillValley(A, T, L, scene, kf = false) { const ICI = kf ? "ki
     const boule = (r) => { const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (Math.sin(p.getX(i) * 9.1 + p.getZ(i) * 5.3) * .5 + Math.sin(p.getY(i) * 11.7) * .5) * .06; p.setXYZ(i, p.getX(i) * k, Math.max(p.getY(i) * k, -r * .35), p.getZ(i) * k); } g.computeVertexNormals(); return g; };
     const geos = [0, 1, 2].map(() => []);
     const massif = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .75)); for (let i = 0; i <= n; i++) { const t = i / n, r = .55 + Math.random() * .22, g = boule(r).toNonIndexed();
-        g.scale(1, .82 + Math.random() * .2, 1); g.translate(x0 + (x1 - x0) * t + (Math.random() - .5) * .15, trottoirH + r * .62, z0 + (z1 - z0) * t + (Math.random() - .5) * .15); geos[Math.floor(Math.random() * 3)].push(g); if (i % 2 === 0) obst.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, .8]); } };
+        g.scale(1, .82 + Math.random() * .2, 1); g.translate(x0 + (x1 - x0) * t + (Math.random() - .5) * .15, trottoirH + r * .62, z0 + (z1 - z0) * t + (Math.random() - .5) * .15); geos[Math.floor(Math.random() * 3)].push(g); if (i % 2 === 0) obst.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, .8]); if (DECOR && !kf) (scene.userData.boulesV = scene.userData.boulesV || []).push([x0 + (x1 - x0) * t, trottoirH + r * .62, z0 + (z1 - z0) * t, r, [0x3a6a2a, 0x447a32, 0x35602a][i % 3]]); } };
     for (const s of [-1, 1]) { massif(s * 2.2, -9.4, s * 6.5, -9.4); massif(s * 9.5, -9.4, s * 12.8, -9.4); massif(s * 13.2, -8.4, s * 13.2, -4.2); massif(s * 13.2, .2, s * 13.2, 5.6); massif(s * 2.4, 9.4, s * 3.4, 9.4); massif(s * 6.6, 9.4, s * 9.2, 9.4); }
     for (const [x, z] of [[-4.6, -1.2], [4.6, -1.2], [-3.2, -6], [3.2, -6]]) massif(x, z, x, z);
     for (let k = 0; k < 3; k++) if (geos[k].length) { const m = new THREE.Mesh(fusionHV(geos[k]), mF[k]); m.castShadow = true; m.receiveShadow = true; scene.add(m); } }
