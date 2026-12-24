@@ -1621,6 +1621,8 @@ function construireRue(A, T, L, scene) {
   const PX = 40, FZ = -12, LARG = 56, HF = 22;
   graine = 82;
   L.nuitObjets = []; L.silhouettes = [];
+  /* (10.447) la rue resculptée, d'après la vraie : la façade de la caserne travée par travée, sa grille à fers de lance, les immeubles, les boutiques et leurs vitrines ; sans ces morceaux (réseau coupé), l'ancien décor reste */
+  const SCR = MD.sculpte || null, SKR = SCR && ["rue/caserne", "rue/porche", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue"].every(f => SCR.a(f)), kitR = c => SKR ? SCR.bati(c, scene) : null, CAS = kitR("rue/caserne"), HAR = kitR("paris/haussmann"), MER = kitR("paris/mobilier"), CHR = kitR("paris/champs"), RUR = kitR("paris/rue"), NUITR = [], VERR = SKR && MD.decor && MD.decor.verger ? MD.decor.verger(scene) : null; L.caserneS = !!SKR;
   const plan = (w, d, x, z, m, y = .01) => { const o = A.ajoute(new THREE.PlaneGeometry(w, d), m, x, y, z, false); o.rotation.x = -Math.PI / 2; return o; };
   const fer = A.mat({ color: 0x151515, roughness: .45, metalness: .55 }), granit = A.mat({ color: 0xa9a59d }), pierreM = A.mat({ color: 0xd2cbbd });
 
@@ -1686,7 +1688,7 @@ function construireRue(A, T, L, scene) {
     x.fillStyle = "#ebe4d6"; x.fillRect(0, 0, W, gy(21.35)); x.fillStyle = "rgba(60,50,35,.35)"; x.fillRect(0, gy(21.35), W, 3);
     x.fillStyle = "#d8d0c1"; for (let X = 4; X < W; X += 14) x.fillRect(X, gy(21.7), 7, 7);
   });
-  const facade = A.facadePercee({ largeur: LARG, hauteur: HF, profondeur: 14, toileFacade: fac, passage: { largeur: 4.8, hauteur: 4.4 }, x: 0, z: FZ, couleurPassage: 0xd3cbbb });
+  const RC = SKR ? .5 : 0, facade = A.facadePercee({ largeur: LARG, hauteur: HF, profondeur: 14 - RC, toileFacade: SKR ? toile(8, 8, x => { x.fillStyle = "#d8cfbd"; x.fillRect(0, 0, 8, 8); }) : fac, passage: { largeur: 4.8, hauteur: 4.4 }, x: 0, z: FZ - RC, couleurPassage: 0xd3cbbb });
   facade.castShadow = false;
   /* --- le passage sous le porche (d'après les photos) : on y marche jusqu'à la cour d'honneur.
      Les deux grands battants noirs ouverts contre les murs, les arceaux, le pavé, les trottoirs le long des murs,
@@ -1702,29 +1704,36 @@ function construireRue(A, T, L, scene) {
   L.vueCour = (n) => { jourP.intensity = n ? 9 : 14; };
   /* le portail (10.421) : l'arc à bossages, le navire de Paris, les claustras, les casques et l'inscription, sculptés ; la photo ne sert plus que si le fichier n'arrive pas */
   const SCULPTE = !!(MD.sculpte && MD.sculpte.a("rue/porche"));
-  if (SCULPTE) { const o = MD.sculpte.poser("rue/porche", "porche"); o.position.set(0, 0, FZ); scene.add(o); }
+  if (SCULPTE) { const o = MD.sculpte.poser("rue/porche", "porche"); o.position.set(0, 0, FZ); scene.add(o); if (SKR) NUITR.push(...[].concat(o.material).map(q => { q.emissive.set(0xf2ebdc); q.emissiveIntensity = .11; return [q, .11, .03]; })); }
   else { const imgP = new Image(), tP = new THREE.Texture(imgP); tP.colorSpace = THREE.SRGBColorSpace; tP.repeat.set(1, 752 / 812); tP.anisotropy = 4;
   imgP.onload = () => { tP.needsUpdate = true; }; imgP.src = "images/porche.jpg";
   const porche = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.8 * 752 / 900), new THREE.MeshStandardMaterial({ map: tP, roughness: .95 }));
   porche.position.set(0, 4.4 + 6.8 * 752 / 900 / 2, FZ + .03); porche.receiveShadow = true; scene.add(porche); }
+  if (SKR) { const K = (n, x, y, z = 0, ry = 0, col) => CAS.P(n, null, x, y, FZ + z, ry, 1, 1, 1, col);
+    A.ajoute(new THREE.BoxGeometry(9, 7.9, .46), A.mat({ color: 0xd8cfbd }), 0, 4.42 + 3.95, FZ - .26, false); for (const sg of [-1, 1]) A.ajoute(new THREE.BoxGeometry(1.7, 4.42, .46), A.mat({ color: 0xd8cfbd }), sg * 3.25, 2.21, FZ - .26, false);   // (le fond du mur, derrière le portail)
+    for (const cx of COLS) { const k = Math.round(cx / 3.4), port = Math.abs(cx) < 4.2; if (!port) { K("cr_rdc", cx, 0); K("verre_r", cx, 0, 0, 0, 0x000000); K("cr_ban", cx, 6.0); }
+      for (let f = 0; f < 5; f++) { const y = 6.35 + f * 3; if (port && f === 0) continue; const haut = port && f === 1; if (haut) { K("cr_etm", cx, y); continue; } K(f === 0 ? "cr_etn" : "cr_et", cx, y); K("cr_ri" + ((k * 5 + f * 3 + 40) % 7 > 4 ? 1 : (k * 5 + f * 3 + 40) % 7 === 2 ? 2 : 0), cx, y); K("verre_f", cx, y, 0, 0, new THREE.Color(alea() < .3 ? .5 + alea() * .5 : 0, 0, 0)); if (f === 2 || f === 4) K("cr_filet", cx, y); }
+      K("cr_corn", cx, 21.35); K("cr_toit", cx, HF + .02); K("verre_l", cx, HF + .02, 0, 0, new THREE.Color(alea() < .25 ? .8 : 0, 0, 0)); }
+    for (const sg of [-1, 1]) { K("cr_rdp", sg * 4.55, 0); CAS.P("cr_etm", null, sg * 4.5, 6.35, FZ, 0, .36); CAS.P("cr_ban", null, sg * 4.5, 6.0, FZ, 0, .38); for (let f = 0; f < 5; f++) CAS.P("cr_etb", null, sg * 26.75, 6.35 + f * 3, FZ, 0, -sg); K("cr_rdb", sg * 26.75, 0); CAS.P("cr_ban", null, sg * 26.75, 6.0, FZ, 0, 2.5 / 3.4); CAS.P("cr_corn", null, sg * 26.75, 21.35, FZ, 0, 2.5 / 3.4); K("cr_toitb", sg * 26.75, HF + .02); for (const f of [2, 4]) CAS.P("cr_filet", null, sg * 26.75, 6.35 + f * 3, FZ, 0, 2.5 / 3.4); } }
   // reliefs : bandeau, corniches, toit mansardé et ses lucarnes
-  for (const [x0, x1] of [[-28, -3.9], [3.9, 28]]) A.ajoute(new THREE.BoxGeometry(x1 - x0, .32, .28), pierreM, (x0 + x1) / 2, 6.18, FZ + .14);
+  if (!SKR) for (const [x0, x1] of [[-28, -3.9], [3.9, 28]]) A.ajoute(new THREE.BoxGeometry(x1 - x0, .32, .28), pierreM, (x0 + x1) / 2, 6.18, FZ + .14);
   if (!SCULPTE) A.ajoute(new THREE.BoxGeometry(8.3, .34, .34), pierreM, 0, 10.58, FZ + .17);
-  A.ajoute(new THREE.BoxGeometry(LARG + .4, .6, .75), A.mat({ color: 0xe9e2d4 }), 0, 21.7, FZ + .3);
+  if (!SKR) A.ajoute(new THREE.BoxGeometry(LARG + .4, .6, .75), A.mat({ color: 0xe9e2d4 }), 0, 21.7, FZ + .3);
   const zinc = A.mat({ color: 0x7a8592, roughness: .5, metalness: .3 });
-  const pr = new THREE.Shape(); pr.moveTo(0, 0); pr.lineTo(14, 0); pr.lineTo(12.2, 3.8); pr.lineTo(1.8, 3.8); pr.closePath();
+  const pr = new THREE.Shape(); if (SKR) { pr.moveTo(.25, 0); pr.lineTo(14, 0); pr.lineTo(12.6, 3.0); pr.lineTo(7, 3.9); pr.lineTo(1.5, 2.98); } else { pr.moveTo(0, 0); pr.lineTo(14, 0); pr.lineTo(12.2, 3.8); pr.lineTo(1.8, 3.8); } pr.closePath();
   const toit = new THREE.Mesh(new THREE.ExtrudeGeometry(pr, { depth: LARG, bevelEnabled: false }), zinc); toit.rotation.y = Math.PI / 2; toit.position.set(-LARG / 2, HF, FZ); toit.castShadow = true; scene.add(toit);
-  for (const cx of COLS) {
+  if (!SKR) for (const cx of COLS) {
     A.ajoute(new THREE.BoxGeometry(1.2, 1.6, 1.2), A.mat({ color: 0xefe9dd }), cx, HF + 1.5, FZ - 1.2);
     A.ajoute(new THREE.PlaneGeometry(.7, 1), A.mat({ color: 0x3b4a58 }), cx, HF + 1.45, FZ - .58, false);
     const c = A.ajoute(new THREE.ConeGeometry(.92, .62, 4), zinc, cx, HF + 2.6, FZ - 1.2); c.rotation.y = Math.PI / 4;
     if (alea() < .25) { const f = new THREE.Mesh(new THREE.PlaneGeometry(.66, .95), lumiere()); f.position.set(cx, HF + 1.45, FZ - .57); f.visible = false; scene.add(f); L.nuitObjets.push(f); }
   }
-  for (const cx of [-24, -10, 6, 20]) { A.ajoute(new THREE.BoxGeometry(1.6, 2.4, .8), A.mat({ color: 0xa8664a }), cx, HF + 4.6, FZ - 7); for (let k = 0; k < 3; k++) A.ajoute(new THREE.CylinderGeometry(.12, .14, .5, 8), A.mat({ color: 0xbf603c }), cx - .45 + k * .45, HF + 6, FZ - 7); }
+  if (SKR) { const T0 = null; for (const cx of [-24, -10, 6, 20]) { HAR.P("chem", T0, cx, HF + 3.2, FZ - 7); HAR.P("antenne", T0, cx + 1.2, HF + 3.6, FZ - 6, cx); } }
+  else for (const cx of [-24, -10, 6, 20]) { A.ajoute(new THREE.BoxGeometry(1.6, 2.4, .8), A.mat({ color: 0xa8664a }), cx, HF + 4.6, FZ - 7); for (let k = 0; k < 3; k++) A.ajoute(new THREE.CylinderGeometry(.12, .14, .5, 8), A.mat({ color: 0xbf603c }), cx - .45 + k * .45, HF + 6, FZ - 7); }
   // la nuit : des fenêtres allumées aux étages, et parfois quelqu'un derrière
   for (let f = 0; f < 5; f++) for (const cx of COLS) { if (Math.abs(cx) < 4.2 && f < 2) continue;
     (L.fenetres = L.fenetres || []).push([cx, 6.35 + f * 3 + 1.75, FZ + .02, 1.25, 1.45, 0]);   // (toutes les fenêtres de la façade : on en barricade à l'apocalypse)
-    if (alea() > .24) continue;
+    if (alea() > .24 || SKR) continue;
     const y = 6.35 + f * 3 + .65 + 1.0, fe = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.45), lumiere()); fe.position.set(cx, y + .1, FZ + .02); fe.visible = false; scene.add(fe); L.nuitObjets.push(fe);
     if (alea() < .4) { const s = silhouette(1.25, 1.45); s.position.set(cx, y + .1, FZ + .03); scene.add(s); L.nuitObjets.push(s); L.silhouettes.push(s); } }
   // plaques : le numéro 82 et le nom de la rue (émail bleu de Paris)
@@ -1737,6 +1746,7 @@ function construireRue(A, T, L, scene) {
   /* --- la grille noire à pointes de lance, sur son muret --- */
   const barres = [];
   const grille = (x1, z1, x2, z2, h = 2.3, base = .45, pas = .13, muret = true) => {
+    if (SKR) { const lg = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(lg / 2.6)), a = Math.atan2(z2 - z1, x2 - x1), nm = !muret ? "m_grvt" : h > 2.4 ? "m_grih" : "m_griv", l0 = muret ? 2.6 : 1.88; for (let i = 0; i < n; i++) { const t = (i + .5) / n; CAS.P(nm, null, x1 + (x2 - x1) * t, 0, z1 + (z2 - z1) * t, -a, lg / n / l0); } return; }
     const lg = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(lg / pas)), ang = Math.atan2(z2 - z1, x2 - x1);
     for (let i = 0; i <= n; i++) { const t = i / n; barres.push([x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, base, h]); }
     for (const y of [base + .14, base + h - .3]) { const r = A.ajoute(new THREE.BoxGeometry(lg, .05, .04), fer, (x1 + x2) / 2, y, (z1 + z2) / 2); r.rotation.y = -ang; }
@@ -1747,27 +1757,29 @@ function construireRue(A, T, L, scene) {
   // la cage d'entrée : grille plus haute, portillon ouvert, interphone
   grille(-2.6, -7.5, -2.6, -12, 2.7, .12); grille(2.6, -7.5, 2.6, -12, 2.7, .12); grille(-2.6, -7.5, .1, -7.5, 2.7, .12); grille(1.5, -7.5, 2.6, -7.5, 2.7, .12);
   grille(1.5, -7.6, 1.02, -8.82, 2.5, .05, .13, false);
-  A.ajoute(new THREE.BoxGeometry(.14, 1.5, .1), A.mat({ color: 0x9c9d9b, metalness: .4 }), .3, .75, -7.65);
-  A.ajoute(new THREE.BoxGeometry(.2, .34, .08), A.mat({ color: 0xb9bab8, metalness: .4 }), .3, 1.35, -7.58);
-  A.ajoute(new THREE.PlaneGeometry(.1, .08), new THREE.MeshBasicMaterial({ color: 0x0d1b2a }), .3, 1.43, -7.53, false);
+  if (SKR) CAS.P("m_inter", null, .3, 0, -7.65, Math.PI * 0);
+  else A.ajoute(new THREE.BoxGeometry(.14, 1.5, .1), A.mat({ color: 0x9c9d9b, metalness: .4 }), .3, .75, -7.65);
+  if (!SKR) A.ajoute(new THREE.BoxGeometry(.2, .34, .08), A.mat({ color: 0xb9bab8, metalness: .4 }), .3, 1.35, -7.58);
+  if (!SKR) A.ajoute(new THREE.PlaneGeometry(.1, .08), new THREE.MeshBasicMaterial({ color: 0x0d1b2a }), .3, 1.43, -7.53, false);
   // le portail des véhicules : deux piliers coiffés d'anneaux, deux vantaux fermés
-  for (const px of [9.5, 13.5]) { A.ajoute(new THREE.BoxGeometry(.22, 2.9, .22), fer, px, 1.45, -7.5);
+  if (SKR) for (const px of [9.5, 13.5]) CAS.P("m_grip", null, px, 0, -7.5);
+  else for (const px of [9.5, 13.5]) { A.ajoute(new THREE.BoxGeometry(.22, 2.9, .22), fer, px, 1.45, -7.5);
     const anneau = A.ajoute(new THREE.TorusGeometry(.34, .055, 10, 28), fer, px, 3.28, -7.5); anneau.rotation.y = 0;
     A.ajoute(new THREE.TorusGeometry(.2, .025, 8, 20), fer, px, 3.28, -7.5); A.ajoute(new THREE.SphereGeometry(.08, 10, 8), fer, px, 2.95, -7.5); }
   grille(9.6, -7.5, 13.4, -7.5, 2.45, .06, .13, false);
   // toutes les barreaux et leurs pointes, en deux paquets (rapide à dessiner)
+  const mm = new THREE.Matrix4(), q = new THREE.Quaternion();
+  if (!SKR) {
   const geoB = new THREE.CylinderGeometry(.017, .017, 1, 6), geoP = new THREE.ConeGeometry(.036, .17, 6);
-  const ib = new THREE.InstancedMesh(geoB, fer, barres.length), ip = new THREE.InstancedMesh(geoP, fer, barres.length), mm = new THREE.Matrix4(), q = new THREE.Quaternion();
+  const ib = new THREE.InstancedMesh(geoB, fer, barres.length), ip = new THREE.InstancedMesh(geoP, fer, barres.length);
   barres.forEach(([bx, bz, base, h], i) => { ib.setMatrixAt(i, mm.compose(new THREE.Vector3(bx, base + h / 2, bz), q, new THREE.Vector3(1, h, 1))); ip.setMatrixAt(i, mm.compose(new THREE.Vector3(bx, base + h + .08, bz), q, new THREE.Vector3(1, 1, 1))); });
-  ib.castShadow = ip.castShadow = true; scene.add(ib, ip);
-  // panneaux « site sous vidéoprotection »
-  const video = (x, y, z) => emaille(.62, .42, (c, w, h) => { c.fillStyle = "#f6f6f2"; c.fillRect(0, 0, w, h); c.fillStyle = "#1d3f73"; c.fillRect(0, 0, w / 3, 7); c.fillStyle = "#c8102e"; c.fillRect(w * 2 / 3, 0, w / 3, 7);
-    c.fillStyle = "#222"; c.textAlign = "center"; c.font = "bold 12px Georgia"; c.fillText("SITE SOUS VIDÉOPROTECTION", w / 2, 26); c.font = "8px Arial"; for (let l = 0; l < 6; l++) c.fillRect(14, 36 + l * 7, w - 60, 2);
-    c.fillStyle = "#333"; c.fillRect(w - 40, 40, 26, 14); c.fillRect(w - 24, 54, 4, 10); }, x, y, z);
+  ib.castShadow = ip.castShadow = true; scene.add(ib, ip); }
+  // (10.447) la plaque émaillée de l'époque
+  const video = (x, y, z) => emaille(.62, .42, (c, w, h) => { c.fillStyle = "#1d3f73"; c.fillRect(0, 0, w, h); c.strokeStyle = "#f4f1e6"; c.lineWidth = 3; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = "#f4f1e6"; c.textAlign = "center"; c.font = "bold 19px Arial Narrow, Arial"; c.fillText("DÉFENSE", w / 2, 30); c.fillText("D'AFFICHER", w / 2, 51); c.font = "bold 9px Arial"; c.fillText("LOI DU 29 JUILLET 1881", w / 2, 69); }, x, y, z);
   video(-4.2, 1.7, -7.42); video(14.7, 1.6, -7.42);
   // les massifs derrière la grille et deux arbres en hiver
   const verts = [0x2e4a2b, 0x37552f, 0x2a4126, 0x3f5e33];
-  const massif = (x, z, s) => { const b = A.ajoute(new THREE.IcosahedronGeometry(s, 1), A.mat({ color: verts[Math.floor(alea() * 4)], roughness: 1, flatShading: true }), x, s * .75, z); b.scale.set(1.2, .9 + alea() * .4, 1); };
+  let kH = 0; const massif = (x, z, s) => { if (SKR) { CAS.P("m_haie" + kH % 3, null, x, 0, z, (kH * 2.4) % 6.28, s * 1.35, s * 1.3, s * 1.35); kH++; return; } const b = A.ajoute(new THREE.IcosahedronGeometry(s, 1), A.mat({ color: verts[Math.floor(alea() * 4)], roughness: 1, flatShading: true }), x, s * .75, z); b.scale.set(1.2, .9 + alea() * .4, 1); };
   for (let x = -27.3; x < 9; x += .9 + alea() * .5) { if (Math.abs(x) < 3.2) continue; massif(x, -8.3 - alea() * .5, .55 + alea() * .45); if (alea() < .6) massif(x + .3, -11.2 + alea() * .6, .7 + alea() * .5); }
   for (let z = -25; z < -8.5; z += 1.1) massif(-27 + alea() * .4, z, .6 + alea() * .4);
   const bois = A.mat({ color: 0x4d4239, roughness: 1 });
@@ -1776,11 +1788,12 @@ function construireRue(A, T, L, scene) {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(r * .65, r, lg, 5), bois); m.position.copy(o).addScaledVector(d, lg / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); m.castShadow = true; scene.add(m);
       for (let k = 0; k < 3; k++) { const nd = d.clone().add(new THREE.Vector3(alea() - .5, alea() * .5, alea() - .5).multiplyScalar(1.3)).normalize(); branche(fin, nd, lg * (.62 + alea() * .2), r * .62, n - 1); } };
     branche(new THREE.Vector3(x, h * .45, z), new THREE.Vector3(0, 1, 0), h * .22, .17, 5); return tronc; };
-  arbre(-15.5, -10.2, 10); arbre(-23.5, -9.6, 8.5);
+  if (VERR) { VERR.plante(-15.5, 0, -10.0, .78); VERR.plante(-23.5, 0, -9.8, .66); } else { arbre(-15.5, -10.2, 10); arbre(-23.5, -9.6, 8.5); }
 
   /* --- le drapeau tricolore, qui flotte --- */
-  A.ajoute(new THREE.CylinderGeometry(.05, .07, 10.5, 10), A.mat({ color: 0xdcdcdc, metalness: .4, roughness: .4 }), 7.6, 5.25, -8.7);
-  A.ajoute(new THREE.SphereGeometry(.11, 12, 10), A.mat({ color: 0xd4af37, metalness: .7, roughness: .3 }), 7.6, 10.55, -8.7);
+  if (SKR) CAS.P("m_mat", null, 7.6, 0, -8.7);
+  else A.ajoute(new THREE.CylinderGeometry(.05, .07, 10.5, 10), A.mat({ color: 0xdcdcdc, metalness: .4, roughness: .4 }), 7.6, 5.25, -8.7);
+  if (!SKR) A.ajoute(new THREE.SphereGeometry(.11, 12, 10), A.mat({ color: 0xd4af37, metalness: .7, roughness: .3 }), 7.6, 10.55, -8.7);
   const geoD = new THREE.PlaneGeometry(2.2, 1.45, 18, 8);
   const drapeau = new THREE.Mesh(geoD, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .8, map: tex(toile(96, 64, (x, w, h) => { x.fillStyle = "#0b3d91"; x.fillRect(0, 0, w / 3, h); x.fillStyle = "#f4f4f4"; x.fillRect(w / 3, 0, w / 3, h); x.fillStyle = "#e1262d"; x.fillRect(w * 2 / 3, 0, w / 3, h); })) }));
   drapeau.position.set(7.6 + 1.1, 9.55, -8.7); drapeau.castShadow = true; scene.add(drapeau);
@@ -1791,11 +1804,13 @@ function construireRue(A, T, L, scene) {
   for (let x = -26.6; x < 15.5; x += 1.6) if (Math.abs(x - 7.6) > .5) pot.push([x, -3.48]);
   for (let x = -26.6; x < 60; x += 1.6) if (x < -4.5 || x > 10.5) pot.push([x, 3.48]);
   for (const z of [-6.6, -4.6, 4.4, 6.2]) pot.push([-28.4, z], [-35.6, z]);
+  if (SKR) for (const [x, z] of pot) CAS.P("m_potl", null, x, 0, z);
+  else {
   const potMat = A.mat({ color: 0x1b1b1b, roughness: .5, metalness: .3 });
   const ipo = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .065, .9, 10), potMat, pot.length), ibo = new THREE.InstancedMesh(new THREE.SphereGeometry(.075, 10, 8), potMat, pot.length);
-  pot.forEach(([x, z], i) => { ipo.setMatrixAt(i, mm.makeTranslation(x, .45, z)); ibo.setMatrixAt(i, mm.makeTranslation(x, .93, z)); }); ipo.castShadow = true; scene.add(ipo, ibo);
+  pot.forEach(([x, z], i) => { ipo.setMatrixAt(i, mm.makeTranslation(x, .45, z)); ibo.setMatrixAt(i, mm.makeTranslation(x, .93, z)); }); ipo.castShadow = true; scene.add(ipo, ibo); }
   const fonte = A.mat({ color: 0x2c3a33, roughness: .5, metalness: .4 });
-  const candelabre = (x, z, sens) => {
+  const candelabre = (x, z, sens) => { if (SKR) { MER.P("m_reverbere", null, x, 0, z); MER.P("lum_reverbere", null, x, 0, z); const l = new THREE.PointLight(0xffcf8a, 60, 22, 1.4); l.position.set(x, 4.4, z + sens * .7); l.visible = false; scene.add(l); L.nuitObjets.push(l); return; }
     A.ajoute(new THREE.CylinderGeometry(.06, .12, 6.6, 10), fonte, x, 3.3, z); A.ajoute(new THREE.CylinderGeometry(.16, .2, .6, 10), fonte, x, .3, z);
     const crosse = A.ajoute(new THREE.TorusGeometry(.55, .045, 8, 16, Math.PI / 2), fonte, x, 6.6, z + sens * .55); crosse.rotation.y = sens > 0 ? -Math.PI / 2 : Math.PI / 2;
     const lz = z + sens * 1.1; A.ajoute(new THREE.CylinderGeometry(.1, .28, .45, 8), fonte, x, 6.9, lz);
@@ -1859,13 +1874,18 @@ function construireRue(A, T, L, scene) {
       for (let X = 20; X < w - 60; X += 90) { x.fillStyle = "#2b2b2b"; x.beginPath(); x.moveTo(X, yr + h); x.lineTo(X, yr + 70); x.arc(X + 35, yr + 70, 35, Math.PI, 0); x.lineTo(X + 70, yr + h); x.fill(); x.fillStyle = "#3d5466"; x.fillRect(X + 6, yr + 76, 58, h - 76); }
       x.fillStyle = "#f2c230"; x.beginPath(); x.arc(w - 40, yr + 50, 22, 0, 7); x.fill(); x.fillStyle = "#1a1a1a"; x.font = "bold 30px Arial"; x.textAlign = "center"; x.fillText("M", w - 40, yr + 61); },
   };
-  const im = (o) => { const g = A.haussmann(o); L.nuitObjets.push(...g.userData.nuit); L.silhouettes.push(...g.userData.silhouettes); return g; };
+  const toileR = (w, h, f) => { const t = tex(toile(w, h, f)); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; }, NOMSR = { 61: ["ANTIQUITÉS", 0, 0], 62: ["PRESSE DES CLUBS", 0, 0, "long"], 63: ["LIBRAIRIE JONAS", 0, 0, "long"], 64: ["VIDEO FUTUR", 0, 0, "long"], 65: ["CAFÉ DU CONSERVATOIRE", 0, 1], 66: ["GALERIE POISSONNIÈRE", 0, 0], 67: ["TRAITEUR YOJI", 0, 0], 68: ["LIBRAIRIE DU FAUBOURG", 0, 0], 69: ["GALERIE", 0, 0], 70: ["CAFÉ LA FAYETTE", 0, 1], 71: ["ANTIQUITÉS DU FAUBOURG", 0, 0, "std", [5, 6]], 72: ["PAPETERIE LA FAYETTE", 0, 0, "std", [4, 5]], 73: ["FLEURS DU FAUBOURG", 0, 0], 75: ["CRÈMERIE", 0, 0] };
+  const COTR = { 68: [1, 0], 69: [0, 1], 73: [0, 1], 70: [0, 1] }, immR = SKR ? SCR.immeubles({ HAU: HAR, MEU: MER, PLUS: { G: SCR.morceaux("paris/champs"), K: CHR }, scene, L, OBS: [], NUIT: NUITR, tT: toileR, mat: A.mat, al: alea, TROT: 0, NOMS: [["ANTIQUITÉS", 0, 0]], COMM: [["TAPISSIER", 0], ["MAROQUINERIE", 0], ["BOULANGERIE", 0], ["CHAUSSEUR", 0], ["GALERIE", 0]],
+    genre: n => /VIDEO/.test(n) ? "disque" : /PRESSE/.test(n) ? "livre" : /YOJI/.test(n) ? "pain" : /MAROQ|CHAUSS/.test(n) ? "mode" : /TAPISS/.test(n) ? "galerie" : null, BOUTS: { disque: ["#1d3a8a"], mode: ["#3a1c2a", "#1c1c20"], pain: ["#8a5a22"], livre: ["#1e5a6a", "#23382c", "#2a3350"] }, STORES: { mode: ["#7a2a34"] } }) : null;
+  const im = (o) => { if (immR) { const [n, a, c, t, ps] = NOMSR[o.graine] || ["ANTIQUITÉS", 0, 0]; immR(o.x, o.z - (ps ? .81 : 0), o.rot, o.largeur - .04, o.etages > 5 ? 5 : 4, false, t || "std", 0, [n, a, c, 0, ps], COTR[o.graine] || [0, 0], 12); return null; } const g = A.haussmann(o); L.nuitObjets.push(...g.userData.nuit); L.silhouettes.push(...g.userData.silhouettes); return g; };
   const teintes = ["#e3d6ba", "#e8dcc2", "#d9c9a6", "#e6dbc4", "#eae1cc"];   // (la pierre de Paris, crème et miel, comme sur les photos)
   // en face (côté sud, façades tournées vers la caserne)
   im({ x: -23, z: 6.8, largeur: 10, etages: 6, rot: Math.PI, teinte: teintes[2], graine: 61 });
   im({ x: -11, z: 6.8, largeur: 14, etages: 6, rot: Math.PI, teinte: teintes[0], graine: 62, rdc: RDC.presse });
   im({ x: 3, z: 6.8, largeur: 14, etages: 6, rot: Math.PI, teinte: teintes[4], graine: 63, rdc: RDC.tourPain });
   im({ x: 17, z: 6.8, largeur: 14, etages: 6, rot: Math.PI, teinte: teintes[1], graine: 64, rdc: RDC.videoFutur });
+  L.videoFutur = { x: 19.1, z: 6.8 };
+  if (!SKR) {   // (10.446 : resculptés avec les immeubles)
   // le Video Futur (la boutique et son distributeur automatique, 7j/7 24h/24) : la devanture peinte d'après les photos, le bandeau bleu en relief, le logo rond en drapeau
   { const g = new THREE.Group(); g.position.set(17, 0, 6.8); g.rotation.y = Math.PI; scene.add(g);
     const charge = (f) => { const t = new THREE.TextureLoader().load(f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -1957,7 +1977,8 @@ function construireRue(A, T, L, scene) {
           q.textAlign = "center"; q.textBaseline = "middle"; q.fillStyle = "#6a4422"; q.fillText(txt, w / 2, h / 2 + 4); q.globalCompositeOperation = "source-atop"; for (let x = 0; x < w; x += 6) { q.fillStyle = ["#c83a2a", "#2a5aa8", "#e8d8b0", "#2a7a4a", "#d8a020", "#7a2a6a", "#8a5a2a"][(x / 6 | 0) % 7]; q.fillRect(x + 1, 0, 4, h); } q.globalCompositeOperation = "source-over"; q.lineWidth = 5; q.strokeStyle = "#5a3418"; q.strokeText(txt, w / 2, h / 2 + 4); });   /* (les lettres faites de livres) */
         c.drawImage(L2, 0, 0); }));
       pl(g, W, .9, M3({ map: enT, roughness: .7 }), 0, 3.45, .5);
-      const sp = new THREE.PointLight(0xffd8a0, 5, 4, 1.6); sp.position.set(.2, 3.9, 1.1); g.add(sp); } }
+      const sp = new THREE.PointLight(0xffd8a0, 5, 4, 1.6); sp.position.set(.2, 3.9, 1.1); g.add(sp); } } }
+  else { L.tabourets = L.tabourets || []; for (const tx of [-3.0, -1.15, .7]) { HAR.P("t_table", null, tx, 0, 5.0, tx * 3); for (const s of [-1, 1]) { const cap = -s * Math.PI / 2; HAR.P("t_chaise", null, tx + s * .55, 0, 5.0, cap); L.tabourets.push([tx + s * .55, 5.0, cap, .46]); } } L.nbTabouretsSalle = 0; }   // (la terrasse de la boulangerie)
   im({ x: 32, z: 6.8, largeur: 16, etages: 5, rot: Math.PI, teinte: teintes[3], graine: 65 });
   im({ x: 48, z: 6.8, largeur: 16, etages: 6, rot: Math.PI, teinte: teintes[2], graine: 66 });
   im({ x: -46, z: 6.8, largeur: 18, etages: 6, rot: Math.PI, teinte: teintes[1], graine: 67, rdc: RDC.yoji });
@@ -1970,9 +1991,12 @@ function construireRue(A, T, L, scene) {
   im({ x: 55.5, z: 0, largeur: 30, etages: 6, rot: -Math.PI / 2, teinte: teintes[1], graine: 71 });
   im({ x: -55, z: 0, largeur: 30, etages: 6, rot: Math.PI / 2, teinte: teintes[0], graine: 72 });
   // au pied de ces deux immeubles, un passage cochère sombre où la circulation entre et d'où elle ressort
-  for (const sg of [-1, 1]) { const xf = sg > 0 ? 55.47 : -54.97;
-    const tr = A.ajoute(new THREE.PlaneGeometry(5.2, 4.3), new THREE.MeshBasicMaterial({ color: 0x0c0c0e }), xf, 2.15, .55, false); tr.rotation.y = -sg * Math.PI / 2;
-    const li = A.ajoute(new THREE.BoxGeometry(.3, .5, 5.8), pierreM, xf - sg * .1, 4.5, .55, false); }
+  if (SKR) for (const sg of [-1, 1]) { const x0 = sg > 0 ? 55.5 : -55, g = (w, h, m, x, y, z, ry, rx = 0) => { const o = A.ajoute(new THREE.PlaneGeometry(w, h), m, x, y, z, false); o.rotation.set(rx, ry, 0); return o; };   // (le passage sous l'immeuble : ses murs, sa lanterne, et l'ombre au fond)
+    const fondT = tex(toile(256, 192, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * .55, 8, w / 2, h * .55, w * .62); gr.addColorStop(0, "#5a5146"); gr.addColorStop(.5, "#2c2722"); gr.addColorStop(1, "#14110f"); c.fillStyle = gr; c.fillRect(0, 0, w, h); })); g(5.6, 4.4, new THREE.MeshBasicMaterial({ map: fondT }), x0 + sg * 9.5, 2.2, .55, -sg * Math.PI / 2);
+    const la = new THREE.Mesh(new THREE.CylinderGeometry(.14, .10, .34, 6), new THREE.MeshStandardMaterial({ color: 0xfff0cc, emissive: 0xffd890, emissiveIntensity: .7 })); la.position.set(x0 + sg * 3.2, 3.75, .55); scene.add(la); A.ajoute(new THREE.CylinderGeometry(.015, .015, .4, 5), fer, x0 + sg * 3.2, 4.1, .55, false); }
+  else for (const sg of [-1, 1]) { const xf = sg > 0 ? 55.47 : -54.97;
+    const tr = A.ajoute(new THREE.PlaneGeometry(5.2, 4.3), new THREE.MeshBasicMaterial({ color: 0x0c0c0e }), xf - (SKR ? sg * .34 : 0), 2.15, .55, false); tr.rotation.y = -sg * Math.PI / 2;
+    const li = A.ajoute(new THREE.BoxGeometry(SKR ? .5 : .3, .5, 5.8), pierreM, xf - sg * (SKR ? .24 : .1), 4.5, .55, false); }
   /* l'entrée de la rue des Messageries, à l'angle : la rue elle-même est celle de la cour (le même repère que le porche, décalé de 41,35 m), qu'on voit d'ici ;
      on la remonte d'un seul tenant jusqu'au pan coupé « GARDE RÉPUBLICAINE » */
   { const xe = DH_.XE2, xo = DH_.XO, zP = DH_.ZP - 41.35;
@@ -1982,6 +2006,7 @@ function construireRue(A, T, L, scene) {
   im({ x: -32.4, z: -7.5, largeur: 8.6, etages: 6, rot: 0, teinte: teintes[3], graine: 73 });
   im({ x: -32.5, z: 6.8, largeur: 9, etages: 6, rot: Math.PI, teinte: teintes[4], graine: 75 });
   // le grand mur pignon du voisin, et son décor (un panneau miroir entre deux colonnes de demi-lunes)
+  if (!SKR) {
   const pignon = new THREE.Mesh(new THREE.PlaneGeometry(12, 24), A.mat({ map: tex(toile(240, 480, (x, w, h) => { x.fillStyle = "#e5e3dd"; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(110,105,95,${alea() * .07})`; x.fillRect(alea() * w, alea() * h, 3 + alea() * 30, 10 + alea() * 80); } })) }));
   pignon.rotation.y = -Math.PI / 2; pignon.position.set(15.97, 12, -13.5); scene.add(pignon);
@@ -1991,7 +2016,7 @@ function construireRue(A, T, L, scene) {
     x.fillStyle = "rgba(90,80,70,.25)"; for (let k = 0; k < 14; k++) x.fillRect(40 + alea() * 50, 60 + k * 28, 10 + alea() * 30, 12);   // reflets d'immeubles
     x.strokeStyle = "#8d8a83"; x.lineWidth = 3; x.strokeRect(34, 40, 68, h - 90);
     for (const cx of [14, w - 14]) for (let y = 30; y < h - 30; y += 22) { x.fillStyle = "#f3f1ec"; x.beginPath(); x.arc(cx, y, 9, Math.PI / 2, Math.PI * 1.5, cx > w / 2); x.fill(); x.strokeStyle = "#9a978f"; x.lineWidth = 1.5; x.stroke(); } })) }));
-  decor.rotation.y = -Math.PI / 2; decor.position.set(15.95, 11.5, -9.8); scene.add(decor);
+  decor.rotation.y = -Math.PI / 2; decor.position.set(15.95, 11.5, -9.8); scene.add(decor); }
   // l'immeuble du coin, en face, sous échafaudage
   const tube = A.mat({ color: 0xb9bcbf, metalness: .6, roughness: .4 }), planche = A.mat({ color: 0x9a8a6a });
   for (let x = -27.6; x <= -18.4; x += 2.3) for (const dz of [.35, 1.35]) A.ajoute(new THREE.CylinderGeometry(.03, .03, 26, 5), tube, x, 13, 6.8 - dz, false);
@@ -2021,7 +2046,7 @@ function construireRue(A, T, L, scene) {
       const dos = new THREE.Mesh(new THREE.BoxGeometry(.42, .42, .03), alu); dos.position.set(0, .68, -.2); c.add(dos);
       for (const [a, b] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) { const pi = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .46, 5), alu); pi.position.set(a, .23, b); c.add(pi); } } }
   // les vitrines s'allument la nuit
-  for (const [x, w] of [[7.4, 5], [.4, 8.4], [19.6, 7.6], [-46, 16]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.3), new THREE.MeshBasicMaterial({ color: 0xffb860, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false })); v.rotation.y = Math.PI; v.position.set(x, 1.75, 6.77); v.visible = false; scene.add(v); L.nuitObjets.push(v); }
+  if (!SKR) for (const [x, w] of [[7.4, 5], [.4, 8.4], [19.6, 7.6], [-46, 16]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(w, 2.3), new THREE.MeshBasicMaterial({ color: 0xffb860, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false })); v.rotation.y = Math.PI; v.position.set(x, 1.75, 6.77); v.visible = false; scene.add(v); L.nuitObjets.push(v); }
 
   // le jour, une lumière douce éclaire aussi les façades d'en face (tournées au nord)
   const appoint = new THREE.DirectionalLight(0xfff4e2, 1.25); appoint.position.set(12, 26, -40); appoint.target.position.set(0, 0, 0); scene.add(appoint, appoint.target); L.lumiereJour = appoint;
@@ -2033,7 +2058,7 @@ function construireRue(A, T, L, scene) {
 
   /* --- où l'on peut marcher, la caméra, les passages --- */
   // la grille noire (z = -7,5) ne s'ouvre qu'au portillon (x de 0,2 à 1,4)
-  L.limites = (x, z) => !(z > 5.95 && ((x > -3.5 && x < 3.5) || (x > 5.9 && x < 10.2))) && !(z > 4.6 && z < 5.5 && x > -3.2 && x < 3.2 && Math.abs(Math.abs(x) - 1.8) > .45 && false) && (x > -54.4 && x < 53.4 && z > -7.2 && z < 6.4)
+  L.limites = (x, z) => !(SKR && z > 4.55 && z < 5.45 && [-3.0, -1.15, .7].some(t => Math.abs(x - t) < .95)) && !(!SKR && z > 5.95 && ((x > -3.5 && x < 3.5) || (x > 5.9 && x < 10.2))) && !(z > 4.6 && z < 5.5 && x > -3.2 && x < 3.2 && Math.abs(Math.abs(x) - 1.8) > .45 && false) && (x > -54.4 && x < 53.4 && z > -7.2 && z < 6.4)
     || (L.messageries && x > L.messageries.xe + .3 && x < L.messageries.xo - .3 && z > L.messageries.zP - 1.2 && z <= -7.1)   // (l'entrée de la rue des Messageries)
     || (Math.abs(x) < 2.3 && z > -12.9 && z <= -7.9) || (x > .15 && x < 1.45 && z > -8.4 && z <= -6.9)   // (le tourniquet : un peu plus large, bien raccordé au trottoir et au porche — on n'y reste plus coincé)
     // le passage sous le porche (sans traverser les plantes, l'armoire rouge ni la borne de la barrière)
@@ -2061,6 +2086,8 @@ function construireRue(A, T, L, scene) {
   L.depart = [.8, -5.2]; L.taille = 1.85; L.suivi = { d: 7.5, h: 8.5, av: 3, vy: 2 }; L.fov = [60, 72];
   L.boite = [-55, 54, -11.8, 6.3]; L.zone = [-54.4, 53.4, -26, 6.4];
   L.cam = { pos: [.8, 8.5, 2.3], vise: [.8, 2, -8] };
+  if (SKR) { const KR = [CAS, HAR, MER, CHR, RUR]; for (const k of KR) k.fin(); if (VERR) VERR.fin(); let nk = null; L.batiments = { maj: c => KR.forEach(k => k.maj(c)), vide: () => KR.forEach(k => k.vide()), nuit: () => { const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; for (const k of KR) k.nuit(v); for (const [m, a, b] of NUITR) m.emissiveIntensity = v ? b : a; } };
+    const a0 = L.anim; L.anim = t => { a0(t); L.batiments.nuit(); if (M && M.L === L) L.batiments.maj(M.camera); }; }
 }
 
 // un porche ou une porte qu'on touche une fois pour passer directement de l'autre côté (zone invisible)
@@ -9489,6 +9516,7 @@ export async function ouvrir(ctx) {
       }
     }
     seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } tS = performance.now();
+    { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else B.vide(); } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
     if (M.feuHV && M.feuHV.length && !M.cine) animerFeu(M.feuHV, performance.now(), 16000);   // (les traînées de feu de la DeLorean finissent de brûler, puis s'éteignent)
     { const h = C3.enHaut() + 2 * C3.enBas(); if (h !== M.hautVu) { M.hautVu = h; if (M.L) M.L.grille = M.L.grilleAdmin = null; } }

@@ -276,7 +276,7 @@ function DC_fenetresAllumees(L) { const T = [0, 1, 2].map(k => tex(toile(128, 19
 const DC_jour = (hemi, soleil) => { hemi.color.setHex(0xd3def6); hemi.groundColor.setHex(0x8f7d70); hemi.intensity = 1.0; soleil.color.setHex(0xffd3a2); soleil.intensity = 3.0; };
 /* tout poser, une fois le lieu construit */
 function DC_finir(scene, L, base) { const t0 = performance.now(); L.nuitObjets = L.nuitObjets || []; DC_fenetresAllumees(L); (L.plusEnv = L.plusEnv || []).push(...DC_autos.splice(0));
-  if (base === "rue") { DC_facadeRue(scene, L); DC_sols(scene, L); DC_rue(scene, L);
+  if (base === "rue") { if (!L.caserneS) DC_facadeRue(scene, L); DC_sols(scene, L); DC_rue(scene, L);
     const cand = [[-10, -2.6], [17, -2.6], [-19, 2.6], [28, 2.6]];
     DC_lueurs(scene, L, [...cand.map(([x, z]) => [x, z, 12, 7, 0xffb45a, .2]), [.4, 4.9, 10, 4.4, 0xffa850, .4], [8.1, 4.9, 6, 4.2, 0xffc890, .3], [19.2, 4.9, 11, 4.4, 0x5a8cff, .34], [-15, 5, 7, 4, 0xffd8a0, .16], [0, -10.5, 6, 6, 0xffbe70, .35]],
       cand.map(([x, z]) => [x, 6.5, z, 3.4, 0xffb95e, .5]), [[-28, -12, -2.6, -12, 0, 1], [2.6, -12, 16, -12, 0, 1], [-28, 6.8, 40, 6.8, 0, -1], [16, -7.5, 34, -7.5, 0, 1]]); }

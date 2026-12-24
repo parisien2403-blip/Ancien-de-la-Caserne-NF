@@ -6,9 +6,11 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 
 ## La caserne et ses rues
 - [x] Portail de la rue du Faubourg-Poissonnière (arc, navire, claustras, casques, inscription)
-- [ ] Façade sur rue : bossages, fenêtres à barreaux, étages, corniche, lucarnes, zinc
-- [ ] Grilles, haies, drapeau, tourniquet · voûte d'entrée et poste de garde
-- [ ] Rue du Faubourg-Poissonnière : immeubles, boulangerie, vidéoclub, porte cochère, abribus, voitures
+- [x] (10.447, `caserne.py`) Façade sur rue : bossages, fenêtres à barreaux, étages, corniche, lucarnes, zinc
+- [x] Grilles, haies, mât, portillon (10.447)
+- [ ] Voûte d'entrée et poste de garde
+- [x] Rue du Faubourg-Poissonnière : immeubles, boutiques, portes cochères, réverbères, potelets, passages (10.447)
+- [ ] Rue du Faubourg-Poissonnière : abribus, échafaudage, trottoirs en relief, voitures
 - [ ] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul
 - [ ] Cour d'honneur, horloge, garages, deuxième et troisième cours, tour-phare
 - [ ] Étages, sous-sol, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
