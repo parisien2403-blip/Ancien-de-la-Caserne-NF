@@ -116,6 +116,25 @@ def etages():
         elif f: [nappe([[(x+.055*math.cos(a+q*1.3)*t+.030*k*math.sin(a+q*1.3), y+.055*math.sin(a+q*1.3)*t-.03*k*math.cos(a+q*1.3), z-.02+.03*q-.03*t*t) for k in (-1, 1)] for t in (0, .6, 1)], ('feuille', 'feuille2')[q % 2], vers=(0, -.2, 1), L=9) for q in range(3)]
         else: [boule(x+R_.normal(0, .022), y-.02+R_.normal(0, .02), z+.06+R_.normal(0, .016), .022, ('gera', 'gera2')[i % 2], nu=5, nv=3) for _ in range(5)]
 def brq(x0, x1, y0, y1, z0, z1, m, b=0, L=9): G.add([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], [np.array([[0, 4, 5, 1], [4, 6, 7, 5], [6, 2, 3, 7], [2, 0, 1, 3], [1, 5, 7, 3], [0, 2, 6, 4]])], m, L=9, ang=20)
+def brisis(co=0):
+    H1, r = 2.75, 1.05   # le brisis d'ardoise, la lucarne, le membron de zinc
+    pt = lambda x, t: (x, -.10+r*(1-max(0, 1-t)**1.25), .22+(H1-.22)*t)
+    bd = lambda t: P/2-max(0, pt(0, t)[1]) if co else P/2; X0 = lambda t: -bd(t) if co < 0 else -P/2; X1 = lambda t: bd(t) if co > 0 else P/2; l0 = -.25*co   # (l'arête : la pente se coupe en onglet)
+    if co: lisr([(co*(bd(t)-.01), pt(0, t)[1]-.02, pt(0, t)[2]) for t in np.linspace(0, 1, 7 if not LOIN else 3)], .06, 'zinc', 6 if not LOIN else 4, 2 if not LOIN else 1)
+    if LOIN: nappe([[pt(x, t) for x in (X0(t), X1(t))] for t in (0, .5, 1)], 'ardoise', vers=(0, -1, .3))
+    else:
+        rg = 12 if not MOB else 6; nr = 9 if not MOB else 5
+        for i in range(rg):
+            for j in range(-1, nr):
+                t0_, t1_ = i/rg, (i+1.25)/rg; a = max(X0(t0_), -P/2+(j+.5*(i % 2))*P/nr); b = min(X1(t0_), -P/2+(j+1+.5*(i % 2))*P/nr); a1, b1 = max(a, X0(t1_)), min(b, X1(t1_))
+                if b-a > .02 and not (abs((a+b)/2-l0) < .50 and i < rg*.72): p, q = pt(0, i/rg), pt(0, (i+1.25)/rg); G.add([(a+.004, p[1]-.022, p[2]), (b-.004, p[1]-.022, p[2]), (max(b1-.004, a1+.005), q[1]+.004, q[2]), (a1+.004, q[1]+.004, q[2]), (a+.004, p[1], p[2]), (b-.004, p[1], p[2])], [np.array([[0, 1, 2, 3], [4, 5, 1, 0]])], ('ardoise', 'ardoise2', 'ardoise')[(i*7+j*3) % 3], L=9)
+    bx(-P/2, P/2, -.14, .06, .20, .30, 'zinc', .03, L=9); tube([(X0(1), r-.12, H1+.02), (X1(1), r-.12, H1+.02)], .075, 'zinc', 8, L=9)
+    G_ = G.at(l0, 0, 0); G_.__enter__()
+    a, za, zb = .46, .55, 2.05; [bx(*sorted((s*a, s*(a+.17))), -.16, .9, .30, zb, 'taille', .015, L=.6) for s in S2]; bx(-a-.17, a+.17, -.16, .25, .28, za, 'taille', .015, L=.6); U = np.linspace(0, pi, 5 if LOIN else 11); e = a+.24   # la lucarne de pierre, son fronton cintré
+    nappe([[(e*math.cos(u), -y, zb+.12+(.36+d)*math.sin(u)*1.0) for u in U] for y, d in ((.12, -.10), (.20, -.04), (.27, .02), (.27, .08))], 'taille', vers=(0, -1, 0)); nappe([[(e*math.cos(u), y, zb+.12+.44*math.sin(u)) for u in U] for y in (-.27, 1.1)], 'zinc', vers=(0, 0, 1)); nappe([[(e*.96*math.cos(u), -.12, zb+.10+h*.30*math.sin(u)) for u in U] for h in (0, 1)], 'taille', vers=(0, -1, 0)); bx(-e, e, -.25, .9, zb, zb+.13, 'taille', .02, L=.6)
+    if not LOIN: boule(0, -.15, zb+.24, .075, 'sculpte', (1.1, .5, 1.1), 10, 7); [volute(s*(a+.26), -.10, .52, .11, s, plan='xz') for s in S2]; [lisr([(s*(a+.20), -.10, 1.5), (s*(a+.23), -.10, 1.0), (s*(a+.36), -.10, .62)], [.03, .045, .05], 'sculpte', 6, 4) for s in S2]; [volute(s*.17, -.14, zb+.215, .055, s, plan='xz') for s in S2]
+    nappe([[(x, .10, z) for x in (-a, a)] for z in (za, zb)], 'noir', vers=(0, -1, 0)); [bx(*sorted((s*a, s*(a-.075))), -.02, .03, za, zb, 'blanc', .008, L=9) for s in S2]; bx(-.035, .035, -.03, .03, za, zb, 'blanc', .008, L=9); [bx(-a, a, -.02, .03, z-.022, z+.022, 'blanc', .006, L=9) for z in ((za+.03, 1.05, 1.55, zb-.03) if not LOIN else (1.3,))]; [nappe([[(x, .07, z) for x in sorted((s*.10, s*a))] for z in (za, zb)], 'voile', vers=(0, -1, 0), L=9) for s in S2]
+    G_.__exit__(None, None, None)
 def haut():
     G.objet(N('corn')); z = -.62   # la corniche : architrave, denticules, modillons, rosaces, larmier, chéneau
     bande(-P/2, P/2, [(0, z), (.05, z+.02), (.05, z+.10), (.09, z+.14), (.09, z+.20)] if not LOIN else [(0, z), (.09, z+.2)], 'taille', False); bande(-P/2, P/2, [(.09, z+.20), (.12, z+.20), (.12, z+.32), (.16, z+.34)], 'taille', False); bande(-P/2, P/2, [(.16, z+.34), (.62, z+.50), (.66, z+.52), (.66, z+.62), (.70, z+.66), (.76, z+.74), (.78, z+.82), (.20, z+.86)] if not LOIN else [(.16, z+.34), (.66, z+.5), (.78, z+.82), (.2, z+.86)], 'taille', False)
@@ -123,20 +142,7 @@ def haut():
         [bx(x-.045, x+.045, -.175, -.10, z+.215, z+.31, 'taille', .006, L=9) for x in -P/2+(np.arange(20)+.5)*P/20]
         for i in range(6): x = -P/2+(i+.5)*P/6; bx(x-.065, x+.065, -.60, -.14, z+.39, z+.50, 'taille', .02, L=9); volute(x-.066, -.52, z+.42, .045, e=.05); acanthe(x, -.42, z+.40, .14, .13, pend=1); boule(x+P/12, -.40, z+.475, .042, 'sculpte', (1, 1, .5), 8, 5)
     else: [bx(x-.07, x+.07, -.58, -.14, z+.36, z+.50, 'taille', .001, L=9) for x in -P/2+(np.arange(6)+.5)*P/6]
-    G.objet(N('toit')); H1, r = 2.75, 1.05   # le brisis d'ardoise, la lucarne, le membron de zinc
-    pt = lambda x, t: (x, -.10+r*(1-max(0, 1-t)**1.25), .22+(H1-.22)*t)
-    if LOIN: nappe([[pt(x, t) for x in (-P/2, P/2)] for t in (0, .5, 1)], 'ardoise', vers=(0, -1, .3))
-    else:
-        rg = 12 if not MOB else 6; nr = 9 if not MOB else 5
-        for i in range(rg):
-            for j in range(-1, nr):
-                a = max(-P/2, -P/2+(j+.5*(i % 2))*P/nr); b = min(P/2, -P/2+(j+1+.5*(i % 2))*P/nr)
-                if b-a > .02 and not (abs((a+b)/2) < .50 and i < rg*.72): p, q = pt(0, i/rg), pt(0, (i+1.25)/rg); G.add([(a+.004, p[1]-.022, p[2]), (b-.004, p[1]-.022, p[2]), (b-.004, q[1]+.004, q[2]), (a+.004, q[1]+.004, q[2]), (a+.004, p[1], p[2]), (b-.004, p[1], p[2])], [np.array([[0, 1, 2, 3], [4, 5, 1, 0]])], ('ardoise', 'ardoise2', 'ardoise')[(i*7+j*3) % 3], L=9)
-    bx(-P/2, P/2, -.14, .06, .20, .30, 'zinc', .03, L=9); tube([(-P/2, r-.12, H1+.02), (P/2, r-.12, H1+.02)], .075, 'zinc', 8, L=9)
-    a, za, zb = .46, .55, 2.05; [bx(*sorted((s*a, s*(a+.17))), -.16, .9, .30, zb, 'taille', .015, L=.6) for s in S2]; bx(-a-.17, a+.17, -.16, .25, .28, za, 'taille', .015, L=.6); U = np.linspace(0, pi, 5 if LOIN else 11); e = a+.24   # la lucarne de pierre, son fronton cintré
-    nappe([[(e*math.cos(u), -y, zb+.12+(.36+d)*math.sin(u)*1.0) for u in U] for y, d in ((.12, -.10), (.20, -.04), (.27, .02), (.27, .08))], 'taille', vers=(0, -1, 0)); nappe([[(e*math.cos(u), y, zb+.12+.44*math.sin(u)) for u in U] for y in (-.27, 1.1)], 'zinc', vers=(0, 0, 1)); nappe([[(e*.96*math.cos(u), -.12, zb+.10+h*.30*math.sin(u)) for u in U] for h in (0, 1)], 'taille', vers=(0, -1, 0)); bx(-e, e, -.25, .9, zb, zb+.13, 'taille', .02, L=.6)
-    if not LOIN: boule(0, -.15, zb+.24, .075, 'sculpte', (1.1, .5, 1.1), 10, 7); [volute(s*(a+.26), -.10, .52, .11, s, plan='xz') for s in S2]; [lisr([(s*(a+.20), -.10, 1.5), (s*(a+.23), -.10, 1.0), (s*(a+.36), -.10, .62)], [.03, .045, .05], 'sculpte', 6, 4) for s in S2]; [volute(s*.17, -.14, zb+.215, .055, s, plan='xz') for s in S2]
-    nappe([[(x, .10, z) for x in (-a, a)] for z in (za, zb)], 'noir', vers=(0, -1, 0)); [bx(*sorted((s*a, s*(a-.075))), -.02, .03, za, zb, 'blanc', .008, L=9) for s in S2]; bx(-.035, .035, -.03, .03, za, zb, 'blanc', .008, L=9); [bx(-a, a, -.02, .03, z-.022, z+.022, 'blanc', .006, L=9) for z in ((za+.03, 1.05, 1.55, zb-.03) if not LOIN else (1.3,))]; [nappe([[(x, .07, z) for x in sorted((s*.10, s*a))] for z in (za, zb)], 'voile', vers=(0, -1, 0), L=9) for s in S2]
+    G.objet(N('toit')); brisis(); G.objet(N('toitd')); brisis(1); G.objet(N('toitg')); brisis(-1)
     G.objet(N('terrasson')); nappe([[(x, y, z) for x in (-P/2, P/2)] for y, z in ((0, 0), (1, 1))], 'zinc', vers=(0, 0, 1)); [bx(x-.022, x+.022, 0, .001, 0, .001, 'zinc2', .0001, L=9) if False else nappe([[(x-.02, 0, 0), (x, 0, .05), (x+.02, 0, 0)], [(x-.02, 1, 1), (x, 1, 1.05), (x+.02, 1, 1)]], 'zinc2', vers=(0, -.2, 1), L=9) for x in -P/2+(np.arange(4)+.5)*P/4]
     G.objet(N('chem')); l, d, h = .42, 1.45, 2.1   # la souche de cheminée, ses mitrons, l'antenne râteau des années 80
     if LOIN: bx(-l, l, -d, d, -1.5, h, 'brique', .001, L=9)
@@ -365,10 +371,30 @@ def dome():   # le dôme d'angle : le tambour et ses œils-de-bœuf, la calotte 
         for i in range(k): a0, a1 = (i+.5*(j % 2))*2*pi/k, (i+1+.5*(j % 2))*2*pi/k-(.012 if not LOIN else 0); G.add([((r0+.025)*math.cos(a0), (r0+.025)*math.sin(a0), z0), ((r0+.025)*math.cos(a1), (r0+.025)*math.sin(a1), z0), (r1*math.cos(a1), r1*math.sin(a1), z1), (r1*math.cos(a0), r1*math.sin(a0), z1)], [np.array([[0, 1, 2, 3]])], ('ardoise', 'ardoise2', 'ardoise')[(i*5+j*3) % 3], L=9)
     for q in range(8): a = q*pi/4+pi/8; tube([((p(t)[0]+.03)*math.cos(a), (p(t)[0]+.03)*math.sin(a), p(t)[1]) for t in np.linspace(0, 1, 9 if not LOIN else 4)], .055, 'zinc', 6, L=9)
     lathe(0, 0, 4.72, [(.62, 0), (.62, .12), (.42, .18), (.42, .82), (.58, .90), (.58, .98), (.36, 1.22), (.14, 1.50), (.08, 1.62), (.14, 1.74), (.05, 1.86), (.02, 2.7)], 'zinc', 14, L=9)
+def angles():   # ce qui tourne au coin de la rue : l'origine est l'arête, la rue de face vers -y, la rue de côté vers +x
+    tour = lambda prof, m='taille': nappe([[(0, -s, z), (s, -s, z), (s, 0, z)] for s, z in prof], m, L=9, vers=(1, -1, 0))
+    G.objet(N('coin_corn')); z = -.62; [tour(q) for q in ([(0, z), (.05, z+.02), (.05, z+.10), (.09, z+.14), (.09, z+.20)], [(.09, z+.20), (.12, z+.20), (.12, z+.32), (.16, z+.34)], [(.16, z+.34), (.62, z+.50), (.66, z+.52), (.66, z+.62), (.70, z+.66), (.76, z+.74), (.78, z+.82), (.20, z+.86)])]; nappe([[(x, -y, .24) for x in (0, .77)] for y in (0, .77)], 'zinc', vers=(0, 0, 1)); LOIN or bx(.30, .52, -.52, -.30, z+.36, z+.48, 'taille', .02, L=9)
+    G.objet(N('coin_cord')); tour([(0, -.14), (.05, -.12), (.08, -.05), (.12, -.02), (.12, .04), (0, .07)])
+    G.objet(N('coin_rdc')); tour([(.02, HR-.40), (.08, HR-.37), (.08, HR-.30), (.16, HR-.26), (.30, HR-.16), (.32, HR-.13), (.32, HR-.04), (0, HR+.02)])
+    for nm, prof in (('coin_e1', .78), ('coin_e4', .66)):
+        G.objet(N(nm)); tour([(0, -.16), (prof-.10, -.16), (prof-.08, -.11), (prof-.03, -.08), (prof, -.05), (prof, .02), (prof-.02, .05)]); nappe([[(x, -y, .05) for x in (0, prof-.02)] for y in (0, prof-.02)], 'taille', vers=(0, 0, 1)); d = prof-.07; fer(0, d, -d, .06, 1.0, d/2)
+        with G.at(d, 0, 0, rz=pi/2): fer(-d, 0, 0, .06, 1.0, d/2)
+        lathe(d, -d, .05, [(.03, 0), (.03, .95), (.045, .97), (.05, 1.02), (.03, 1.06), (0, 1.08)], 'fonte', 8 if not LOIN else 4, L=9)
+def cote_rue():   # le rez-de-chaussée du côté sans boutique : le bossage, la baie à grille de fer, le soupirail ; le pilier entre deux baies
+    n = 8; e = (HR-.95-.42)/n; G.objet(N('pilier')); bx(-.47, .47, -.13, .0, 0, .42, 'socle', .03, L=1.); nappe([[(x, -.03, z) for x in (-.45, .45)] for z in (.4, 3.55)], 'mur', vers=(0, -1, 0)); bande(-.49, .49, [(.10, HR-.95), (.15, HR-.92), (.15, HR-.84), (0, HR-.82)])
+    [bx(-.45, .45, -.10, .02, .42+i*e+.014, .42+(i+1)*e-.014, 'taille', .024, L=.6) for i in range(n)] if not LOIN else bx(-.45, .45, -.10, .02, .42, HR-.95, 'taille', .001, L=9)
+    G.objet(N('refend')); w, a, b = .52, 1.02, 3.02; mur(a, b, w, 3.52, .30, -WB, WB); cadre(w, a, b, .16, .08); bx(-WB, WB, -.09, .0, 0, .42, 'socle', .03, L=1.); bande(-w-.26, w+.26, [(0, a-.18), (.10, a-.13), (.16, a-.06), (.16, a), (0, a+.02)])
+    LOIN or [bx(*sorted((s*x0, s*WB)), -.028, .0, .42+i*e+.012, .42+(i+1)*e-.012, 'taille', .014, L=.7) for s in S2 for i in range(n) for x0 in ((w+.18 if .42+(i+1)*e > a-.2 else .012),)]
+    if not LOIN: mascaron(0, -.12, b+.14, .15); [bx(-.30, .30, -.10, -.085, z, z+.02, 'fonte', .003, L=9) for z in (.12, .30)]; nappe([[(x, -.094, z) for x in (-.28, .28)] for z in (.12, .31)], 'noir', vers=(0, -1, 0)); [tube([(x, -.105, .11), (x, -.105, .33)], .010, 'fonte', 5, L=9) for x in np.linspace(-.26, .26, 8)]
+    else: bx(-.12, .12, -.16, .0, b-.02, b+.27, 'sculpte', .02)
+    nappe([[(x, .22, z) for x in (-w, w)] for z in (a, b)], 'noir', vers=(0, -1, 0)); [nappe([[(x, .19, z) for x in sorted((s*.12, s*w))] for z in (a, b)], 'voile', vers=(0, -1, 0), L=9) for s in S2]; [bx(*sorted((s*w, s*(w-.07))), .10, .16, a, b, 'blanc', .008, L=9) for s in S2]; bx(-.04, .04, .09, .16, a, b, 'blanc', .008, L=9); [bx(-w, w, .10, .16, z-.03, z+.03, 'blanc', .008, L=9) for z in ((a+.03, a+.7, a+1.35, b-.03) if not LOIN else (a+.9,))]
+    for x in np.linspace(-w+.05, w-.05, 7 if not LOIN else 5): tube([(x, -.02, a), (x, -.02, b)], .012 if not LOIN else .016, 'fonte', 6 if not LOIN else 3, L=9)   # la grille : barreaux, traverses, anneaux, volutes, fers de lance
+    for z in (a+.20, a+.44, b-.44, b-.20): bx(-w, w, -.035, -.005, z-.012, z+.012, 'fonte', .003, L=9)
+    if not LOIN: x_ = np.linspace(-w+.05, w-.05, 7); [tube([((x_[i]+x_[i+1])/2+.055*math.cos(t), -.02, z+.055*math.sin(t)) for t in np.linspace(0, 2*pi, 13)], .008, 'fonte', 5, L=9) for i in range(6) for z in (a+.32, b-.32)]; [volute(s*.10, -.03, a+1.0, .10, s, 'fonte', .018, 'xz', q) for s in S2 for q in S2]; boule(0, -.03, a+1.0, .035, 'fonte', nu=8, nv=6)
 N = lambda n: n+('_l' if LOIN else '')
 def tout(loin):
     global LOIN, R_
-    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; etages(); haut(); rez(); boutiques(); terrasse(); dome(); brasserie(); fleuriste()
+    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; etages(); haut(); rez(); boutiques(); terrasse(); dome(); brasserie(); fleuriste(); angles(); cote_rue()
 tout(False); tout(True)
 for n_ in ('dev', 'devp', 'bras', 'brasp', 'bandeau', 'store'):   # ce qui n'est pas peint à la couleur de la boutique (dorures, cuivres, rideaux) : à part, sans teinte
     for q_ in ('', '_l'): A_ = G.objs[n_+q_]; G.objs[n_+'o'+q_] = [e for e in A_ if not e[2].startswith('teinte')]; G.objs[n_+q_] = [e for e in A_ if e[2].startswith('teinte')]
@@ -387,7 +413,7 @@ if __name__ == '__main__':
             scene(); o, D = poser(n); c_ = bpy.context.scene.cycles; bou = n.startswith('b_'); c_.max_bounces = 4 if bou else 2; c_.diffuse_bounces = 3 if bou else 1; pl = []
             fond((1, 1, 1), .25 if bou else 1.)
             if bou: pl = [((-WB, 3.3, 0), (WB, 3.3, 0), (WB, 3.3, 3.6), (-WB, 3.3, 3.6))]; [lampe(q, 60, (1, 1, 1), .16) for q in LAMPES.get(n, [(0, 1.5, 2.5)])]
-            elif n not in ('chem', 'terrasson', 'toit', 'dome') and n[0] != 't': pl = [((-9, .45, -9), (9, .45, -9), (9, .45, 9), (-9, .45, 9))] if n not in ('pile', 'bandeau', 'imposte', 'store', 'cochere') else [((-9, 0, 0), (9, 0, 0), (9, -9, 0), (-9, -9, 0))]
+            elif n not in ('chem', 'terrasson', 'toit', 'toitd', 'toitg', 'dome') and not n.startswith('coin') and n[0] != 't': pl = [((-9, .45, -9), (9, .45, -9), (9, .45, 9), (-9, .45, 9))] if n not in ('pile', 'bandeau', 'imposte', 'store', 'cochere') else [((-9, 0, 0), (9, 0, 0), (9, -9, 0), (-9, -9, 0))]
             elif n[:2] == 't_': pl = [((-9, -9, -.01), (9, -9, -.01), (9, 9, -.01), (-9, 9, -.01))]
             for q in pl: me = bpy.data.meshes.new('fond'); me.from_pydata(q, [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(bpy.data.objects.new('fond', me))
             c = remplir(D, cuire(o, SPP)); J = lisse(D, c, r=.06).mean(1, keepdims=True)
