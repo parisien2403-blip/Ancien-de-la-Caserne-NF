@@ -1700,14 +1700,16 @@ function construireRue(A, T, L, scene) {
   const tF = tex(toileFondCour()); const fc = A.ajoute(new THREE.PlaneGeometry(44, 27), A.mat({ map: tF }), 0, 13.5, cZ1, false);
   A.ajoute(new THREE.BoxGeometry(46, 30, 1), A.mat({ color: 0x9a4b38 }), 0, 15, cZ1 - .6, false);
   L.vueCour = (n) => { jourP.intensity = n ? 9 : 14; };
-  // l'arc, la grille, le navire de Paris et la plaque : la vraie photo du porche
-  const imgP = new Image(), tP = new THREE.Texture(imgP); tP.colorSpace = THREE.SRGBColorSpace; tP.repeat.set(1, 752 / 812); tP.anisotropy = 4;
+  /* le portail (10.421) : l'arc à bossages, le navire de Paris, les claustras, les casques et l'inscription, sculptés ; la photo ne sert plus que si le fichier n'arrive pas */
+  const SCULPTE = !!(MD.sculpte && MD.sculpte.a("rue/porche"));
+  if (SCULPTE) { const o = MD.sculpte.poser("rue/porche", "porche"); o.position.set(0, 0, FZ); scene.add(o); }
+  else { const imgP = new Image(), tP = new THREE.Texture(imgP); tP.colorSpace = THREE.SRGBColorSpace; tP.repeat.set(1, 752 / 812); tP.anisotropy = 4;
   imgP.onload = () => { tP.needsUpdate = true; }; imgP.src = "images/porche.jpg";
   const porche = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.8 * 752 / 900), new THREE.MeshStandardMaterial({ map: tP, roughness: .95 }));
-  porche.position.set(0, 4.4 + 6.8 * 752 / 900 / 2, FZ + .03); porche.receiveShadow = true; scene.add(porche);
+  porche.position.set(0, 4.4 + 6.8 * 752 / 900 / 2, FZ + .03); porche.receiveShadow = true; scene.add(porche); }
   // reliefs : bandeau, corniches, toit mansardé et ses lucarnes
   for (const [x0, x1] of [[-28, -3.9], [3.9, 28]]) A.ajoute(new THREE.BoxGeometry(x1 - x0, .32, .28), pierreM, (x0 + x1) / 2, 6.18, FZ + .14);
-  A.ajoute(new THREE.BoxGeometry(8.3, .34, .34), pierreM, 0, 10.58, FZ + .17);
+  if (!SCULPTE) A.ajoute(new THREE.BoxGeometry(8.3, .34, .34), pierreM, 0, 10.58, FZ + .17);
   A.ajoute(new THREE.BoxGeometry(LARG + .4, .6, .75), A.mat({ color: 0xe9e2d4 }), 0, 21.7, FZ + .3);
   const zinc = A.mat({ color: 0x7a8592, roughness: .5, metalness: .3 });
   const pr = new THREE.Shape(); pr.moveTo(0, 0); pr.lineTo(14, 0); pr.lineTo(12.2, 3.8); pr.lineTo(1.8, 3.8); pr.closePath();
@@ -1727,7 +1729,7 @@ function construireRue(A, T, L, scene) {
     if (alea() < .4) { const s = silhouette(1.25, 1.45); s.position.set(cx, y + .1, FZ + .03); scene.add(s); L.nuitObjets.push(s); L.silhouettes.push(s); } }
   // plaques : le numéro 82 et le nom de la rue (émail bleu de Paris)
   const emaille = (w, h, dessin, x, y, z, ry = 0) => { const o = A.ajoute(new THREE.PlaneGeometry(w, h), A.mat({ map: tex(toile(Math.round(w * 200), Math.round(h * 200), dessin)), roughness: .4 }), x, y, z, false); o.rotation.y = ry; return o; };
-  emaille(.34, .26, (x, w, h) => { x.fillStyle = "#1d3f73"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4f1e6"; x.lineWidth = 3; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = "#f4f1e6"; x.font = "bold 34px Arial"; x.textAlign = "center"; x.fillText("82", w / 2, h / 2 + 12); }, 4.35, 3.1, FZ + .04);
+  emaille(.34, .26, (x, w, h) => { x.fillStyle = "#1d3f73"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4f1e6"; x.lineWidth = 3; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = "#f4f1e6"; x.font = "bold 34px Arial"; x.textAlign = "center"; x.fillText("82", w / 2, h / 2 + 12); }, 4.5, 3.1, FZ + .04);
   const plaqueRue = (texte, x, y, z, ry) => emaille(1.5, .5, (c, w, h) => { c.fillStyle = "#2b6e4f"; c.fillRect(0, 0, w, h); c.fillStyle = "#1d3f73"; c.fillRect(6, 6, w - 12, h - 12); c.strokeStyle = "#f4f1e6"; c.lineWidth = 2; c.strokeRect(10, 10, w - 20, h - 20);
     c.fillStyle = "#f4f1e6"; c.textAlign = "center"; c.font = "bold 13px Arial"; c.fillText("10e Arrt", w / 2, 30); c.font = "bold 22px Arial"; const l = texte.split("|"); l.forEach((t, i) => c.fillText(t, w / 2, 56 + i * 24)); }, x, y, z, ry);
   plaqueRue("RUE DU FAUBOURG|POISSONNIÈRE", -25.5, 4.6, FZ + .04, 0);
@@ -19203,14 +19205,14 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", sculpte: id => id === "rue" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
     .then(async src => (MD[nom] = await eval(src + "\n//# sourceURL=" + nom + ".js"))).catch(e => { MD_P[nom] = null; throw e; }); }
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1 };
+const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, sculpte: 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)
