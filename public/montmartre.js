@@ -201,7 +201,7 @@ function construireTertre(A, L, scene) {
     if (salle) { const haut = new THREE.BoxGeometry(W, H - HR, D), uv = haut.attributes.uv, k = HR / H; for (const gi of [0, 1, 4]) for (let v = gi * 4; v < gi * 4 + 4; v++) uv.setY(v, k + uv.getY(v) * (1 - k));   // (l'étage : l'image de la façade sans son bas)
       add(haut, [cM, cM, cote, cote, fM, cote], 0, HR + (H - HR) / 2, -D / 2, g); g.userData.salle = { HR, PR, D }; }
     else box(W, H, D, [cM, cM, cote, cote, fM, cote], 0, H / 2, -D / 2, g);
-    fenetres3D(g, W, H, o);
+    fenetres3D(g, W, H, o); if (DECOR && o.jard) DECOR.rezMaison(g, L, W, o.teinte);   /* (10.419 : la porte et les fenêtres du bas, là où il n'y a pas de boutique) */
     if (o.pignon) { const hp = o.pignon, tri = new THREE.Shape(); tri.moveTo(-W / 2 - .15, 0); tri.lineTo(W / 2 + .15, 0); tri.lineTo(0, hp); tri.closePath();   // le pignon blanc sur la place, le toit d'ardoise
       const t = add(new THREE.ExtrudeGeometry(tri, { depth: D, bevelEnabled: false }), [cote, mat({ color: 0x3a3e46, roughness: .6 })], 0, H, -D, g); void t; box(W + .5, .14, .3, cote, 0, H + .05, .1, g);
       box(1.1, 1.4, .1, lum(mat({ color: 0x1c2228, emissive: 0xffc070, emissiveIntensity: 0 }), 0, 1), 0, H + hp * .38, .04, g); box(1.3, .12, .2, cote, 0, H + hp * .38 - .76, .1, g); box(.9, 1.8, .6, briq, W / 2 - .8, H + hp * .5 + .6, -5, g);

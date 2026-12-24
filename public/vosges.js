@@ -252,6 +252,7 @@ function construireVosges(A, L, scene) { const THREE = __T3V();
       box(1.95, .07, .12, bC, xc, .53, zw + .05, 0, G); } };
   const pavillon = (cx, cz, ry, W, royal, k, hugo = false) => { const G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = ry; scene.add(G); const H = royal ? 18 : 14, D = PROF;
     const fm = facM(W, royal, k % 3), HA = 5.8; { const g = new THREE.PlaneGeometry(W, H - HA), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, HA / H + uv.getY(i) * (1 - HA / H)); const av = new THREE.Mesh(g, fm); av.position.set(0, (H + HA) / 2, D / 2); G.add(av); }
+    if (DECOR) DECOR.pavillon(G, L, W, H, D / 2, royal ? [[6.6, 3.6], [11, 3.2], [14.8, 2.6]] : [[6.6, 3.5], [10.8, 2.8]], Math.round(W / 4), true);   /* (10.419 : fenêtres, encadrements et corniche en relief) */
     { // (10.190) les vraies arcades : le mur de pierre percé de ses arcs, et derrière, la galerie couverte où l'on se promène — les boutiques au fond, les lanternes suspendues
       const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, HA); sh.lineTo(-W / 2, HA); sh.closePath(); const nb = Math.round(W / 4);
       const arc = (x0, lw, hp) => { const r = lw / 2, h = new THREE.Path(); h.moveTo(x0, 0); h.lineTo(x0 + lw, 0); h.lineTo(x0 + lw, hp); h.absarc(x0 + r, hp, r, 0, Math.PI, false); h.lineTo(x0, 0); sh.holes.push(h); };

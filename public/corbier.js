@@ -38,10 +38,11 @@ function construireCorbier(A, L, scene) {
           tri(top[k], bot[k], bot[k2], dark, cb, cb2); tri(top[k], bot[k2], top[k2], dark, cb2, dark); tri(bot[k], inn[k], inn[k2], cb, under, under); tri(bot[k], inn[k2], bot[k2], cb, under, cb2); } }
       { const yt = 1.04; for (let k = 0; k < 6; k++) { const a0 = k / 6 * Math.PI * 2, a1 = (k + 1) / 6 * Math.PI * 2, rr = .03; tri([Math.cos(a0) * rr, yt - .1, Math.sin(a0) * rr], [Math.cos(a1) * rr, yt - .1, Math.sin(a1) * rr], [0, yt + .02, 0], [.1, .22, .1], [.1, .22, .1], [.18, .34, .15]); } }
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); V.push(g); vari.push(v); }
-    return { geos: V, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }) }; })();
+    return { geos: V, mat: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 }), pose: [], ram: DECOR && [0, 1, 2, 3].map(k => DECOR.sapin(k)) }; })();
   const ARB = []; L.arbres = ARB;
   const loinLigne = (x, z) => { const ax = 80, az = 50, bx = 80 + Math.sin(.35) * 235, bz = 50 + Math.cos(.35) * 235, vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz))); return Math.hypot(x - ax - vx * t, z - az - vz * t) > 7; };   /* (10.137 : pas de sapin sous le télésiège) */
-  const epicea = (x, y, z, h, w = 1) => { if (!loinLigne(x, z)) return; ARB.push([-x, z, h * w * .28 + .6]);   /* (10.136 : les arbres, en coordonnées du monde : la trottinette les évite) */ const m = new THREE.Mesh(EPI.geos[(Math.abs(x * 7 + z * 13) | 0) % 4], EPI.mat); m.position.set(x, y, z); m.scale.set(h * w * (.9 + al() * .2), h, h * w * (.9 + al() * .2)); m.rotation.y = al() * 6.28; m.receiveShadow = true; scene.add(m); return m; };
+  const epicea = (x, y, z, h, w = 1) => { if (!loinLigne(x, z)) return; ARB.push([-x, z, h * w * .28 + .6]);   /* (10.136 : les arbres, en coordonnées du monde : la trottinette les évite) */ const m = new THREE.Mesh(EPI.geos[(Math.abs(x * 7 + z * 13) | 0) % 4], EPI.mat); m.position.set(x, y, z); m.scale.set(h * w * (.9 + al() * .2), h, h * w * (.9 + al() * .2)); m.rotation.y = al() * 6.28; m.receiveShadow = true; scene.add(m);
+    if (DECOR && EPI.ram) { EPI.pose.push(m); }   /* (10.419 : les rameaux d'aiguilles, posés sur chaque arbre) */ return m; };
   const NUIT = []; const lum = (m, j, n) => { NUIT.push([m, j, n]); return m; };
   /* (10.128) les portes battantes : chaque vantail tourne sur ses gonds et s'ouvre quand on approche (base, sens : avant le passage du miroir) */
   const PORTES = [], porteBat = (hx, y, hz, base, sens, dir, larg, haut, m, cx, cz) => { const g = new THREE.Group(); g.position.set(hx, y, hz); g.rotation.y = base; g.userData.anime = true;
@@ -1872,6 +1873,8 @@ function construireCorbier(A, L, scene) {
       else { if (!p.cible) viser(p, ex, ez); } }; }
   /* (fluidité) tout ce qui ne bouge pas est fondu en quelques pièces */
   { scene.updateMatrixWorld(true); for (const g of scene.children.slice()) { if (!g.isGroup || g.userData.poser || g.userData.parts || g.userData.anime) continue; const ms = []; g.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) ms.push(o); }); for (const m of ms) scene.attach(m); if (!g.children.some(c => c.isMesh || c.isGroup || c.isLight)) scene.remove(g); } }
+  if (EPI.ram && EPI.pose.length) { const par = new Map(); EPI.pose.forEach((m, i) => { if (!m.parent) return; const c = Math.round(m.position.x / 60) + "," + Math.round(m.position.z / 60) + "," + EPI.geos.indexOf(m.geometry); (par.get(c) || par.set(c, []).get(c)).push(m); });   /* (10.419 : par quartiers, pour n'afficher que ceux qu'on voit) */
+    for (const A2 of par.values()) { const im = new THREE.InstancedMesh(EPI.ram[EPI.geos.indexOf(A2[0].geometry)], DECOR.rameaux(), A2.length); A2.forEach((m, i) => { m.updateMatrix(); im.setMatrixAt(i, m.matrix); m.scale.x *= .72; m.scale.z *= .72; }); im.castShadow = false; im.receiveShadow = true; im.userData.decor = true; im.raycast = () => {}; im.computeBoundingSphere(); scene.add(im); } }
   fusionStatique(scene, L, 0);
 }
 ({ construireCorbier })
