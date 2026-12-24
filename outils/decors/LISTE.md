@@ -25,7 +25,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] les étages : six couloirs, deux cages d'escalier, rez-de-chaussée, cabine téléphonique, la cour vue par la porte (`etage.py`, `cour_porte.py`, 10.457 ; Silent Hill et zombies gardent l'ancien en attendant leur tour)
 - [x] la salle de judo sous la terrasse, le vestibule, les toilettes, la cabane (`dojo.py`, 10.458 ; la photo du mur du fond remplacée par des calligraphies)
 - [x] Salle des fêtes (10.459 ; `fetes.py`, vues de la cour : `cour_porte_fete_vues.js` puis `cour_porte_fete.py`)
-- [ ] Bar du sous-sol (`cave`), Grand Rex, passage Jouffroy
+- [x] Bar du sous-sol, vestibule « BAR » de la cour, borne, baby-foot, console (10.460 ; `cave.py`, vues : `cour_porte_bar.py`)
+- [ ] Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
 
