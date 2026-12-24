@@ -3975,6 +3975,7 @@ function troisiemeCour(A, L, scene) { const A0b = A;
   { const L2 = Math.hypot(D, yT - hp), lim = A.ajoute(new THREE.BoxGeometry(LM * 2, .2, L2), betonC, 0, (hp + yT) / 2 - HT2 - .02, zm2); lim.rotation.x = Math.atan2(yT - hp, D); }   // la paillasse, dessous
   A.ajoute(new THREE.BoxGeometry(LM * 2, hp, .3), betonC, 0, hp / 2, zT + .17);   // (le palier, au bout du passage ; sa face en retrait du mur : plus de scintillement)
   // la fosse : le fond pavé, ses parois (sous l'immeuble, sous la terrasse, aux deux bouts)
+  const DK = !!L.dojoK, Adj = DK ? muet(A) : A, sDj = DK ? new THREE.Group() : scene, Asl = DK ? { ...A, ajoute: (g, m, ...q) => A.ajoute(g, new THREE.MeshBasicMaterial({ visible: false }), ...q) } : A, kDj = DK ? .35 : 1;   /* (10.458 : la salle de judo, le vestibule, les toilettes, la cabane, resculptés dans outils/decors/dojo.py ; il reste les sols, invisibles, qu'on touche du doigt) */
   const FK = !!L.sousK, A0f = A, kmF = FK ? solsRue(L.solsSS = []) : null;   /* (10.454 : la fosse et le sous-sol resculptés) */
   { const A = FK ? muet(A0f) : A0f, fondP = SOL(A0f.ajoute(new THREE.PlaneGeometry(DB * 2, D), FK ? kmF("pave", DB * 2, D, 2.4, 0xd9d2c6) : A.mat({ map: tex(textures().betonClair, DB, D / 2), roughness: .92 }), 0, -PF + .01, zm2, false)); fondP.rotation.x = -Math.PI / 2;
     const paroi = A.mat({ map: tex(tuileBrique("rouge", K_FAC), DB * 2 / 9.2, PF / 6.75), roughness: .9 });   // (les parois de la fosse : en brique)
@@ -4049,20 +4050,20 @@ function troisiemeCour(A, L, scene) { const A0b = A;
     mur(wL, yT - .3, E, [mX, mX, mX, mX, creme, mZ], -LT / 2 + wL / 2, (yT - .3) / 2, zb); mur(wR, yT - .3, E, [mX, mX, mX, mX, creme, mZ], OX1 + wR / 2, (yT - .3) / 2, zb);
     mur(OX1 - OX0, yT - .3 - 2.6 - FL, E, [gris, gris, gris, gris, creme, creme], (OX0 + OX1) / 2, (yT - .3 + 2.6 + FL) / 2, zb);   // au-dessus de l'ouverture
     mur(wL, -FL, E, creme, -LT / 2 + wL / 2, FL / 2, zb); mur(wR, -FL, E, creme, OX1 + wR / 2, FL / 2, zb);
-    for (const sx of [OX0, OX1]) A.ajoute(new THREE.BoxGeometry(.12, 2.6, E + .06), A.mat({ color: 0x5a3a22, roughness: .6 }), sx, FL + 1.3, zb, false);   // le chambranle
-    { const se = SOL(A.ajoute(new THREE.PlaneGeometry(OX1 - OX0, E + .1), A.mat({ map: tex(toileCarreaux(), (OX1 - OX0) / 1.6, .25), roughness: .5 }), (OX0 + OX1) / 2, FL + .006, zb, false)); se.rotation.x = -Math.PI / 2; }   // le seuil
+    for (const sx of [OX0, OX1]) Adj.ajoute(new THREE.BoxGeometry(.12, 2.6, E + .06), A.mat({ color: 0x5a3a22, roughness: .6 }), sx, FL + 1.3, zb, false);   // le chambranle
+    { const se = SOL(Asl.ajoute(new THREE.PlaneGeometry(OX1 - OX0, E + .1), A.mat({ map: tex(toileCarreaux(), (OX1 - OX0) / 1.6, .25), roughness: .5 }), (OX0 + OX1) / 2, FL + .006, zb, false)); se.rotation.x = -Math.PI / 2; }   // le seuil
     /* en bas des marches, sous la terrasse : un petit vestibule ; en face, la porte des toilettes (deux cabinets) ; à droite, l'ouverture double de la grande salle */
     { const xv = OX0, xe = LT / 2 - E, zt = zt1 + E, zd = zt + 6.2, zf = zt0 - E, hm = yT - .3 - FL, dz0 = zt + 3.25, dz1 = zt + 4.85, xp0 = (xv + xe) / 2 - .4, xp1 = xp0 + .8;
-      const cl = (w, d, x, z, h = hm, y0 = FL) => A.ajoute(new THREE.BoxGeometry(w, h, d), creme, x, y0 + h / 2, z);
+      const cl = (w, d, x, z, h = hm, y0 = FL) => Adj.ajoute(new THREE.BoxGeometry(w, h, d), creme, x, y0 + h / 2, z);
       cl(.15, dz0 - zt, xv, (zt + dz0) / 2); cl(.15, zf - dz1, xv, (dz1 + zf) / 2); cl(.15, dz1 - dz0, xv, (dz0 + dz1) / 2, hm - 2.5, FL + 2.5);   // le mur de droite, et l'ouverture double
-      for (const zz of [dz0, dz1]) A.ajoute(new THREE.BoxGeometry(.22, 2.5, .1), A.mat({ color: 0x5a3a22, roughness: .6 }), xv, FL + 1.25, zz, false);
+      for (const zz of [dz0, dz1]) Adj.ajoute(new THREE.BoxGeometry(.22, 2.5, .1), A.mat({ color: 0x5a3a22, roughness: .6 }), xv, FL + 1.25, zz, false);
       cl(xp0 - xv, .12, (xv + xp0) / 2, zd); cl(xe - xp1, .12, (xp1 + xe) / 2, zd); cl(xp1 - xp0, .12, (xp0 + xp1) / 2, zd, hm - 2.1, FL + 2.1);   // le mur des toilettes, et sa porte
-      { const pt = A.ajoute(new THREE.BoxGeometry(.78, 2.05, .04), A.mat({ color: 0x6b4a2c, roughness: .6 }), xp0 + .1, FL + 1.03, zd + .4, false); pt.rotation.y = -1.1; pt.position.x -= .25; }   // la porte, ouverte
+      { const pt = Adj.ajoute(new THREE.BoxGeometry(.78, 2.05, .04), A.mat({ color: 0x6b4a2c, roughness: .6 }), xp0 + .1, FL + 1.03, zd + .4, false); pt.rotation.y = -1.1; pt.position.x -= .25; }   // la porte, ouverte
       const blanc = A.mat({ color: 0xf6f6f2, roughness: .25 }), xm2 = (xv + xe) / 2;
-      for (const xw of [xm2 - .55, xm2 + .55]) { const cu = A.ajoute(new THREE.CylinderGeometry(.19, .15, .4, 20), blanc, xw, FL + .2, zf - .45); cu.scale.z = 1.3;
-        A.ajoute(new THREE.BoxGeometry(.42, .38, .16), blanc, xw, FL + .62, zf - .14); A.ajoute(new THREE.TorusGeometry(.17, .03, 8, 20), blanc, xw, FL + .41, zf - .45).rotation.x = Math.PI / 2; }
-      A.ajoute(new THREE.BoxGeometry(.05, 1.9, 1.4), creme, xm2, FL + .95, zf - .76);   // la cloison entre les deux cabinets
-      const lv = new THREE.PointLight(0xfff0d8, 3, 6, 1.6); lv.position.set(xm2, FL + 2.5, zt + 3); scene.add(lv);
+      for (const xw of [xm2 - .55, xm2 + .55]) { const cu = Adj.ajoute(new THREE.CylinderGeometry(.19, .15, .4, 20), blanc, xw, FL + .2, zf - .45); cu.scale.z = 1.3;
+        Adj.ajoute(new THREE.BoxGeometry(.42, .38, .16), blanc, xw, FL + .62, zf - .14); Adj.ajoute(new THREE.TorusGeometry(.17, .03, 8, 20), blanc, xw, FL + .41, zf - .45).rotation.x = Math.PI / 2; }
+      Adj.ajoute(new THREE.BoxGeometry(.05, 1.9, 1.4), creme, xm2, FL + .95, zf - .76);   // la cloison entre les deux cabinets
+      const lv = new THREE.PointLight(0xfff0d8, 3 * kDj, 6, 1.6); lv.position.set(xm2, FL + 2.5, zt + 3); scene.add(lv);
       C3.vest = { xv, xe, zt, zd, zf, dz0, dz1, xp0, xp1, xm2 }; }
     // le mur côté fosse, les deux côtés
     { const H2 = yT - .3 - FL, bq = A.mat({ map: tex(tuileBrique("rouge", K_FAC), LT / 9.2, H2 / 6.75), roughness: .9 });   // (côté fosse : de la brique seule, qui continue la paroi de la fosse — pas de liseré au milieu)
@@ -4085,33 +4086,33 @@ function troisiemeCour(A, L, scene) { const A0b = A;
         x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 2; for (let X = w; X >= 0; X -= 2 * P) { x.beginPath(); x.moveTo(X, 0); x.lineTo(X, h); x.stroke(); }
         for (let Y = 0; Y <= h; Y += P) { x.beginPath(); x.moveTo(0, Y); x.lineTo(w, Y); x.stroke(); }          // les jointures des tapis (1 m × 2 m)
         grain(x, 14); });
-      const sl = SOL(A.ajoute(new THREE.PlaneGeometry(WT, D), A.mat({ map: tex(tat), roughness: .85 }), xtc, FL + .03, zc, false)); sl.rotation.x = -Math.PI / 2;
-      { const cr = SOL(A.ajoute(new THREE.PlaneGeometry(W - WT, D), A.mat({ map: tex(toileCarreaux(), (W - WT) / 1.6, D / 1.6), roughness: .5 }), X0 + WT + (W - WT) / 2, FL + .005, zc, false)); cr.rotation.x = -Math.PI / 2; }   // (le carrelage, côté entrée)
-      { const x0v = X1 - .1, x1v = LT / 2 - E, cv = SOL(A.ajoute(new THREE.PlaneGeometry(x1v - x0v, D), A.mat({ map: tex(toileCarreaux(), (x1v - x0v) / 1.6, D / 1.6), roughness: .5 }), (x0v + x1v) / 2, FL + .004, zc, false)); cv.rotation.x = -Math.PI / 2; }   // (et celui du vestibule, des toilettes)
+      const sl = SOL(Asl.ajoute(new THREE.PlaneGeometry(WT, D), A.mat({ map: tex(tat), roughness: .85 }), xtc, FL + .03, zc, false)); sl.rotation.x = -Math.PI / 2;
+      { const cr = SOL(Asl.ajoute(new THREE.PlaneGeometry(W - WT, D), A.mat({ map: tex(toileCarreaux(), (W - WT) / 1.6, D / 1.6), roughness: .5 }), X0 + WT + (W - WT) / 2, FL + .005, zc, false)); cr.rotation.x = -Math.PI / 2; }   // (le carrelage, côté entrée)
+      { const x0v = X1 - .1, x1v = LT / 2 - E, cv = SOL(Asl.ajoute(new THREE.PlaneGeometry(x1v - x0v, D), A.mat({ map: tex(toileCarreaux(), (x1v - x0v) / 1.6, D / 1.6), roughness: .5 }), (x0v + x1v) / 2, FL + .004, zc, false)); cv.rotation.x = -Math.PI / 2; }   // (et celui du vestibule, des toilettes)
       // les murs : unis, crème, du sol au plafond (pas de lambris)
       // le faux plafond quadrillé, et ses plafonniers ronds
-      const fp = A.ajoute(new THREE.PlaneGeometry(W, D), A.mat({ map: tex(toile(256, 256, (x, w, h) => { x.fillStyle = "#e8e6df"; x.fillRect(0, 0, w, h); x.fillStyle = "#9a978e"; for (let k = 0; k <= 256; k += 64) { x.fillRect(k - 2, 0, 4, h); x.fillRect(0, k - 2, w, 4); } }), W / 2.4, D / 2.4), roughness: .9 }), xc, FL + H - .02, zc, false); fp.rotation.x = Math.PI / 2;
+      const fp = Adj.ajoute(new THREE.PlaneGeometry(W, D), A.mat({ map: tex(toile(256, 256, (x, w, h) => { x.fillStyle = "#e8e6df"; x.fillRect(0, 0, w, h); x.fillStyle = "#9a978e"; for (let k = 0; k <= 256; k += 64) { x.fillRect(k - 2, 0, 4, h); x.fillRect(0, k - 2, w, 4); } }), W / 2.4, D / 2.4), roughness: .9 }), xc, FL + H - .02, zc, false); fp.rotation.x = Math.PI / 2;
       const lum = new THREE.MeshBasicMaterial({ color: 0xfff6e2 });
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const lx = X0 + (i + .5) * W / 6, lz = Z0 + (j + .5) * D / 3; A.ajoute(new THREE.CylinderGeometry(.22, .22, .06, 18), lum, lx, FL + H - .05, lz, false); }
-      for (const lx of [X0 + W / 4, xc, X1 - W / 4]) { const l = new THREE.PointLight(0xfff2dc, 7, 14, 1.4); l.position.set(lx, FL + H - .6, zc); scene.add(l); }
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const lx = X0 + (i + .5) * W / 6, lz = Z0 + (j + .5) * D / 3; Adj.ajoute(new THREE.CylinderGeometry(.22, .22, .06, 18), lum, lx, FL + H - .05, lz, false); }
+      for (const lx of [X0 + W / 4, xc, X1 - W / 4]) { const l = new THREE.PointLight(0xfff2dc, 7 * kDj, 14, 1.4); l.position.set(lx, FL + H - .6, zc); scene.add(l); }
       // le haut des murs : grilles d'aération, fenêtres hautes (côté fosse), cadres, le tableau des ceintures, l'horloge
       const grille = A.mat({ map: tex(toile(64, 64, (x) => { x.fillStyle = "#cfc8b6"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#6f6a60"; for (let y = 8; y < 60; y += 8) x.fillRect(6, y, 52, 3); })) });
-      for (let k = 0; k < 8; k++) { const g = A.ajoute(new THREE.PlaneGeometry(.45, .3), grille, X0 + (k + .5) * W / 8, FL + H - .35, Z1 - .04, false); g.rotation.y = Math.PI; }
+      for (let k = 0; k < 8; k++) { const g = Adj.ajoute(new THREE.PlaneGeometry(.45, .3), grille, X0 + (k + .5) * W / 8, FL + H - .35, Z1 - .04, false); g.rotation.y = Math.PI; }
       const vitre = A.mat({ color: 0xa9c3d4, roughness: .15, emissive: 0x3a4a56 }), cadreF = A.mat({ color: 0xb08a5a, roughness: .6 });
-      for (const fx of [X0 + W * .2, X0 + W * .45, X0 + W * .7]) { A.ajoute(new THREE.BoxGeometry(1.5, 1.0, .06), cadreF, fx, FL + 2.45, Z1 - .02, false);
-        const v = A.ajoute(new THREE.PlaneGeometry(1.36, .86), vitre, fx, FL + 2.45, Z1 - .06, false); v.rotation.y = Math.PI;
-        A.ajoute(new THREE.BoxGeometry(.04, .86, .04), cadreF, fx, FL + 2.45, Z1 - .07, false); }
-      for (const fx of [X0 + W * .2, X0 + W * .45, X0 + W * .7]) { A.ajoute(new THREE.BoxGeometry(1.5, 1.0, .06), cadreF, fx, FL + 2.45, Z0 + .02, false);   // les mêmes fenêtres, sur le mur d'en face
-        const v = A.ajoute(new THREE.PlaneGeometry(1.36, .86), vitre, fx, FL + 2.45, Z0 + .06, false); A.ajoute(new THREE.BoxGeometry(.04, .86, .04), cadreF, fx, FL + 2.45, Z0 + .07, false); }
+      for (const fx of [X0 + W * .2, X0 + W * .45, X0 + W * .7]) { Adj.ajoute(new THREE.BoxGeometry(1.5, 1.0, .06), cadreF, fx, FL + 2.45, Z1 - .02, false);
+        const v = Adj.ajoute(new THREE.PlaneGeometry(1.36, .86), vitre, fx, FL + 2.45, Z1 - .06, false); v.rotation.y = Math.PI;
+        Adj.ajoute(new THREE.BoxGeometry(.04, .86, .04), cadreF, fx, FL + 2.45, Z1 - .07, false); }
+      for (const fx of [X0 + W * .2, X0 + W * .45, X0 + W * .7]) { Adj.ajoute(new THREE.BoxGeometry(1.5, 1.0, .06), cadreF, fx, FL + 2.45, Z0 + .02, false);   // les mêmes fenêtres, sur le mur d'en face
+        const v = Adj.ajoute(new THREE.PlaneGeometry(1.36, .86), vitre, fx, FL + 2.45, Z0 + .06, false); Adj.ajoute(new THREE.BoxGeometry(.04, .86, .04), cadreF, fx, FL + 2.45, Z0 + .07, false); }
       // entre la première fenêtre et le mur du fond, sur les deux murs : une porte fermée, 50 cm au-dessus du sol (on ne l'ouvre pas)
-      for (const [zz, ry] of [[Z1 - .04, Math.PI], [Z0 + .04, 0]]) { const xd = X0 + W * .2 / 2, g = new THREE.Group(); g.position.set(xd, FL + .5, zz); g.rotation.y = ry; scene.add(g);
+      for (const [zz, ry] of [[Z1 - .04, Math.PI], [Z0 + .04, 0]]) { const xd = X0 + W * .2 / 2, g = new THREE.Group(); g.position.set(xd, FL + .5, zz); g.rotation.y = ry; sDj.add(g);
         const fr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.15, .06), A.mat({ color: 0x5a3a22, roughness: .6 })); fr.position.y = 1.075; g.add(fr);
         const pt = new THREE.Mesh(new THREE.BoxGeometry(.92, 2.0, .05), A.mat({ color: 0x8a6440, roughness: .55 })); pt.position.set(0, 1.0, .03); g.add(pt);
         const pg = new THREE.Mesh(new THREE.BoxGeometry(.05, .2, .05), A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 })); pg.position.set(.36, 1.0, .07); g.add(pg); }
       const ceint = toile(256, 160, (x, w, h) => { x.fillStyle = "#f4f2ea"; x.fillRect(0, 0, w, h); ["#ffffff", "#f2d21e", "#f08a1e", "#2e9a3a", "#2a5ab8", "#6a3a1e", "#111111"].forEach((c, i) => { x.fillStyle = c; x.fillRect(20, 14 + i * 20, 216, 12); x.strokeStyle = "#999"; x.strokeRect(20, 14 + i * 20, 216, 12); }); });
-      { const t = A.ajoute(new THREE.PlaneGeometry(.9, .56), A.mat({ map: tex(ceint) }), X0 + W * .85, FL + 2.3, Z1 - .04, false); t.rotation.y = Math.PI; }   // le tableau des ceintures
-      for (const [fx, fy] of [[X0 + 2, 2.4], [X0 + 4.5, 2.4]]) { A.ajoute(new THREE.BoxGeometry(.06, .8, .6), A.mat({ color: 0x2a2a2a }), X0 + .05, FL + fy, Z0 + fx, false);
-        const ph = A.ajoute(new THREE.PlaneGeometry(.5, .7), A.mat({ color: 0xb8b0a0 }), X0 + .09, FL + fy, Z0 + fx, false); ph.rotation.y = Math.PI / 2; }   // des cadres (photos de champions)
+      { const t = Adj.ajoute(new THREE.PlaneGeometry(.9, .56), A.mat({ map: tex(ceint) }), X0 + W * .85, FL + 2.3, Z1 - .04, false); t.rotation.y = Math.PI; }   // le tableau des ceintures
+      for (const [fx, fy] of [[X0 + 2, 2.4], [X0 + 4.5, 2.4]]) { Adj.ajoute(new THREE.BoxGeometry(.06, .8, .6), A.mat({ color: 0x2a2a2a }), X0 + .05, FL + fy, Z0 + fx, false);
+        const ph = Adj.ajoute(new THREE.PlaneGeometry(.5, .7), A.mat({ color: 0xb8b0a0 }), X0 + .09, FL + fy, Z0 + fx, false); ph.rotation.y = Math.PI / 2; }   // des cadres (photos de champions)
       // au fond, à la place de l'espalier : le portrait encadré du maître (Jigoro Kano), avec sa devise 精力善用
       { const imgK = new Image(), tK = new THREE.Texture(imgK); tK.colorSpace = THREE.SRGBColorSpace; imgK.onload = () => { tK.needsUpdate = true; };
         imgK.onerror = () => { const c = toile(370, 450, (x, w, h) => { const g = x.createRadialGradient(w * .6, h * .3, 20, w * .5, h * .5, w); g.addColorStop(0, "#d8d2c4"); g.addColorStop(1, "#2a2724"); x.fillStyle = g; x.fillRect(0, 0, w, h);
@@ -4119,14 +4120,14 @@ function troisiemeCour(A, L, scene) { const A0b = A;
             x.fillStyle = "#f4f2ea"; x.font = "bold 56px serif"; x.textAlign = "center"; ["精", "力", "善", "用"].forEach((k, i) => x.fillText(k, 70, 100 + i * 72)); }); tK.image = c; tK.needsUpdate = true; };
         imgK.src = "images/judo/kano.jpg";
         const yK = FL + 2.4, laque = A.mat({ color: 0x17120e, roughness: .35 });   // (au-dessus du capitonnage, centré sur le mur)
-        A.ajoute(new THREE.BoxGeometry(.02, 1.36, 1.14), A.mat({ color: 0xf1ece0, roughness: .9 }), X0 + .02, yK, zc, false);   // le passe-partout crème
-        A.ajoute(new THREE.BoxGeometry(.012, 1.134, .92), A.mat({ color: 0x3a3430 }), X0 + .034, yK, zc, false);                  // son filet sombre, autour de la photo
-        for (const s of [-1, 1]) { A.ajoute(new THREE.BoxGeometry(.06, 1.5, .07), laque, X0 + .03, yK, zc + s * .605, false); A.ajoute(new THREE.BoxGeometry(.06, .07, 1.28), laque, X0 + .03, yK + s * .715, zc, false); }   // le cadre, en bois laqué noir
-        const ph = A.ajoute(new THREE.PlaneGeometry(.9, 1.114), A.mat({ map: tK, roughness: .6 }), X0 + .042, yK, zc, false); ph.rotation.y = Math.PI / 2; }
+        Adj.ajoute(new THREE.BoxGeometry(.02, 1.36, 1.14), A.mat({ color: 0xf1ece0, roughness: .9 }), X0 + .02, yK, zc, false);   // le passe-partout crème
+        Adj.ajoute(new THREE.BoxGeometry(.012, 1.134, .92), A.mat({ color: 0x3a3430 }), X0 + .034, yK, zc, false);                  // son filet sombre, autour de la photo
+        for (const s of [-1, 1]) { Adj.ajoute(new THREE.BoxGeometry(.06, 1.5, .07), laque, X0 + .03, yK, zc + s * .605, false); Adj.ajoute(new THREE.BoxGeometry(.06, .07, 1.28), laque, X0 + .03, yK + s * .715, zc, false); }   // le cadre, en bois laqué noir
+        const ph = Adj.ajoute(new THREE.PlaneGeometry(.9, 1.114), A.mat({ map: tK, roughness: .6 }), X0 + .042, yK, zc, false); ph.rotation.y = Math.PI / 2; }
       const hor = toile(128, 128, (x) => { x.fillStyle = "#fbfaf6"; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = "#7a1e1e"; x.stroke(); x.fillStyle = "#222"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.fillRect(64 + Math.cos(a) * 48 - 3, 64 + Math.sin(a) * 48 - 3, 6, 6); }
         x.strokeStyle = "#111"; x.lineWidth = 5; x.beginPath(); x.moveTo(64, 64); x.lineTo(64, 28); x.moveTo(64, 64); x.lineTo(90, 72); x.stroke(); });
-      { const h2 = A.ajoute(new THREE.CircleGeometry(.25, 24), A.mat({ map: tex(hor) }), (OX0 + X0) / 2 + 4, FL + 2.8, Z0 + .02, false); }
-      C3.dojo = { X0, X1, Z0, Z1, xb0: X0 + WT - 1.4, xb1: X0 + WT }; coinDojo(A, scene, X0 + WT, X1, Z0, Z1, FL); } }
+      { const h2 = Adj.ajoute(new THREE.CircleGeometry(.25, 24), A.mat({ map: tex(hor) }), (OX0 + X0) / 2 + 4, FL + 2.8, Z0 + .02, false); }
+      C3.dojo = { X0, X1, Z0, Z1, xb0: X0 + WT - 1.4, xb1: X0 + WT }; coinDojo(Adj, sDj, X0 + WT, X1, Z0, Z1, FL); if (DK) dojoSculpte(L, scene, FL); } }
   // contre la face de la terrasse côté rue : l'escalier en U, en béton gris clair — on monte vers la gauche (côté rue), palier, demi-tour, on remonte vers la droite contre le mur, et l'on entre sur la terrasse
   { const E = C3.ESC, W = E.W, tot = E.haut + E.run + E.pal; E.z0 = zt1 + (PTr - tot) / 2 + E.haut; const z1 = E.z0 + E.run; E.z3 = E.z0; E.zA = E.z0 - E.haut;
     const xi = LT / 2 + W / 2, xo = LT / 2 + W * 1.5, h = yT / 2 / E.n, p = E.run / E.n, bc = A.mat({ map: tex(textures().betonClair, 1, 1), roughness: .95 }), fer = A.mat({ color: 0x141414, roughness: .45, metalness: .6 });
@@ -4169,36 +4170,36 @@ function troisiemeCour(A, L, scene) { const A0b = A;
     /* la cabane est une pièce de plain-pied : sol carrelé, murs crème ; en entrant, à gauche, quatre marches descendent sous la terrasse :
        en bas, en face, la porte des toilettes ; à droite, l'ouverture double, sans portes, de la grande salle */
     { const FL = C3.FL, e = .25, x0c = LT / 2 - LBq, x1c = LT / 2, creme = A.mat({ color: 0xece2c8, roughness: .9 }), gr = A.mat({ color: 0x8a8580 }), carreau = toileCarreaux();
-      const mur = (w, h, d, mats, x, y, z) => A.ajoute(new THREE.BoxGeometry(w, h, d), mats, x, y, z);
+      const mur = (w, h, d, mats, x, y, z) => A.ajoute(new THREE.BoxGeometry(w, h, d), mats, x, y, z), murI = (w, h, d, mats, x, y, z) => Asl.ajoute(new THREE.BoxGeometry(w, h, d), mats, x, y, z);
       // la façade (côté rue) et son ouverture
       for (const [z0b, z1b] of [[za, zc5 - OW / 2], [zc5 + OW / 2, zt1]]) { const d = z1b - z0b; mur(e, HB, d, [br(d, HB), creme, gr, gr, gr, gr], x1c - e / 2, HB / 2, (z0b + z1b) / 2); mur(e, -FL, d, creme, x1c - e / 2, FL / 2, (z0b + z1b) / 2); }
       mur(e, HB - OH, OW, [br(OW, HB - OH), creme, gr, gr, gr, gr], x1c - e / 2, OH + (HB - OH) / 2, zc5);
       { const D0 = zc5 - .5, D1 = zc5 + .5, HD = 2.2;   // le mur du fond, et en face de l'entrée, une porte ouverte vers l'arrière de la terrasse
         mur(e, HB - FL, D0 - za, [creme, br(D0 - za, HB), gr, gr, gr, gr], x0c + e / 2, (HB + FL) / 2, (za + D0) / 2); mur(e, HB - FL, zt1 - D1, [creme, br(zt1 - D1, HB), gr, gr, gr, gr], x0c + e / 2, (HB + FL) / 2, (D1 + zt1) / 2);
         mur(e, HB - HD, 1, [creme, br(1, HB - HD), gr, gr, gr, gr], x0c + e / 2, HD + (HB - HD) / 2, zc5); mur(e, -FL, 1, creme, x0c + e / 2, FL / 2, zc5);
-        const pt = A.ajoute(new THREE.BoxGeometry(.05, 2.1, .92), A.mat({ color: 0x6b4a2c, roughness: .6 }), x0c - .45, 1.05, D0 - .02, false); pt.rotation.y = Math.PI / 2 - .1;   // la porte, grande ouverte contre le mur
+        const pt = Adj.ajoute(new THREE.BoxGeometry(.05, 2.1, .92), A.mat({ color: 0x6b4a2c, roughness: .6 }), x0c - .45, 1.05, D0 - .02, false); pt.rotation.y = Math.PI / 2 - .1;   // la porte, grande ouverte contre le mur
         C3.porteDos = [D0, D1]; }
       mur(LBq, HB - FL, e, [gr, gr, gr, gr, creme, br(LBq, HB)], xb5, (HB + FL) / 2, za + e / 2);                    // le mur côté immeuble
       { const zd = za + e + .01, bois = A.mat({ color: 0x5a3820, roughness: .6 }), bois2 = A.mat({ color: 0x4a2c18, roughness: .6 });   // sur ce mur, dedans : la porte marron de la salle de musculation, et sa pancarte
-        A.ajoute(new THREE.BoxGeometry(1.2, 2.2, .06), A.mat({ color: 0x3a2414, roughness: .6 }), xb5, 1.1, zd + .03, false);
-        A.ajoute(new THREE.BoxGeometry(1.0, 2.08, .05), bois, xb5, 1.04, zd + .06, false);
-        for (const [yy, hh] of [[.6, .8], [1.55, .8]]) A.ajoute(new THREE.BoxGeometry(.76, hh, .02), bois2, xb5, yy, zd + .095, false);
-        A.ajoute(new THREE.BoxGeometry(.18, .04, .05), A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 }), xb5 + .36, 1.05, zd + .11, false);
+        Adj.ajoute(new THREE.BoxGeometry(1.2, 2.2, .06), A.mat({ color: 0x3a2414, roughness: .6 }), xb5, 1.1, zd + .03, false);
+        Adj.ajoute(new THREE.BoxGeometry(1.0, 2.08, .05), bois, xb5, 1.04, zd + .06, false);
+        for (const [yy, hh] of [[.6, .8], [1.55, .8]]) Adj.ajoute(new THREE.BoxGeometry(.76, hh, .02), bois2, xb5, yy, zd + .095, false);
+        Adj.ajoute(new THREE.BoxGeometry(.18, .04, .05), A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 }), xb5 + .36, 1.05, zd + .11, false);
         const pq = toile(512, 128, (c, w, h) => { c.fillStyle = "#1d3f73"; c.beginPath(); c.roundRect(0, 0, w, h, 14); c.fill(); c.strokeStyle = "#f4f1e6"; c.lineWidth = 5; c.beginPath(); c.roundRect(10, 10, w - 20, h - 20, 9); c.stroke();
           c.fillStyle = "#f4f1e6"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "bold 36px Arial, Helvetica, sans-serif"; c.fillText("SALLE DE MUSCULATION", w / 2, h / 2 + 2); });
-        A.ajoute(new THREE.PlaneGeometry(1.3, .325), A.mat({ map: tex(pq), roughness: .4 }), xb5, 2.45, zd + .02, false); }
+        Adj.ajoute(new THREE.PlaneGeometry(1.3, .325), A.mat({ map: tex(pq), roughness: .4 }), xb5, 2.45, zd + .02, false); }
       mur(LBq, HB - yT, .2, [gr, gr, gr, gr, br(LBq, HB - yT), creme], xb5, (HB + yT) / 2, zt1 - .1);                                           // au-dessus du mur de la terrasse
-      const zw5 = zc5 + OW / 2, xs0 = x0c + e, xs1 = x1c - e, sol = (xa, xb, z0s, z1s, y) => { const o = SOL(A.ajoute(new THREE.PlaneGeometry(xb - xa, z1s - z0s), A.mat({ map: tex(carreau, (xb - xa) / 1.6, (z1s - z0s) / 1.6), roughness: .5 }), (xa + xb) / 2, y + .005, (z0s + z1s) / 2, false)); o.rotation.x = -Math.PI / 2; };
+      const zw5 = zc5 + OW / 2, xs0 = x0c + e, xs1 = x1c - e, sol = (xa, xb, z0s, z1s, y) => { const o = SOL(Asl.ajoute(new THREE.PlaneGeometry(xb - xa, z1s - z0s), A.mat({ map: tex(carreau, (xb - xa) / 1.6, (z1s - z0s) / 1.6), roughness: .5 }), (xa + xb) / 2, y + .005, (z0s + z1s) / 2, false)); o.rotation.x = -Math.PI / 2; };
       sol(x0c + e, x1c - e, za + e, zw5, 0); sol(xs0, xs1, zw5, zt1, FL);
       sol(x1c - e, x1c + .02, zc5 - OW / 2, zc5 + OW / 2, 0); sol(x0c - .02, x0c + e, zc5 - .5, zc5 + .5, 0);   // (les seuils des deux portes : on ne voit plus le jour)   // (de plain-pied ; la cage de l'escalier, en bas)
-      const pl = A.ajoute(new THREE.PlaneGeometry(LBq - 2 * e, gap - e), creme, xb5, HB - .07, zc5 + e / 2, false); pl.rotation.x = Math.PI / 2;   // le plafond
+      const pl = Adj.ajoute(new THREE.PlaneGeometry(LBq - 2 * e, gap - e), creme, xb5, HB - .07, zc5 + e / 2, false); pl.rotation.x = Math.PI / 2;   // le plafond
       // à gauche en entrant : les quatre marches carrelées, sur toute la largeur, qui descendent sous la terrasse
       const zp = zc5 - OW / 2 - .1, mm = A.mat({ map: tex(carreau, 1, .3), roughness: .5 });
-      for (let k = 0; k < 3; k++) { const top = -(k + 1) * .17; SOL(mur(xs1 - xs0, top - FL, .3, mm, (xs0 + xs1) / 2, (top + FL) / 2, zw5 + (k + .5) * .3)); }
-      mur(xs1 - xs0, -FL, .06, mm, (xs0 + xs1) / 2, FL / 2, zw5 - .03);   // (le nez du haut de l'escalier : plus de jour dessous)
+      for (let k = 0; k < 3; k++) { const top = -(k + 1) * .17; SOL(murI(xs1 - xs0, top - FL, .3, mm, (xs0 + xs1) / 2, (top + FL) / 2, zw5 + (k + .5) * .3)); }
+      murI(xs1 - xs0, -FL, .06, mm, (xs0 + xs1) / 2, FL / 2, zw5 - .03);   // (le nez du haut de l'escalier : plus de jour dessous)
       C3.cab = { x0: x0c, x1: x1c, za, zt1, zc5, zp, zw: zw5, xs0, xs1, xd0: x0c + .65, xd1: x0c + 1.45 };
-      const lu = new THREE.PointLight(0xfff0d8, 4, 7, 1.6); lu.position.set(xb5, HB - .5, zc5 + .5); scene.add(lu);
-      A.ajoute(new THREE.CylinderGeometry(.14, .17, .08, 16), new THREE.MeshBasicMaterial({ color: 0xfff6e0 }), xb5, HB - .12, zc5 + .5, false); }
+      const lu = new THREE.PointLight(0xfff0d8, 4 * kDj, 7, 1.6); lu.position.set(xb5, HB - .5, zc5 + .5); scene.add(lu);
+      Adj.ajoute(new THREE.CylinderGeometry(.14, .17, .08, 16), new THREE.MeshBasicMaterial({ color: 0xfff6e0 }), xb5, HB - .12, zc5 + .5, false); }
     SOL(A.ajoute(new THREE.BoxGeometry(LBq + .02, .08, gap + .02), [br(gap, .08), br(gap, .08), A.mat({ map: tex(textures().betonClair, LBq, gap), roughness: .95 }), bl, br(LBq, .08), br(LBq, .08)], xb5, HB - .02, zc5));   // le toit plat, en béton gris clair, comme un pont depuis la terrasse
     for (let k = 0; k < 2; k++) SOL(A.ajoute(new THREE.BoxGeometry(1.6, (k + 1) * .17, .3), A.mat({ map: tex(textures().betonClair, 1.6, .3), roughness: .95 }), xb5, yT + (k + 1) * .085, zt1 + .45 - k * .3));   // les deux marches, sur la terrasse
     C3.baraque = [LT / 2 - LBq - .3, LT / 2 + .3, zc5 - OW / 2 + .3, zc5 + OW / 2 - .3]; C3.pont = { x: xb5, za, zt1, x0: LT / 2 - LBq, x1: LT / 2, h: HB };
@@ -4598,6 +4599,12 @@ function affichesPingpong(A, pp, Y0, ZS, ep) {
   const M4 = D.map(([w, h, f]) => { const t = tex(toile(w, h, f)); return new THREE.MeshStandardMaterial({ map: t, roughness: .75, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .42 }); }), pin = A.mat({ color: 0xc8102e, metalness: .3, roughness: .4 });
   const pose = (k, w, x, z, ry, rz) => { const h = w * D[k][1] / D[k][0], R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, ry, rz)).setPosition(x, Y0 + 1.95, z), o = A.ajoute(new THREE.PlaneGeometry(w, h).applyMatrix4(R), M4[k], 0, 0, 0, false); for (const a of [-1, 1]) for (const b of [-1, 1]) { const p = new THREE.Vector3(a * (w / 2 - .025), b * (h / 2 - .025), .004).applyMatrix4(R); A.ajoute(new THREE.SphereGeometry(.010, 8, 6), pin, p.x, p.y, p.z, false); } };
   const e = ep / 2 + .022; pose(0, 1.7, (pp.x0 + pp.x1) / 2 - .4, pp.z1 - e, Math.PI, 0); pose(1, .72, pp.x1 - e, -81.3, -Math.PI / 2, .02); pose(2, .72, pp.x1 - e, -78.7, -Math.PI / 2, -.015); pose(3, .66, pp.x0 + e, -78.6, Math.PI / 2, .01);
+}
+/* (10.458) la salle de judo, ses meubles, le vestibule, les toilettes, la cabane : dessinés seulement quand on y est, ou près d'une des deux portes */
+function dojoSculpte(L, scene, FL) { const S = MD.sculpte.bati("rue/dojo", scene), p = new THREE.Vector3(), o = new THREE.Object3D(); scene.add(o); for (const n of ["b_ssJ", "b_ssK", "b_ssV"]) S.P(n, null, 0, FL, -94.56);
+  if (C3.meubles) C3.meubles.push([3.3, 3.8, -100.3, -99.65], [11.68, 12, -92.7, -92.0], [9.4, 9.7, -104.65, -104.35]);
+  L.finDJ = () => { S.fin(); const c = L.batiments || { maj() {}, vide() {}, nuit() {} }; L.batiments = { ...c, maj: m => { c.maj(m); m.getWorldPosition(p); o.parent && o.parent.worldToLocal(p);
+    const dedans = p.y < 3.5 && p.x > -12.2 && p.x < 12.4 && p.z < -88.7 && p.z > -105.2; if (dedans || (p.y < 6 && (Math.hypot(p.x - 12.3, p.z + 102.84) < 16 || Math.hypot(p.x - 8.9, p.z + 102.84) < 9))) S.maj(m); else S.vide(); }, vide: () => { c.vide(); S.vide(); } }; };
 }
 /* (10.454) la fosse des lavoirs et le sous-sol, posés d'un seul tenant : les salles ne sont dessinées que de près ou d'en bas */
 function fosseSculptee(L, scene, Y0, zm) {
@@ -8288,7 +8295,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
     const fondW = 44, fondH = 27, socle = 6.4;
     const fond = toileFondCour();
     // le bâtiment du fond, percé du passage carré (4,8 m × 4,4 m) qu'on traverse
-    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; L.sousK = MD.sculpte.a("rue/soussol"); L.hauK = ["rue/hauteville", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue", "montmartre/velos"].every(f => MD.sculpte.a(f)); }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
+    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; L.sousK = MD.sculpte.a("rue/soussol"); L.dojoK = MD.sculpte.a("rue/dojo"); L.hauK = ["rue/hauteville", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue", "montmartre/velos"].every(f => MD.sculpte.a(f)); }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
     A.facadePercee({ largeur: fondW, hauteur: fondH, profondeur: L.mursS ? 11.7 : 12, toileFacade: fond, passage: { largeur: 4.8, hauteur: 4.4 }, x: 0, z: -18, couleurPassage: 0xcfc4b0 });
     const SCO = !copie && DECOR && MD.sculpte && MD.sculpte.a("rue/cour");   /* (10.448 : la cour resculptée, posée 30 cm devant les anciens murs) */ if (SCO) L.courS = true;
     // les balcons en relief
@@ -9444,7 +9451,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   let finObj = null; if (L.objK) try { finObj = objetsSculptes(scene, L); } catch (e) { console.warn("objets", e); }   // (avant que les pièces soient fondues ensemble)
   if (id === "grande") { const n = fusionStatique(scene, L, L.nFus || 0); trace("fusion " + n); }   // (avant les pigeons : eux bougent)
   if (id === "grande" && !copie) pigeons(L, scene);   // (après les trottoirs : ils marchent dessus)
-  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj(); if (L.finHau) L.finHau(); if (L.finImC) L.finImC(); if (L.finSS) L.finSS();
+  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj(); if (L.finHau) L.finHau(); if (L.finImC) L.finImC(); if (L.finSS) L.finSS(); if (L.finDJ) L.finDJ();
   // nuages
   if (L.interieur) return L;
   const nt = tex(T.nuage);

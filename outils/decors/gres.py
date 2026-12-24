@@ -21,3 +21,6 @@ T = np.array((196, 188, 172.))*(.94+.12*bruit(N, N, 6, 6, 4))[..., None]; H = np
 for _ in range(15000):
     y, x = R.integers(N, size=2); a = R.random()*3.14; l, w = R.uniform(1.6, 6.5), R.uniform(1.4, 4.5); u = X*np.cos(a)+Y*np.sin(a); v = -X*np.sin(a)+Y*np.cos(a); k = np.clip((1-np.maximum(np.abs(u)/l+np.abs(v)/w*.5, np.abs(v)/w))*4, 0, 1)[..., None]; c = np.array([(232, 226, 212), (222, 212, 192), (92, 86, 80), (150, 84, 64), (168, 160, 146), (206, 184, 150)][R.choice(6, p=[.34, .2, .14, .08, .14, .1])], float)*R.uniform(.9, 1.06); I = np.ix_((y+np.arange(-9, 10)) % N, (x+np.arange(-9, 10)) % N); T[I] = T[I]*(1-k)+c*k
 sauve(T, 'granito', 84); normale(bruit(N, N, 60, 60, 4)*.6, .5, 'granito')
+# le tatami de judo : la toile gaufrée façon paille de riz (1 m), en gris clair, que l'on teinte en vert, rouge ou bleu
+Y, X = np.mgrid[0:N, 0:N]/N; W_ = np.sin(X*2*np.pi*42)*.5+.5; V_ = (np.sin(Y*2*np.pi*84+np.pi*(np.floor(X*42) % 2))*.5+.5); H = W_**.6*(.55+.45*V_); T = np.array((226, 226, 222.))*(.80+.20*H+.05*(bruit(N, N, 5, 5, 4)-.5))[..., None]
+sauve(T, 'tatami', 84); normale(H, .9, 'tatami')
