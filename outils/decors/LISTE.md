@@ -13,7 +13,9 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Rue du Faubourg-Poissonnière : abribus, échafaudage, trottoirs en relief, voitures
 - [ ] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul
 - [x] Cour d'honneur : horloge (à la vraie heure), pavillons, porche, ailes (10.448, `cour.py`)
-- [ ] Cour d'honneur : bus des garages, immeubles derrière ; deuxième et troisième cours, tour-phare
+- [ ] Cour d'honneur : bus des garages, immeubles derrière
+- [x] Deuxième et troisième cours, rue en pente : toutes les façades de brique, portes A à Z, passages, toits (10.449, `murs.py`)
+- [ ] Deuxième et troisième cours : murs mitoyens, local électrique, déchetterie, marches, bacs, barrières, tour-phare, porche à l'horloge octogonale
 - [ ] Étages, sous-sol, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
