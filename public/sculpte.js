@@ -10,7 +10,7 @@ async function SC_charger(chemin) { const r = await fetch(`decors/${chemin}${SC_
     g.computeBoundingSphere(); g.computeBoundingBox(); P[nom] = { g, tex: o.groupes.map(q => q[0]), dedans: H.dedans, enc: H.enc }; }
   return SC_P[chemin] = P; }
 /* poser un morceau : rend son objet (à placer) ; ne se fond pas avec le reste du décor */
-const SC_poser = (chemin, nom) => { const P = SC_P[chemin][nom]; if (P.dedans) { const o = new THREE.Mesh(P.g, P.tex.map(t => SC_dedans(t, P.enc, nom.startsWith("verre")))); o.userData.feuillage = true; return o; } const m = new THREE.Mesh(P.g, P.tex.map(t => { const M = SC_M[t] || [], mt = new THREE.MeshStandardMaterial({ vertexColors: true, map: M[0] || null, normalMap: M[1] || null, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .93, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;"); }; mt.customProgramCacheKey = () => "sculpte"; return mt; }));   /* (la lueur de nuit suit les creux de la pierre) */ m.castShadow = m.receiveShadow = true; m.userData.feuillage = m.userData.sculpte = true; return m; };
+const SC_poser = (chemin, nom) => { const P = SC_P[chemin][nom]; if (P.dedans) { const o = new THREE.Mesh(P.g, P.tex.map(t => SC_dedans(t, P.enc, nom.startsWith("verre"), nom.startsWith("or_")))); o.userData.feuillage = true; return o; } const m = new THREE.Mesh(P.g, P.tex.map(t => { const M = SC_M[t] || [], mt = new THREE.MeshStandardMaterial({ vertexColors: true, map: M[0] || null, normalMap: M[1] || null, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .93, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;"); }; mt.customProgramCacheKey = () => "sculpte"; return mt; }));   /* (la lueur de nuit suit les creux de la pierre) */ m.castShadow = m.receiveShadow = true; m.userData.feuillage = m.userData.sculpte = true; return m; };
 /* (10.427) l'intérieur de Notre-Dame : sa lumière est entièrement calculée d'avance — celle des vitraux (J) et celle des couronnes de lumière (L) —, dosée selon l'heure ;
    le dallage reflète les fenêtres hautes, les chapelles et, le soir, les lustres */
 const SC_U = { wJ: { value: 1 }, wL: { value: 0 }, wV: { value: 1 } };
@@ -42,6 +42,11 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot
     vec3 d = normalize(vec3(-sign(vW.x + 1.) * .45, .75, .48)); vec3 Np = normalize(T * iv * n.x + B * iv * n.y + N * n.z); c *= clamp(1. + 1.1 * (dot(Np, d) - dot(N, d)), .45, 1.5); }
   #endif
   J = pow(J, vec3(1.3)) * vec3(1.02, 1., .95); c *= J * wJ + L * wL;
+  #ifdef DORE
+  /* l'or poli : il renvoie la nef — le sol sombre en bas, la pierre claire, les hautes fenêtres, les lustres */
+  { vec3 R = reflect(-V, N); float az = atan(R.x, R.z), h = R.y, A = dot(J * wJ + L * wL, vec3(.4)), f = .10 + .42 * smoothstep(-.55, .45, h) + .95 * bosse(h, .22, .72, .14) * pow(.5 + .5 * cos(az * 8.), 3.) + .75 * bosse(h, -.02, .16, .05) * pow(.5 + .5 * cos(az * 13. + 1.), 5.);
+    f += 1.6 * pow(max(dot(R, normalize(vec3(-.45, .75, .5))), 0.), 24.) + .9 * pow(max(dot(R, normalize(vec3(.6, .35, .72))), 0.), 40.); float fr = pow(1. - max(dot(N, V), 0.), 4.); c = vC * vC * (.30 + .35 * vC) * A * 1.2 + mix(vC, vec3(1.), .25 * fr) * vC * A * f * 1.75; }
+  #endif
   if (wJ > .2) c += vC * soleil(vW.x + 1., vW.y, -70. - vW.z, N) * wJ;
   #ifdef SOL
   { vec3 R = reflect(-V, N); float u = vW.x + 1., y = -70. - vW.z, F = .035 + .8 * pow(1. - max(dot(N, V), 0.), 4.), sg = R.x < 0. ? -1. : 1., ax = max(abs(R.x), .02); vec3 r = vec3(0.);
@@ -56,7 +61,7 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-const SC_mat = {}, SC_dedans = (t, enc, verre) => { const k = verre ? "verre" : t; if (SC_mat[k]) return SC_mat[k]; const M = SC_M[t] || [], D = verre ? { VERRE: 1 } : { ...(M[0] && { CARTE: 1 }), ...(M[1] && { RELIEF: 1 }), ...(t === "dallage" && { SOL: 1 }) };
+const SC_mat = {}, SC_dedans = (t, enc, verre, or) => { const k = verre ? "verre" : or ? "or" : t; if (SC_mat[k]) return SC_mat[k]; const M = SC_M[t] || [], D = verre ? { VERRE: 1 } : { ...(M[0] && { CARTE: 1 }), ...(M[1] && { RELIEF: 1 }), ...(t === "dallage" && { SOL: 1 }), ...(or && { DORE: 1 }) };
   return SC_mat[k] = new THREE.ShaderMaterial({ defines: D, uniforms: { ...SC_U, enc: { value: enc }, tC: { value: M[0] || null }, tN: { value: M[1] || null } }, vertexColors: true, side: THREE.DoubleSide, vertexShader: SC_VS, fragmentShader: SC_FS }); };
-const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square", "notredame/interieur", "notredame/meubles", "notredame/carrousel"] };   // (les morceaux de chaque lieu)
+const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square", "notredame/interieur", "notredame/meubles", "notredame/croix", "notredame/carrousel"] };   // (les morceaux de chaque lieu)
 ({ a: f => !!SC_P[f], poser: SC_poser, U: SC_U, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })
