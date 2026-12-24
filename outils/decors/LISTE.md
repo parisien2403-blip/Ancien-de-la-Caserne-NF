@@ -22,7 +22,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Intérieur : piliers, voûtes, vitraux, orgue, chœur, Pietà, tableaux
 - [x] Derrière : square Jean-XXIII, fontaine de la Vierge, grilles, bancs, massifs, quai de l'Archevêché, bras de Seine ; arbres du quartier
 - [x] Carrousel
-- [ ] Parvis, point zéro, Charlemagne, fontaine, square
+- [x] Parvis (dalles), point zéro, Charlemagne et ses leudes, fontaine, square (10.433)
 - [x] Bateaux : bateau-mouche, verrière, péniches, remorqueur, canot, vedette, péniche habitée, bateau-restaurant et sa terrasse (10.431)
 - [x] Ponts d'après le Pont-Neuf, quais, escaliers, bas-ports, l'eau de la Seine et ses reflets, pavés, dalles, asphalte (10.432)
 - [ ] Pancarte du Nautilus, cordon du restaurant ; plus tard, les pilotes et les passagers
