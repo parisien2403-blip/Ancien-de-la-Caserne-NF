@@ -43,10 +43,12 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Rues Norvins, Saules, Saint-Rustique, Abreuvoir ; Moulin de la Galette, Maison Rose, Lapin Agile, vigne, Passe-Muraille (1989)
 - [ ] Abbesses, métro Guimard, commerces, street art
 
-## Champs-Élysées
-- [ ] Arc de Triomphe : les quatre groupes (La Marseillaise…), frise, voûte, noms gravés, flamme
-- [ ] Avenue de 1990 : contre-allées et voitures garées, platanes, terrasses, cinémas, enseignes, kiosques
-- [ ] Concorde : obélisque, fontaines des Mers et des Fleuves, statues des villes, chevaux de Marly, hôtels de Gabriel
+## Champs-Élysées (10.445)
+- [x] Arc de Triomphe : les quatre groupes, frise, voûte, noms gravés, flamme (`arc.py`)
+- [x] Avenue de 1990 : platanes, terrasses, cinémas, enseignes, kiosques, feux, métro (`champs.py`)
+- [x] Concorde : obélisque, fontaines, statues des villes, chevaux de Marly, hôtels de Gabriel, rue Royale, Madeleine (`concorde.py`)
+- [x] Noël : chalets garnis, sapins, grande roue et son quai, tour Eiffel au loin (`noel.py`)
+- [ ] Voitures, passants, bus
 
 ## Place des Vosges, tour Eiffel et Champ-de-Mars
 - [ ] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
