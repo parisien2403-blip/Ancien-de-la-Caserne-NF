@@ -8,7 +8,7 @@ def modele(nom, f, vox=.009, nf=2000, leger=600, lis=1):
     for v, t, *_ in P: V.append(v); T.append(t+o); o += len(v)
     me = bpy.data.meshes.new('m'); me.from_pydata(np.concatenate(V).tolist(), [], np.concatenate(T).tolist()); ob = bpy.data.objects.new('m', me); bpy.context.scene.collection.objects.link(ob)
     m = ob.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = vox; m = ob.modifiers.new('s', 'SMOOTH'); m.factor = .5; m.iterations = lis
-    dg = bpy.context.evaluated_depsgraph_get(); n = len(ob.evaluated_get(dg).data.polygons)*2; m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, (nf if F0 == 1 else leger)/max(1, n)); dg = bpy.context.evaluated_depsgraph_get(); e = ob.evaluated_get(dg).data; e.calc_loop_triangles()
+    dg = bpy.context.evaluated_depsgraph_get(); n = len(ob.evaluated_get(dg).data.polygons)*2; m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, (nf if F0 > .6 else leger)/max(1, n)); dg = bpy.context.evaluated_depsgraph_get(); e = ob.evaluated_get(dg).data; e.calc_loop_triangles()
     MOD[nom] = (np.array([v.co[:] for v in e.vertices]), np.array([t.vertices[:] for t in e.loop_triangles])); bpy.data.objects.remove(ob)
 def pose(nom, x, y, z, h, m, rz=0, ry=0, rx=0):
     V, T = MOD[nom]

@@ -520,6 +520,7 @@ function construireNotreDame(A, L, scene) {
       const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(.06, .09, .74, 6), quaiM, pos.length), m4 = new THREE.Matrix4(); pos.forEach(([x, z], i) => { m4.makeTranslation(x, .5, z); im.setMatrixAt(i, m4); }); scene.add(im); }
     void cx; }
 
+  const NDC = !!(MD.sculpte && MD.sculpte.a("notredame/corps"));   /* (10.423 : la nef, le transept, le chevet, les toits, la flèche) */
   const NDS = !!(MD.sculpte && MD.sculpte.a("notredame/facade"));   /* (10.422 : la façade et les tours sculptées d'après la vraie ; si le fichier manque, l'ancienne) */
   const i0ND = scene.children.length;
   /* ---------- Notre-Dame ---------- */
@@ -684,6 +685,7 @@ function construireNotreDame(A, L, scene) {
       cyl(.02, 1.2, 5, plomb, FX + 6.6, FH + 2.5, CZ + sz * 13.4, 4); }
     box(12.6, 1.5, 12, pierre, FX + 6.9, 40.75, CZ);   /* (10.159 : le narthex est creux) */
     /* (les contreforts sont dans l'image de la façade) */
+    if (!NDC) {   /* (10.423 : sinon, le corps sculpté — plus bas) */
     // la nef et le chœur, le toit de plomb, les bas-côtés, les fenêtres hautes
     const NX0 = FX + 12, NX1 = ND.x1, NL = NX1 - NX0, NH = 33, NW = 14;
     const nefT = tT(512, 256, (c, w, h) => { c.fillStyle = PIERRE; c.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(${al() < .5 ? "120,110,90" : "255,250,235"},${al() * .08})`; c.fillRect(al() * w, al() * h, 3 + al() * 14, 2 + al() * 6); }
@@ -712,13 +714,24 @@ function construireNotreDame(A, L, scene) {
       const ab2 = new THREE.Mesh(new THREE.CylinderGeometry(NW / 2 + 4.5, NW / 2 + 4.5, 16, 16, 1, false, 0, Math.PI), mat({ map: nefT, roughness: .85 })); ab2.position.set(NX1, 8, CZ); scene.add(ab2);
       const ct = new THREE.Mesh(new THREE.ConeGeometry(NW / 2 + .6, 11, 16, 1, false, 0, Math.PI), plomb); ct.position.set(NX1, NH + 5.5, CZ); scene.add(ct);
       for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI, x = NX1 + Math.sin(a) * R, z = CZ + Math.cos(a) * R; box(2, 24, 2, pierreS, x, 12, z); const v = new THREE.Mesh(new THREE.BoxGeometry(.8, .9, 9), pierreS); v.position.set(NX1 + Math.sin(a) * (R - 4.5), 25, CZ + Math.cos(a) * (R - 4.5)); v.rotation.y = a; v.rotateX(-.5); scene.add(v); } }
+    }
     // le jardin au pied du chevet, sa grille
   }
   // (la cathédrale est construite en long sur x : on la tourne d'un quart de tour, la façade face au pont et à la Seine, au fond du parvis)
   { const vus = new Set(); for (const o of scene.children.slice(i0ND)) o.traverse(q => { for (const m of [].concat(q.material || [])) { if (!m || !m.isMeshStandardMaterial || vus.has(m) || m.emissiveIntensity > 0) continue; vus.add(m); if (m.emissive && m.emissive.getHex() !== 0) continue; m.emissive = new THREE.Color(0xffb050); const toit = m.metalness > .3; NUIT.push([m, 0, toit ? .04 : .1]); } }); }   // (la nef, les arcs-boutants, le chevet : illuminés eux aussi)
   { const T = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(58, 0, -96); for (const o of scene.children.slice(i0ND)) o.applyMatrix4(T); }
-  if (NDS) { L.facMats = []; const met = (n, x, y, z, ry = 0, sx = 1) => { const o = MD.sculpte.poser("notredame/facade", n); o.position.set(x, y, z); o.rotation.y = ry; o.scale.x = sx; scene.add(o); for (const m of o.material) { const v = n === "verre"; m.emissive.setHex(v ? 0xffffff : 0xff9a40); m.emissiveIntensity = v ? .25 : 0; if (v) m.roughness = .22; else L.facMats.push(m); NUIT.push(v ? [m, .25, 3.2] : [m, 0, .12]); } return o; };
+  if (NDS) { L.facMats = []; const met = (n, x, y, z, ry = 0, sx = 1) => { const o = MD.sculpte.poser("notredame/facade", n); o.position.set(x, y, z); o.rotation.y = ry; o.scale.x = sx; scene.add(o); for (const m of o.material) { const v = n === "verre"; m.emissive.setHex(v ? 0xffffff : 0xffa838); m.emissiveIntensity = v ? .25 : 0; if (v) m.roughness = .22; else L.facMats.push(m); NUIT.push(v ? [m, .25, 3.2] : [m, 0, .09]); } return o; };
     for (const n of ["bas", "haut", "verre"]) met(n, -1, 0, -70); for (const s of [-1, 1]) { met("tour", -1 + s * 13.4, 0, -76.6); met("flanc", -1, 0, -70, 0, s); } }
+  const DEDANS = [];
+  if (NDC) { const cote = { 1: [], [-1]: [] }, fond = [], haut = [];   // (ce qui se voit d'un côté, du chevet, d'en haut)
+    const met = (n, s = 1) => { const o = MD.sculpte.poser("notredame/corps", n); o.position.set(-1, 0, -70); o.scale.x = s; for (const m of o.material) { const v = n.startsWith("verre"); m.emissive.setHex(v ? 0xffffff : 0xffa838); m.emissiveIntensity = v ? .2 : 0; if (v) m.roughness = .22; NUIT.push(v ? [m, .2, 2.4] : [m, 0, .07]); } return o; };
+    const T = []; for (const [a, b, n] of [[12.6, 48, 6], [63.6, 118, 9]]) for (let i = 0; i < n; i++) { const l = (b - a) / n; T.push(new THREE.Matrix4().makeScale(1, 1, l / 6.2).setPosition(0, 0, -(a + i * l))); }
+    for (const s of [-1, 1]) { for (const n of ["travee", "verre_t"]) { const o = met(n, s), im = new THREE.InstancedMesh(o.geometry, o.material, T.length); T.forEach((m, i) => im.setMatrixAt(i, m)); im.position.copy(o.position); im.scale.copy(o.scale); im.userData = { ...o.userData }; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); cote[s].push(im); }
+      for (const n of ["croisillon", "verre_c"]) { const o = met(n, s); scene.add(o); cote[s].push(o); } }
+    for (const n of ["chevet", "verre_a"]) { const o = met(n); scene.add(o); fond.push(o); } for (const n of ["toits", "fleche"]) { const o = met(n); scene.add(o); haut.push(o); }
+    L.voirND = c => { const u = c.x + 1, z = c.z + 70, d = z < 0 && z > -118 && Math.abs(u) < 15.5 && c.y < 32;   // (dedans : rien du dehors)
+      for (const s of [-1, 1]) { const v = !d && (s * u > 15 || c.y > 26 || z < -118); for (const o of cote[s]) o.visible = v; } { const v = !d && (z < -60 || c.y > 30 || Math.abs(u) > 24); for (const o of fond) o.visible = v; } for (const o of haut) o.visible = !d; { const v = d || (z > -14 && Math.abs(u) < 16); for (const o of DEDANS) o.visible = v; } };
+    AMB.push(() => { const c = M && M.camera && M.camera.position; if (c) L.voirND(c); }); }
   /* ---------- (10.159) l'intérieur de Notre-Dame, d'après les photos : on entre par le portail central, grand ouvert ; le narthex, la grande rose et l'orgue au-dessus de la porte ;
      la nef et ses piliers ronds à chapiteaux, les grandes arcades, le triforium, les fenêtres hautes et leurs vitraux ; la voûte d'ogives ; les bas-côtés, leurs vitraux et leurs lustres de cristal ;
      le dallage de marbre noir et blanc en losanges ; les rangs de chaises de bois blond ; les fonts baptismaux de bronze ; à la croisée, l'autel de bronze sur ses marches ;
@@ -760,8 +773,8 @@ function construireNotreDame(A, L, scene) {
       for (const [za, zb] of baies) { const zc = (za + zb) / 2, L2 = za - zb; if (zc < ZT0 && zc > ZT1) continue;
         for (const x of [xr, xo]) PL(L2, 4.4, arcadeM, x, 13.2, zc, Math.PI / 2);
         PL(L2, 14.5, murHautM, xr, 22.25, zc, Math.PI / 2);
-        PL(L2, 15.4, basCoteM, CXI + s * 15.3, 7.7, zc, -s * Math.PI / 2);
-        PL(8.3, L2, voutM, CXI + s * 11.15, 15.4, zc, 0, Math.PI / 2); } }
+        for (const o of [PL(L2, 15.4, basCoteM, CXI + s * 15.3, 7.7, zc, -s * Math.PI / 2), PL(8.3, L2, voutM, CXI + s * 11.15, 15.4, zc, 0, Math.PI / 2)]) if (NDC) { o.userData.feuillage = true; DEDANS.push(o); }   /* (10.423 : cachés du dehors, plus hauts que les vraies chapelles) */
+        } }
     // la voûte de la nef (l'ogive, ses doubleaux), le plafond du transept, l'abside et son cul-de-four
     { const L2 = ZN - ZE, g = new THREE.CylinderGeometry(7, 7, L2, 28, 1, true, Math.PI / 2, Math.PI); g.rotateX(Math.PI / 2); g.scale(1, .45, 1); const vt = voutT.clone(); vt.needsUpdate = true; vt.repeat.set(1, L2 / B); vt.wrapS = vt.wrapT = THREE.RepeatWrapping;
       add(g, voutMat(vt), CXI, 29.5, (ZN + ZE) / 2);
