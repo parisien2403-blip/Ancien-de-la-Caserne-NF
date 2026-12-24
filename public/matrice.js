@@ -3975,7 +3975,8 @@ function troisiemeCour(A, L, scene) { const A0b = A;
   { const L2 = Math.hypot(D, yT - hp), lim = A.ajoute(new THREE.BoxGeometry(LM * 2, .2, L2), betonC, 0, (hp + yT) / 2 - HT2 - .02, zm2); lim.rotation.x = Math.atan2(yT - hp, D); }   // la paillasse, dessous
   A.ajoute(new THREE.BoxGeometry(LM * 2, hp, .3), betonC, 0, hp / 2, zT + .17);   // (le palier, au bout du passage ; sa face en retrait du mur : plus de scintillement)
   // la fosse : le fond pavé, ses parois (sous l'immeuble, sous la terrasse, aux deux bouts)
-  { const fondP = SOL(A.ajoute(new THREE.PlaneGeometry(DB * 2, D), A.mat({ map: tex(textures().betonClair, DB, D / 2), roughness: .92 }), 0, -PF + .01, zm2, false)); fondP.rotation.x = -Math.PI / 2;
+  const FK = !!L.sousK, A0f = A, kmF = FK ? solsRue(L.solsSS = []) : null;   /* (10.454 : la fosse et le sous-sol resculptés) */
+  { const A = FK ? muet(A0f) : A0f, fondP = SOL(A0f.ajoute(new THREE.PlaneGeometry(DB * 2, D), FK ? kmF("pave", DB * 2, D, 2.4, 0xd9d2c6) : A.mat({ map: tex(textures().betonClair, DB, D / 2), roughness: .92 }), 0, -PF + .01, zm2, false)); fondP.rotation.x = -Math.PI / 2;
     const paroi = A.mat({ map: tex(tuileBrique("rouge", K_FAC), DB * 2 / 9.2, PF / 6.75), roughness: .9 });   // (les parois de la fosse : en brique)
     { const pa = 1.85, pb = 3.15, HP2 = 2.35;   // (devant le pied de l'immeuble, pas dans son plan : plus de scintillement) ; percée de l'entrée du sous-sol
       for (const [a, b] of [[-DB, pa], [pb, DB]]) A.ajoute(new THREE.BoxGeometry(b - a, PF, .1), paroi, (a + b) / 2, -PF / 2 - .02, zT - .06, false);
@@ -3998,9 +3999,10 @@ function troisiemeCour(A, L, scene) { const A0b = A;
   { const vert = A.mat({ color: 0x3c5a48, roughness: .5, metalness: .2 }), plq = tex(toile(256, 64, (x, w, h) => { x.fillStyle = "#1d3f73"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4f1e6"; x.lineWidth = 3; x.strokeRect(4, 4, w - 8, h - 8); x.fillStyle = "#f4f1e6"; x.font = "bold 34px Arial"; x.textAlign = "center"; x.fillText("LAVOIR", w / 2, 45); }));
     { const xp = C3.LM - .5;   // (plus de porte : l'entrée ouverte du sous-sol, le stand de tir et le ping-pong)
       const lp = new THREE.PointLight(0xfff0d0, 2.2, 6, 1.6); lp.position.set(xp, -PF + 2.6, zm2); scene.add(lp); } }
-  { const avant = new Set(scene.children); sousSolStand(A, L, scene, SOL, zT, PF);   // (le sous-sol rangé dans un groupe : on ne le dessine que quand on en est près)
+  { const avant = new Set(scene.children); sousSolStand(A, L, scene, SOL, zT, PF); if (FK) fosseSculptee(L, scene, -PF, zm2);   // (le sous-sol rangé dans un groupe : on ne le dessine que quand on en est près)
     const gS = new THREE.Group(); gS.name = "sousSol"; for (const o of scene.children.filter(o => !avant.has(o) && !o.isLight)) gS.add(o); scene.add(gS); L.groupeSousSol = gS; }
   for (const sg of [-1, 1]) {
+    const A = FK ? muet(A0f) : A0f;
     if (sg < 0) { const HR = 1.0, xr = -DB + .04;   // au fond, pas d'escalier : le mur, et en haut une barrière tout du long
       A.ajoute(new THREE.BoxGeometry(.05, .05, D), fer, xr, HR, zm2, false); A.ajoute(new THREE.BoxGeometry(.04, .04, D), fer, xr, .12, zm2, false);
       for (let z = zt0; z <= zT + .01; z += .13) A.ajoute(new THREE.BoxGeometry(.018, HR - .12, .018), fer, xr, .12 + (HR - .12) / 2, z, false); }
@@ -4021,7 +4023,7 @@ function troisiemeCour(A, L, scene) { const A0b = A;
     }
     const HR = 1.0;
     // à côté de la terrasse (raccourcie) : le sol pavé, et une rambarde au bord de la fosse
-    { const w2 = DB - LT / 2, d2 = PTr; if (sg < 0) { const sp = SOL(A.ajoute(new THREE.PlaneGeometry(w2, d2), A.mat({ map: tex(textures().trottoir, w2 / 2, d2 / 2), roughness: .92 }), sg * (LT / 2 + w2 / 2), .012, zt0 - d2 / 2, false)); sp.rotation.x = -Math.PI / 2; }   // (côté rue, le sol suit la pente : voir plus loin)
+    { const w2 = DB - LT / 2, d2 = PTr; if (sg < 0) { const sp = SOL(A0f.ajoute(new THREE.PlaneGeometry(w2, d2), A.mat({ map: tex(textures().trottoir, w2 / 2, d2 / 2), roughness: .92 }), sg * (LT / 2 + w2 / 2), .012, zt0 - d2 / 2, false)); sp.rotation.x = -Math.PI / 2; }   // (côté rue, le sol suit la pente : voir plus loin)
       A.ajoute(new THREE.BoxGeometry(w2, .05, .05), fer, sg * (LT / 2 + w2 / 2), HR, zt0 - .05, false); for (let k = 0; k <= 3; k++) A.ajoute(new THREE.BoxGeometry(.04, HR, .04), fer, sg * (LT / 2 + k * w2 / 3), HR / 2, zt0 - .05, false); } }
   // les marches raides : une barrière en fer noir de chaque côté, qui suit la pente et rejoint celle de la terrasse
   { const fer = A.mat({ color: 0x141414, roughness: .45, metalness: .6 }), HR = .9, pente = HT2 / PT, zb = zT + PT, zh = zt0 + PT;
@@ -4475,7 +4477,8 @@ export function dessinerCibleTir(x, w, h) {
 /* le sous-sol, sous l'immeuble, de plain-pied avec la fosse des lavoirs (par l'entrée ouverte à la place de la porte verte) :
    une petite pièce d'entrée ; à droite, par une porte ouverte, une grande salle avec la table de ping-pong ; à gauche, par une autre porte ouverte, le stand de tir,
    tout en longueur : la tablette en travers de la pièce, trois postes et leurs carabines, au fond les trois cibles ; murs vert pastel, sol de béton, néons */
-function sousSolStand(A, L, scene, SOL, zT, PF) {
+function sousSolStand(A0, L, scene, SOL, zT, PF) {
+  const SK = !!L.sousK, A = SK ? muet(A0) : A0, scV = SK ? new THREE.Group() : scene;   /* (10.454 : tout est resculpté dans outils/decors/soussol.py ; ici ne restent que les règles du lieu, les lumières, les cibles et les tableaux) */
   const Y0 = -PF, HS = 3.0, ZS = zT + .05, ep = .16;
   const P = { entree: { x0: .6, x1: 5, z0: ZS, z1: -79.6 }, pingpong: { x0: 5, x1: 11.2, z0: ZS, z1: -76.5 }, tir: { x0: -14.2, x1: .6, z0: ZS, z1: -76.2 } };
   const POSTES = [-82.2, -80.1, -78.0], XT = -1.45;   // les trois postes (au milieu de chaque couloir), la tablette
@@ -4509,12 +4512,12 @@ function sousSolStand(A, L, scene, SOL, zT, PF) {
   mur(P.tir.x0, P.tir.z1, P.entree.x0, P.tir.z1); mur(P.tir.x0, ZS, P.tir.x0, P.tir.z1);
   for (const r of pce) { const w = r.x1 - r.x0, d = r.z1 - r.z0;
     const f = SOL(A.ajoute(new THREE.PlaneGeometry(w, d), beton(w, d), (r.x0 + r.x1) / 2, Y0 + .01, (r.z0 + r.z1) / 2, false)); f.rotation.x = -Math.PI / 2;
-    const c = A.ajoute(new THREE.BoxGeometry(w + .2, .12, d + .2), plafond, (r.x0 + r.x1) / 2, Y0 + HS + .06, (r.z0 + r.z1) / 2); c.castShadow = true; }
+    const c = A0.ajoute(new THREE.BoxGeometry(w + .2, .12, d + .2), plafond, (r.x0 + r.x1) / 2, Y0 + HS + .06, (r.z0 + r.z1) / 2); c.castShadow = true; }
   { const s = SOL(A.ajoute(new THREE.PlaneGeometry(portes.entree[1] - portes.entree[0], ZS - zT + .3), beton(1.3, .4), (portes.entree[0] + portes.entree[1]) / 2, Y0 + .012, (zT + ZS) / 2, false)); s.rotation.x = -Math.PI / 2; }   // le seuil
   // les néons au plafond, et leur lumière
-  neonsPassage(scene, 2.8, Y0 + HS, ZS + .6, P.entree.z1 - .6);
-  for (const x of [6.6, 9.6]) neonsPassage(scene, x, Y0 + HS, ZS + .8, P.pingpong.z1 - .8);
-  for (const x of [-12, -8.5, -5, -1.8]) neonsPassage(scene, x, Y0 + HS, ZS + .8, P.tir.z1 - .8, x === -8.5);   // (l'un d'eux grésille)
+  neonsPassage(scV, 2.8, Y0 + HS, ZS + .6, P.entree.z1 - .6);
+  for (const x of [6.6, 9.6]) neonsPassage(scV, x, Y0 + HS, ZS + .8, P.pingpong.z1 - .8);
+  for (const x of [-12, -8.5, -5, -1.8]) neonsPassage(scV, x, Y0 + HS, ZS + .8, P.tir.z1 - .8, x === -8.5);   // (l'un d'eux grésille)
   for (const [x, z, i, dist] of [[2.8, -81.8, 5, 6], [8.1, -80.2, 7, 9], [-7, -80.1, 9, 14]]) { const l = new THREE.PointLight(0xf4f8ff, i, dist, 1.4); l.position.set(x, Y0 + HS - .3, z); scene.add(l); }
   // les plaques au-dessus des portes
   const plaque = (texte, x, z, ry) => { const pq = toile(512, 112, (c, w, h) => { c.fillStyle = "#1d3f73"; c.beginPath(); c.roundRect(0, 0, w, h, 14); c.fill(); c.strokeStyle = "#f4f1e6"; c.lineWidth = 5; c.beginPath(); c.roundRect(10, 10, w - 20, h - 20, 9); c.stroke();
@@ -4523,7 +4526,7 @@ function sousSolStand(A, L, scene, SOL, zT, PF) {
   plaque("STAND DE TIR", P.entree.x0 + ep / 2 + .01, (portes.tir[0] + portes.tir[1]) / 2, Math.PI / 2);
   plaque("PING-PONG", P.entree.x1 - ep / 2 - .01, (portes.pp[0] + portes.pp[1]) / 2, -Math.PI / 2);
   // ---- la salle de ping-pong : la table (bleu-vert, lignes blanches, filet), deux raquettes et la balle posées dessus ----
-  { const g = new THREE.Group(); g.position.set(8.1, Y0, -80.2); scene.add(g); const ad = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  { const g = new THREE.Group(); g.position.set(8.1, Y0, -80.2); scV.add(g); const ad = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
     const TL = 2.74, TW = 1.525, TH = .76, plat = A.mat({ color: 0x1d4a6e, roughness: .55 }), blanc = A.mat({ color: 0xf4f4f0 }), gris = A.mat({ color: 0x2a2c30, roughness: .5, metalness: .4 });
     ad(new THREE.BoxGeometry(TW, .03, TL), plat, 0, TH, 0);
     for (const [w, d, x, z] of [[.02, TL, -TW / 2 + .01, 0], [.02, TL, TW / 2 - .01, 0], [TW, .02, 0, -TL / 2 + .01], [TW, .02, 0, TL / 2 - .01], [.004, TL, 0, 0]]) ad(new THREE.BoxGeometry(w, .002, d), blanc, x, TH + .016, z);
@@ -4535,9 +4538,9 @@ function sousSolStand(A, L, scene, SOL, zT, PF) {
       const manche = new THREE.Mesh(new THREE.BoxGeometry(.1, .022, .028), A.mat({ color: 0xc8a06a, roughness: .6 })); manche.position.set(.12, .002, 0); r.add(manche); }
     ad(new THREE.SphereGeometry(.02, 12, 8), A.mat({ color: 0xf8f8f4, roughness: .3 }), .15, TH + .036, -.2); S.tablePP = [8.1, -80.2]; }   // la balle
   // le tableau des meilleurs pongistes, au fond, à côté du poster de Gatien
-  { const tab = tableauScores(A, "PING-PONG", 10.15, Y0 + 1.85, P.pingpong.z1 - ep / 2 - .02); L.majClassementPP = tab; tab((M && M.classementPP) || []); }
+  { const tab = tableauScores(A0, "PING-PONG", 10.15, Y0 + 1.85, P.pingpong.z1 - ep / 2 - .02); L.majClassementPP = tab; tab((M && M.classementPP) || []); }
   // aux murs de la salle de ping-pong : les couvertures de France Tennis de Table (Tian Jing, Tibor Klampar, le double mixte de 1990) et le poster de Jean-Philippe Gatien
-  { const pp = P.pingpong, ch = new THREE.TextureLoader(), pin = A.mat({ color: 0xc8102e, metalness: .3, roughness: .4 });
+  if (SK) affichesPingpong(A0, P.pingpong, Y0, ZS, ep); else { const pp = P.pingpong, ch = new THREE.TextureLoader(), pin = A.mat({ color: 0xc8102e, metalness: .3, roughness: .4 });
     const poster = (img, w, h, x, z, ry, rz = 0) => { const t = ch.load("images/pingpong/" + img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
       const g = new THREE.Group(); g.position.set(x, Y0 + 1.75, z); g.rotation.set(0, ry, rz); scene.add(g);
       const fo = new THREE.Mesh(new THREE.PlaneGeometry(w + .04, h + .04), new THREE.MeshStandardMaterial({ color: 0xf4f2ea, roughness: .9 })); g.add(fo);   // (le papier, un peu plus grand)
@@ -4557,7 +4560,7 @@ function sousSolStand(A, L, scene, SOL, zT, PF) {
     for (const z of [(POSTES[0] + POSTES[1]) / 2, (POSTES[1] + POSTES[2]) / 2]) A.ajoute(new THREE.BoxGeometry(.9, 1.1, .05), A.mat({ color: 0x9cbf96, roughness: .9 }), XT + .1, Y0 + 1.6, z);   // les cloisons entre les postes
     for (const [k, pz] of POSTES.entries()) {
       // la carabine, posée sur la tablette, le canon vers les cibles
-      const c = new THREE.Group(); c.position.set(XT, Y0 + 1.09, pz); c.rotation.y = .05 * (k - 1); scene.add(c);
+      const c = new THREE.Group(); c.position.set(XT, Y0 + 1.09, pz); c.rotation.y = .05 * (k - 1); scV.add(c);
       const cr = new THREE.Shape(); cr.moveTo(.42, -.02); cr.lineTo(.08, -.02); cr.lineTo(-.02, -.06); cr.lineTo(.02, .03); cr.lineTo(.42, .03); cr.closePath();   // la crosse
       const crosse = new THREE.Mesh(new THREE.ExtrudeGeometry(cr, { depth: .045, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 2 }), bois); crosse.rotation.x = Math.PI / 2; crosse.position.set(0, .03, -.022); c.add(crosse);
       const canon = new THREE.Mesh(new THREE.CylinderGeometry(.012, .014, .72, 10), acier); canon.rotation.z = Math.PI / 2; canon.position.set(-.38, .03, 0); c.add(canon);
@@ -4571,12 +4574,37 @@ function sousSolStand(A, L, scene, SOL, zT, PF) {
       // au fond : le porte-cible, la cible, le pare-balles
       const xc = P.tir.x0 + ep / 2 + .06, ct = tex(toile(300, 418, (x, w, h) => dessinerCibleTir(x, w, h)));
       A.ajoute(new THREE.BoxGeometry(.06, 1.2, .9), A.mat({ color: 0x5a4632, roughness: .8 }), xc - .02, Y0 + 1.5, pz);
-      const cb = A.ajoute(new THREE.PlaneGeometry(.75, 1.04), A.mat({ map: ct, roughness: .9 }), xc + .015, Y0 + 1.5, pz, false); cb.rotation.y = Math.PI / 2;
+      const cb = A0.ajoute(new THREE.PlaneGeometry(.75, 1.04), SK ? new THREE.MeshStandardMaterial({ map: ct, roughness: .9, emissive: 0xffffff, emissiveMap: ct, emissiveIntensity: .45 }) : A.mat({ map: ct, roughness: .9 }), SK ? P.tir.x0 + ep / 2 + .628 : xc + .015, Y0 + 1.5, pz, false); cb.rotation.y = Math.PI / 2;
       A.ajoute(new THREE.BoxGeometry(.02, .02, .9), acier, xc + .3, Y0 + 2.6, pz, false);   // le rail du porte-cible
       { const l = A.ajoute(new THREE.PlaneGeometry(P.tir.x1 - P.tir.x0 - 1.8, .05), A.mat({ color: 0xe8e2c8 }), (XT + P.tir.x0) / 2 - .4, Y0 + .015, pz + .95, false); l.rotation.x = -Math.PI / 2; } }   // les lignes des couloirs
     A.ajoute(new THREE.BoxGeometry(.1, 2.6, d - .1), A.mat({ color: 0x3a3a38, roughness: 1 }), P.tir.x0 + ep / 2 + .02, Y0 + 1.3, zc, false);   // le pare-balles, au fond
     // le tableau des meilleurs tireurs, contre le mur derrière les postes
-    const tab = tableauScores(A, "STAND DE TIR", -.3, Y0 + 2.05, P.tir.z1 - ep / 2 - .02); L.majClassementTir = tab; tab((M && M.classementTir) || []); }
+    const tab = tableauScores(A0, "STAND DE TIR", -.3, Y0 + 2.05, P.tir.z1 - ep / 2 - .02); L.majClassementTir = tab; tab((M && M.classementTir) || []); }
+}
+/* les affiches de la salle de ping-pong, peintes ici (des joueurs imaginaires, sans portrait) : le tournoi de la caserne, le geste, les règles */
+function affichesPingpong(A, pp, Y0, ZS, ep) {
+  const joueur = (x, cx, cy, k, m, c1, c2) => { x.save(); x.translate(cx, cy); x.scale(m * k, k); x.lineCap = x.lineJoin = "round"; const L = (w, c, ...q) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) x.lineTo(q[i], q[i + 1]); x.stroke(); };
+    L(30, "#c98f62", -8, 62, -58, 112, -72, 172); L(30, "#c98f62", 22, 62, 66, 104, 118, 158); L(40, "#22262e", -4, 34, -40, 84); L(40, "#22262e", 18, 34, 52, 78); L(17, "#f4f1e8", -78, 184, -44, 190); L(17, "#f4f1e8", 118, 168, 146, 150);   // les jambes, le short, les chaussures
+    x.fillStyle = c1; x.beginPath(); x.moveTo(-34, -52); x.quadraticCurveTo(6, -76, 46, -50); x.quadraticCurveTo(52, 0, 36, 46); x.lineTo(-26, 46); x.quadraticCurveTo(-46, 0, -34, -52); x.fill(); x.fillStyle = c2; x.beginPath(); x.moveTo(-40, -14); x.lineTo(48, -30); x.lineTo(48, -12); x.lineTo(-41, 6); x.fill();   // le maillot, sa bande
+    L(24, c1, 36, -40, 70, -30); L(20, "#c98f62", 72, -28, 104, -74, 142, -92); L(24, c1, -26, -40, -58, -22); L(20, "#c98f62", -60, -20, -92, 4, -120, -18); L(11, "#a8713f", 142, -92, 158, -104); x.fillStyle = "#c3202a"; x.beginPath(); x.ellipse(180, -124, 27, 31, .7, 0, 7); x.fill();   // les bras, la raquette
+    x.fillStyle = "#c98f62"; x.beginPath(); x.ellipse(14, -92, 23, 28, .1, 0, 7); x.fill(); x.fillStyle = "#2a1c12"; x.beginPath(); x.ellipse(8, -104, 27, 21, -.1, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(238, -168, 9, 0, 7); x.fill(); x.strokeStyle = "rgba(255,255,255,.6)"; x.lineWidth = 4; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(250 + i * 4, -178 + i * 12); x.lineTo(300 + i * 6, -206 + i * 14); x.stroke(); } x.restore(); };
+  const table = (x, w, h, y) => { x.fillStyle = "#1f5077"; x.beginPath(); x.moveTo(w * .1, y); x.lineTo(w * .9, y); x.lineTo(w * 1.05, h); x.lineTo(-w * .05, h); x.fill(); x.strokeStyle = "#f4f3ec"; x.lineWidth = 6; x.stroke(); x.beginPath(); x.moveTo(w / 2, y); x.lineTo(w / 2, h); x.stroke(); };
+  const fond = (x, w, h, a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); }, txt = (x, t, px, y, f, c, al = "center") => { x.font = f; x.fillStyle = c; x.textAlign = al; x.fillText(t, px, y); }, IM = "Impact, 'Arial Black', sans-serif";
+  const usure = (x, w, h) => { x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 3; for (const u of [.333, .666]) { x.beginPath(); x.moveTo(0, h * u); x.lineTo(w, h * u); x.stroke(); } x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke(); x.strokeStyle = "rgba(0,0,0,.10)"; x.beginPath(); x.moveTo(w / 2 + 3, 0); x.lineTo(w / 2 + 3, h); x.stroke(); };   // (les plis du papier)
+  const D = [[1024, 620, (x, w, h) => { fond(x, w, h, "#12315c", "#2c6fa8"); x.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(w / 2, h * .9); x.lineTo(i * 150 - 90, -20); x.lineTo(i * 150 - 20, -20); x.fill(); } table(x, w, h, h * .74); joueur(x, 235, 330, 1.12, 1, "#d8322c", "#f4f1e8"); joueur(x, 790, 330, 1.12, -1, "#f0c22c", "#1d2f6a"); txt(x, "TOURNOI DE PING-PONG", w / 2, 92, `76px ${IM}`, "#fff6d8"); txt(x, "de la caserne · 1990", w / 2, 142, "italic bold 40px Georgia, serif", "#ffd35a"); txt(x, "Inscriptions au poste de garde", w / 2, h - 34, "bold 34px Arial", "#fff"); usure(x, w, h); }],
+    [496, 632, (x, w, h) => { fond(x, w, h, "#e9b32a", "#d8571f"); joueur(x, 200, 330, 1.05, 1, "#1d3f8a", "#fff"); txt(x, "LE TOP SPIN", w / 2, 82, `68px ${IM}`, "#3a120a"); x.fillStyle = "#3a120a"; x.fillRect(0, h - 92, w, 92); txt(x, "Brosser la balle, de bas en haut", w / 2, h - 38, "bold 27px Arial", "#ffe9b0"); usure(x, w, h); }],
+    [496, 632, (x, w, h) => { fond(x, w, h, "#1f5a45", "#123528"); joueur(x, 285, 345, 1.05, -1, "#f4f1e8", "#c3202a"); txt(x, "EN DOUBLE", w / 2, 78, `66px ${IM}`, "#f6e7b4"); txt(x, "chacun frappe à son tour", w / 2, 118, "italic bold 28px Georgia, serif", "#fff"); x.fillStyle = "#c3202a"; x.fillRect(0, h - 78, w, 78); txt(x, "Club sportif de la caserne", w / 2, h - 30, "bold 28px Arial", "#fff"); usure(x, w, h); }],
+    [496, 680, (x, w, h) => { x.fillStyle = "#f3ecd6"; x.fillRect(0, 0, w, h); x.fillStyle = "#1d3f8a"; x.fillRect(0, 0, w, 104); txt(x, "RÈGLES DU JEU", w / 2, 72, `56px ${IM}`, "#fff"); ["Un set se joue en 21 points,", "avec deux points d'écart.", "On change de serveur", "tous les 5 services.", "Balle qui touche le filet", "au service : on la rejoue.", "Table : 2,74 m × 1,525 m.", "Filet : 15,25 cm de haut."].forEach((q, i) => { if (!(i % 2)) { x.fillStyle = "#c3202a"; x.beginPath(); x.arc(38, 152 + i * 46, 8, 0, 7); x.fill(); } txt(x, q, 62, 162 + i * 46, "bold 27px Arial", "#26303c", "left"); }); x.fillStyle = "#1f5077"; x.fillRect(90, 540, 316, 108); x.strokeStyle = "#fff"; x.lineWidth = 5; x.strokeRect(94, 544, 308, 100); x.beginPath(); x.moveTo(94, 594); x.lineTo(402, 594); x.moveTo(248, 532); x.lineTo(248, 656); x.stroke(); usure(x, w, h); }]];
+  const M4 = D.map(([w, h, f]) => { const t = tex(toile(w, h, f)); return new THREE.MeshStandardMaterial({ map: t, roughness: .75, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .42 }); }), pin = A.mat({ color: 0xc8102e, metalness: .3, roughness: .4 });
+  const pose = (k, w, x, z, ry, rz) => { const h = w * D[k][1] / D[k][0], R = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, ry, rz)).setPosition(x, Y0 + 1.95, z), o = A.ajoute(new THREE.PlaneGeometry(w, h).applyMatrix4(R), M4[k], 0, 0, 0, false); for (const a of [-1, 1]) for (const b of [-1, 1]) { const p = new THREE.Vector3(a * (w / 2 - .025), b * (h / 2 - .025), .004).applyMatrix4(R); A.ajoute(new THREE.SphereGeometry(.010, 8, 6), pin, p.x, p.y, p.z, false); } };
+  const e = ep / 2 + .022; pose(0, 1.7, (pp.x0 + pp.x1) / 2 - .4, pp.z1 - e, Math.PI, 0); pose(1, .72, pp.x1 - e, -81.3, -Math.PI / 2, .02); pose(2, .72, pp.x1 - e, -78.7, -Math.PI / 2, -.015); pose(3, .66, pp.x0 + e, -78.6, Math.PI / 2, .01);
+}
+/* (10.454) la fosse des lavoirs et le sous-sol, posés d'un seul tenant : les salles ne sont dessinées que de près ou d'en bas */
+function fosseSculptee(L, scene, Y0, zm) {
+  const B = MD.sculpte.bati, F = B("rue/soussol", scene), S = B("rue/soussol", scene), p = new THREE.Vector3(); for (const n of ["m_fom", "m_fot", "m_fob", "m_foe"]) F.P(n, null, 0, Y0, zm); for (const n of ["b_ssE", "b_ssP", "b_ssT"]) S.P(n, null, 0, Y0, -80);
+  L.finSS = () => { let nk = null; F.fin(); S.fin(); const c = L.batiments || { maj() {}, vide() {}, nuit() {} }; L.batiments = { ...c,
+    maj: m => { c.maj(m); m.getWorldPosition(p); const g = L.groupeSousSol && L.groupeSousSol.parent; if (g) g.worldToLocal(p); const d = Math.hypot(p.x, p.z - zm); if (d < 34 && p.y < 12) F.maj(m); else F.vide(); if (p.y < -1 ? d < 24 : Math.hypot(p.x - 2.5, p.z + 84) < 9) S.maj(m); else S.vide(); },
+    vide: () => { c.vide(); F.vide(); S.vide(); }, nuit: () => { c.nuit(); const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; F.nuit(v); for (const m of L.solsSS || []) m.emissiveIntensity = v ? .10 : .24; } }; };
 }
 /* dans la salle de judo, côté carrelage (hors tatamis) : le bureau, sa chaise, la vieille chaîne hi-fi (on la met en marche, on l'arrête), les enceintes ;
    contre le mur, l'étagère et ses trois coupes ; et les bancs de bois, sans dossier, où l'on s'asseyait enfant pour se changer */
@@ -8181,7 +8209,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
     const fondW = 44, fondH = 27, socle = 6.4;
     const fond = toileFondCour();
     // le bâtiment du fond, percé du passage carré (4,8 m × 4,4 m) qu'on traverse
-    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; L.hauK = ["rue/hauteville", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue", "montmartre/velos"].every(f => MD.sculpte.a(f)); }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
+    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; L.sousK = MD.sculpte.a("rue/soussol"); L.hauK = ["rue/hauteville", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue", "montmartre/velos"].every(f => MD.sculpte.a(f)); }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
     A.facadePercee({ largeur: fondW, hauteur: fondH, profondeur: L.mursS ? 11.7 : 12, toileFacade: fond, passage: { largeur: 4.8, hauteur: 4.4 }, x: 0, z: -18, couleurPassage: 0xcfc4b0 });
     const SCO = !copie && DECOR && MD.sculpte && MD.sculpte.a("rue/cour");   /* (10.448 : la cour resculptée, posée 30 cm devant les anciens murs) */ if (SCO) L.courS = true;
     // les balcons en relief
@@ -9336,7 +9364,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   let finObj = null; if (L.objK) try { finObj = objetsSculptes(scene, L); } catch (e) { console.warn("objets", e); }   // (avant que les pièces soient fondues ensemble)
   if (id === "grande") { const n = fusionStatique(scene, L, L.nFus || 0); trace("fusion " + n); }   // (avant les pigeons : eux bougent)
   if (id === "grande" && !copie) pigeons(L, scene);   // (après les trottoirs : ils marchent dessus)
-  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj(); if (L.finHau) L.finHau(); if (L.finImC) L.finImC();
+  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj(); if (L.finHau) L.finHau(); if (L.finImC) L.finImC(); if (L.finSS) L.finSS();
   // nuages
   if (L.interieur) return L;
   const nt = tex(T.nuage);
