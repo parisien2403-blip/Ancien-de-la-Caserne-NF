@@ -1,0 +1,8 @@
+# Les trois rendus de panorama.py (jour, nuit, distance) assemblés : la brume du lointain devient de la transparence, le ciel du jeu passe au travers      python panorama_assemble.py <dossier des rendus> <dossier du jeu>
+import sys, numpy as np; from PIL import Image; Image.MAX_IMAGE_PIXELS = None; D, O = sys.argv[1:3]
+j, n = (np.asarray(Image.open(f'{D}/pano_{k}.png').convert('RGBA')).astype(float)/255 for k in ('jour', 'nuit')); d = np.asarray(Image.open(f'{D}/pano_loin.png')).astype(float); d = (d[..., 0] if d.ndim == 3 else d); d = d/(65535 if d.max() > 256 else 255)*14000
+for a, nom, L in ((j, 'paris90', 9500.), (n, 'paris90-nuit', 15000.)):
+    T = np.exp(-np.maximum(d-300, 0)/L); lum = a[..., :3].mean(2, keepdims=True); c = np.clip(lum+(a[..., :3]-lum)*1.18, 0, 1); c = .90*c**1.30 if nom == 'paris90' else np.clip(c*1.25, 0, 1);
+    if nom != 'paris90':   # les monuments : la lumière dorée au sodium de 1990 (leur modelé vient du rendu de jour) ; la tour Montparnasse reste sombre
+        w = a.shape[1]; m = np.clip((a[..., :3].min(2)-.20)/.12, 0, 1); m[:, int(w*.5425):int(w*.5535)] *= -1; g = j[..., :3].mean(2); or_ = np.clip(.22+.85*g, 0, 1)[..., None]*np.array([.92, .62, .30]); e = slice(int(w*.627), int(w*.642)); or_[:, e] = np.clip(.75+.5*g[:, e], 0, 1)[..., None]*np.array([1., .66, .27]); M_ = np.abs(m)[..., None]; c = c*(1-M_)+np.where(m[..., None] < 0, a[..., :3]*.22, or_)*M_
+    al = a[..., 3]*T; al[:3] = 0; im = Image.fromarray((np.clip(np.dstack([c, al]), 0, 1)*255).round().astype('u1')); im.save(f'{O}/{nom}.webp', quality=82, method=6); im.resize((4096, round(im.height*4096/im.width)), Image.LANCZOS).save(f'{O}/{nom}-l.webp', quality=80, method=6); print(nom, im.size)

@@ -55,3 +55,10 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 ## Les autres mondes
 - [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
 - [ ] **Nautilus, Atlantide, Titanic : deux scénarios « hyper importants », à refaire au même niveau** (sans toucher à l'histoire ni à la musique ; l'épave est une tombe)
+
+
+## Montmartre, suite (10.443)
+- [x] Paris en 1990 vu de la butte (panorama.py) : jour, nuit, 25 monuments à leur place
+- [x] pâtés de maisons derrière le village, murs de soutènement, lune, lierre
+- [x] boutiques d'angle ouvertes, 86 devantures contrôlées
+- [ ] intérieurs propres à la pharmacie, au tabac, aux chapeaux et au fleuriste
