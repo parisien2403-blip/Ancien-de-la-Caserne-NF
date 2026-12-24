@@ -24,7 +24,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Carrousel
 - [ ] Parvis, point zéro, Charlemagne, fontaine, square
 - [x] Bateaux : bateau-mouche, verrière, péniches, remorqueur, canot, vedette, péniche habitée, bateau-restaurant et sa terrasse (10.431)
-- [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, l'eau de la Seine, pancarte du Nautilus, cordon du restaurant ; plus tard, les pilotes et les passagers
+- [x] Ponts d'après le Pont-Neuf, quais, escaliers, bas-ports, l'eau de la Seine et ses reflets, pavés, dalles, asphalte (10.432)
+- [ ] Pancarte du Nautilus, cordon du restaurant ; plus tard, les pilotes et les passagers
 - [x] Immeubles, cafés, terrasses, Shakespeare and Company (10.429)
 - [x] Brasseries, fleuriste, bancs, réverbères, bouquinistes, colonne Morris, fontaine de la placette, métro Guimard (10.430)
 - [ ] Immeubles du lointain, abribus, feux, étal de fleurs, orgue, roulotte
