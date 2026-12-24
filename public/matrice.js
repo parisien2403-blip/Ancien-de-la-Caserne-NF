@@ -2130,7 +2130,22 @@ function toileFondCour() {
   });
 }
 // le décor du passage sous le porche (côté rue en FZ, côté cour en FZ - 14) ; servi dans la rue, et aussi dans la cour d'honneur pour qu'il se prolonge
+/* (10.448) la voûte d'entrée resculptée : pilastres, caissons, battants, poste de police, lanternes ; le garde républicain de 1887 est un bronze, plus une image collée */
+function voutePassage(A, T, L, scene, FZ) {
+  const S = MD.sculpte, pose = n => { const o = S.poser("rue/voute", n); o.position.set(0, 0, FZ); scene.add(o); return o; }, v = pose("voute"), PL = 2.388;
+  for (const q of [].concat(v.material)) { q.emissive.set(0xf2dfbc); q.emissiveIntensity = .20; }
+  pose("lum_v").material = new THREE.MeshBasicMaterial({ color: 0xffe6b0 }); const ve = pose("verre_v"); ve.material = new THREE.MeshStandardMaterial({ color: 0xfff0d0, transparent: true, opacity: .16, roughness: .08, metalness: .2, depthWrite: false, side: THREE.DoubleSide }); ve.castShadow = false; ve.renderOrder = 2;
+  const pt = S.tex && S.tex("pave") ? null : T.paves, pav = A.ajoute(new THREE.PlaneGeometry(4.8, 14), A.mat({ map: tex(pt || T.paves, 1.25, 3.5), color: 0x9a948a }), 0, .012, FZ - 7, false); pav.rotation.x = -Math.PI / 2;
+  const plaque = (w, h, x, y, z, ry, dessin) => { const o = A.ajoute(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(toile(Math.round(w * 260), Math.round(h * 260), dessin)), roughness: .3 }), x, y, z, false); o.rotation.y = ry; return o; };
+  plaque(1.14, .24, -PL + .052, 3.48, FZ - 6.2, Math.PI / 2, (x, w, h) => { x.fillStyle = "#1d3f73"; x.fillRect(0, 0, w, h); x.strokeStyle = "#f4f1e6"; x.lineWidth = 3; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = "#f4f1e6"; x.font = "bold 31px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("POSTE DE POLICE", w / 2, h / 2 + 2, w - 26); });
+  { const o = plaque(.5, .5, -PL + .046, 2.3, FZ - 12.45, Math.PI / 2, (x, w) => { const c = w / 2; x.fillStyle = "#f7f5ee"; x.beginPath(); x.arc(c, c, c, 0, 7); x.fill(); x.strokeStyle = "#c1121f"; x.lineWidth = 15; x.beginPath(); x.arc(c, c, c - 11, 0, 7); x.stroke(); x.fillStyle = "#15171a"; x.font = "bold 58px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("10", c, c + 4); }); o.geometry.dispose(); o.geometry = new THREE.CircleGeometry(.25, 36); }
+  for (const [z, k] of [[10.2, 1], [4.75, .8]]) { plaque(.62 * k, .085 * k, PL - .195 - .001, 1.18 - .86 * k + .085, FZ - z, -Math.PI / 2, (x, w, h) => { x.fillStyle = "#3c2b14"; x.fillRect(0, 0, w, h); x.fillStyle = "#e6c98a"; x.font = "bold 13px Georgia"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("GARDE RÉPUBLICAIN · 1887", w / 2, h / 2 + 1, w - 8); });
+    raccourci(L, scene, [.25, 2.4, 1.2], [PL - .1, 1.38, FZ - z], { affiche: "images/affiche-1887.jpg" }); }
+  raccourci(L, scene, [.9, 2.8, 1.8], [-2.2, 1.3, FZ - 6.2], { vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, direct: true });
+  const jourP = new THREE.PointLight(0xffe2b4, 14, 13, 1.35); jourP.position.set(0, 3.3, FZ - 7.8); scene.add(jourP); return jourP;
+}
 function decorPassage(A, T, L, scene, FZ) {
+  if (MD.sculpte && MD.sculpte.a("rue/voute")) return voutePassage(A, T, L, scene, FZ);
   const PZ0 = FZ, PZ1 = FZ - 14, PL = 2.4, fer2 = A.mat({ color: 0x141414, roughness: .45, metalness: .5 });
   const pav = A.ajoute(new THREE.PlaneGeometry(PL * 2, 14), A.mat({ map: tex(T.paves, (2.5) / 2, (7) / 2), color: 0x9a948a }), 0, .012, FZ - 7, false); pav.rotation.x = -Math.PI / 2;
   for (const sg of [-1, 1]) {
@@ -19262,7 +19277,7 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   if (nom.startsWith("sc-")) return MD_P[nom] = MD_P[nom] || chargerMonde("sculpte").then(s => s.lot(nom.slice(3))).then(() => MD[nom] = true).catch(e => { MD_P[nom] = null; throw e; });   /* (10.422 : les morceaux sculptés, lieu par lieu) */
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
@@ -19270,7 +19285,7 @@ function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
+const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)
