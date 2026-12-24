@@ -112,7 +112,7 @@ def finir(NOMS, OUT, nom, SPP, TMP, t0, fois={}, sol=True, cache=None):
     else:
         for n in NOMS:
             if n.startswith('verre'): vu(n); continue
-            scene(); fond((1, 1, 1), 1.); o, D = poser(n); ps = [([(-90, -90, 0), (90, -90, 0), (90, 190, 0), (-90, 190, 0)], [(0, 1, 2, 3)])]+((cache or {}).get(n) or [])
+            scene(); fond((1, 1, 1), 1.); o, D = poser(n); zs = 0 if sol else -1.1; ps = [([(-90, -90, zs), (90, -90, zs), (90, 190, zs), (-90, 190, zs)], [(0, 1, 2, 3)])]+((cache or {}).get(n) or [])
             for V, F in ps: me = bpy.data.meshes.new('sol'); me.from_pydata(V, [], F); q = bpy.data.objects.new('sol', me); bpy.context.scene.collection.objects.link(q)
             c_ = bpy.context.scene.cycles; c_.max_bounces = 2; c_.diffuse_bounces = 1
             c = cuire(o, SPP); D['J'] = remplir(D, c); D['J'] = np.repeat(np.clip(lisse(D, D['J'], r=.12).mean(1, keepdims=True), 0, 1.2), 3, 1); D['L'] = D['J']*0; D0[n] = D; print(n, 'lumière', np.percentile(D['J'], [2, 25, 50, 75, 98]).round(3), round(time.time()-t0), 's', flush=True)

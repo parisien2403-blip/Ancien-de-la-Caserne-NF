@@ -100,7 +100,7 @@ for y, rz, sg in ((0, pi, 1), (LT, 0, -1)):   # les deux murs de côté : les ar
     with G.at(11.3, y+sg*.02, 0, rz=rz):
         B = [Og(q, 7.4, 1.55, .7) for q in (-2.15, 2.15)]; perce(-4.3, 4.3, 0, 11.8, 0, [(b, .3, 0) for b in B], 'nef'); TR = [Og(q, 14.7, 1.65, .5) for q in (-2.15, 2.15)]; perce(-4.3, 4.3, 11.8, 18.2, 0, [(b, .26, 12.3) for b in TR], 'nef'); FF = Og(0, 26., 1.9, 1.1); perce(-4.3, 4.3, 18.2, 33., 0, [(FF, .3, 21.2)], 'nef')
         for b in B: bande(b, [(.3, 0), (.26, .08), (.1, .12), (0, .2), (0, .8)], 'taille', 11, 0); tore(b, .22, .0, .07, 'nervure', 11, .3, 6)
-        for q in (-2.15, 2.15): triplet(q, 1.65, 12.3, 14.7, .7, 2); nappe([[(q+x, .75, z) for x in (-1.8, 1.8)] for z in (12, 17.6)], 'nuit', vers=(0, -1, 0), L=4)
+        for q in (-2.15, 2.15): triplet(q, 1.65, 12.3, 14.7, .7, 2); nappe([[(q+x, .75, z) for x in (-1.8, 1.8)] for z in (12, 17.6)], 'nef2', vers=(0, -1, 0), L=4)
         fenetre(0, 21.2, 26., 1.9, 1.1, NC, prof=.5); cordon(-4.3, 4.3, 11.75); cordon(-4.3, 4.3, 18.1); [col(q, -.12, 0, ZS, .14, 'nervure', 8) for q in (-4.0, 0, 4.0)]
 # ================================================================== l'abside (y = 0 : la corde du rond-point) : cinq pans, les piles, la tribune, les fenêtres hautes, le déambulatoire
 G.objet('abside'); NA = 'verre_h'; a5 = pi/5; Pn = lambda R, a: (R*math.cos(a), R*math.sin(a)); ch = 2*U*math.sin(a5/2); ap = U*math.cos(a5/2)

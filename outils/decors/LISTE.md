@@ -19,9 +19,10 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Façade : trois portails (Jugement, Vierge, Sainte-Anne), voussures, tympans, pentures, galerie des 28 rois, Vierge et anges, Adam et Ève, rose, baies, grande galerie
 - [x] Tours : baies à abat-sons, crochets, balustrades, gargouilles, chimères
 - [x] Nef, arcs-boutants, transept et ses roses, portail Saint-Étienne, chevet, flèche et ses statues de cuivre
-- [ ] Intérieur : piliers, voûtes, vitraux, orgue, chœur, Pietà, tableaux
+- [x] Intérieur : piliers, voûtes, vitraux, orgue, chœur, Pietà, tableaux
 - [x] Derrière : square Jean-XXIII, fontaine de la Vierge, grilles, bancs, massifs, quai de l'Archevêché, bras de Seine ; arbres du quartier
-- [ ] Parvis, point zéro, Charlemagne, fontaine, carrousel, square
+- [x] Carrousel
+- [ ] Parvis, point zéro, Charlemagne, fontaine, square
 - [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, bouquinistes, la Seine, bateaux-mouches, péniches
 - [ ] Immeubles, cafés, Shakespeare and Company, bouche de métro Guimard
 

@@ -46,12 +46,13 @@ def finir(NOMS, OUT, nom, SPP, t0, meubles=None):
             if m not in ME: continue
             o = bpy.data.objects.new(m, ME[m]); o.location = (x, y, 0); o.scale = (s, e, 1); col.objects.link(o); ref.setdefault(m, []).append(o)
         for m, (x, y, z, rz) in (meubles or {}).items(): o = bpy.data.objects.new(m, ME[m]); o.location = (x, y, z); o.rotation_euler = (0, 0, rz); col.objects.link(o); ref[m] = [o]
-        P = [lampe((x, y, z), E_, (1., .74, .46), r) for x, y, z, E_, r in lampes()]; CLE = {'baie': 6, 'sol_b': 6, 'voute': 1}
+        P = [lampe((x, y, z), E_, (1., .74, .46), r) for x, y, z, E_, r in lampes()]; CLE = {'baie': 3, 'sol_b': 3, 'voute': 1}; SEUL = [q for q in os.environ.get('SEUL', '').split(',') if q]; VIEUX = pickle.load(open(TMP, 'rb')) if SEUL else {}   # SEUL=baie,bras : ne refait que ces morceaux
         for phase, cle in ((0, 'J'), (1, 'L')):
             E.inputs[1].default_value = 0 if phase else 7.; fond((.75, .85, 1.) if not phase else (1., .7, .45), .03 if not phase else .008)
             for q in P: q.hide_render = not phase
             for n in NOMS:
                 D = D0[n]
+                if SEUL and n not in SEUL: D[cle] = VIEUX[n][cle]; continue
                 if n.startswith('verre'): D[cle] = np.full((len(D['V']), 3), .6); continue
                 o = ref[n][min(CLE.get(n, 0), len(ref[n])-1)]; c = cuire(o, SPP); c = remplir(D, c); D[cle] = lisse(D, c, r=.35 if meubles is None else .06); print(n, cle, np.percentile(D[cle].mean(1), [2, 25, 50, 75, 98]).round(3), round(time.time()-t0), 's', flush=True)
         cs = np.array([m['c'] for m in MAT.values()])

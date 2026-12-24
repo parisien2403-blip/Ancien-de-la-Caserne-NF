@@ -6,9 +6,57 @@ async function SC_charger(chemin) { const r = await fetch(`decors/${chemin}${SC_
   const noms = new Set(Object.values(H.objets).flatMap(o => o.groupes.map(g => g[0])).filter(Boolean)); await Promise.all([...noms].map(async t => { if (SC_M[t]) return; const [c, nm] = await Promise.all([SC_img(t, true), SC_leger ? null : SC_img(t + "_n", false)]); SC_M[t] = [c, nm]; }));
   const P = {}; for (const [nom, o] of Object.entries(H.objets)) { const k = o.n, p16 = A(Uint16Array, o.pos, k * 4), u16 = A(Uint16Array, o.uv, k * 2), lp = A(Uint8Array, o.lampe, k * 4), jr = A(Uint8Array, o.jour, k * 4), p = new Float32Array(k * 3), uv = new Float32Array(k * 2), cl = new Uint8Array(k * 4), s8 = v => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2));
     for (let i = 0; i < k; i++) { const c = H.mats[lp[i * 4 + 3]].c, j = (jr[i * 4] / 255) ** 2 * H.enc, ao = Math.min(1, .20 + .95 * j / .44); for (let a = 0; a < 3; a++) { p[i * 3 + a] = p16[i * 4 + a] / 65535 * o.pe[a] + o.p0[a]; cl[i * 4 + a] = 255 * Math.min(1, c[a] * ao) + .5; } cl[i * 4 + 3] = 255; for (let a = 0; a < 2; a++) uv[i * 2 + a] = u16[i * 2 + a] / 65535 * o.ue[a] + o.u0[a]; }
-    const ix = A(Uint32Array, o.idx, o.i), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(A(Int8Array, o.nor, k * 4), 4, true)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(cl, 4, true)); g.setIndex(new THREE.BufferAttribute(k < 65536 ? new Uint16Array(ix) : ix, 1)); o.groupes.forEach(([, d, q], i) => g.addGroup(d, q, i)); g.computeBoundingSphere(); g.computeBoundingBox(); P[nom] = { g, tex: o.groupes.map(q => q[0]) }; }
+    const ix = A(Uint32Array, o.idx, o.i), g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(A(Int8Array, o.nor, k * 4), 4, true)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(cl, 4, true)); g.setIndex(new THREE.BufferAttribute(k < 65536 ? new Uint16Array(ix) : ix, 1)); o.groupes.forEach(([, d, q], i) => g.addGroup(d, q, i)); if (H.dedans) { const cT = new Uint8Array(k * 4); for (let i = 0; i < k; i++) { const c = H.mats[lp[i * 4 + 3]].c; for (let a = 0; a < 3; a++) cT[i * 4 + a] = 255 * Math.sqrt(c[a]) + .5; cT[i * 4 + 3] = 255; } g.setAttribute("color", new THREE.BufferAttribute(cT, 4, true)); g.setAttribute("cJ", new THREE.BufferAttribute(jr, 4, true)); g.setAttribute("cL", new THREE.BufferAttribute(lp, 4, true)); }
+    g.computeBoundingSphere(); g.computeBoundingBox(); P[nom] = { g, tex: o.groupes.map(q => q[0]), dedans: H.dedans, enc: H.enc }; }
   return SC_P[chemin] = P; }
 /* poser un morceau : rend son objet (à placer) ; ne se fond pas avec le reste du décor */
-const SC_poser = (chemin, nom) => { const P = SC_P[chemin][nom], m = new THREE.Mesh(P.g, P.tex.map(t => { const M = SC_M[t] || [], mt = new THREE.MeshStandardMaterial({ vertexColors: true, map: M[0] || null, normalMap: M[1] || null, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .93, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;"); }; mt.customProgramCacheKey = () => "sculpte"; return mt; }));   /* (la lueur de nuit suit les creux de la pierre) */ m.castShadow = m.receiveShadow = true; m.userData.feuillage = m.userData.sculpte = true; return m; };
-const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square"] };   // (les morceaux de chaque lieu)
-({ a: f => !!SC_P[f], poser: SC_poser, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })
+const SC_poser = (chemin, nom) => { const P = SC_P[chemin][nom]; if (P.dedans) { const o = new THREE.Mesh(P.g, P.tex.map(t => SC_dedans(t, P.enc, nom.startsWith("verre")))); o.userData.feuillage = true; return o; } const m = new THREE.Mesh(P.g, P.tex.map(t => { const M = SC_M[t] || [], mt = new THREE.MeshStandardMaterial({ vertexColors: true, map: M[0] || null, normalMap: M[1] || null, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .93, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;"); }; mt.customProgramCacheKey = () => "sculpte"; return mt; }));   /* (la lueur de nuit suit les creux de la pierre) */ m.castShadow = m.receiveShadow = true; m.userData.feuillage = m.userData.sculpte = true; return m; };
+/* (10.427) l'intérieur de Notre-Dame : sa lumière est entièrement calculée d'avance — celle des vitraux (J) et celle des couronnes de lumière (L) —, dosée selon l'heure ;
+   le dallage reflète les fenêtres hautes, les chapelles et, le soir, les lustres */
+const SC_U = { wJ: { value: 1 }, wL: { value: 0 }, wV: { value: 1 } };
+const SC_VS = `attribute vec4 cJ; attribute vec4 cL; varying vec2 vU; varying vec3 vC, vJ, vL, vN, vW;
+void main(){ vU = uv; vC = color.rgb * color.rgb; vJ = cJ.rgb; vL = cL.rgb; mat4 m = modelMatrix;
+#ifdef USE_INSTANCING
+m = m * instanceMatrix;
+#endif
+vec4 w = m * vec4(position, 1.); vW = w.xyz; vN = mat3(m) * normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const SC_FS = `uniform sampler2D tC, tN; uniform float wJ, wL, wV, enc; varying vec2 vU; varying vec3 vC, vJ, vL, vN, vW;
+float bosse(float x, float a, float b, float f){ return smoothstep(a - f, a + f, x) * (1. - smoothstep(b - f, b + f, x)); }
+float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec3 teint(vec2 p){ vec2 i = floor(p), f = smoothstep(.0, 1., fract(p)); vec4 h = vec4(hh(i), hh(i + vec2(1., 0.)), hh(i + vec2(0., 1.)), hh(i + vec2(1., 1.)));
+  vec3 A = .5 + .5 * cos(6.283 * (h.x * .55 + vec3(.02, .38, .68))), B = .5 + .5 * cos(6.283 * (h.y * .55 + vec3(.02, .38, .68))), C = .5 + .5 * cos(6.283 * (h.z * .55 + vec3(.02, .38, .68))), D = .5 + .5 * cos(6.283 * (h.w * .55 + vec3(.02, .38, .68))); return mix(mix(A, B, f.x), mix(C, D, f.x), f.y); }
+/* le soleil du midi qui traverse les vitraux et pose ses couleurs sur les piles, les murs et le dallage */
+vec3 soleil(float u, float h, float y, vec3 N){ vec3 S = normalize(vec3(1., 1.6, .22)); float d = dot(N, S); if (d < .02 || y < 12. || y > 118. || (y > 47.5 && y < 64.)) return vec3(0.); float l = y < 55. ? 5.9 : 6.0444, y0 = y < 55. ? 12.6 : 63.6;
+  float sol = step(.8, N.y) * step(h, .3), b = (abs(u) < 7.9 || (sol > .5 && u < 0. && u > -10.5)) ? 1. : 0., t = ((b > .5 ? 6.6 : 15.9) - u) / S.x; if (t < .1 || (b < .5 && (u < 7.9 || h > 9.))) return vec3(0.); float H = h + S.y * t, k = abs(mod(y - S.z * t - y0, l) - l * .5), e = .10 + .012 * t;
+  float m = b > .5 ? bosse(H, 21.9, 28.6 - k * 1.1, e * 2.) * (1. - smoothstep(1.75 - e, 1.75 + e, k)) : bosse(H, 3.9, 8.3 - k, e * 2.) * (1. - smoothstep(1.5 - e, 1.5 + e, k)); m *= smoothstep(.02, .02 + e, k); m *= smoothstep(-10.5, -7.5, u); vec3 c = teint(vec2(H * 1.5, (y - S.z * t) * 1.7)); c = c * c * vec3(1.15, .8, 1.05); return mix(vec3(.95, .78, .55), c, .62) * m * d * 1.25; }
+void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot(N, V) < 0.) N = -N;
+#ifdef VERRE
+  vec3 c = vC * (.9 + .35 * sin(vW.y * 9. + vW.z * 7.) * sin(vW.x * 8. - vW.y * 5.)) * wV;
+#else
+  vec3 c = vC, J = vJ * vJ * enc, L = vL * vL * enc;
+  #ifdef CARTE
+  c *= texture2D(tC, vU).rgb;
+  #endif
+  #ifdef RELIEF
+  { vec3 n = texture2D(tN, vU).xyz * 2. - 1.; vec3 p1 = dFdx(vW), p2 = dFdy(vW); vec2 u1 = dFdx(vU), u2 = dFdy(vU); vec3 q1 = cross(p2, N), q2 = cross(N, p1), T = q1 * u1.x + q2 * u2.x, B = q1 * u1.y + q2 * u2.y; float iv = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
+    vec3 d = normalize(vec3(-sign(vW.x + 1.) * .45, .75, .48)); vec3 Np = normalize(T * iv * n.x + B * iv * n.y + N * n.z); c *= clamp(1. + 1.1 * (dot(Np, d) - dot(N, d)), .45, 1.5); }
+  #endif
+  J = pow(J, vec3(1.3)) * vec3(1.02, 1., .95); c *= J * wJ + L * wL;
+  if (wJ > .2) c += vC * soleil(vW.x + 1., vW.y, -70. - vW.z, N) * wJ;
+  #ifdef SOL
+  { vec3 R = reflect(-V, N); float u = vW.x + 1., y = -70. - vW.z, F = .035 + .8 * pow(1. - max(dot(N, V), 0.), 4.), sg = R.x < 0. ? -1. : 1., ax = max(abs(R.x), .02); vec3 r = vec3(0.);
+    float l = y < 55. ? 5.9 : 6.04, y0 = y < 55. ? 12.6 : 63.6;
+    if (abs(u) < 6.6) { float t = (6.6 - sg * u) / ax, h = R.y * t, yy = y - R.z * t, k = abs(mod(yy - y0, l) - l * .5); r += vec3(.55, .62, .95) * bosse(h, 21.8, 29., 1.) * (1. - smoothstep(1.2, 2.3, k)) * 1.6 * step(12., yy); }
+    { float t = (15.6 - sg * u) / ax, h = R.y * t, yy = y - R.z * t, k = abs(mod(yy - y0, l) - l * .5), a = (6.8 - sg * u) / ax, k2 = abs(mod(y - R.z * a - y0, l) - l * .5); r += vec3(.75, .55, .8) * bosse(h, 3.7, 8.8, .5) * (1. - smoothstep(1.1, 2., k)) * (abs(u) < 6.6 ? 1. - smoothstep(1.9, 2.5, k2) : 1.) * step(12., yy); }
+    r *= wJ; { float t = 5.6 / max(R.y, .05); vec2 q = vec2(abs(u + R.x * t) - 7., abs(mod(y - R.z * t - y0, l) - l * .5)); r += vec3(1., .72, .4) * exp(-dot(q, q) * .9) * wL * 2.2; }
+    r *= exp(-length(cameraPosition - vW) * .022); r *= smoothstep(.05, .30, abs(R.x)); c += min(r, vec3(1.2)) * F * (.55 + .6 * vC); }
+  #endif
+#endif
+  gl_FragColor = vec4(c, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+const SC_mat = {}, SC_dedans = (t, enc, verre) => { const k = verre ? "verre" : t; if (SC_mat[k]) return SC_mat[k]; const M = SC_M[t] || [], D = verre ? { VERRE: 1 } : { ...(M[0] && { CARTE: 1 }), ...(M[1] && { RELIEF: 1 }), ...(t === "dallage" && { SOL: 1 }) };
+  return SC_mat[k] = new THREE.ShaderMaterial({ defines: D, uniforms: { ...SC_U, enc: { value: enc }, tC: { value: M[0] || null }, tN: { value: M[1] || null } }, vertexColors: true, side: THREE.DoubleSide, vertexShader: SC_VS, fragmentShader: SC_FS }); };
+const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square", "notredame/interieur", "notredame/meubles", "notredame/carrousel"] };   // (les morceaux de chaque lieu)
+({ a: f => !!SC_P[f], poser: SC_poser, U: SC_U, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })
