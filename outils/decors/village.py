@@ -230,6 +230,91 @@ def interieurs():
         elif k == 2: lathe(x, .36, .72, [(.085, 0), (.09, .03), (.085, .07), (0, .075)], 'pain2', 12, L=9)
         else: bx(x-.06, x+.06, .28, .44, .72, .90, f'l{i % 10}', .006, L=9)
     LOIN or [(tube([(x, 1.0, 3.42), (x, 1.0, 2.95)], .006, 'etain', 4, L=9), boule(x, 1.0, 2.78, .10, ('l8', 'rouge')[i % 2], (.8, .8, 1.8), 10, 7)) for i, x in enumerate((-.9, -.55, .5, .9))]; globe(0, 1.5, 2.75)
+def etagere(y0, y1, zs, m='bois', ep=.03): [bx(-A_, A_, y0, y1, z, z+ep, m, .008, L=.8) for z in zs]
+def ligne(pas, loinpas, bord=.12): return enumerate(np.arange(-A_+bord, A_-bord+.02, pas if not LOIN else loinpas))
+def comptoir(m, dessus, y=1.75, h=1.02): bx(-A_, A_, y, y+.50, .1, h, m, .001, L=.8); bx(-A_, A_, y-.05, y+.55, h, h+.05, dessus, .015, L=.8); LOIN or [profil_v(x, y, m) for x in (-A_+P/8, -A_+3*P/8, A_-3*P/8, A_-P/8)]
+def bocal(x, y, z, m, r=.05, h=.17, c='or'): lathe(x, y, z, [(r*.8, 0), (r, .015), (r, h*.72), (r*.62, h*.80), (r*.66, h*.84)], m, F_(12, 8) if not LOIN else 5, L=9); LOIN or (lathe(x, y, z+h*.84, [(r*.72, 0), (r*.66, .02), (r*.16, .035), (r*.20, .055), (0, .065)], c, 9, L=9), bx(x-r*.55, x+r*.55, y-r-.003, y-r*.80, z+h*.22, z+h*.52, 'nappeb' if m != 'blanc' else 'or', .002, L=9))
+def chapeau(x, y, z, m, k, ry=0):   # melon, canotier, capeline, béret
+    n = F_(18, 11) if not LOIN else 7
+    if k == 0: lathe(x, y, z, [(.150, .02), (.155, .012), (.10, 0), (.088, .02), (.092, .07), (.075, .115), (.04, .132), (0, .136)], m, n, L=9); LOIN or lathe(x, y, z, [(.093, .018), (.096, .045)], 'noir', n, ferme=False, L=9)
+    elif k == 1: lathe(x, y, z, [(.165, .004), (.165, .012), (.088, .012), (.088, .085), (.080, .09), (0, .09)], 'paille', n, L=9); lathe(x, y, z, [(.091, .016), (.091, .052)], m, n, ferme=False, L=9)
+    elif k == 2: nappe([[(x+r_*math.cos(t), y+r_*math.sin(t), z+h+.018*math.sin(3*t)*(r_ > .15)) for t in np.linspace(0, 2*pi, n+1)] for r_, h in ((.225, -.01), (.16, .012), (.092, .018), (.088, .07), (.06, .108), (.001, .115))], m, vers='d', L=9); LOIN or (lathe(x, y, z, [(.093, .02), (.094, .05)], 'nappeb', n, ferme=False, L=9), [boule(x-.09+.035*math.cos(a), y-.06, z+.055+.035*math.sin(a), .022, ('gera2', 'gera')[i % 2], (1, .6, 1), 6, 5) for i, a in enumerate(np.arange(5)*1.257)])
+    else: lathe(x, y, z, [(.09, 0), (.095, .025), (.15, .05), (.13, .075), (.05, .09), (0, .09)], m, n, L=9); LOIN or tube([(x, y, z+.085), (x+.006, y, z+.115)], .006, m, 5, L=9)
+def bouquet_f(x, y, z, h, r, k, n):   # des tiges, des feuilles, des fleurs serrées
+    F = (('gera', 'gera2'), ('ivoire', 'lampe'), ('l2', 'l5'), ('gera2', 'ivoire'), ('ambre', 'lampe'))[k % 5]
+    if LOIN: boule(x, y, z+h*.8, r, F[0], (1, 1, .7), 7, 5); return
+    boule(x, y, z+h*.55, r*.75, 'feuille2', (1, 1, .9), 8, 6)
+    for i in range(n):
+        a, q = i*2.4, r*math.sqrt((i+.5)/n); X = x+q*math.cos(a), y+q*math.sin(a), z+h*(.95-.35*(q/r)**2)+.02*math.sin(i*5); boule(*X, .030+.008*math.sin(i*3), F[i % 3 == 0], (1, 1, .75), 5, 4); i % 3 or boule(X[0], X[1], X[2]-.035, .036, 'feuille', (1.1, 1.1, .4), 4, 3)
+    [tube([(x+.02*math.cos(a), y+.02*math.sin(a), z), (x+r*.5*math.cos(a), y+r*.5*math.sin(a), z+h*.6)], .005, 'feuille', 4, L=9) for a in np.arange(6)*1.05]
+def boutiques90():
+    a = A_
+    G.objet(N('i_pha')); salle('damier', 'creme', None)   # la pharmacie : le meuble à tiroirs, les pots de faïence, le comptoir de marbre, la balance, la croix
+    bx(-a, a, 2.72, 3.2, .1, 1.15, 'chene', .001, L=.8); bx(-a, a, 2.66, 3.2, 1.15, 1.20, 'chenef', .012, L=.8); bx(-a, a, 3.0, 3.2, 1.2, 2.95, 'chenef', .001, L=.8); bx(-a, a, 2.80, 3.2, 2.92, 3.08, 'chene', .03, L=.8); etagere(2.84, 3.02, (1.62, 2.05, 2.48), 'chene'); [bx(x-.035, x+.035, 2.80, 3.02, 1.2, 2.95, 'chene', .01, L=.8) for x in (-a+.035, 0, a-.035)]
+    if not LOIN: [(bx(x-.145, x+.145, 2.695, 2.73, z, z+.17, 'chene', .010, L=9), boule(x, 2.685, z+.055, .013, 'laiton', nu=6, nv=5), bx(x-.05, x+.05, 2.689, 2.70, z+.09, z+.13, 'nappeb', .002, L=9)) for i in range(8) for j in range(5) for x, z in ((-a+(i+.5)*P/8, .16+j*.195),)]
+    for j, z in enumerate((1.20, 1.65, 2.08, 2.51)): [bocal(x, 2.92, z, ('blanc', 'ambre', 'blanc', 'email')[(j+i*j) % 4], .052, .22+.03*(j % 2)) for i, x in ligne(.137, .5)]
+    comptoir('chene', 'nappeb'); bx(-.16, .16, 1.90, 2.12, 1.07, 1.11, 'boisf', .01, L=9); tube([(0, 2.0, 1.1), (0, 2.0, 1.46)], .012, 'laiton', 7, L=9); tube([(-.20, 2.0, 1.44), (0, 2.0, 1.47), (.20, 2.0, 1.44)], .009, 'laiton', 6, L=9)
+    for s in S2: lathe(s*.20, 2.0, 1.20, [(0, 0), (.07, .005), (.085, .022), (.08, .022), (0, .008)], 'laiton', 12, L=9); LOIN or [tube([(s*.20, 2.0, 1.44), (s*.20+.075*math.cos(q), 2.0+.075*math.sin(q), 1.222)], .003, 'laiton', 3, L=9) for q in (0, 2.1, 4.2)]
+    for x, m in ((-.95, 'l2'), (.92, 'verdure')): lathe(x, 1.98, 1.07, [(.05, 0), (.06, .02), (.03, .06), (.10, .16), (.115, .27), (.05, .40), (.035, .46), (.05, .47), (.035, .52), (0, .56)], m, F_(16, 9) if not LOIN else 6, L=9)
+    [bx(x-w, x+w, 2.72, 2.79, 3.12-h, 3.12+h, 'verdure', .01, L=9) for x, w, h in ((0, .15, .05), (0, .05, .15))]; LOIN or [bx(.45+.10*(i % 4), .53+.10*(i % 4), 1.90, 1.98, 1.07+.055*(i//4), 1.12+.055*(i//4), f'l{(i*3) % 10}', .003, L=9) for i in range(11)]
+    globe(-.65, 1.2, 2.72, .12); globe(.65, 1.2, 2.72, .12)
+    G.objet(N('i_tab')); salle('tomette', 'creme', None)   # le tabac-presse : les paquets rangés, les pipes, les cartes, les journaux et les revues sur leurs présentoirs
+    bx(-a, a, 2.96, 3.2, .1, 2.95, 'boisf', .001, L=.8); bx(-a, a, 2.78, 3.2, 2.93, 3.12, 'rouge', .02, L=.8); etagere(2.84, 2.98, np.arange(1.30, 2.75, .20), 'bois', .015)
+    for j, z in enumerate(np.arange(1.315, 2.72, .20)):
+        for i, x in ligne(.082, .40, .06): m = f'l{(i//3+j*3) % 10}'; brut(x-.036, x+.036, 2.86, 2.93, z, z+.135, m); LOIN or (q4(x-.036, x+.036, z+.095, z+.118, 2.858, 'nappeb'), q4(x-.018, x+.018, z+.03, z+.065, 2.858, 'or'))
+    comptoir('lambris', 'etain'); LOIN or ([(tube([(x, 1.95, 1.07), (x, 1.95, 1.17)], .006, 'laiton', 5, L=9), tube([(x-.05, 1.95, 1.18), (x+.02, 1.95, 1.18), (x+.075, 1.95, 1.235)], .008, 'noir', 5, L=9), lathe(x-.055, 1.95, 1.155, [(.016, 0), (.024, .015), (.022, .055), (.015, .055), (.013, .02)], ('bois', 'boisf', 'chene')[i % 3], 9, L=9)) for i, x in enumerate(np.arange(-1.12, -.40, .17))], bx(.30, .62, 1.86, 2.12, 1.07, 1.30, 'charbon', .02, L=9), bx(.33, .59, 1.90, 1.95, 1.30, 1.42, 'etain', .01, L=9), [bx(.33+.065*i, .38+.065*i, 1.84, 1.87, 1.09+.05*j, 1.125+.05*j, 'nappeb', .004, L=9) for i in range(4) for j in range(3)], [bocal(x, 1.95, 1.07, m, .06, .20, 'etain') for x, m in ((-.10, 'rouge'), (.07, 'ambre'), (.85, 'l2'), (1.02, 'gera2'))])
+    bx(-a+.05, a-.05, .75, 1.20, .1, .42, 'bois', .01, L=.8)
+    for r_ in range(4 if not LOIN else 2):
+        y, z = .72+.13*r_, .44+.20*r_; bx(-a+.05, a-.05, y, y+.10, z-.03, z, 'bois', .004, L=.8)
+        for i, x in ligne(.255, .5, .17): q = (i*3+r_*5) % 10; dy = .055; pl([(x-.105, y+.02, z), (x+.105, y+.02, z), (x+.105, y+.02+dy, z+.27), (x-.105, y+.02+dy, z+.27)], f'l{q}' if (i+r_) % 3 else 'nappeb'); LOIN or [pl([(x+u0, y+.0165+dy*v0, z+.27*v0), (x+u1, y+.0165+dy*v0, z+.27*v0), (x+u1, y+.0165+dy*v1, z+.27*v1), (x+u0, y+.0165+dy*v1, z+.27*v1)], m) for u0, u1, v0, v1, m in ((-.095, .095, .80, .95, 'noir' if not (i+r_) % 3 else 'nappeb'), (-.095, .01, .25, .72, 'charbon' if not (i+r_) % 3 else f'l{(q+4) % 10}'), (.02, .095, .62, .66, 'etain'), (.02, .095, .50, .54, 'etain'), (.02, .095, .38, .42, 'etain'), (-.095, .095, .10, .15, 'or'))]
+    globe(-.65, 1.5, 2.72, .11); globe(.65, 1.5, 2.72, .11)
+    G.objet(N('i_cha')); salle('chene', 'ivoire', 'lambrisv')   # la chapellerie : les formes sur leurs pieds de laiton, les cartons ronds, la psyché, les rubans
+    etagere(2.72, 3.12, (1.45, 1.98, 2.51), 'chene'); M_ = ('noir', 'l3', 'rouge', 'boisf', 'gera2', 'verdure', 'email', 'lin')
+    for j, z in enumerate((1.48, 2.01)): [(tube([(x, 2.92, z), (x, 2.92, z+.16)], .008, 'laiton', 5, L=9), lathe(x, 2.92, z, [(.05, 0), (.045, .012), (0, .016)], 'laiton', 9 if not LOIN else 5, L=9), chapeau(x, 2.92, z+.15, M_[(i*3+j*2) % 8], (i+j) % 4)) for i, x in ligne(.445, .75, .22)]
+    for i, x in ligne(.42, .8, .22): q = i % 3; [(lathe(x, 2.92, 2.54+.18*k, [(.17-.03*k, 0), (.17-.03*k, .15), (.18-.03*k, .15), (.18-.03*k, .19), (0, .19)], ('gera2', 'ivoire', 'l2', 'lin')[(i+k) % 4], F_(18, 10) if not LOIN else 7, L=9), LOIN or lathe(x, 2.92, 2.54+.18*k, [(.183-.03*k, .152), (.183-.03*k, .172)], 'or', 14, ferme=False, L=9)) for k in range(1+(q == 1))]
+    comptoir('chene', 'chenef', 1.95, .92); [chapeau(x, 2.18, .97, M_[(i*5+1) % 8], (i*3+1) % 4) for i, x in enumerate((-1.0, -.55, .55, 1.0))]
+    for x, k, h in ((-.92, 2, 1.12), (-.42, 0, .92), (.10, 1, 1.16), (.60, 3, .90), (1.02, 2, 1.06)): lathe(x, .55, .1, [(.13, 0), (.12, .02), (.02, .04), (.013, .07), (.013, h-.18), (.03, h-.17), (.075, h-.10), (.085, h-.03), (.06, h+.03), (0, h+.05)], 'bois', F_(12, 8) if not LOIN else 5, L=9); chapeau(x, .55, h+.08, M_[int(k*2+h*10) % 8], k)
+    with G.at(-.02, 1.55, .1, rz=.25): [bx(s*.27-.02, s*.27+.02, -.02, .02, 0, 1.62, 'bois', .008, L=9) for s in S2]; bx(-.23, .23, -.012, .012, .34, 1.56, 'or', .01, L=9); q4(-.20, .20, .37, 1.53, -.014, 'miroir'); [bx(s*.27-.03, s*.27+.03, -.18, .18, 0, .04, 'bois', .01, L=9) for s in S2]
+    globe(-.65, 1.3, 2.72, .12); globe(.65, 1.3, 2.72, .12)
+    G.objet(N('i_fle')); salle('tomette', 'ivoire', 'lambrisv')   # le fleuriste : les seaux de zinc en gradins, les bouquets, les suspensions, les rubans, l'établi
+    for r_, (y, z) in enumerate(((.42, .1), (.85, .38), (1.28, .66))):
+        r_ and bx(-a, a, y-.20, y+.22, .1, z, 'bois', .01, L=.8)
+        for i, x in ligne(.36, .65, .19): x += .05*(r_ % 2); lathe(x, y, z, [(.085, 0), (.115, .20), (.122, .205), (.118, .21), (.10, .19), (0, .18)], ('zinc', 'zinc', 'email')[(i+r_) % 3], F_(14, 9) if not LOIN else 6, L=9); bouquet_f(x, y, z+.18, .34, .15, i*2+r_, F_(17, 10))
+    comptoir('chene', 'chenef', 2.10, .95); LOIN or ([(tube([(x, 2.25, 1.02), (x+.11, 2.25, 1.02)], .055, m, 12, L=9)) for x, m in ((-1.0, 'gera2'), (-.82, 'or'), (-.64, 'l2'))], lathe(.75, 2.3, 1.0, [(.10, 0), (.13, .12), (.09, .26), (.11, .30), (.09, .29)], 'email', 14, L=9)); LOIN or bouquet_f(.75, 2.3, 1.28, .36, .20, 3, 34)
+    etagere(2.92, 3.14, (1.55, 2.10), 'chene'); [(lathe(x, 3.02, z, [(.06, 0), (.085, .10), (.09, .13), (.07, .12), (0, .11)], 'pot', 10 if not LOIN else 5, L=9), bouquet_f(x, 3.02, z+.11, .20, .11, i+j, F_(14, 8))) for j, z in enumerate((1.58, 2.13)) for i, x in ligne(.36, .8, .2)]
+    for i, x in enumerate((-.85, 0, .85)): LOIN or tube([(x, 1.1, 3.42), (x, 1.1, 2.86)], .005, 'laiton', 4, L=9); lathe(x, 1.1, 2.72, [(0, 0), (.10, .03), (.14, .12), (.12, .12), (0, .10)], 'paille', 10 if not LOIN else 6, L=9); bouquet_f(x, 1.1, 2.80, .16, .20, i+1, F_(16, 9)); LOIN or [tube([(x+.13*math.cos(t), 1.1+.13*math.sin(t), 2.83), (x+.19*math.cos(t), 1.1+.19*math.sin(t), 2.72), (x+.18*math.cos(t), 1.1+.18*math.sin(t), 2.44+.07*math.sin(t*3))], .012, 'feuille', 4, L=9) for t in np.arange(9)*.698]
+    globe(-.42, 1.9, 2.75, .10); globe(.42, 1.9, 2.75, .10)
+    G.objet(N('i_fro')); salle('damier', 'carreau', None)   # la fromagerie : les meules sur la paille, les cloches de verre, les chèvres, les mottes de beurre, les faisselles
+    bx(-a, a, 3.02, 3.2, .1, 2.95, 'carreau', .001, L=.8); etagere(2.72, 3.05, (1.25, 1.68, 2.11, 2.54), 'bois', .04)
+    for j, z in enumerate((1.29, 1.72, 2.15, 2.58)):
+        for i, x in ligne(.30, .6, .16):
+            k = (i*2+j*3) % 5; m = ('pain2', 'ivoire', 'ambre', 'pain', 'l3')[k]; r = (.135, .12, .125, .14, .11)[k]; h = (.10, .06, .20, .13, .09)[k]; LOIN or lathe(x, 2.88, z, [(r+.012, 0), (r+.016, .012), (0, .014)], 'paille', 12, L=9); lathe(x, 2.88, z+.012, [(r-.008, 0), (r, .012), (r+(.006 if k != 3 else -.004), h/2), (r, h-.012), (r-.012, h), (0, h)], m, F_(16, 10) if not LOIN else 6, L=9); (LOIN or k == 2) or lathe(x, 2.88, z+.012+h, [(r-.02, 0), (r*.55, 0), (r*.55, h*.8 if j < 3 and k != 3 else .02), (0, h*.8 if j < 3 and k != 3 else .02)], m, 12, L=9)
+    comptoir('carreau', 'nappeb', 1.25, .92)
+    def part(x, y, z, r, h, m, a0, a1):   # la roue entamée : la croûte, la pâte claire
+        T = np.linspace(a0, a1, 14 if not LOIN else 7); nappe([[(x+r*math.cos(t), y+r*math.sin(t), z_) for t in T] for z_ in (z, z+h)], m, vers='d', L=9); pl([(x, y, z+h)]+[(x+r*math.cos(t), y+r*math.sin(t), z+h) for t in T], m); [pl([(x, y, z), (x+r*math.cos(t), y+r*math.sin(t), z), (x+r*math.cos(t), y+r*math.sin(t), z+h), (x, y, z+h)][::o], 'ivoire' if m != 'ivoire' else 'nappeb') for t, o in ((a0, 1), (a1, -1))]
+    part(-.92, 1.52, .97, .21, .13, 'pain', -.9, 4.0); part(.05, 1.52, .97, .22, .10, 'ambre', -1.0, 3.7); part(.95, 1.52, .97, .19, .15, 'pain2', -.6, 4.2)
+    if not LOIN:
+        [(lathe(x+dx, 1.50+dy, .97, [(.038, 0), (.040, .03), (.034, .05), (0, .052)], m, 9, L=9)) for x, m in ((-.44, 'nappeb'), (.50, 'charbon')) for dx, dy in ((-.09, -.08), (0, -.08), (.09, -.08), (-.045, .01), (.045, .01), (0, .10))]
+        [(tube([(x, 1.42, 1.07), (x, 1.42, 1.20)], .003, 'etain', 4, L=9), bx(x-.05, x+.05, 1.415, 1.42, 1.17, 1.24, 'charbon', .002, L=9), bx(x-.035, x+.035, 1.411, 1.415, 1.195, 1.205, 'nappeb', .001, L=9)) for x in (-.70, -.25, .30, .72)]
+    lathe(-.68, .62, .1, [(.20, 0), (.24, .30), (.22, .62), (.20, .62), (.20, .55), (0, .55)], 'bois', F_(14, 9) if not LOIN else 6, L=.7); lathe(-.68, .62, .66, [(.18, 0), (.17, .10), (.10, .17), (0, .19)], 'lampe', F_(14, 9) if not LOIN else 6, L=9); [lathe(x, .60, z, [(.20, 0), (.21, .02), (.215, .09), (.20, .15), (0, .15)], m, F_(18, 10) if not LOIN else 7, L=9) for x, z, m in ((.55, .1, 'pain'), (.55, .25, 'ambre'), (.55, .40, 'pain2'), (1.02, .1, 'pain2'), (1.02, .25, 'pain'))]
+    globe(-.65, 1.0, 2.72, .12); globe(.65, 1.0, 2.72, .12)
+    G.objet(N('i_cho')); salle('damier', 'ivoire', None)   # le chocolatier : les boîtes enrubannées, les pyramides de bouchées, les bocaux de dragées, les plateaux d'argent
+    bx(-a, a, 3.02, 3.2, .1, 2.95, 'chenef', .001, L=.8); etagere(2.74, 3.05, (1.20, 1.62, 2.04, 2.46), 'chene'); C_ = ('rouge', 'or', 'ivoire', 'boisf', 'gera2', 'email', 'verdure')
+    for j, z in enumerate((1.23, 1.65, 2.07, 2.49)):
+        for i, x in ligne(.27, .6, .15):
+            if (i+j) % 3 == 2: bocal(x, 2.88, z, ('gera2', 'ivoire', 'ambre', 'l2')[(i+j) % 4], .075, .28, 'laiton'); continue
+            for k in range(2 if not LOIN else 1): w, h = .115-.03*k, .11; m = C_[(i*2+j+k*3) % 7]; bx(x-w, x+w, 2.88-w*.8, 2.88+w*.8, z+h*k, z+h*(k+1), m, .006, L=9); r2 = 'or' if m != 'or' else 'rouge'; LOIN or (bx(x-.012, x+.012, 2.88-w*.8-.003, 2.88+w*.8, z+h*k, z+h*(k+1)+.003, r2, .002, L=9), bx(x-w-.002, x+w+.002, 2.868, 2.892, z+h*k, z+h*(k+1)+.002, r2, .002, L=9))
+            LOIN or [boule(x+s*.028, 2.88, z+.235, .026, 'or', (1.2, .5, .8), 7, 5) for s in S2]
+    comptoir('chene', 'nappeb', 1.30, .92)
+    for i, x in enumerate((-.98, -.50, 0, .50, .98)):
+        lathe(x, 1.55, .97, [(.05, 0), (.012, .02), (.012, .09), (.17, .10), (.18, .115), (0, .108)], 'etain', F_(16, 9) if not LOIN else 6, L=9); m = ('boisf', 'chenef', 'pain', 'ivoire', 'chene')[i]
+        if LOIN: lathe(x, 1.55, 1.08, [(.13, 0), (0, .16)], m, 6, L=9); continue
+        for k, (r_, nk) in enumerate(((.125, 11), (.082, 7), (.040, 4), (0, 1))): [boule(x+r_*math.cos(t), 1.55+r_*math.sin(t), 1.102+.040*k, .027, m if (q+k) % 5 else 'or', (1, 1, .8), 6, 4) for q, t in enumerate(np.arange(nk)*2*pi/nk)]
+    bx(-a+.06, a-.06, .30, .75, .1, .62, 'chenef', .015, L=.8); q_ = R_.integers(0, 4, 400)
+    for t_, x in enumerate((-.90, -.30, .30, .90)):
+        bx(x-.26, x+.26, .33, .72, .62, .645, 'or', .006, L=9)
+        LOIN or [bx(x-.215+.072*i-.026, x-.215+.072*i+.026, .385+.075*j-.026, .385+.075*j+.026, .645, .672, ('boisf', 'chenef', 'pain', 'ivoire')[int(q_[t_*40+i*5+j])], .009, L=9) for i in range(7) for j in range(5)]
+    globe(-.65, 1.0, 2.75, .12); globe(.65, 1.0, 2.75, .12)
 def lathe_y(x, y, z, m): tube([(x, y, z), (x, y+.17, z)], .038, m, F_(7, 5), L=9); tube([(x, y-.09, z), (x, y+.01, z)], .015, m, 5, L=9)
 def chevalet(x, y, z, rz, k, h=.36, port=True):   # le chevalet de hêtre, sa toile
     with G.at(x, y, z, rz=rz):
@@ -244,7 +329,7 @@ def rue():
     G.objet(N('goutte')); lathe(0, -.10, 0, [(.045, 0), (.045, HE-.12), (.058, HE-.11), (.058, HE), (.045, HE)] if not LOIN else [(.045, 0), (.045, HE)], 'zinc', F_(8, 5), L=9); LOIN or [bx(-.065, .065, -.16, .0, z, z+.03, 'zinc2', .006, L=9) for z in (.7, 2.2)]
 def tout(loin):
     global LOIN, R_
-    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; murs(); ouvertures(); toits(); maison_rdc(); devantures(); interieurs(); rue()
+    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; murs(); ouvertures(); toits(); maison_rdc(); devantures(); interieurs(); boutiques90(); rue()
     w_, s_ = globals()['WB'], set(G.objs); globals()['WB'] = A_+.018; globals()['P'] = 2.625; boutiques(); haut(); globals()['WB'] = w_; globals()['P'] = 2.6; [G.objs.pop(n) for n in list(G.objs) if n not in s_ and n.removesuffix('_l') not in ('b_livre', 'b_souv', 'b_pain', 'chem', 'antenne')]
 if __name__ == '__main__':
     OB = {}; ordre = G.objs
