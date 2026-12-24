@@ -20,7 +20,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Murs mitoyens, local électrique, déchetterie, armoires techniques, tour E, porche à l'horloge octogonale et son portail (10.450, `cours.py`)
 - [x] Deuxième et troisième cours : marches, bacs à fleurs, barrières, murets, terrasse, panneaux de liège, local poubelle, banc, corbeilles, portes I, J et infirmerie (10.451)
 - [x] Fosse des lavoirs, entrée du sous-sol, salle de ping-pong, stand de tir (10.454, soussol.py)
-- [ ] Étages, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
+- [x] Le poste (la gendarmerie de Saint-Tropez) : la pièce, les bureaux, les armoires, la carte, la rue par la fenêtre (10.455, poste.py)
+- [ ] Étages, salle des fêtes, mess, Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
 
