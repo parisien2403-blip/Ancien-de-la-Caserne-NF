@@ -941,7 +941,7 @@ function tuileBrique(style = "rouge", d = 1) {
   const coul = []; for (let r = 0; r < NR; r++) for (let i = 0; i < NC; i++) { const v = alea(), u = alea(); let l = S.l[0] + v * (S.l[1] - S.l[0]);
     if (u < .06) l -= 8; else if (u > .965) l += 6;   // (quelques briques plus cuites, quelques plus pâles)
     coul.push(`hsl(${(S.h[0] + alea() * (S.h[1] - S.h[0])) % 360}, ${S.s[0] + alea() * (S.s[1] - S.s[0])}%, ${l}%)`); }
-  const c = toile(Math.max(1, Math.round(W * d)), Math.max(1, Math.round(H * d)), (x) => { x.scale(d, d);
+  const c = toile(Math.max(1, Math.round(W * d)), Math.max(1, Math.round(H * d)), (x) => { x.scale(d, d); x.canvas.brique = 1;
     x.fillStyle = S.joint; x.fillRect(0, 0, W, H);
     const jb = .42, hb = S.ht - jb, lb = S.lg - jb;
     for (let r = 0; r < NR; r++) { const y = r * S.ht, dx = (r % 2) * S.lg / 2;
@@ -959,7 +959,7 @@ function tuileBrique(style = "rouge", d = 1) {
 // remplit un rectangle de brique ; ppm : les pixels par mètre du dessin (40 en général)
 function murBrique(x, X, Y, W, H, style = "rouge", ppm = 40) {
   const k = x.getTransform().a, p = x.createPattern(tuileBrique(style, Math.max(.5, Math.round(ppm * k / 40 * 4) / 4)), "repeat");
-  p.setTransform(new DOMMatrix().scale(1 / k)); x.fillStyle = p; x.fillRect(X, Y, W, H);
+  p.setTransform(new DOMMatrix().scale(1 / k)); x.fillStyle = p; x.fillRect(X, Y, W, H); x.canvas.brique = 1;
 }
 function briques(x, w, h, y0 = 0, ht = h) { murBrique(x, 0, y0, w, ht, "rouge"); }
 // briques fines et longues, rouge un peu mauve (celles de l'autre façade de la cour d'honneur)
@@ -1095,6 +1095,7 @@ function atelier(scene) {
       const ch = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, .7), mat({ color: 0xb06a4a })); ch.position.set(cx, H + 3.4, -prof / 2); ch.castShadow = true; grp.add(ch);
       for (let k = 0; k < 3; k++) { const pt = new THREE.Mesh(new THREE.CylinderGeometry(.11, .13, .45, 8), mat({ color: 0xc0623e })); pt.position.set(cx - .4 + k * .4, H + 4.7, -prof / 2); grp.add(pt); }
     }
+    if (DECOR) DECOR.haussmann(grp, { largeur, etages, H, rdc, teinte, graine: g });
     return grp;
   };
   return { mat, ajoute, facadePercee, immeuble, plaque, flecheSol, haussmann, scene };
@@ -1405,6 +1406,7 @@ function lanternesMurales(scene, L) {
   L.lanternes = liste; return n;
 }
 function fusionStatique(scene, L, depuis = 0, opts = {}) {   /* (opts.ordre : on fond aussi les pièces à ordre d'affichage fixe — fenêtres allumées — entre elles, à ordre égal) */
+  if (DECOR && !depuis) try { DECOR.verdure(scene, L); } catch (e) { console.warn("verdure", e); }   // (10.419 : les vraies feuilles, avant que les boules vertes soient fondues avec le reste)
   const garde = new Set(), gardeM = new Set(), vus = new Set(), marque = (v, d) => { if (!v || typeof v !== "object" || vus.has(v) || d > 4) return; vus.add(v);
     if (v.isObject3D) { v.traverse(o => { garde.add(o); [].concat(o.material || []).forEach(m => gardeM.add(m)); }); return; } if (v.isMaterial) { gardeM.add(v); return; } if (v.isTexture || ArrayBuffer.isView(v)) return;
     for (const k in v) { try { marque(v[k], d + 1); } catch (e) {} } };
@@ -1416,10 +1418,10 @@ function fusionStatique(scene, L, depuis = 0, opts = {}) {   /* (opts.ordre : on
       const s = new THREE.Mesh(sg, m); s.position.copy(o.position); s.quaternion.copy(o.quaternion); s.scale.copy(o.scale); s.castShadow = o.castShadow; s.receiveShadow = o.receiveShadow; s.layers.mask = o.layers.mask; scene.add(s); }
     scene.remove(o); }
   const groupes = new Map(), ech = scene.children.slice(depuis);
-  for (const o of ech) { if (!o.isMesh || o.isInstancedMesh || o.children.length || garde.has(o) || !o.visible || Array.isArray(o.material) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || o.userData.perso || (o.renderOrder && !opts.ordre)) continue;
+  for (const o of ech) { if (!o.isMesh || o.isInstancedMesh || o.children.length || garde.has(o) || !o.visible || Array.isArray(o.material) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || o.userData.perso || o.userData.feuillage || (o.renderOrder && !opts.ordre)) continue;
     const g = o.geometry, at = Object.keys(g.attributes).sort().join(","); if (!g.attributes.position || g.morphAttributes && Object.keys(g.morphAttributes).length) continue;
     const m = o.material, t = m.map, sig = gardeM.has(m) ? m.uuid : [m.type, m.color && m.color.getHexString(), t ? (t.source.uuid + t.repeat.x.toFixed(3) + t.repeat.y.toFixed(3) + t.offset.x.toFixed(3) + t.offset.y.toFixed(3) + t.rotation) : "", m.roughness, m.metalness,
-      m.transparent, m.opacity, m.side, m.emissive && m.emissive.getHexString(), m.vertexColors, m.alphaTest, m.depthWrite, m.fog].join(",");   // (deux matières identiques comptent pour une)
+      m.transparent, m.opacity, m.side, m.emissive && m.emissive.getHexString(), m.vertexColors, m.alphaTest, m.depthWrite, m.fog, m.bumpMap ? m.bumpScale : 0, m.envMap ? m.envMapIntensity : 0].join(",");   // (deux matières identiques comptent pour une)
     const cle = sig + "|" + at + "|" + (o.castShadow ? 1 : 0) + "|" + (o.renderOrder || 0) + "|" + (o.frustumCulled ? 1 : 0);
     (groupes.get(cle) || groupes.set(cle, []).get(cle)).push(o); }
   let n = 0; const retires = new Set();   /* (10.236 : on retire tout d'un coup à la fin — un par un, c'était des millions de comparaisons, des secondes figées à Montmartre) */
@@ -1459,7 +1461,7 @@ function fusionVivante(now) { if (!M || !M.scene || !M.L || M.cine || M.relief |
       out.computeBoundingSphere(); out.computeBoundingBox(); const m = new THREE.Mesh(out, liste[0].material); m.castShadow = liste[0].castShadow; m.receiveShadow = liste[0].receiveShadow; m.layers.mask = liste[0].layers.mask; m.frustumCulled = liste[0].frustumCulled; m.userData.fusionV = true; g.add(m);
       for (const o of liste) o.removeFromParent(); parts.forEach(q => q.dispose()); F.n += liste.length; } } }
 /* --- sols et ciel --- */
-let TEXTURES = null;
+let TEXTURES = null, DECOR = null;   // (DECOR : le décor en volume, pendant qu'on construit la caserne ou sa rue)
 function textures() {
   if (TEXTURES) return TEXTURES;
   graine = 7;
@@ -1569,10 +1571,10 @@ function toileHaussmann(largeur, etages, teinte, graineF, rdc = null) {
         rideau(x, X, Y, 44, 88);
         x.fillStyle = "#f6f4ee"; x.fillRect(X, Y, 44, 3); x.fillRect(X, Y, 3, 88); x.fillRect(X + 41, Y, 3, 88); x.fillRect(X + 20.5, Y + 16, 3, 72); x.fillRect(X, Y + 15, 44, 3); x.fillRect(X, Y + 50, 44, 2);
         x.fillStyle = "rgba(255,255,255,.14)"; x.beginPath(); x.moveTo(X + 3, Y + 30); x.lineTo(X + 14, Y + 18); x.lineTo(X + 19, Y + 18); x.lineTo(X + 3, Y + 46); x.fill();   // le reflet
-        if (!filant) { balconFer(x, X - 3, Y + 62, 50, 24); }
+        if (!filant && !DECOR) { balconFer(x, X - 3, Y + 62, 50, 24); }
         if (!filant && e === etages - 3 && style === 0 && alea() < .5) { x.fillStyle = "#8a5a3a"; x.fillRect(X - 2, Y + 80, 48, 8); for (let k = 0; k < 6; k++) { x.fillStyle = ["#d23a4a", "#e85a6a", "#c81e3a"][k % 3]; x.beginPath(); x.arc(X + 4 + k * 8, Y + 76, 4.5, 0, 7); x.fill(); } x.fillStyle = "#3d6b35"; x.fillRect(X, Y + 79, 44, 3); }   // des géraniums
       }
-      if (filant) { x.fillStyle = "#d9d0bc"; x.fillRect(0, y + hEt - 26, w, 10); x.fillStyle = "rgba(80,60,40,.35)"; x.fillRect(0, y + hEt - 16, w, 3);   // la dalle du balcon, ses consoles
+      if (filant && !DECOR) { x.fillStyle = "#d9d0bc"; x.fillRect(0, y + hEt - 26, w, 10); x.fillStyle = "rgba(80,60,40,.35)"; x.fillRect(0, y + hEt - 16, w, 3);   // la dalle du balcon, ses consoles
         for (let X = 10; X < w; X += 46) { x.fillStyle = "#d4cab4"; x.fillRect(X, y + hEt - 16, 8, 12); }
         balconFer(x, 0, y + hEt - 56, w, 30); }
     }
@@ -1584,7 +1586,7 @@ function toileHaussmann(largeur, etages, teinte, graineF, rdc = null) {
     x.fillStyle = "rgba(70,70,74,.5)"; x.fillRect(0, h - 22, w, 22);   // le soubassement, plus sombre
     if (rdc) { rdc(x, w, yr, hRdc); x.textAlign = "start"; return; }
     let X = 14; const types = ["porte", "cochere", "epicerie", "cafe", "grille"];
-    while (X < w - 70) { const t = types[Math.floor(alea() * types.length)], lw = { porte: 64, cochere: 150, epicerie: 210, cafe: 190, grille: 74 }[t]; if (X + lw > w - 10) break;
+    while (X < w - 70) { const t = types[Math.floor(alea() * types.length)], lw = { porte: 64, cochere: 150, epicerie: 210, cafe: 190, grille: 74 }[t]; if (X + lw > w - 10) break; if (DECOR) DECOR.rdc.push([t, X, lw, (hRdc - 30) / 40]);
       const y0 = yr + 30, hh = h - y0 - 4;
       if (t === "porte" || t === "cochere" || t === "grille") {   // sous un arc de pierre : la porte bleue, la porte cochère bleue, ou la porte vitrée à grille de fer
         x.fillStyle = "#ede5d2"; x.beginPath(); x.moveTo(X - 8, h); x.lineTo(X - 8, y0 + 10); x.quadraticCurveTo(X + lw / 2, y0 - 16, X + lw + 8, y0 + 10); x.lineTo(X + lw + 8, h); x.fill();
@@ -11611,6 +11613,7 @@ function voitureRE(scene, x, y, z, rot, couleur, brule) { const g = new THREE.Gr
     if (g.userData.brule) calciner(c); g.userData.calciner = () => calciner(c); g.add(c); });
   return g; }
 function citadine(scene, modele, couleur, x, z, rot) {
+  if (DECOR) return DECOR.citadine(scene, modele, couleur, x, z, rot);   // (10.419 : la carrosserie lissée)
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
   const clio = modele === "clio", L = clio ? 3.71 : 3.56, W = 1.62, H = 1.39;
   const peint = new THREE.MeshStandardMaterial({ color: couleur, roughness: .32, metalness: .35 }), gris = new THREE.MeshStandardMaterial({ color: 0x5c6064, roughness: .8 }), noir = new THREE.MeshStandardMaterial({ color: 0x18191b, roughness: .7 });
@@ -12071,7 +12074,7 @@ function construireScene(id) {
   Object.assign(soleil.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 120 }); soleil.shadow.mapSize.set(GPU_MODESTE ? 1024 : 2048, GPU_MODESTE ? 1024 : 2048);   /* (carte graphique modeste : une carte des ombres quatre fois plus légère) */ soleil.shadow.bias = -.0005;
   scene.add(soleil);
   const n0J = scene.children.length;
-  sansVoituresGB = id === "gb-cour"; sansVoituresSH = id === "sh-grande"; voituresRE = estApo(id); ouvrirDehors = id === "grande"; const L = construireLieu(baseLieu(id), scene); ouvrirDehors = false; sansVoituresGB = sansVoituresSH = voituresRE = false; decorCaserne(scene, L, baseLieu(id), /^(sh|z)-/.test(id));   /* (les climatiseurs : à Silent Hill et à l'apocalypse, pas dans la caserne de tous les jours) */
+  sansVoituresGB = id === "gb-cour"; sansVoituresSH = id === "sh-grande"; voituresRE = estApo(id); ouvrirDehors = id === "grande"; DECOR = DECOR_LIEUX.test(id) && MD.decor || null; let L; try { L = construireLieu(baseLieu(id), scene); if (DECOR) try { if (DECOR_CASERNE.test(id)) DECOR.finir(scene, L, baseLieu(id)); DECOR.generique(scene, L, id); } catch (e) { console.warn("decor", e); } } finally { DECOR = null; } ouvrirDehors = false; sansVoituresGB = sansVoituresSH = voituresRE = false; decorCaserne(scene, L, baseLieu(id), /^(sh|z)-/.test(id));   /* (les climatiseurs : à Silent Hill et à l'apocalypse, pas dans la caserne de tous les jours) */
   /* (10.253) la rue n'était pas regroupée : recopiée derrière le porche, elle coûtait à la cour près de 3 000 dessins par image. On fond ses pièces fixes, sauf celles du porche et du bout de la rue (que l'on cache ou montre selon le côté) */
   if (id === "rue" || id === "grande") try { const b = new THREE.Box3(), c = new THREE.Vector3(); scene.updateMatrixWorld(true); L.__gardeJ = scene.children.slice(n0J).filter(o => { if (!o.isMesh) return false; b.setFromObject(o); if (b.isEmpty()) return true; b.getCenter(c); return id === "rue" ? (c.z < -8 && Math.abs(c.x) < 32) : (c.z > 13 && Math.abs(c.x) < 32); });
     const n = fusionStatique(scene, L, n0J, { ordre: true, decouper: true }); trace("fusion " + id + " " + n); } catch (e) { console.warn("fusion rue", e); } finally { delete L.__gardeJ; }
@@ -12111,6 +12114,7 @@ function construireScene(id) {
       if (L.messVitres) L.messVitres.opacity = (M && M.lumiereMess != null ? M.lumiereMess : 1) * (n ? .85 : .28);
       (L.nuitObjets || []).forEach(o => o.visible = n); (L.jourObjets || []).forEach(o => o.visible = !n); if (L.nuitGrille !== n) { L.grille = L.grilleAdmin = null; L.nuitGrille = n; }   /* (la carte des passages : refaite seulement si le jour ou la nuit change — pas toutes les minutes) */   // (le camion-benne : le jour seulement ; ses passages changent)
       if (L.lumiereJour) L.lumiereJour.visible = !n; if (L.vueCour) L.vueCour(n);
+      if (L.plusNuit) L.plusNuit(n, hemi, soleil, clair);
       if (L.couvert) { hemi.intensity = 1.2; hemi.color.setHex(0xd8dcdf); hemi.groundColor.setHex(0x55554c); soleil.intensity = .6; soleil.color.setHex(0xe4e6e8); soleil.position.set(-8, 40, 10);
         nuages.forEach(o => o.visible = false); if (dome) dome.visible = false; }   // (le jour, mais couvert — une lumière grise et plate, presque sans ombre)
     };
@@ -19194,7 +19198,9 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
 /* Les mondes des films ont chacun leur fichier (kingston.js pour Gremlins, santacarla.js pour Génération perdue…) : on le charge la première fois
    qu'on va dans l'un de ses lieux (pas avant : l'appli s'ouvre plus vite), et on l'exécute ici même (eval direct), pour qu'il se serve de tout
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs" };
+/* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
+const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id) };
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
     .then(src => (MD[nom] = eval(src + "\n//# sourceURL=" + nom + ".js"))).catch(e => { MD_P[nom] = null; throw e; }); }
