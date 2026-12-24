@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 # captures de test
 /*.png
+__pycache__/
