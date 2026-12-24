@@ -5167,16 +5167,24 @@ function repasMess(L, scene) {
   const places = []; T.forEach(([x, z], ti) => { for (const cx of [-.42, .42]) for (const sz of [-1, 1]) places.push({ ti, x: x + cx, z: z + sz * (TD / 2 - .17), sz, tx: x, tz: z }); });
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), un = new THREE.Vector3(1, 1, 1);
   const inst = (geo, mat, f) => { const im = new THREE.InstancedMesh(geo, mat, places.length); places.forEach((P, i) => { f(P); im.setMatrixAt(i, mm.compose(v, q, un)); }); im.instanceMatrix.needsUpdate = true; scene.add(im); return im; };
+  const MK = !!(MD.sculpte && L.messSculpte), SP = MK && MD.sculpte.morceaux("rue/mess"), piece = n => { const o = MD.sculpte.poser("rue/mess", n); o.material = MD.sculpte.suite(o.material, SP[n].tex); for (const m of o.material) { m.emissive.setRGB(1, .925, .80); m.emissiveIntensity = .22; } return o; };
+  if (MK) { const c = piece("m_meA"), v0 = piece("m_meV"); inst(c.geometry, c.material, P => { v.set(P.x, Y, P.z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), P.sz > 0 ? 0 : Math.PI); });   // le couvert de faïence et d'inox ; au milieu : la corbeille de pain, l'huilier, trois marguerites
+    const im = new THREE.InstancedMesh(v0.geometry, v0.material, T.length); T.forEach(([x, z], i) => im.setMatrixAt(i, mm.makeTranslation(x, Y, z))); scene.add(im);
+    const L2 = p => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 18);
+    inst(L2([[0, .004], [.027, .004], [.030, 0], [.033, .03], [.036, .10], [.034, .10], [.030, .012], [0, .010]]), verreM, P => { v.set(P.x + P.sz * .17, Y, P.z - P.sz * .16); q.identity(); });
+    const ca = new THREE.InstancedMesh(L2([[0, .004], [.052, 0], [.066, .03], [.068, .09], [.045, .15], [.028, .19], [.030, .24], [.042, .262], [.039, .262], [.026, .235], [.024, .19], [.041, .148], [.063, .09], [.060, .03], [0, .012]]), verreM, T.length); T.forEach(([x, z], i) => ca.setMatrixAt(i, mm.makeTranslation(x - .19, Y, z))); scene.add(ca); }
+  else {
   inst(new THREE.CylinderGeometry(.13, .1, .02, 20), blanc, P => { v.set(P.x, Y + .01, P.z); q.identity(); });   // les assiettes
   inst(new THREE.BoxGeometry(.018, .006, .19), inoxC, P => { v.set(P.x - .17, Y + .004, P.z); q.identity(); });   // les fourchettes
   inst(new THREE.BoxGeometry(.018, .006, .2), inoxC, P => { v.set(P.x + .17, Y + .004, P.z); q.identity(); });   // les couteaux
   inst(new THREE.CylinderGeometry(.035, .03, .1, 12), verreM, P => { v.set(P.x + .17, Y + .05, P.z - P.sz * .16); q.identity(); });   // les verres
   { const carafe = new THREE.InstancedMesh(new THREE.CylinderGeometry(.05, .07, .24, 14), verreM, T.length), pain = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 10, 6), new THREE.MeshStandardMaterial({ color: 0xc8904a, roughness: .9 }), T.length);   // une carafe d'eau, une corbeille de pain
     T.forEach(([x, z], i) => { carafe.setMatrixAt(i, mm.makeTranslation(x - .05, Y + .12, z)); pain.setMatrixAt(i, mm.compose(v.set(x + .1, Y + .04, z), q.identity(), new THREE.Vector3(1.2, .5, 1))); }); scene.add(carafe, pain); }
+  }
   // la pile d'assiettes garnies, sur le passe de la cuisine
-  const plat = () => { const g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(.13, .1, .02, 20), blanc); g.add(a); const f = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: [0x8a4a2a, 0xd8a040, 0x6a8a3a][Math.floor(Math.random() * 3)], roughness: .7 })); f.scale.y = .5; f.position.y = .01; g.add(f);
+  const nPlat = [0]; const plat = () => { if (MK) return piece("m_mf" + nPlat[0]++ % 3); const g = new THREE.Group(), a = new THREE.Mesh(new THREE.CylinderGeometry(.13, .1, .02, 20), blanc); g.add(a); const f = new THREE.Mesh(new THREE.SphereGeometry(.07, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: [0x8a4a2a, 0xd8a040, 0x6a8a3a][Math.floor(Math.random() * 3)], roughness: .7 })); f.scale.y = .5; f.position.y = .01; g.add(f);
     const l = new THREE.Mesh(new THREE.BoxGeometry(.07, .03, .05), new THREE.MeshStandardMaterial({ color: 0x3a8a3a })); l.position.set(.05, .02, .03); g.add(l); return g; };
-  for (let k = 0; k < 5; k++) { const p = plat(); p.position.set(PASSE_MESS.px + (k % 2 ? .12 : -.12), PASSE_MESS.py + Math.floor(k / 2) * .045, PASSE_MESS.z - .35 + (k % 3) * .3); scene.add(p); }
+  for (let k = 0; k < 5; k++) { const p = plat(); p.position.set(PASSE_MESS.px + (k % 2 ? .12 : -.12), (MK ? .957 : PASSE_MESS.py) + Math.floor(k / 2) * .045, PASSE_MESS.z - .35 + (k % 3) * .3); scene.add(p); }
   // les convives : une vingtaine, attablés ici et là, chacun différent
   let gr = 4711; const r = () => (gr = (gr * 16807) % 2147483647) / 2147483647;
   const PEAUX = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc", "#d9a882"], CH = ["#5a3a22", "#141010", "#e2c27a", "#2a1a12", "#a5532a", "#8a8a8a"], HAUTS = ["#2f5fae", "#c8404a", "#e8e2d6", "#3a7a4a", "#7a4a8a", "#e8d24a", "#4a4e56", "#2e7a4a", "#b0306a", "#f2f0ea", "#1c2541", "#5a6a3a"];
@@ -7734,7 +7742,7 @@ function amenager(actif) { const L = M && M.L; if (!L || !L.meublesAppart) retur
    les murs vert d'eau et leur soubassement vert, le parquet, les bureaux de bois à tiroirs, la machine à écrire, les téléphones à cadran, les chaises bistrot,
    les armoires de fer bleues, la plaque « GENDARMERIE » tricolore, la carte du littoral, le lavabo, le portemanteau et ses képis, les spots au plafond */
 /* (10.455) une pièce sculptée d'un seul tenant : chaque morceau et sa lueur propre (la lumière cuite dedans) ; à l'extérieur, le plein soleil */
-function pieceSculptee(G, chemin, liste) { const S = MD.sculpte; return liste.map(([n, lueur, plus = 0]) => { const o = S.poser(chemin, n); o.material = S.suite(o.material, S.morceaux(chemin)[n].tex); for (const m of o.material) { m.emissive.setScalar(1); if (m.map) m.emissiveMap = m.map; m.emissiveIntensity = lueur; if (plus) m.color.setScalar(plus); } o.castShadow = false; o.userData.dyn = true; G.add(o); return o; }); }
+function pieceSculptee(G, chemin, liste) { const S = MD.sculpte; return liste.map(([n, lueur, plus = 0]) => { const o = S.poser(chemin, n); o.material = S.suite(o.material, S.morceaux(chemin)[n].tex); for (const m of o.material) { m.emissive.setScalar(1); if (m.map) m.emissiveMap = m.map; m.emissiveIntensity = lueur; if (plus) m.color.setScalar(plus); } S.morceaux(chemin)[n].tex.forEach((t, i) => { const r = { inox: [.34, .3], faience: [.22, 0], gres: [.42, 0] }[t]; if (r) { o.material[i].roughness = r[0]; o.material[i].metalness = r[1]; } }); o.castShadow = false; o.userData.dyn = true; G.add(o); return o; }); }
 function construirePoste(A, L, scene) {
   const RX = 0, RZ = 0, LX = 8, LZ = 7, HT = 3.3, x0 = RX - LX / 2, x1 = RX + LX / 2, z0 = RZ - LZ / 2, z1 = RZ + LZ / 2, G = new THREE.Group(); scene.add(G);
     const M3 = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o }), bx = (w, h, d, m, x, y, z, par = G) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); par.add(o); return o; }, cy = (rt, rb, h, m, x, y, z, seg = 12, par = G) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); par.add(o); return o; };
@@ -7906,6 +7914,7 @@ function construirePoste(A, L, scene) {
     quitterLieu.add(() => { const m = window.__marcheGend; if (m) { try { m.pause(); m.volume = 0; } catch (e) {} } }); }
 }
 function construireMess(A, L, scene) {
+  const MK = !!(DECOR && MD.sculpte && MD.sculpte.a("rue/mess")), avantMK = new Set(scene.children), gardeMK = new Set(), boisMK = [];   // (MK : le mess sculpté, 10.456)
   const X0 = -10, X1 = 6, CX = (X0 + X1) / 2, Z0 = -12, Z1 = 12, HT = 5.2, LAMB = 1.15, larg = X1 - X0, long = Z1 - Z0;
   const carreaux = toileCarreaux(), peinture = A.mat({ color: 0xe6d9bd, roughness: .95 }), bois = A.mat({ color: 0x5a3018, roughness: .5 }), lambris = toileLambris();
   const sol = A.ajoute(new THREE.PlaneGeometry(larg, long), A.mat({ map: tex(carreaux, larg / 1.6, long / 1.6), roughness: .5 }), CX, 0, 0, false); sol.rotation.x = -Math.PI / 2; L.sol = sol;
@@ -7923,17 +7932,18 @@ function construireMess(A, L, scene) {
   const vitreT = tex(toile(128, 320, (x, w, h) => { x.fillStyle = "#e8e2d2"; x.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { x.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.25)" : "rgba(150,140,120,.12)"; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
     x.fillStyle = "#f4f1ea"; for (let k = 0; k <= 3; k++) x.fillRect(k * (w - 6) / 3, 0, 6, h); for (let k = 0; k <= 6; k++) x.fillRect(0, k * (h - 6) / 6, w, 6); }));
   const vitre = new THREE.MeshStandardMaterial({ map: vitreT, emissive: 0xffffff, emissiveMap: vitreT, emissiveIntensity: .5, roughness: .6 });
+  if (MK) { const v = tex(toile(64, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#fbf8ee"); g.addColorStop(.6, "#ece8da"); g.addColorStop(1, "#cfcab8"); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let k = 0; k < 900; k++) { x.fillStyle = k % 2 ? "rgba(255,255,255,.16)" : "rgba(140,140,120,.10)"; x.fillRect(Math.random() * w, Math.random() * h, 1, 2); } })); vitre.map = vitre.emissiveMap = v; }   // le verre dépoli, derrière les petits bois
   const NF = 7, pasF = long / NF;
   for (let i = 0; i < NF; i++) { const zc = Z0 + (i + .5) * pasF, fw = 1.9;
     mur("z", X1 + .15, zc - pasF / 2, zc - fw / 2, -1); mur("z", X1 + .15, zc + fw / 2, zc + pasF / 2, -1); A.ajoute(new THREE.BoxGeometry(.3, HT - 5.0 + .4, fw), peinture, X1 + .15, 5.0 + (HT - 4.6) / 2 - .2, zc, false);
     A.ajoute(new THREE.BoxGeometry(.3, .55, fw), peinture, X1 + .15, .275, zc, false);
-    const f = A.ajoute(new THREE.PlaneGeometry(fw, 4.45), vitre, X1 + .02, .55 + 4.45 / 2, zc, false); f.rotation.y = -Math.PI / 2;
+    const f = MK ? new THREE.Mesh(new THREE.PlaneGeometry(fw, 4.45), vitre) : A.ajoute(new THREE.PlaneGeometry(fw, 4.45), vitre, X1 + .02, .55 + 4.45 / 2, zc, false); if (MK) { f.position.set(X1 + .105, .55 + 4.45 / 2, zc); f.userData.dyn = true; scene.add(f); gardeMK.add(f); } f.rotation.y = -Math.PI / 2;
     A.ajoute(new THREE.BoxGeometry(.12, .06, fw + .1), bois, X1 - .03, .58, zc, false); }
   mur("z", X1 + .15, Z1 - .01, Z1, -1, 0, HT, true);
   // le mur du bout (z = Z1) : la double porte ouverte, par où l'on sort dans la cour (le renfoncement)
   mur("x", Z1 + .15, X0, PO[0], -1); mur("x", Z1 + .15, PO[1], -1.05, -1); mur("x", Z1 + .15, PO[0], PO[1], -1, 2.6, HT, true); mur("x", Z1 + .15, 1.05, X1, -1); mur("x", Z1 + .15, -1.05, 1.05, -1, 2.75, HT, true);
   const jour = tex(toile(128, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c8d4dc"); g.addColorStop(.62, "#e4ddd0"); g.addColorStop(1, "#8e8a82"); x.fillStyle = g; x.fillRect(0, 0, w, h); }));
-  const vj = A.ajoute(new THREE.PlaneGeometry(2.1, 2.75), new THREE.MeshBasicMaterial({ map: jour }), 0, 1.375, Z1 + .32, false); vj.rotation.y = Math.PI; L.messJour = vj;
+  const vj = A.ajoute(new THREE.PlaneGeometry(2.1, 2.75), new THREE.MeshBasicMaterial({ map: jour }), 0, 1.375, Z1 + .32, false); vj.rotation.y = Math.PI; L.messJour = vj; if (MK) { vj.position.z = Z1 + 1.24; vj.userData.dyn = true; } gardeMK.add(vj);
   for (const s2 of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s2 * 1.0, 0, Z1); piv.rotation.y = s2 * 1.4; scene.add(piv);
     const bt = new THREE.Mesh(new THREE.BoxGeometry(.95, 2.7, .06), A.mat({ color: 0x5a3420, roughness: .55 })); bt.position.set(-s2 * .475, 1.35, -.03); piv.add(bt); }
   L.portails.push({ dans: (x, z) => Math.abs(x) < 1.1 && z > Z1 - .55, vers: "grande", arrivee: [-14.25, 11.0], yaw: Math.PI, indice: [0, Z1 - .3] });
@@ -7955,7 +7965,7 @@ function construireMess(A, L, scene) {
   const globe = new THREE.MeshStandardMaterial({ color: 0xfffaf0, emissive: 0xfff0d0, emissiveIntensity: .9, roughness: .3 }), lampes = [], globeCuis = globe.clone(), globeBas = globe.clone(), lampesCuis = [], lampesBas = [];
   for (const x of [-7.4, -2.6, 2.6]) for (let k = 0; k < 4; k++) { const z = Z0 + 3 + k * 6;
     A.ajoute(new THREE.CylinderGeometry(.01, .01, 1.0, 6), A.mat({ color: 0x2a2a2a }), x, HT - .5, z, false); A.ajoute(new THREE.CylinderGeometry(.08, .14, .08, 14), A.mat({ color: 0xc9a227, metalness: .6, roughness: .3 }), x, HT - 1.02, z, false);
-    const gl = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), globe); gl.position.set(x, HT - 1.28, z); scene.add(gl); }
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), globe); gl.position.set(x, HT - 1.28, z); scene.add(gl); if (MK) { gl.scale.setScalar(1.05); gl.userData.dyn = true; gardeMK.add(gl); } }
   for (const z of [Z0 + 4, 0, Z1 - 4]) for (const x of [-7.4, -2.6, 2.6]) { const l = new THREE.PointLight(0xfff0d8, 7, 15, 1.4); l.position.set(x, HT - 1.6, z); scene.add(l); lampes.push(l); }
   // à droite : le bar, entre le pan de mur et le mur de droite ; il s'arrête avant le mur, pour qu'on passe derrière par la droite
   const acajou = A.mat({ color: 0x4a2010, roughness: .22, metalness: .05 }), acajouC = A.mat({ color: 0x6b3218, roughness: .25 }), vernis = A.mat({ color: 0x2e1408, roughness: .12, metalness: .08 });
@@ -7981,8 +7991,9 @@ function construireMess(A, L, scene) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) table.push([new THREE.BoxGeometry(.06, TH - .02, .06), bois, sx * (TW / 2 - .1), (TH - .02) / 2, sz * (TD / 2 - .1)]);
     const chaise = [[new THREE.BoxGeometry(.42, .04, .42), noyer, 0, .46, 0], [new THREE.BoxGeometry(.42, .5, .04), noyer, 0, .72, .2], [new THREE.BoxGeometry(.38, .05, .03), bois, 0, .9, .21]];
     for (const lx of [-1, 1]) for (const lz of [-1, 1]) chaise.push([new THREE.BoxGeometry(.035, .46, .035), bois, lx * .18, .23, lz * .18]);
+    if (MK) { const S = MD.sculpte, P = S.morceaux("rue/mess"); for (const [liste, n] of [[table, "m_meT"], [chaise, "m_meC"]]) { const o = S.poser("rue/mess", n); liste.length = 0; liste.push([o.geometry, S.suite(o.material, P[n].tex), 0, 0, 0]); for (const m of o.material) { m.emissive.setRGB(1, .925, .80); m.emissiveIntensity = .22; boisMK.push(m); } } }
     const parties = { t: [], c: [] }, poser = (parts, mats, cle) => { parties[cle] = []; const m = new THREE.Matrix4(); for (const [geo, mat, px, py, pz] of parts) { const loc = new THREE.Matrix4().makeTranslation(px, py, pz), im = new THREE.InstancedMesh(geo, mat, mats.length);
-      mats.forEach((M0, i) => im.setMatrixAt(i, m.copy(M0).multiply(loc))); im.castShadow = true; im.receiveShadow = true; scene.add(im); meshes.push(im); parties[cle].push([im, loc]); } };
+      mats.forEach((M0, i) => im.setMatrixAt(i, m.copy(M0).multiply(loc))); im.castShadow = true; im.receiveShadow = true; if (MK) im.frustumCulled = false; im.userData.dyn = true; scene.add(im); meshes.push(im); gardeMK.add(im); parties[cle].push([im, loc]); } };
     // (S.O.S. Fantômes : on renverse une table, on bouscule une chaise, une à une)
     const bouger = (cle, i, M0) => { const m = new THREE.Matrix4(); for (const [im, loc] of parties[cle]) { im.setMatrixAt(i, m.copy(M0).multiply(loc)); im.instanceMatrix.needsUpdate = true; } };
     const mk = (x, y, z, ry, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, "YXZ")), new THREE.Vector3(1, 1, 1));
@@ -7993,6 +8004,8 @@ function construireMess(A, L, scene) {
           const a = al() * 6.28, r = .9 + al() * 1.2, cx2 = x + Math.cos(a) * r, cz2 = z + Math.sin(a) * r, couche = al() < .6;
           cM.push(couche ? mk(cx2, .21, cz2, al() * 6.28, al() < .5 ? Math.PI / 2 : 0, al() < .5 ? 0 : Math.PI / 2) : mk(cx2, 0, cz2, al() * 6.28)); } });
       poser(table, tM, "t"); poser(chaise, cM, "c"); };
+    if (MK) { const t = tex(toile(128, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.filter = "blur(9px)"; x.fillStyle = "rgba(40,26,12,.62)"; x.fillRect(20, 26, w - 40, h - 52); x.fillStyle = "rgba(40,26,12,.40)"; for (const a of [.27, .73]) for (const b of [.2, .8]) x.fillRect(w * a - 11, h * b - 9, 22, 18); }));   // l'ombre douce sous chaque table et ses chaises
+      const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.3, 1.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), poses.length); poses.forEach(([x, z], i) => im.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, .006, z))); im.frustumCulled = false; im.userData.dyn = true; scene.add(im); gardeMK.add(im); }
     L.meublerMess(false); L.tablesMess = poses; L.tableMess = { TW, TD, TH, mk, table: (i, M0) => bouger("t", i, M0), chaise: (i, M0) => bouger("c", i, M0) }; }
   // la grande pièce, par l'ouverture : même carrelage, murs crème sans lambris, deux suspensions
   const RX0 = X0, RX1 = -3, RZ0 = Z1 + .3, RZ1 = Z1 + 12.3, RW = RX1 - RX0, RL = RZ1 - RZ0, RCX = (RX0 + RX1) / 2, RCZ = (RZ0 + RZ1) / 2;
@@ -8072,7 +8085,7 @@ function construireMess(A, L, scene) {
     poste(-5.1, RZ0 + .37, 0, 3.0, "plan", YB); }
   for (const z of [RZ0 + 3, RZ1 - 3]) { const x = RCX + 1;
     A.ajoute(new THREE.CylinderGeometry(.08, .14, .08, 14), A.mat({ color: 0xc9a227, metalness: .6, roughness: .3 }), x, -.34, z, false);
-    const gl = new THREE.Mesh(new THREE.SphereGeometry(.22, 18, 12), globeBas); gl.position.set(x, -.58, z); scene.add(gl);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(.22, 18, 12), globeBas); gl.position.set(x, -.58, z); scene.add(gl); if (MK) { gl.scale.setScalar(1.05); gl.userData.dyn = true; gardeMK.add(gl); }
     const l = new THREE.PointLight(0xfff0d8, 7, 13, 1.4); l.position.set(x, -.9, z); scene.add(l); lampesBas.push(l); }
   const surEsc = (x, z) => x > SX0 && x < SX1 && z > SZ0 && z < SZ1;
   let nivC = 0;   // le niveau (0 : en haut, 1 : en bas) de celui qui se déplace
@@ -8084,7 +8097,7 @@ function construireMess(A, L, scene) {
   mur("z", RX0 - .15, RZ0 - .3, RZ1 + .3, 1, 0, HT, true); mur("z", RX1 + .15, RZ0 - .3, RZ1 + .3, -1, 0, HT, true); mur("x", RZ1 + .15, RX0, RX1, -1, 0, HT, true);
   for (const z of [RZ0 + 3.5, RZ1 - 3.5]) { const x = RCX;
     A.ajoute(new THREE.CylinderGeometry(.01, .01, 1.0, 6), A.mat({ color: 0x2a2a2a }), x, HT - .5, z, false); A.ajoute(new THREE.CylinderGeometry(.08, .14, .08, 14), A.mat({ color: 0xc9a227, metalness: .6, roughness: .3 }), x, HT - 1.02, z, false);
-    const gl = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), globeCuis); gl.position.set(x, HT - 1.28, z); scene.add(gl);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), globeCuis); gl.position.set(x, HT - 1.28, z); scene.add(gl); if (MK) { gl.scale.setScalar(1.05); gl.userData.dyn = true; gardeMK.add(gl); }
     const l = new THREE.PointLight(0xfff0d8, 7, 15, 1.4); l.position.set(x, HT - 1.6, z); scene.add(l); lampesCuis.push(l); }
   const dansPiece = (x, z, lv = niv()) => !((lv ? obsBas : obsCuis).some(([a0, a1, b0, b1]) => x > a0 - .28 && x < a1 + .28 && z > b0 - .28 && z < b1 + .28)) && x > RX0 + .3 && x < RX1 - .3 && z > RZ0 + .3 && z < RZ1 - .3 && !(x > SX0 - .45 && x < SX1 + .45 && z > SZ0 - .45 && z < SZ1 && !(x > SX0 + .25 && x < SX1 - .25 && z > (lv ? SZ0 - .5 : SZ0 + .3))) && !(lv && x > SX0 - .45 && x < SX1 + .45 && z >= SZ1 && z < SZ1 + .4), dansPassage = (x, z) => z >= Z1 - .35 && z <= RZ0 + .35 && x > PO[0] + .3 && x < PO[1] - .3;
   // la courette, par l'ouverture d'en bas : la même largeur que la pièce, sans plafond ; le ciel, et un pan de mur en brique rouge de la caserne
@@ -8176,6 +8189,15 @@ function construireMess(A, L, scene) {
   L.setLumiere = (niveau) => { const k = borne(niveau); L.lumiere = k; niveaux.mess = k;
     for (const l of lampes) l.intensity = 7 * k; globe.emissiveIntensity = .9 * k + .03; ambiant.intensity = .06 + .44 * niveaux[L.zoneLumiere ? L.zoneLumiere() : "mess"]; vitre.emissiveIntensity = (L.nuit ? .05 : .5); vitre.color.setHex(L.nuit ? 0x3a4466 : 0xffffff); };
   L.setNuit = (n) => { L.nuit = n; vj.material.color.setHex(n ? 0x1a2238 : 0xffffff); L.cielMess.material.color.setHex(n ? 0x101830 : 0xffffff); jourC.intensity = n ? 3 : 30; L.setLumiere(L.lumiere ?? 1); };
+  // le mess sculpté : l'ancien décor s'en va (il reste les lampes, le ciel, les vitres, les tables), les cinq grandes pièces prennent sa place
+  let teinter = () => {};
+  if (MK) { gardeMK.add(L.cielMess); for (const o of [...scene.children]) if (!avantMK.has(o) && !o.isLight && !gardeMK.has(o)) scene.remove(o);
+    const G = new THREE.Group(); G.userData.dyn = true; scene.add(G); const [pS, pK, pB, pO] = pieceSculptee(G, "rue/mess", [["b_meS", .62], ["b_meK", .62], ["b_meB", .62], ["m_meO", .8, .5]]);
+    for (const o of [pS, pK, pB]) for (const m of o.material) m.emissive.setRGB(1, .925, .80);   // (la lumière chaude des globes)
+    teinter = () => { for (const [o, z] of [[pS, "mess"], [pK, "messcuisine"], [pB, "messbas"]]) for (const m of o.material) m.emissiveIntensity = .50 * (.05 + .95 * niveaux[z]); for (const m of pO.material) { m.emissiveIntensity = L.nuit ? .10 : .8; } for (const m of boisMK) m.emissiveIntensity = .22 * niveaux.mess; };
+    const img0 = L.parImage; L.parImage = () => { img0(); const c = M.camera.position, q = M.moiNum && M.gens.get(M.moiNum), p = q ? q.g.position : c, bas = p.y < -.4 || c.y < -.4, fond = p.z > Z1 - 1.5 || c.z > Z1 - 1.5; pO.visible = bas; pB.visible = fond; pS.visible = !bas || p.y > YB + .6 || c.y > YB + 2.6; };   // (chaque pièce ne se dessine que si l'on peut la voir)
+    const zl0 = L.setLumiereZone; L.setLumiereZone = (z, k) => { zl0(z, k); teinter(); }; L.messSculpte = [pS, pK, pB, pO]; }
+  { ambiant.intensity = MK ? .3 : .5; const kl = MK ? .5 : 1, regler = L.setLumiere; if (MK) { const force = () => { for (const [ls, z] of [[lampes, "mess"], [lampesCuis, "messcuisine"], [lampesBas, "messbas"]]) for (const l of ls) l.intensity = 7 * kl * niveaux[z]; }; L.setLumiere = k => { regler(k); force(); teinter(); }; const z1 = L.setLumiereZone; L.setLumiereZone = (z, k) => { z1(z, k); force(); }; const n0 = L.setNuit; L.setNuit = n => { n0(n); jourC.intensity = n ? 1.5 : 12; teinter(); }; } }
   L.setLumiere(1);
   L.limitesNiv = (x, z, lv) => (dansPiece(x, z, lv) || (!lv && dansPassage(x, z)) || (lv && (dansWC(x, z) || dansOuv(x, z)))) || !lv && ( ((x > X0 + .3 && x < X1 - .3 && z > Z0 + .3 && z < Z1 - .2) || (Math.abs(x) < 1.0 && z >= Z1 - .2 && z < Z1 + .1)) && !dansCloison(x, z) && !(x > obstBar[0] && x < obstBar[1] && z > obstBar[2] && z < obstBar[3]) && !obsTables.some(([a0, a1, b0, b1]) => x > a0 && x < a1 && z > b0 && z < b1));
   L.limites = (x, z) => L.limitesNiv(x, z, niv());
@@ -8190,7 +8212,7 @@ function construireMess(A, L, scene) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.2), matSang(texSang[(x * 7 | 0) & 3], { sec: true })); m.position.set(x, YB + 1.1, z); m.rotation.y = ry; scene.add(m); } };   // (pour les zombies : chacun reste à son niveau)
   L.contraindreCam = (pos, moi) => { const q = moi.g.position, cour = niv() && q.x > RX1, [a0, a1, b0, b1] = cour ? [CX0, CX1, CZ0, CZ1] : q.z > Z1 ? [RX0, RX1, RZ0, RZ1] : [X0, X1, Z0, Z1];
     pos.x = Math.max(a0 + .3, Math.min(a1 - .3, pos.x)); pos.z = Math.max(b0 + .3, Math.min(b1 - .3, pos.z)); pos.y = Math.min(pos.y, cour ? 4 : niv() && !surEsc(q.x, q.z) ? -.45 : HT - .3); return true; };
-  L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.zone = [X0, X1, Z0, RZ1]; L.boite = [X0, X1, Z0, RZ1]; L.plafond = HT - .3; if (DECOR) { DECOR.piece(scene, { x0: X0 + .16, x1: X1 - .16, z0: Z0 + .16, z1: Z1 - .16 }, 0, HT, { murs: false, k: 1.7 }); }
+  L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.zone = [X0, X1, Z0, RZ1]; L.boite = [X0, X1, Z0, RZ1]; L.plafond = HT - .3; if (DECOR && !MK) { DECOR.piece(scene, { x0: X0 + .16, x1: X1 - .16, z0: Z0 + .16, z1: Z1 - .16 }, 0, HT, { murs: false, k: 1.7 }); }
   L.depart = [0, 10]; L.cam = { pos: [0, 2.4, Z1 - .5], vise: [0, 1.4, Z0] };
 }
 function construireLieu(id, scene, copie = false) {   // copie : la cour vue depuis le sous-sol de la salle des fêtes (sans le bâtiment de droite)
@@ -12699,9 +12721,9 @@ function noelMess(L, scene, places, Y) {
     const bo = new THREE.InstancedMesh(new THREE.CylinderGeometry(.03, .03, .16, 10), new THREE.MeshStandardMaterial({ color: 0xf4efe0, roughness: .5 }), n);
     const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc860, toneMapped: false }), n);
     const ho = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshStandardMaterial({ color: 0x1f6a2e, roughness: .6 }), n * 2), ba = new THREE.InstancedMesh(new THREE.SphereGeometry(.018, 6, 4), new THREE.MeshStandardMaterial({ color: 0xd8101e, roughness: .3 }), n * 3);
-    T.forEach(([x, z], i) => { mm.makeTranslation(x, Y + .004, z); ch.setMatrixAt(i, mm); mm.makeTranslation(x + .3, Y + .08, z); bo.setMatrixAt(i, mm); mm.makeTranslation(x + .3, Y + .175, z); fl.setMatrixAt(i, mm);
-      for (let k = 0; k < 2; k++) { mm.makeScale(1.4, .5, .8).setPosition(x + .42 + k * .07, Y + .03, z + (k ? .04 : -.03)); ho.setMatrixAt(i * 2 + k, mm); }
-      for (let k = 0; k < 3; k++) { mm.makeTranslation(x + .45 + (k - 1) * .025, Y + .06, z + (k % 2) * .025); ba.setMatrixAt(i * 3 + k, mm); } });
+    T.forEach(([x, z], i) => { mm.makeTranslation(x, Y + .004, z); ch.setMatrixAt(i, mm); mm.makeTranslation(x - .62, Y + .08, z); bo.setMatrixAt(i, mm); mm.makeTranslation(x - .62, Y + .175, z); fl.setMatrixAt(i, mm);
+      for (let k = 0; k < 2; k++) { mm.makeScale(1.4, .5, .8).setPosition(x - .52 + k * .05, Y + .03, z + (k ? .04 : -.03)); ho.setMatrixAt(i * 2 + k, mm); }
+      for (let k = 0; k < 3; k++) { mm.makeTranslation(x - .49 + (k - 1) * .025, Y + .06, z + (k % 2) * .025); ba.setMatrixAt(i * 3 + k, mm); } });
     G.add(ch, bo, fl, ho, ba); G.userData.fl = fl; }
   // les couronnes de houx, sur le mur d'en face des fenêtres (x = −10), entre les tables
   for (const z of [-8, -3, 2, 7]) { const c = new THREE.Group(); c.position.set(-9.93, 2.7, z); c.rotation.y = Math.PI / 2; G.add(c);
@@ -19553,7 +19575,7 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   if (nom.startsWith("sc-")) return MD_P[nom] = MD_P[nom] || chargerMonde("sculpte").then(s => s.lot(nom.slice(3))).then(() => MD[nom] = true).catch(e => { MD_P[nom] = null; throw e; });   /* (10.422 : les morceaux sculptés, lieu par lieu) */
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
@@ -19561,7 +19583,7 @@ function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
+const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)

@@ -21,7 +21,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Deuxième et troisième cours : marches, bacs à fleurs, barrières, murets, terrasse, panneaux de liège, local poubelle, banc, corbeilles, portes I, J et infirmerie (10.451)
 - [x] Fosse des lavoirs, entrée du sous-sol, salle de ping-pong, stand de tir (10.454, soussol.py)
 - [x] Le poste (la gendarmerie de Saint-Tropez) : la pièce, les bureaux, les armoires, la carte, la rue par la fenêtre (10.455, poste.py)
-- [ ] Étages, salle des fêtes, mess, Grand Rex, passage Jouffroy
+- [x] le mess : grande salle, bar, tables et couverts, cuisine du haut et du bas, toilettes, courette (10.456 ; Silent Hill et zombies gardent l'ancien en attendant leur tour)
+- [ ] Étages, salle des fêtes, Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
 

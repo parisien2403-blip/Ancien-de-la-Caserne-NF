@@ -121,7 +121,7 @@ def feuille(p, d, l, w, m, tw=0, creux=.12):
 # ------------------------------------------------------------------ cuisson
 def _maillage(nom):
     """assemble un objet : normales adoucies, sommets dédoublés là où il faut"""
-    PV, PN, PU, PM, PT = [], [], [], [], []; off = 0; noms = list(MAT)
+    PV, PN, PU, PM, PT = [], [], [], [], []; off = 0; noms = list(MAT); assert len(noms) <= 256, 'trop de couleurs'
     for V, T, m, U, ang in G.objs[nom]:
         me = bpy.data.meshes.new('t'); me.from_pydata(V.tolist(), [], T.tolist()); me.set_sharp_from_angle(angle=math.radians(ang)) ; me.shade_smooth() if False else None
         me.polygons.foreach_set('use_smooth', np.ones(len(T), bool)); me.update(); N = np.empty(len(T)*9, 'f4'); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3); bpy.data.meshes.remove(me)
