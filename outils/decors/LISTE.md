@@ -8,11 +8,12 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Portail de la rue du Faubourg-Poissonnière (arc, navire, claustras, casques, inscription)
 - [x] (10.447, `caserne.py`) Façade sur rue : bossages, fenêtres à barreaux, étages, corniche, lucarnes, zinc
 - [x] Grilles, haies, mât, portillon (10.447)
-- [ ] Voûte d'entrée et poste de garde
+- [x] Voûte d'entrée, battants, garde de 1887 en bronze (10.448, `voute.py`)
 - [x] Rue du Faubourg-Poissonnière : immeubles, boutiques, portes cochères, réverbères, potelets, passages (10.447)
 - [ ] Rue du Faubourg-Poissonnière : abribus, échafaudage, trottoirs en relief, voitures
 - [ ] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul
-- [ ] Cour d'honneur, horloge, garages, deuxième et troisième cours, tour-phare
+- [x] Cour d'honneur : horloge (à la vraie heure), pavillons, porche, ailes (10.448, `cour.py`)
+- [ ] Cour d'honneur : bus des garages, immeubles derrière ; deuxième et troisième cours, tour-phare
 - [ ] Étages, sous-sol, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes

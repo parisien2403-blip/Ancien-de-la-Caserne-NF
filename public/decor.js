@@ -280,7 +280,7 @@ function DC_finir(scene, L, base) { const t0 = performance.now(); L.nuitObjets =
     const cand = [[-10, -2.6], [17, -2.6], [-19, 2.6], [28, 2.6]];
     DC_lueurs(scene, L, [...cand.map(([x, z]) => [x, z, 12, 7, 0xffb45a, .2]), [.4, 4.9, 10, 4.4, 0xffa850, .4], [8.1, 4.9, 6, 4.2, 0xffc890, .3], [19.2, 4.9, 11, 4.4, 0x5a8cff, .34], [-15, 5, 7, 4, 0xffd8a0, .16], [0, -10.5, 6, 6, 0xffbe70, .35]],
       cand.map(([x, z]) => [x, 6.5, z, 3.4, 0xffb95e, .5]), [[-28, -12, -2.6, -12, 0, 1], [2.6, -12, 16, -12, 0, 1], [-28, 6.8, 40, 6.8, 0, -1], [16, -7.5, 34, -7.5, 0, 1]]); }
-  if (base === "grande") { DC_cour(scene, L); DC_sols(scene, L);
+  if (base === "grande") { if (!L.courS) DC_cour(scene, L); DC_sols(scene, L);
     DC_lueurs(scene, L, [...[-1, 1].flatMap(s => [-12.1, -7.5].map(z => [s * 10.6, z, 7, 6, 0xffb45e, .42])), [-9.4, 2.5, 7, 13, 0xffd9a0, .3], [0, -16.6, 11, 6, 0xffc070, .3], [0, 13.4, 9, 6, 0xffc070, .26]], [[-2.9, 3.5, -17.3, 1.9, 0xffc880, .45], [2.9, 3.5, -17.3, 1.9, 0xffc880, .45], ...[-1, 1].flatMap(s => [-12.1, -7.5].map(z => [s * 11.95, 4.6, z, 2.2, 0xffbe6a, .7]))],
       [[-22, -18, -2.4, -18, 0, 1, .135], [2.4, -18, 22, -18, 0, 1, .135]], [...[-1, 1].flatMap(s => [-12.1, -7.5].map(z => [s * 12.3, 4.4, z, -s, 0, 5, 5, 0xffb45e, .5])), [-2.9, 3.6, -17.8, 0, 1, 5, 5, 0xffb866, .35], [2.9, 3.6, -17.8, 0, 1, 5, 5, 0xffb866, .35]]); }
   L.plusNuit = (n, hemi, soleil, clair) => { const M2 = DC_matieres(), e = n ? M2.nuit : M2.jour; M2.verre.envMap = e; M2.verre.envMapIntensity = n ? 1.3 : 1.15; for (const m of L.plusEnv || []) m.envMap = e;
