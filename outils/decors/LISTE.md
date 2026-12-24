@@ -10,10 +10,12 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Grilles, haies, mât, portillon (10.447)
 - [x] Voûte d'entrée, battants, garde de 1887 en bronze (10.448, `voute.py`)
 - [x] Rue du Faubourg-Poissonnière : immeubles, boutiques, portes cochères, réverbères, potelets, passages (10.447)
-- [ ] Rue du Faubourg-Poissonnière : abribus, échafaudage, trottoirs en relief, voitures
+- [x] Rue du Faubourg-Poissonnière : échafaudage de ravalement, mât du métro (10.453, `chantier.py`)
+- [ ] Rue du Faubourg-Poissonnière : voitures
 - [x] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul (10.452 : `hauteville.py` ; la rue vue du Faubourg aussi)
 - [x] Cour d'honneur : horloge (à la vraie heure), pavillons, porche, ailes (10.448, `cour.py`)
-- [ ] Cour d'honneur : bus des garages, immeubles derrière
+- [x] Cour d'honneur : immeubles derrière (10.453)
+- [ ] Cour d'honneur : bus des garages (avec les véhicules)
 - [x] Deuxième et troisième cours, rue en pente : toutes les façades de brique, portes A à Z, passages, toits (10.449, `murs.py`)
 - [x] Murs mitoyens, local électrique, déchetterie, armoires techniques, tour E, porche à l'horloge octogonale et son portail (10.450, `cours.py`)
 - [x] Deuxième et troisième cours : marches, bacs à fleurs, barrières, murets, terrasse, panneaux de liège, local poubelle, banc, corbeilles, portes I, J et infirmerie (10.451)
