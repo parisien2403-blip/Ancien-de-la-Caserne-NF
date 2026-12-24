@@ -76,7 +76,7 @@ function decorChampDeMars(scene, POS) {
             HB(new THREE.BoxGeometry(.012, .2, .012), orM, 0, .36, .55, -.9); }
           CH.push([h, i]); }
         // quelques enfants à cheval
-        for (const i of [1, 6, 10]) { const [h] = CH[i], e = personne3D({ taille: 1.15, enfant: true, peau: PE[i % 6], ch: ["#2a1a12", "#e2c27a", "#5a3a22"][i % 3], haut: ["#c83a2a", "#3a6ab0", "#f2c020"][i % 3], bas: "#2a2a40", chaussures: "#1a1a1a", coif: i % 2 ? "court" : "long", pantalon: true }); e.position.set(0, .2 - e.userData.hipY + .02, -.02); e.userData.poser("assis", 0); h.add(e); }
+        for (const i of [1, 6, 10]) { const [h] = CH[i], e = figurant3D({ taille: 1.15, enfant: true, peau: PE[i % 6], ch: ["#2a1a12", "#e2c27a", "#5a3a22"][i % 3], haut: ["#c83a2a", "#3a6ab0", "#f2c020"][i % 3], bas: "#2a2a40", chaussures: "#1a1a1a", coif: i % 2 ? "court" : "long", pantalon: true }); e.position.set(0, .2 - e.userData.hipY + .02, -.02); e.userData.poser("assis", 0); h.add(e); }
         OBS.push([cx - R - .6, cx + R + .6, cz - R - .6, cz + R + .6]);
         AMB.push((tm) => { ROT.rotation.y = -tm / 1000 * .35; for (const [h, i] of CH) h.position.y = 1.12 + (i === 9 ? -.12 : Math.sin(tm / 650 + i * 1.7) * .16);   /* (10.171 : plus de sabots dans le plancher) */ });
         }
@@ -109,7 +109,7 @@ function decorChampDeMars(scene, POS) {
   { const ROUGE = mat({ color: 0xd8202a, roughness: .25, metalness: .05 }), ficM = new THREE.LineBasicMaterial({ color: 0x3a3a3a }), ENF = [];
     const CENTRES = POS.enfants;
     CENTRES.forEach(([cx, cz, r], k) => { const fille = k % 2 === 1, T = 1.08 + (k % 3) * .07;
-      const m = personne3D({ taille: T, enfant: true, peau: ["#f0c9a6", "#e8bd95", "#f6d6bc", "#c78f62"][k % 4], ch: ["#e2c27a", "#5a3a22", "#a8481e", "#2a1a12"][k % 4], haut: fille ? ["#f6f2ea", "#f0d8e0", "#d8e4f0"][k % 3] : "#1e2a4a", bas: fille ? ["#f6f2ea", "#f0d8e0", "#d8e4f0"][k % 3] : "#1e2a4a", chaussures: "#1a1a1a", coif: fille ? "long" : "court", robe: fille, pantalon: !fille }), P = m.userData.parts, hy = m.userData.hipY, rT = T * .085;
+      const m = figurant3D({ taille: T, enfant: true, peau: ["#f0c9a6", "#e8bd95", "#f6d6bc", "#c78f62"][k % 4], ch: ["#e2c27a", "#5a3a22", "#a8481e", "#2a1a12"][k % 4], haut: fille ? ["#f6f2ea", "#f0d8e0", "#d8e4f0"][k % 3] : "#1e2a4a", bas: fille ? ["#f6f2ea", "#f0d8e0", "#d8e4f0"][k % 3] : "#1e2a4a", chaussures: "#1a1a1a", coif: fille ? "long" : "court", robe: fille, pantalon: !fille }), P = m.userData.parts, hy = m.userData.hipY, rT = T * .085;
       if (fille) { const ju = new THREE.Mesh(new THREE.CylinderGeometry(T * .09, T * .17, hy * .6, 16, 1, true), mat({ color: ["#f6f2ea", "#f0d8e0", "#d8e4f0"][k % 3], side: THREE.DoubleSide })); ju.position.y = -hy * .28; P.bassin.add(ju);
         for (const sx of [-1, 1]) { const n = new THREE.Mesh(new THREE.SphereGeometry(rT * .45, 8, 6), mat({ color: [0xd8202a, 0x2a5ab0, 0xf2f2f2][k % 3] })); n.scale.set(1.3, .7, .5); n.position.set(sx * rT * .5, rT * .9, -rT * .4); P.tete.add(n); } }
       else { const col = new THREE.Mesh(new THREE.BoxGeometry(T * .17, T * .12, .01), mat({ color: 0xf2f2f2 })); col.position.set(0, T * .23, -T * .07); col.rotation.x = .2; P.buste.add(col); for (const y of [.02, -.02]) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(T * .16, .006, .012), mat({ color: 0x1e2a4a })); r2.position.set(0, T * .23 + y, -T * .074); r2.rotation.x = .2; P.buste.add(r2); }

@@ -857,7 +857,7 @@ function construireCorbier(A, L, scene) {
 
   /* ---------- les vacanciers : ceux qui se promènent sur le platelage, ceux qui boivent un verre en terrasse, ceux qui se reposent sur les bancs ---------- */
   const PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc", "#6a4028"], HA = ["#d83a3a", "#2a5ac8", "#f0c020", "#3a3a40", "#5ab05a", "#e8e2d6", "#e86a2a", "#7a3a8a"];
-  const gens = (k) => { const f = k % 2 === 1; return personne3D({ taille: f ? 1.64 : 1.76, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028", "#5a6a7a"][k % 4], chaussures: ["#1a1a1a", "#e8e8e8"][k % 2], coif: f ? (k % 3 ? "long" : "carre") : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 0 }); };
+  const gens = (k) => { const f = k % 2 === 1; return figurant3D({ taille: f ? 1.64 : 1.76, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028", "#5a6a7a"][k % 4], chaussures: ["#1a1a1a", "#e8e8e8"][k % 2], coif: f ? (k % 3 ? "long" : "carre") : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 0 }); };
   const GENS = !PETIT || true, MARCH = [], ASSIS = [];
   const ROUTES = [[[-38, 5.5], [64, 5.5]], [[-36, 3.2], [62, 3.2]], [[64, 6.2], [-38, 6.2]], [[-30, 9], [60, 9.5], [80, 10], [80, 4]], [[-60, 15.5], [-20, 15.5], [-20, 8.5]]];
   const nM = 0;   // (les vacanciers : retirés pour le moment)
@@ -870,7 +870,7 @@ function construireCorbier(A, L, scene) {
   const PET = []; { const bx = 116, bz = 11.5, acier = mat({ color: 0xb8bcc2, metalness: .85, roughness: .25 });
     for (const [dx, dz] of [[2.2, .3], [2.6, -.4], [2.0, .8], [2.4, .1], [1.8, -.6]]) add(new THREE.SphereGeometry(.04, 10, 8), acier, bx + dx, .045, bz + dz);
     add(new THREE.SphereGeometry(.018, 8, 6), mat({ color: 0xe8c020 }), bx + 2.3, .02, bz);
-    for (let k = 0; k < 4; k++) { const m = gens(k * 11 + 3), a = [Math.PI / 2, Math.PI / 2 + .5, Math.PI / 2 - .6, Math.PI / 2 + .9][k]; m.position.set(bx - [0, .9, .6, 1.4][k], 0, bz + [0, 1.1, -1.0, .2][k]); m.rotation.y = a; m.userData.poser("marche", 0); scene.add(m); PET.push({ m, k }); OB.push([m.position.x, m.position.z, .4]); }
+    for (let k = 0; k < 4; k++) { const m = gens(k * 11 + 3), a = [Math.PI / 2, Math.PI / 2 + .5, Math.PI / 2 - .6, Math.PI / 2 + .9][k]; m.position.set(bx - [0, .9, .6, 1.4][k], 0, bz + [0, 1.1, -1.0, .2][k]); m.rotation.y = a; m.userData.poser("marche", 0); scene.add(m); PET.push({ m, k }); if (!SANS_PNJ) OB.push([m.position.x, m.position.z, .4]); }
     const a5 = L.anim; L.anim = (tm) => { try { a5 && a5(tm); } catch (e) {} for (const { m, k } of PET) try { const P = m.userData.parts; if (!P) continue; m.userData.poser("marche", 0); if (k === 0) { const t = (tm / 1000) % 5, sw = t < 1.4 ? Math.sin(t / 1.4 * Math.PI) : 0; P.bras[1].e.rotation.x = -.3 - sw * 1.6; m.rotation.x = 0; }
         else { const b = (tm / 1000 + k * 1.3) % 6; P.bras[0].e.rotation.x = b < 1.5 ? -.5 : 0; } } catch (e) {} }; }
 
@@ -1561,7 +1561,7 @@ function construireCorbier(A, L, scene) {
   /* (10.127) la station qui vit : le jour, les joueurs de ping-pong et de badminton, les enfants du manège et ceux qui suivent la mascotte, les nageurs de la piscine,
      les gens attablés qui boivent ou mangent, les promeneurs de la galerie ; le soir, le feu d'artifice au pied de la montagne, derrière la scène (coordonnées du monde : x déjà retourné) */
   { const PEU = PETIT || MOBILE || GPU_MODESTE, JOUR = [], ANIM = [], ad = (m) => { m.userData.anime = true; scene.add(m); return m; };
-    const enfant = (k) => personne3D({ enfant: true, taille: 1.05 + (k % 3) * .08, peau: PE[k % 6], ch: ["#5a3a22", "#e2c27a", "#141010", "#a5532a"][k % 4], haut: HA[(k * 3) % 8], bas: ["#26324e", "#d83a5a", "#3a3028", "#2a5ac8"][k % 4], chaussures: ["#f4f4f2", "#d83a3a", "#1a1a1a"][k % 3], coif: k % 2 ? "queue" : "court", pantalon: true });
+    const enfant = (k) => figurant3D({ enfant: true, taille: 1.05 + (k % 3) * .08, peau: PE[k % 6], ch: ["#5a3a22", "#e2c27a", "#141010", "#a5532a"][k % 4], haut: HA[(k * 3) % 8], bas: ["#26324e", "#d83a5a", "#3a3028", "#2a5ac8"][k % 4], chaussures: ["#f4f4f2", "#d83a3a", "#1a1a1a"][k % 3], coif: k % 2 ? "queue" : "court", pantalon: true });
     const H = (x, z) => L.hauteur ? L.hauteur(x, z) : 0, P = m => m.userData.parts;
     /* (10.132) l'évitement : chacun garde sa ligne, mais s'écarte en douceur de tout ce qui barre le passage (pots, bancs, tables, lampadaires, murs) */
     const OFF = [0, .5, -.5, 1, -1, 1.5, -1.5, 2.1, -2.1, 2.8, -2.8], evite = (st, x, z0, dx = 0) => { const ok = (z) => !L.limites || (L.limites(x, z) && L.limites(x + dx * .9, z));
@@ -1574,13 +1574,13 @@ function construireCorbier(A, L, scene) {
     // le ping-pong : deux joueurs par table, la balle qui va et vient
     { const tabs = [LG("skiset").x0 - .5, LG("vet").x1 + 2.2, LG("pharma").x0 + 4.1, LG("patis").x0 + 6.3].slice(0, PEU ? 2 : 4);
       tabs.forEach((px, i) => { const tx = -px, tz = 9.2, J = [-1, 1].map(sg => { const m = ad(gens(i * 7 + (sg > 0 ? 2 : 5))); m.position.set(tx + sg * 1.85, H(tx, tz), tz); m.rotation.y = -sg * Math.PI / 2; raquette(m); JOUR.push(m); return m; });
-        const balle = ad(new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), mat({ color: 0xf8f4ea, emissive: 0x444444 }))); JOUR.push(balle);
+        const balle = ad(new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), mat({ color: 0xf8f4ea, emissive: 0x444444 }))); JOUR.push(balle); figurant(balle);
         ANIM.push((t) => { const T2 = 1.1, ph = ((t + i * .37) % (2 * T2)) / T2, dir = ph < 1 ? 1 : -1, u = ph < 1 ? ph : ph - 1, x0 = tx - dir * 1.5, x1 = tx + dir * 1.5;
           balle.position.set(x0 + (x1 - x0) * u, .8 + (u < .6 ? Math.sin(u / .6 * Math.PI) * .32 : Math.sin((u - .6) / .4 * Math.PI) * .22), tz + Math.sin((t + i) * 1.7) * .4);
           J.forEach((m, k) => { const sg = k ? 1 : -1, frappe = (sg === dir ? 1 - u : u); m.userData.poser("debout", 0); const b = P(m).bras[1]; b.e.rotation.x = -.6 - Math.max(0, 1 - frappe * 5) * .9; b.e.rotation.z = .3; m.position.z = tz + Math.sin((t + i + k) * 1.7) * .3; }); }); }); }
     // le badminton : deux joueurs, le volant en cloche par-dessus le filet
     { const cz = 23, J = [-1, 1].map(sg => { const m = ad(gens(sg > 0 ? 9 : 16)); m.position.set(sg * 4, H(sg * 4, cz), cz); m.rotation.y = -sg * Math.PI / 2; raquette(m); JOUR.push(m); return m; });
-      const vol = ad(new THREE.Mesh(new THREE.ConeGeometry(.04, .09, 8), mat({ color: 0xf8f8f4 }))); JOUR.push(vol);
+      const vol = ad(new THREE.Mesh(new THREE.ConeGeometry(.04, .09, 8), mat({ color: 0xf8f8f4 }))); JOUR.push(vol); figurant(vol);
       ANIM.push((t) => { const T2 = 1.6, ph = (t % (2 * T2)) / T2, dir = ph < 1 ? 1 : -1, u = ph < 1 ? ph : ph - 1; vol.position.set(-dir * 3.8 + dir * 7.6 * u, 1.9 + Math.sin(u * Math.PI) * 2.6, cz + Math.sin(t * .9) * .8); vol.rotation.z = dir * (u - .5) * 2;
         J.forEach((m, k) => { const sg = k ? 1 : -1, fr = sg === -dir ? u : 1 - u; m.userData.poser("debout", 0); const b = P(m).bras[1]; b.e.rotation.x = -1.2 - Math.max(0, 1 - fr * 4) * 1.6; b.e.rotation.z = .2; m.position.z = cz + Math.sin(t * .9) * .6; }); }); }
     const ETEP = JOUR.slice(jPP);
@@ -1592,7 +1592,7 @@ function construireCorbier(A, L, scene) {
     const jNa = JOUR.length;
     // les nageurs : le crawl, d'un bout à l'autre du bassin
     for (let k = 0; k < (PEU ? 2 : 4); k++) { const W3 = new THREE.Group(); ad(W3); const f = k % 2 === 1, pe = PE[(k * 2 + 1) % 6], mail = ["#1a3aa8", "#d8202a", "#1a1a1a", "#e8501a"][k];   /* (en maillot de bain : la peau nue, le slip ou le maillot une pièce, le bonnet) */
-      const m = personne3D({ taille: f ? 1.66 : 1.78, peau: pe, ch: ["#2a1a12", "#e2c27a", "#141010", "#8a4a22"][k], haut: f ? mail : pe, bas: mail, chaussures: pe, coif: f ? "queue" : "court", pantalon: false, robe: false });
+      const m = figurant3D({ taille: f ? 1.66 : 1.78, peau: pe, ch: ["#2a1a12", "#e2c27a", "#141010", "#8a4a22"][k], haut: f ? mail : pe, bas: mail, chaussures: pe, coif: f ? "queue" : "court", pantalon: false, robe: false });
       { const pm = new THREE.MeshStandardMaterial({ color: pe, roughness: .7 }); for (const b of m.userData.parts.bras) b.e.children[0].material = pm; const bon = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55), new THREE.MeshStandardMaterial({ color: ["#f4f4f2", "#f0c020", "#d8202a", "#2a8ad0"][k], roughness: .4 })); bon.position.y = .02; m.userData.parts.tete.add(bon); } m.rotation.x = Math.PI / 2; m.position.y = -.05; W3.add(m); JOUR.push(W3);
       const zL = -1 - 3.3 + k * 2.2, v = .9 + k * .12, x0 = 72.5 - 8.3, x1 = 72.5 + 8.3;
       ANIM.push((t) => { const L2 = x1 - x0, d = (t * v + k * 4) % (2 * L2), aller = d < L2, x = aller ? x0 + d : x1 - (d - L2); W3.position.set(x, YP + .16, zL); W3.rotation.y = aller ? Math.PI / 2 : -Math.PI / 2;

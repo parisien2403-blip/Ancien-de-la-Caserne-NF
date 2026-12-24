@@ -1406,7 +1406,7 @@ function lanternesMurales(scene, L) {
   L.lanternes = liste; return n;
 }
 function fusionStatique(scene, L, depuis = 0, opts = {}) {   /* (opts.ordre : on fond aussi les pièces à ordre d'affichage fixe — fenêtres allumées — entre elles, à ordre égal) */
-  if (DECOR && !depuis) try { DECOR.verdure(scene, L); } catch (e) { console.warn("verdure", e); }   // (10.419 : les vraies feuilles, avant que les boules vertes soient fondues avec le reste)
+  balayerFigurants(); if (DECOR && !depuis) try { DECOR.verdure(scene, L); } catch (e) { console.warn("verdure", e); }   // (10.419 : les vraies feuilles, avant que les boules vertes soient fondues avec le reste)
   const garde = new Set(), gardeM = new Set(), vus = new Set(), marque = (v, d) => { if (!v || typeof v !== "object" || vus.has(v) || d > 4) return; vus.add(v);
     if (v.isObject3D) { v.traverse(o => { garde.add(o); [].concat(o.material || []).forEach(m => gardeM.add(m)); }); return; } if (v.isMaterial) { gardeM.add(v); return; } if (v.isTexture || ArrayBuffer.isView(v)) return;
     for (const k in v) { try { marque(v[k], d + 1); } catch (e) {} } };
@@ -1418,7 +1418,7 @@ function fusionStatique(scene, L, depuis = 0, opts = {}) {   /* (opts.ordre : on
       const s = new THREE.Mesh(sg, m); s.position.copy(o.position); s.quaternion.copy(o.quaternion); s.scale.copy(o.scale); s.castShadow = o.castShadow; s.receiveShadow = o.receiveShadow; s.layers.mask = o.layers.mask; scene.add(s); }
     scene.remove(o); }
   const groupes = new Map(), ech = scene.children.slice(depuis);
-  for (const o of ech) { if (!o.isMesh || o.isInstancedMesh || o.children.length || garde.has(o) || !o.visible || Array.isArray(o.material) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || o.userData.perso || o.userData.feuillage || (o.renderOrder && !opts.ordre)) continue;
+  for (const o of ech) { if (!o.isMesh || o.isInstancedMesh || o.children.length || !o.layers.mask || garde.has(o) || !o.visible || Array.isArray(o.material) || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || o.userData.perso || o.userData.feuillage || (o.renderOrder && !opts.ordre)) continue;
     const g = o.geometry, at = Object.keys(g.attributes).sort().join(","); if (!g.attributes.position || g.morphAttributes && Object.keys(g.morphAttributes).length) continue;
     const m = o.material, t = m.map, sig = gardeM.has(m) ? m.uuid : [m.type, m.color && m.color.getHexString(), t ? (t.source.uuid + t.repeat.x.toFixed(3) + t.repeat.y.toFixed(3) + t.offset.x.toFixed(3) + t.offset.y.toFixed(3) + t.rotation) : "", m.roughness, m.metalness,
       m.transparent, m.opacity, m.side, m.emissive && m.emissive.getHexString(), m.vertexColors, m.alphaTest, m.depthWrite, m.fog, m.bumpMap ? m.bumpScale : 0, m.envMap ? m.envMapIntensity : 0].join(",");   // (deux matières identiques comptent pour une)
@@ -2658,6 +2658,12 @@ function poussette(scene) {   // une poussette des années 80 : châssis chromé
   const tete = new THREE.Mesh(new THREE.SphereGeometry(.075, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf3d2b8, roughness: .8 })); tete.position.set(-.2, .82, 0); g.add(tete);
   const bonnet = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff })); bonnet.position.set(-.22, .84, 0); bonnet.rotation.z = .6; g.add(bonnet);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(g); g.userData.couv = couv; return g; }
+/* (10.425) les figurants — ceux qui passent, s'attablent, font la queue — sont retirés en attendant d'être refaits ; restent ceux à qui l'on parle et ceux des spectacles. Pour les remettre : SANS_PNJ = false.
+   Ils existent toujours (leurs animations ne cassent pas), mais plus aucune caméra ne les voit */
+const SANS_PNJ = true, FIGURANTS = [];
+const figurant = (...l) => { if (SANS_PNJ) for (const o of l) { FIGURANTS.push(o); o.traverse(q => q.layers.disableAll()); } return l[0]; }, figurant3D = o => figurant(personne3D(o));
+let figT = 0; const balayerFigurants = (t) => { if (t !== undefined) { if (t - figT < 700) return; figT = t; }   /* (chapeaux et accessoires ajoutés après coup ; on oublie ceux d'un lieu quitté) */
+  for (let i = FIGURANTS.length; i--;) { const o = FIGURANTS[i]; let r = o; while (r.parent) r = r.parent; if (t !== undefined && M && r !== M.scene) { if ((o.userData.figP = (o.userData.figP || 0) + 1) > 90) FIGURANTS.splice(i, 1); continue; } o.userData.figP = 0; o.traverse(q => { if (q.layers.mask) q.layers.disableAll(); }); } };
 const PHRASES_MAMANS = ["Il a fait ses nuits, enfin !", "Doucement avec le ballon, les enfants !", "Tu as vu le prix du pain ?", "Elle est mignonne, ta petite !", "Kevin, ne tire pas les cheveux de ta sœur !", "On rentre bientôt, il va pleuvoir."];
 /* une personne en volume (corps, bras et jambes articulés, tête, yeux, cheveux) ; l'avant vers +z ; poses : debout, assis, marche, lance */
 function personne3D(o) {
@@ -4801,7 +4807,7 @@ const DANSE_PLACES = [[-1.6, 5.2], [1.4, 5.6], [-.8, 7.9], [1.2, 8.3], [-2.5, 6.
 const PARLE_PLACES = [[-4.3, 10.4, 1.0], [-3.55, 10.9, -2.2], [1.5, 2.4, .9], [2.1, 2.9, -2.3]];
 function gensFete(L, scene) {
   const tous = [], gens = []; let id = 0, ip = 0, ib = 0; const T = L.tabourets || [], nS = L.nbTabouretsSalle || T.length; L.tabPNJ = new Set();
-  for (const G of GENS_FETE.filter((G, i) => !PETIT || i % 2 === 0)) { const m = personne3D(G.o);   /* (petit téléphone : la moitié des gens) */ scene.add(m); tous.push(m); const E = { G, m, k: id + ip + ib };
+  for (const G of GENS_FETE.filter((G, i) => !PETIT || i % 2 === 0)) { const m = figurant3D(G.o);   /* (petit téléphone : la moitié des gens) */ scene.add(m); tous.push(m); const E = { G, m, k: id + ip + ib };
     if (G.r === "danse") { const [x, z] = DANSE_PLACES[id]; Object.assign(E, { i: id++, x, z }); }
     else if (G.r === "parle") { const [x, z, ry] = PARLE_PLACES[ip++]; Object.assign(E, { x, z, ry }); }
     else { const k = nS - 1 - ib++, [x, z] = T[k]; L.tabPNJ.add(k); Object.assign(E, { x, z, ry: Math.PI / 2, assis: true }); }
@@ -4815,7 +4821,7 @@ function gensFete(L, scene) {
       { r: "parle", G: { pose: "p1" }, o: { taille: 1.75, peau: "#e8bd95", ch: "#5a3a22", haut: "#5a6a3a", bas: "#3a3a40", chaussures: "#2a1a14", coif: "court", pantalon: true, parle: true }, verre: "biere", x: .7, z: 27.4, ry: 2.1 },
       { r: "parle", G: { pose: "p2" }, o: { taille: 1.66, peau: "#f6d6bc", ch: "#a5532a", haut: "#e8e2d6", bas: "#26324e", chaussures: "#2a1a14", coif: "long", pantalon: true }, verre: "biere", x: 1.45, z: 26.95, ry: -1.0 }];
     if (L.tabPNJ) L.tabPNJ.add((L.nbTabouretsSalle || 0) + 0);
-    for (const S of SS) { const m = personne3D(S.o); scene.add(m); tous.push(m); const E = { G: { r: S.r === "bar" ? "bar" : S.r, pose: S.G ? S.G.pose : "p1", o: S.o }, m, k: gens.length, x: S.x, z: S.z, ry: S.ry, assis: S.r === "bar", y0: Y };
+    for (const S of SS) { const m = figurant3D(S.o); scene.add(m); tous.push(m); const E = { G: { r: S.r === "bar" ? "bar" : S.r, pose: S.G ? S.G.pose : "p1", o: S.o }, m, k: gens.length, x: S.x, z: S.z, ry: S.ry, assis: S.r === "bar", y0: Y };
       if (S.verre) { const v = verreFete(S.verre), B = m.userData.parts.bras[1]; v.position.set(0, -S.o.taille * .17, .03); B.c.add(v); }
       m.position.set(S.x, S.r === "bar" ? Y + .66 - m.userData.hipY + .02 : Y, S.z); m.rotation.y = S.ry; E.cost = hwCostume(m, gens.length); gens.push(E); } }
   L.gensFete = gens;
@@ -4869,7 +4875,7 @@ function repasMess(L, scene) {
   const pris = new Set(), conv = [];
   const NC0 = PETIT ? 6 : (MOBILE || GPU_MODESTE) ? 11 : 22, NC = NC0 + (PETIT ? 0 : (MOBILE || GPU_MODESTE) ? 8 : 20);   // (10.05 : l'hiver, le dîner de Noël — une vingtaine de convives en plus)   /* (chaque convive, c'est une trentaine de pièces à dessiner : moins sur un téléphone ou une petite carte graphique) */
   for (let k = 0; k < NC; k++) { let i; do i = Math.floor(r() * places.length); while (pris.has(i)); pris.add(i); const P = places[i], f = r() < .45;
-    const m = personne3D({ taille: f ? 1.62 + r() * .1 : 1.72 + r() * .12, peau: PEAUX[k % 6], ch: CH[(k * 5) % 6], haut: HAUTS[k % 12], bas: ["#2a3040", "#3a3a40", "#26324e", "#14181c"][k % 4], chaussures: "#1a1a1a", coif: f ? ["long", "carre", "queue"][k % 3] : k % 5 === 0 ? "chauve" : "court", pantalon: !f || k % 2 === 0, robe: f && k % 2 === 1, parle: k % 3 === 0 });
+    const m = figurant3D({ taille: f ? 1.62 + r() * .1 : 1.72 + r() * .12, peau: PEAUX[k % 6], ch: CH[(k * 5) % 6], haut: HAUTS[k % 12], bas: ["#2a3040", "#3a3a40", "#26324e", "#14181c"][k % 4], chaussures: "#1a1a1a", coif: f ? ["long", "carre", "queue"][k % 3] : k % 5 === 0 ? "chauve" : "court", pantalon: !f || k % 2 === 0, robe: f && k % 2 === 1, parle: k % 3 === 0 });
     const sx = P.z + P.sz * .44; m.position.set(P.x, .48 - m.userData.hipY + .02, sx); m.rotation.y = P.sz > 0 ? Math.PI : 0; scene.add(m);
     const assiette = plat(); assiette.position.set(P.x, Y + .01, P.z); assiette.visible = r() < .5; scene.add(assiette); conv.push({ m, P, assiette, ph: r() * 9, plein: assiette.visible || k >= NC0, k, hv: k >= NC0 }); }
   L.convives = conv;
@@ -9517,7 +9523,7 @@ export async function ouvrir(ctx) {
     if (GBm && M.lieu === "grande" && M.L.ecto1) { GBm.garerGB(); if (M.gbGare) gyroEcto(M.L.ecto1, true, performance.now()); }
     if (GBm) { GBm.animerGB(dt); if (M.L.gbMess) { GBm.animerSlimer(Math.min(.05, dt), performance.now()); GBm.animerCombatGB(Math.min(.05, dt), performance.now()); } }
     if (GBm && M.gbCombat && M.gbCombat.sp) GBm.animerCombatSP(Math.min(.05, dt), performance.now());
-    animerNeige(t); animerPNJ(); animerMaman(); animerEboueurs(); animerGendarme(); animerGendarme2(); animerRondes(); try { animerFille(); } catch (e) {} animerProf(); animerDJ(t); animerBarman(t); animerBarmanSS(t); animerPromeneur(t); animerSonRue(); animerPassants(t); animerPigeons(t); animerHalloween(t); animerServeurs(); animerHwFete(); animerDanseur(); animerMJ(); animerHernandez(); animerBeeGees(); animerVillagePeople(); animerSmith(); animerGroupe(); animerEcran(Math.min(.1, (performance.now() - (M.ecranT || performance.now())) / 1000)); M.ecranT = performance.now(); (MD.bttf && MD.bttf.animerHV(performance.now())); M.L && M.L.parImage && M.L.parImage();
+    balayerFigurants(t); animerNeige(t); animerPNJ(); animerMaman(); animerEboueurs(); animerGendarme(); animerGendarme2(); animerRondes(); try { animerFille(); } catch (e) {} animerProf(); animerDJ(t); animerBarman(t); animerBarmanSS(t); animerPromeneur(t); animerSonRue(); animerPassants(t); animerPigeons(t); animerHalloween(t); animerServeurs(); animerHwFete(); animerDanseur(); animerMJ(); animerHernandez(); animerBeeGees(); animerVillagePeople(); animerSmith(); animerGroupe(); animerEcran(Math.min(.1, (performance.now() - (M.ecranT || performance.now())) / 1000)); M.ecranT = performance.now(); (MD.bttf && MD.bttf.animerHV(performance.now())); M.L && M.L.parImage && M.L.parImage();
     for (const p of M.gens.values()) if (p.av3) animerAvatar3D(p, dt); else if (p.corps && (herosSH(p.info.heros) || (p.av3T && !p.av3Rate && performance.now() - p.av3T < 8000))) p.corps.visible = false;   /* (en attendant son modèle 3D : pas l'ancien bonhomme, qui apparaissait puis disparaissait) */   // (Maria, Angela : pas de silhouette plate en attendant son modèle 3D)
     for (const p of M.gens.values()) if (p.corps && p.corps.droit) { const c = M.camera.position, gp = p.g.position, dx = c.x - gp.x, dz = c.z - gp.z;
       if (p.corps.rotation.order !== "YXZ") p.corps.rotation.order = "YXZ";   // (d'abord tourné vers la caméra, puis penché en arrière autour de son propre axe : dans l'autre ordre, le panneau basculait de côté dès qu'on prenait une direction)
@@ -13443,7 +13449,7 @@ function animerPassants(t) {
   /* (10.144) rue du Faubourg-Poissonnière et rue d'Hauteville : les passants deviennent des promeneurs en volume, comme sur les Grands Boulevards (mêmes trajets, en double) */
   if ((M.lieu === "rue" || M.lieu === "grande") && !L.apo && !L.sh && !L.bttf && !L.gb) { const A = L.passAcc || (L.passAcc = {});
     for (const P of PASSANTS) { if (M.gens.has(P.num)) retirerAncien(P.num); if (A[P.num]) A[P.num].visible = false; }
-    if (!L.march3D) { L.march3D = []; const PS = PASSANTS.filter(P => (P.lieu || "grande") === M.lieu && !P.suit), n = PETIT ? 1 : 2;
+    if (!L.march3D) { L.march3D = []; const PS = SANS_PNJ ? [] : PASSANTS.filter(P => (P.lieu || "grande") === M.lieu && !P.suit), n = PETIT ? 1 : 2;
       PS.forEach((P, k) => { for (let j = 0; j < n; j++) { const o = P.tete ? P.tete[1] : {}, f = !!o.femme, m = personne3D({ enfant: !!P.enfant, taille: P.enfant ? 1.15 : f ? 1.63 + (k % 3) * .04 : 1.74 + (k % 4) * .03, peau: o.peau || "#f0c9a6", ch: o.ch || "#3a2a1e", haut: j ? ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a"][(k + 2) % 6] : P.couleur, bas: P.bas || (j ? "#2a2a30" : "#3a3a40"), chaussures: P.pieds || "#1a1a1a", coif: o.coif === "long" ? "long" : o.coif === "carre" ? "carre" : o.coif === "chauve" ? "chauve" : "court", robe: /robe|jupe|tailleur/.test(P.tenue) && f, pantalon: !(/robe|jupe|tailleur/.test(P.tenue) && f) });
           const [x0, z0, x1, z1] = P.trajet, u = ((k * 37 + j * 51) % 100) / 100; m.position.set(x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u); m.userData.anime = true; M.scene.add(m);
           L.march3D.push({ m, a: [x0, z0], b: [x1, z1], sens: (k + j) % 2 ? 1 : -1, v: (P.enfant ? .9 : 1.05) + (k % 5) * .08, lat: j ? .55 : 0 }); } }); }
@@ -13451,7 +13457,7 @@ function animerPassants(t) {
     for (const W of L.march3D) { const m = W.m; m.visible = vis; if (!vis) continue; const [tx, tz] = W.sens > 0 ? W.b : W.a, dx = tx - m.position.x, dz = tz - m.position.z, d = Math.hypot(dx, dz);
       if (d < .5) { W.sens = -W.sens; continue; } const v = Math.min(d, W.v * dt); m.position.x += dx / d * v; m.position.z += dz / d * v; { const B = L.busL && L.busL.C; if (B && !B.poteau && Math.abs(m.position.x - B.ax) < 2.3 && m.position.z > B.az - 1.5 && m.position.z < B.az + .3) m.position.z = B.az + .3; }   /* (10.156 : on passe devant l'abribus, pas au travers) */ m.position.y = L.hauteur ? L.hauteur(m.position.x, m.position.z, {}) : 0; m.rotation.y = Math.atan2(dx, dz); m.userData.poser("marche", t * W.v / 1.2); }
     return; }
-  for (const [iP, P] of PASSANTS.entries()) { let p = M.gens.get(P.num); const A = L.passAcc || (L.passAcc = {}), ici = !L.apo && !L.sh && (!L.nuit || (M.hiver && !P.enfant && !P.suit && iP % 3 === 0)) && (!M.sansFigurants || (!PETIT && (P.suit ? PASSANTS.findIndex(q => q.num === P.suit) : iP) % 2 === 0)) && (P.lieu === "rue" ? M.lieu === "rue" : M.lieu === "grande" && L.dehorsOuvert);   /* (allégé sur ordinateur : un passant sur deux, plus aucun ; petit téléphone : aucun) */
+  for (const [iP, P] of PASSANTS.entries()) { let p = M.gens.get(P.num); const A = L.passAcc || (L.passAcc = {}), ici = !SANS_PNJ && !L.apo && !L.sh && (!L.nuit || (M.hiver && !P.enfant && !P.suit && iP % 3 === 0)) && (!M.sansFigurants || (!PETIT && (P.suit ? PASSANTS.findIndex(q => q.num === P.suit) : iP) % 2 === 0)) && (P.lieu === "rue" ? M.lieu === "rue" : M.lieu === "grande" && L.dehorsOuvert);   /* (allégé sur ordinateur : un passant sur deux, plus aucun ; petit téléphone : aucun) */
     const tenueH = M.hiver && P.tenue !== "survet" ? "manteauC" : P.tenue;   // (10.06 : l'hiver, les passants en manteau et écharpe)
     if (p && p.info.tenue !== tenueH) { retirerAncien(P.num); p = null; }
     if (!ici) { if (p) retirerAncien(P.num); if (A[P.num]) A[P.num].visible = false; continue; }
@@ -13588,7 +13594,7 @@ function busLigne(L, scene, C) {
   const passagers = () => { const I = B.g.userData.int, S = I.userData.sieges.filter(([x, z]) => x < PLACE[0] - .4); const P = [];   // (les passagers derrière nous)
     const PEAUX = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], HAUTS = ["#3a3028", "#22324f", "#5a3a2a", "#6a5a4a", "#7a2a3a", "#2f5a4a"];
     for (let k = 0; k < (PETIT ? 3 : 7); k++) { const [x, z] = S[(k * 11 + 3) % S.length], f = k % 2 === 1;
-      const m = personne3D({ taille: f ? 1.62 : 1.74, peau: PEAUX[k % 5], ch: ["#2a1a12", "#8a8a8a", "#5a3a22", "#141010"][k % 4], haut: HAUTS[k % 6], bas: ["#26324e", "#2a2a30"][k % 2], chaussures: "#1a1a1a", coif: f ? "long" : k % 3 ? "court" : "chauve", pantalon: !f, robe: f, parle: k === 2 });
+      const m = figurant3D({ taille: f ? 1.62 : 1.74, peau: PEAUX[k % 5], ch: ["#2a1a12", "#8a8a8a", "#5a3a22", "#141010"][k % 4], haut: HAUTS[k % 6], bas: ["#26324e", "#2a2a30"][k % 2], chaussures: "#1a1a1a", coif: f ? "long" : k % 3 ? "court" : "chauve", pantalon: !f, robe: f, parle: k === 2 });
       m.position.set(x, 1.1 - m.userData.hipY + .02, z); m.rotation.y = Math.PI / 2; m.userData.poser("assis", 0); I.add(m); P.push(m); }
     B.g.userData.pass = P; };
   const creer = (x) => { const cc = L.circH || L.circR; if (cc) for (let i = cc.enRoute.length - 1; i >= 0; i--) { const o = cc.enRoute[i]; if (Math.abs(o.g.position.x - x) < 13 && Math.abs(o.g.position.z - C.voie) < 2) { scene.remove(o.g); cc.enRoute.splice(i, 1); } }   // (pas de voiture « dans » le bus quand il apparaît)
@@ -14534,7 +14540,7 @@ function cineMetro(dep, arr) { if (!M || M.cine) return; const scene = M.scene, 
     for (let x = -34; x <= 34; x += 8) add(new THREE.BoxGeometry(1.6, .08, .25), mat({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 2 }), x, 5.4, 0, S);   // les néons sous la voûte
     const pl = new THREE.PointLight(0xfff2dc, 40, 50, 1.4); pl.position.set(0, 4.5, 0); S.add(pl);
     // quelques voyageurs qui attendent sur le quai d'en face
-    for (let k = 0; k < (PETIT ? 2 : 5); k++) { const f = k % 2 === 1, m = personne3D({ taille: f ? 1.64 : 1.76, peau: ["#f0c9a6", "#c78f62", "#8d5a3b", "#e8bd95", "#f6d6bc"][k], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k], haut: ["#3a3a40", "#7a2a3a", "#2a3a5a", "#5a4636", "#e8e2d6"][k], bas: "#26324e", chaussures: "#1a1a1a", coif: f ? "long" : "court", pantalon: !f, robe: f });
+    for (let k = 0; k < (PETIT ? 2 : 5); k++) { const f = k % 2 === 1, m = figurant3D({ taille: f ? 1.64 : 1.76, peau: ["#f0c9a6", "#c78f62", "#8d5a3b", "#e8bd95", "#f6d6bc"][k], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k], haut: ["#3a3a40", "#7a2a3a", "#2a3a5a", "#5a4636", "#e8e2d6"][k], bas: "#26324e", chaussures: "#1a1a1a", coif: f ? "long" : "court", pantalon: !f, robe: f });
       m.position.set(-24 + k * 11, 0, -4.4); m.rotation.y = 0; m.userData.poser("debout", 0); S.add(m); } return S; };
   station(0, dep.nom, dep.ligne); station(D, arr.nom, arr.ligne);
   // ---------- le tunnel : la voûte noire de suie, les câbles, les lampes qui défilent ----------
@@ -14577,7 +14583,7 @@ function cineMetro(dep, arr) { if (!M || M.cine) return; const scene = M.scene, 
   const lumR = new THREE.PointLight(0xfff4e0, 6, 9, 1.5); lumR.position.set(0, 1.9, 0); R.add(lumR); const lumR2 = lumR.clone(); lumR2.position.x = -4.5; R.add(lumR2);
   // les voyageurs : debout, la main à la barre ; assis sur les banquettes
   const VOY = []; const PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc", "#6a4028"], HA = ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a", "#c8a040", "#1a1a1c"];
-  const voyageur = (k, x, z, ry, assis) => { const f = k % 2 === 1, m = personne3D({ taille: f ? 1.64 : 1.76, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? (k % 3 ? "long" : "carre") : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 1 });
+  const voyageur = (k, x, z, ry, assis) => { const f = k % 2 === 1, m = figurant3D({ taille: f ? 1.64 : 1.76, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? (k % 3 ? "long" : "carre") : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 1 });
     m.position.set(x, assis ? .46 - m.userData.hipY + .02 : 0, z); m.rotation.y = ry; m.userData.poser(assis ? "assis" : "debout", 0); R.add(m); VOY.push({ m, assis, k }); return m; };
   [[-3.2, -.97, Math.PI / 2], [-1.4, .5, -Math.PI / 2], [1.4, -.97, Math.PI / 2], [3.2, .97, -Math.PI / 2], [1.4, .5, Math.PI / 2], [-3.2, .5, Math.PI / 2]].slice(0, PETIT ? 3 : 6).forEach(([x, z, r], i) => voyageur(i * 3 + 1, x, z, r, true));
   [[-4.35, .35, -1.2], [2.6, .5, -2.2], [4.45, -.35, 1.6], [2.4, -.5, 2.4], [-1.0, .85, -.5]].slice(0, PETIT ? 2 : 5).forEach(([x, z, r], i) => voyageur(i * 5 + 2, x, z, r, false));
@@ -15561,7 +15567,7 @@ function construireJouffroy(A, L, scene) {
   fusionStatique(scene, L, 0);   // (10.26 : tout ce qui ne bouge pas, regroupé — fluide sur téléphone)
   /* (10.38) du monde dans le passage : des promeneurs qui vont et viennent, flânent devant les vitrines ; à l'entrée, au café, des gens attablés sur les tabourets, qui mangent */
   { const PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], HA = ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a", "#c8a040", "#1a1a1c", "#8a2a2a", "#4a5a7a"];
-    const gens = (k, o = {}) => { const f = k % 2 === 1; return personne3D({ taille: f ? 1.62 + (k % 3) * .04 : 1.72 + (k % 4) * .03, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 10], bas: ["#26324e", "#2a2a30", "#3a3028", "#1a1a1c"][k % 4], chaussures: ["#1a1a1a", "#3a2418"][k % 2], coif: f ? "long" : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 0, ...o }); };
+    const gens = (k, o = {}) => { const f = k % 2 === 1; return figurant3D({ taille: f ? 1.62 + (k % 3) * .04 : 1.72 + (k % 4) * .03, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 10], bas: ["#26324e", "#2a2a30", "#3a3028", "#1a1a1c"][k % 4], chaussures: ["#1a1a1a", "#3a2418"][k % 2], coif: f ? "long" : k % 4 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 3 === 0, ...o }); };
     const leger = MOBILE || GPU_MODESTE, W = [];
     const routes = [[[0, -3], [0, -66]], [[.45, -66], [.45, -4]], [[-.4, -6], [-.4, -64]], [[.2, -30], [.2, -62]], [[-10.25, -74], [-10.25, -124]], [[-10.0, -122], [-10.0, -76]]];
     const nW = leger ? 5 : 9;
@@ -15916,7 +15922,7 @@ immeubleAngle(8, 14, 1, 1, { R: 3.5, la: 36, lb: 36, pierreC: 0xd8ccb4, A: { pie
     barriere(-1.6, 3.2, 0); barriere(.7, 3.2, 0); barriere(3.0, 3.2, 0); barriere(4.3, 2.1, Math.PI / 2); barriere(-3.9, 3.2, 0);
     // la file d'attente
     const PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], HA = ["#1a1a1c", "#2a2a30", "#3a3028", "#7a1a1a", "#1a2a3a", "#e8e2d6"];
-    for (let k = 0; k < 9; k++) { const f = k % 3 === 1, m = personne3D({ taille: f ? 1.65 : 1.78, peau: PE[k % 5], ch: ["#141010", "#e2c27a", "#5a3a22", "#2a1a12"][k % 4], haut: HA[k % 6], bas: ["#1a1a1c", "#26324e"][k % 2], chaussures: k % 4 ? "#1a1a1a" : "#f2f2f2", coif: f ? "long" : "court", pantalon: true, parle: k % 2 === 0 });
+    for (let k = 0; k < 9; k++) { const f = k % 3 === 1, m = figurant3D({ taille: f ? 1.65 : 1.78, peau: PE[k % 5], ch: ["#141010", "#e2c27a", "#5a3a22", "#2a1a12"][k % 4], haut: HA[k % 6], bas: ["#1a1a1c", "#26324e"][k % 2], chaussures: k % 4 ? "#1a1a1a" : "#f2f2f2", coif: f ? "long" : "court", pantalon: true, parle: k % 2 === 0 });
       m.position.set(-5.5 + k * .95 + (k % 2) * .15, .12, 2.6 - (k % 3) * .45); m.rotation.y = Math.PI / 2 + (k % 2 ? .5 : -.4); m.userData.poser("debout", 0); C.add(m); FILE.push(m); }
     // l'affiche « Étoiles du Rex », à gauche de l'entrée
     const et = tT(384, 256, (c) => { const gr = c.createRadialGradient(130, 140, 10, 130, 140, 140); gr.addColorStop(0, "#e8a050"); gr.addColorStop(.6, "#8a2a1a"); gr.addColorStop(1, "#2a1210"); c.fillStyle = gr; c.fillRect(0, 0, 384, 256); c.fillStyle = "#e8c070"; c.font = "bold 34px Georgia"; c.fillText("ÉTOILES DU REX", 20, 60); c.font = "15px Georgia"; c.fillText("LES COULISSES DU PLUS GRAND CINÉMA D'EUROPE", 14, 236); c.fillStyle = "#1a2a4a"; c.beginPath(); c.ellipse(300, 130, 34, 90, 0, 0, 7); c.fill(); c.fillStyle = "#f0d0a0"; c.beginPath(); c.arc(300, 40, 16, 0, 7); c.fill(); });
@@ -15939,7 +15945,7 @@ immeubleAngle(8, 14, 1, 1, { R: 3.5, la: 36, lb: 36, pierreC: 0xd8ccb4, A: { pie
       const f = FILMS_VF.find(f => f.cle === c); if (f) L.portesRex.push({ x: x + Math.sin(ry) * 1.2, z: z + Math.cos(ry) * 1.2, ry, f });
       // (10.17) la file d'attente, entre les cordons : des spectateurs qui attendent, tournés vers la porte
       const nQ = (ry === Math.PI ? { lb: 5, gb: 4, bttf: 3 } : { sh: 3, grem: 2 })[c] || 0, PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"], HA = ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a", "#c8a040", "#1a1a1c"];
-      for (let i = 0; i < nQ; i++) { const k = i * 3 + c.length, f2 = k % 2 === 1, m = personne3D({ taille: f2 ? 1.64 : 1.76, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#e2c27a"][k % 4], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f2 ? "long" : "court", pantalon: !f2, robe: f2, parle: i % 2 === 0 });
+      for (let i = 0; i < nQ; i++) { const k = i * 3 + c.length, f2 = k % 2 === 1, m = figurant3D({ taille: f2 ? 1.64 : 1.76, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#e2c27a"][k % 4], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f2 ? "long" : "court", pantalon: !f2, robe: f2, parle: i % 2 === 0 });
         m.position.set((i % 2 ? .18 : -.15), 0, .95 + i * .7); m.rotation.y = Math.PI + (i % 3 - 1) * .25; m.userData.poser("debout", 0); e.add(m); FILE.push(m); } };
     F.forEach((c, k) => { entree(-19 - k * pas, 13.95, Math.PI, c); entree(-7.95, 28 + k * pas, Math.PI / 2, c); }); } }
 /* ===================== le mobilier urbain ===================== */
@@ -15981,14 +15987,14 @@ L.feuEtat = (tm) => { const c = (tm / 1000) % 38; return { B: c < 20 ? "vert" : 
   const flashG = new THREE.SphereGeometry(.16, 8, 6), pf = new THREE.PointLight(0xf0f4ff, 0, 7, 2); TR.add(pf);
   const nP = PETIT ? 8 : (MOBILE || GPU_MODESTE) ? 12 : 22, PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc"];
   for (let k = 0; k < nP; k++) { const sg = k % 2 ? 1 : -1, rang = (k >> 1) % 2, z = -LG / 2 + .5 + (k >> 1) * (LG - .7) / Math.max(1, (nP >> 1) - 1) + (rang ? .25 : 0), f = k % 5 === 2;
-    const m = personne3D({ taille: f ? 1.66 : 1.74 + (k % 3) * .03, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a"][k % 4], haut: ["#2a2a30", "#3a3028", "#1a1a1c", "#4a5a3a", "#5a4636"][k % 5], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? "queue" : k % 4 ? "court" : "chauve", pantalon: true });
+    const m = figurant3D({ taille: f ? 1.66 : 1.74 + (k % 3) * .03, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a"][k % 4], haut: ["#2a2a30", "#3a3028", "#1a1a1c", "#4a5a3a", "#5a4636"][k % 5], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? "queue" : k % 4 ? "court" : "chauve", pantalon: true });
     m.position.set(sg * (rang ? 2.75 : 2.25), rang ? .06 : 0, z); m.rotation.y = -sg * Math.PI / 2 + (k % 3 - 1) * .25; TR.add(m); m.userData.poser("debout", 0); const P = m.userData.parts;
     P.bras.forEach((b, i) => { const s3 = i ? 1 : -1; b.e.rotation.set(-1.35, 0, s3 * -.45); b.c.rotation.x = -1.25; });
     const ap = new THREE.Group(); ap.position.set(0, -.01, .17); P.tete.add(ap); add(new THREE.BoxGeometry(.15, .1, .08), noirB, 0, 0, 0, ap); const ob = add(new THREE.CylinderGeometry(.035, .04, .09, 10), noirB, .02, 0, .08, ap); ob.rotation.x = Math.PI / 2;
     add(new THREE.BoxGeometry(.06, .05, .05), noirB, -.03, .1, .01, ap); const fl = new THREE.Mesh(flashG, flashM.clone()); fl.position.set(-.03, .11, .06); fl.scale.set(.5, .5, .5); ap.add(fl); FL.push({ fl, t0: 0, per: 2.6 + (k * 1.37) % 3.1, ph: k * .71 }); PH.push(m); }
   // les cameramen de la télévision : la grosse caméra sur l'épaule, sa lampe allumée
   for (let k = 0, nC = PETIT ? 2 : (MOBILE || GPU_MODESTE) ? 2 : 4; k < nC; k++) { const sg = k % 2 ? -1 : 1, z = -LG / 2 + 1.6 + (k >> 1) * 2.6;
-    const m = personne3D({ taille: 1.8, peau: PE[(k + 2) % 5], ch: ["#141010", "#5a3a22"][k % 2], haut: ["#3a4a5a", "#2a2a30"][k % 2], bas: "#2a2a30", chaussures: "#1a1a1a", coif: "court", pantalon: true });
+    const m = figurant3D({ taille: 1.8, peau: PE[(k + 2) % 5], ch: ["#141010", "#5a3a22"][k % 2], haut: ["#3a4a5a", "#2a2a30"][k % 2], bas: "#2a2a30", chaussures: "#1a1a1a", coif: "court", pantalon: true });
     m.position.set(sg * 2.5, 0, z); m.rotation.y = -sg * Math.PI / 2; TR.add(m); m.userData.poser("debout", 0); const P = m.userData.parts;
     P.bras[1].e.rotation.set(-2.6, 0, .2); P.bras[1].c.rotation.x = -.4; P.bras[0].e.rotation.set(-1.2, 0, .3); P.bras[0].c.rotation.x = -.8;
     const cam = new THREE.Group(); cam.position.set(.17, .5, .05); P.buste.add(cam); add(new THREE.BoxGeometry(.16, .24, .52), noirB, 0, 0, 0, cam); const ob = add(new THREE.CylinderGeometry(.07, .08, .2, 12), noirB, 0, 0, .34, cam); ob.rotation.x = Math.PI / 2;
@@ -16002,7 +16008,7 @@ L.feuEtat = (tm) => { const c = (tm / 1000) % 38; return { B: c < 20 ? "vert" : 
       box(.06, .25, 1.6, chrome, 4.12, .62, 0, g); for (const sd of [-1, 1]) { box(.05, .14, .32, phare, 4.13, .78, sd * .62, g); box(.05, .16, .3, feuR, -4.12, .8, sd * .7, g); }
       for (const x of [-3, 3]) for (const sd of [-1, 1]) { const w = add(new THREE.CylinderGeometry(.36, .36, .26, 14), pneu, x, .36, sd * .9, g); w.rotation.x = Math.PI / 2; const j = add(new THREE.CylinderGeometry(.2, .2, .27, 10), chrome, x, .36, sd * .9, g); j.rotation.x = Math.PI / 2; } } }
   // les agents de sécurité : costume noir, chemise blanche, l'oreillette ; deux à la porte, deux au bout du tapis
-  for (const [x, z, ry] of [[-1.05, -LG / 2 + .1, 0], [1.05, -LG / 2 + .1, 0], [-1.05, LG / 2 + .2, Math.PI], [1.05, LG / 2 + .2, Math.PI]]) { const m = personne3D({ taille: 1.88, peau: ["#8d5a3b", "#efc7a4", "#c78f62", "#6a4028"][(x > 0) + 2 * (z > 0)], ch: "#141010", haut: "#0e0e10", bas: "#0e0e10", chaussures: "#0a0a0a", coif: (x > 0) ? "chauve" : "court", pantalon: true });
+  for (const [x, z, ry] of [[-1.05, -LG / 2 + .1, 0], [1.05, -LG / 2 + .1, 0], [-1.05, LG / 2 + .2, Math.PI], [1.05, LG / 2 + .2, Math.PI]]) { const m = figurant3D({ taille: 1.88, peau: ["#8d5a3b", "#efc7a4", "#c78f62", "#6a4028"][(x > 0) + 2 * (z > 0)], ch: "#141010", haut: "#0e0e10", bas: "#0e0e10", chaussures: "#0a0a0a", coif: (x > 0) ? "chauve" : "court", pantalon: true });
     m.position.set(x, 0, z); m.rotation.y = ry; TR.add(m); m.userData.poser("debout", 0); const P = m.userData.parts; P.bras.forEach((b, i) => { b.e.rotation.set(-.35, 0, (i ? 1 : -1) * -.25); b.c.rotation.x = -1.2; });
     add(new THREE.BoxGeometry(.05, .2, .02), mat({ color: 0xf4f2ee }), 0, .3, .07, P.buste); add(new THREE.SphereGeometry(.014, 6, 5), noirB, .12, 0, 0, P.tete); }
   // les garçons de Génération perdue, en tenue de soirée, sur le tapis
@@ -16078,7 +16084,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
   const mRot = mat({ map: rotin, roughness: .9 }), mPied = mat({ color: 0x1a1a1c, metalness: .5, roughness: .4 }), mPlat = mat({ color: 0xe8e4da, roughness: .4 }), verre = new THREE.MeshStandardMaterial({ color: 0xb8d0dc, transparent: true, opacity: .28, roughness: .05, metalness: .2 }), cadre = mat({ color: 0x2a2c30, metalness: .6, roughness: .35 }), vert = mat({ color: 0x3a6a2a, roughness: 1, flatShading: true });
   const chaise = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, .12, z); g.rotation.y = ry; scene.add(g); box(.42, .05, .42, mRot, 0, .46, 0, g); box(.42, .42, .05, mRot, 0, .7, -.19, g); for (const sx of [-.18, .18]) for (const sz of [-.18, .18]) box(.03, .46, .03, mPied, sx, .23, sz, g); };
   const table = (x, z) => { add(new THREE.CylinderGeometry(.3, .3, .03, 16), mPlat, x, .86, z); add(new THREE.CylinderGeometry(.025, .025, .74, 8), mPied, x, .49, z); add(new THREE.CylinderGeometry(.2, .22, .03, 12), mPied, x, .135, z); };
-  const assis = (x, z, ry, k) => { const f = k % 2 === 1, T = f ? 1.64 : 1.76, m = personne3D({ taille: T, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? "long" : k % 3 ? "court" : "chauve", pantalon: !f, robe: f, parle: k % 2 === 0 });
+  const assis = (x, z, ry, k) => { const f = k % 2 === 1, T = f ? 1.64 : 1.76, m = figurant3D({ taille: T, peau: PE[k % 5], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a"][k % 5], haut: HA[k % 8], bas: ["#26324e", "#2a2a30", "#3a3028"][k % 3], chaussures: "#1a1a1a", coif: f ? "long" : k % 3 ? "court" : "chauve", pantalon: !f, robe: f, parle: k % 2 === 0 });
     m.position.set(x, .12 + .5 - m.userData.hipY + .03, z); m.rotation.y = ry; m.userData.poser("assis", 0); scene.add(m); const v = new THREE.Mesh(new THREE.CylinderGeometry(.035, .03, .12, 10), verreM); v.position.set(0, -.17 * T, .03); m.userData.parts.bras[1].c.add(v); TERR.push(m); };
   const bac = (x, z, l, rot) => { const g = new THREE.Group(); g.position.set(x, .12, z); g.rotation.y = rot; scene.add(g); box(l, .55, .5, mat({ color: 0x2a3a30, roughness: .6 }), 0, .28, 0, g); for (let k = 0; k < Math.max(2, Math.round(l / .45)); k++) { const b = add(new THREE.IcosahedronGeometry(.28 + (k % 3) * .06, 0), vert, -l / 2 + .25 + k * (l - .5) / Math.max(1, Math.round(l / .45) - 1), .78 + (k % 2) * .1, 0, g); b.scale.y = 1.2; } };
   let nk = 0, al2 = 3; const hz = () => (al2 = (al2 * 16807) % 2147483647) / 2147483647;
@@ -16187,7 +16193,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
     // le videur : costaud, tout en noir, bras croisés devant la porte ; un couple attend qu'il les laisse entrer
     const vd = personne3D({ taille: 1.96, peau: "#8d5a3b", ch: "#141010", haut: "#121212", bas: "#121212", chaussures: "#0a0a0a", coif: "chauve", pantalon: true });
     vd.scale.x = vd.scale.z = 1.18; vd.position.set(1.0, .12, 1.15); vd.rotation.y = -.35; vd.userData.poser("debout", 0); G.add(vd); VID.push(vd);
-    for (const [i, sx] of [[0, -.25], [1, .3]]) { const m = personne3D({ taille: i ? 1.66 : 1.8, peau: ["#f0c9a6", "#e8bd95"][i], ch: ["#2a1a12", "#e2c27a"][i], haut: ["#3a3a40", "#7a2a3a"][i], bas: ["#26324e", "#1a1a1c"][i], chaussures: "#1a1a1a", coif: i ? "long" : "court", pantalon: !i, robe: !!i, parle: true });
+    for (const [i, sx] of [[0, -.25], [1, .3]]) { const m = figurant3D({ taille: i ? 1.66 : 1.8, peau: ["#f0c9a6", "#e8bd95"][i], ch: ["#2a1a12", "#e2c27a"][i], haut: ["#3a3a40", "#7a2a3a"][i], bas: ["#26324e", "#1a1a1c"][i], chaussures: "#1a1a1a", coif: i ? "long" : "court", pantalon: !i, robe: !!i, parle: true });
       m.position.set(sx, .12, 2.5 + i * .15); m.rotation.y = Math.PI + (i ? -.2 : .15); m.userData.poser("debout", 0); G.add(m); FILE.push(m); }
     const pl = new THREE.PointLight(0xff3a3a, 0, 12, 1.6); pl.position.set(0, RDC + 1.4, 2.2); G.add(pl); const pl2 = new THREE.PointLight(0xffc888, 0, 10, 1.8); pl2.position.set(0, 2.6, 2.4); G.add(pl2);
     NUIT.push([{ set emissiveIntensity(v) { pl.intensity = v; pl2.intensity = v * .8; } }, 0, 14]);
@@ -16276,7 +16282,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
       for (let i = 0; i < 6; i++) { const x = -lg / 2 + 2 + i * (lg - 4) / 5, z = 1.6; box(.6, .03, .6, plateau, x, .75, z, G); box(.04, .72, .04, noirC, x, .37, z, G);
         for (const s2 of [-1, 1]) { box(.4, .04, .4, noirC, x + s2 * .55, .46, z, G); box(.04, .45, .4, noirC, x + s2 * .75, .7, z, G); }
         add(new THREE.CylinderGeometry(.04, .03, .12, 10), gob, x + .1, .83, z - .1, G);
-        if (i % 2 === 0) { const m = personne3D({ taille: 1.72, peau: ["#f0c9a6", "#c78f62", "#e8bd95"][i % 3], ch: ["#2a1a12", "#e2c27a", "#141010"][i % 3], haut: ["#2a3a5a", "#7a2a3a", "#3a3a40"][i % 3], bas: "#26324e", chaussures: "#1a1a1a", coif: i % 3 ? "court" : "long", pantalon: true, parle: true });
+        if (i % 2 === 0) { const m = figurant3D({ taille: 1.72, peau: ["#f0c9a6", "#c78f62", "#e8bd95"][i % 3], ch: ["#2a1a12", "#e2c27a", "#141010"][i % 3], haut: ["#2a3a5a", "#7a2a3a", "#3a3a40"][i % 3], bas: "#26324e", chaussures: "#1a1a1a", coif: i % 3 ? "court" : "long", pantalon: true, parle: true });
           m.position.set(x + .55, .55 - m.userData.hipY + .03, z); m.rotation.y = -Math.PI / 2; m.userData.poser("assis", 0); G.add(m); TERR.push(m); } }
       // les arceaux à vélos, au bord du trottoir ; la poubelle bleue
       for (let i = 0; i < 6; i++) { if (i < 6) continue; const a = add(new THREE.TorusGeometry(.38, .03, 8, 16, Math.PI), mat({ color: 0x8a8e94, metalness: .6, roughness: .4 }), -lg / 2 + 3 + i * 1.6, .45, 3.6, G); a.rotation.y = Math.PI / 2; a.scale.y = 1.3; }
@@ -16369,7 +16375,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
     // (10.19) du monde sur les trottoirs, le jour comme la nuit : des promeneurs en volume (comme les clients des terrasses), qui vont et viennent le long du boulevard et des deux rues
     { const PR = [NO, SO, [[12, -9.4], [100, -9.4]], [[12, 9.4], [100, 9.4]], [[-7, -12], [-7, -100]], [[5.4, -12], [5.4, -100]], [[-4.6, 12], [-4.6, 100]], [[4.6, 12], [4.6, 100]]],
         PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc", "#6a4028"], HA = ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a", "#c8a040", "#1a1a1c", "#8a2a2a", "#4a5a7a"];
-      for (let k = 0, nW = PETIT ? 8 : (MOBILE || GPU_MODESTE) ? 16 : 44; k < nW; k++) { const f = k % 2 === 1, R = PR[k % PR.length], m = personne3D({ taille: f ? 1.62 + (k % 3) * .04 : 1.72 + (k % 4) * .04, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a", "#a5532a"][k % 6], haut: HA[k % 10], bas: ["#26324e", "#2a2a30", "#3a3028", "#1a1a1c"][k % 4], chaussures: ["#1a1a1a", "#3a2418", "#f2f2f2"][k % 3], coif: f ? (k % 3 ? "long" : "court") : k % 5 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 4 === 0 });
+      for (let k = 0, nW = PETIT ? 8 : (MOBILE || GPU_MODESTE) ? 16 : 44; k < nW; k++) { const f = k % 2 === 1, R = PR[k % PR.length], m = figurant3D({ taille: f ? 1.62 + (k % 3) * .04 : 1.72 + (k % 4) * .04, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a", "#a5532a"][k % 6], haut: HA[k % 10], bas: ["#26324e", "#2a2a30", "#3a3028", "#1a1a1c"][k % 4], chaussures: ["#1a1a1a", "#3a2418", "#f2f2f2"][k % 3], coif: f ? (k % 3 ? "long" : "court") : k % 5 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 4 === 0 });
         const i0 = (k * 7) % R.length, nx = R[Math.min(i0 + 1, R.length - 1)], a0 = R[i0], u = ((k * 37) % 100) / 100; m.position.set(a0[0] + (nx[0] - a0[0]) * u, .12, a0[1] + (nx[1] - a0[1]) * u); m.userData.poser("marche", 0); scene.add(m);
         MARCH.push({ m, R, i: Math.min(i0 + 1, R.length - 1), sens: 1, v: 1.05 + (k % 5) * .1 }); } }
     const choix = [];   // (10.48) plus de passants en avatar dessiné sur les Grands Boulevards : seulement les promeneurs en volume, comme la file du cinéma   // (10.20 : moins sur téléphone)   // (10.19) plus de passants ; ni poussette ni grand-mère au caddie, au Rex
@@ -16405,7 +16411,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
   const anim0 = L.anim; L.anim = (tm) => { anim0 && anim0(tm); const n = !!L.nuit; if (n !== nV) { nV = n; for (const [m, j, nn] of NUIT) m.emissiveIntensity = n ? nn : j; }
     const dt = tp ? Math.min(.1, (tm - tp) / 1000) : 0; tp = tm;
     majFeux(tm); majSonBar(); majSonRC();   /* (10.29 : plus de musique au Hard Rock) */ { const rougeB = L.feuEtat(tm).B !== "vert"; for (const o of [stopO, stopE]) { const i = L.obstRue.indexOf(o); if (rougeB && i < 0) L.obstRue.push(o); else if (!rougeB && i >= 0) L.obstRue.splice(i, 1); } }
-    if (M && M.L === L) for (const [k, Q] of L.passRex.entries()) { const P = Q.P; let p = M.gens.get(Q.num); const ici = !L.apo && (!L.nuit || k % 3 !== 2) && (!M.sansFigurants || (!PETIT && k % 2 === 0)), tenueH = M.hiver && P.tenue !== "survet" && !P.chaud ? "manteauC" : P.tenue;   // (l'hiver : les manteaux ; le clochard garde sa grosse veste kaki)
+    if (M && M.L === L) for (const [k, Q] of L.passRex.entries()) { const P = Q.P; let p = M.gens.get(Q.num); const ici = !SANS_PNJ && !L.apo && (!L.nuit || k % 3 !== 2) && (!M.sansFigurants || (!PETIT && k % 2 === 0)), tenueH = M.hiver && P.tenue !== "survet" && !P.chaud ? "manteauC" : P.tenue;   // (l'hiver : les manteaux ; le clochard garde sa grosse veste kaki)
       if (p && p.info.tenue !== tenueH) { retirerAncien(Q.num); p = null; }
       if (!ici) { if (p) retirerAncien(Q.num); if (Q.acc) Q.acc.visible = false; if (Q.laisse) Q.laisse.visible = false; continue; }
       if (!p) { const [x, z] = Q.route[Q.i]; ajouterAncien({ numero: Q.num, nom: P.nom, tenue: tenueH, echarpe: ["#c8202a", "#e8c040", "#2f8a4a", "#f2f0ea"][k % 4], couleur: tenueH === "manteauC" ? ["#3a3028", "#22324f", "#5a3a2a", "#3a3a40"][k % 4] : P.couleur, bas: P.bas, pieds: P.pieds, teteUrl: tetePassant(...P.tete), pnj: true, x, z });
