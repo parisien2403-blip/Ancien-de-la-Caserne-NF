@@ -6092,6 +6092,7 @@ function enfiladeChene(g) {
 /* là où poser une fenêtre par-dessus le monde : l'élément en plein écran s'il y en a un (sinon elle resterait cachée derrière), sinon la page */
 const hoteFS = () => (window.hotePlein ? window.hotePlein() : document.fullscreenElement || document.webkitFullscreenElement || document.body);   // (voir hotePlein, index.html : l'appli installée met toute la page en plein écran)
 function construireAppart(A, L, scene) {
+  const PEINT = MD.cuit && MD.cuit.salon ? MD.cuit : null;   /* (10.419 : le salon de la télé vient de Blender ; s'il manque, l'ancien est construit) */
   const T = texturesAppart(), HT = 3.4, H4 = .68, ZM0 = 0, ZM1 = 1.05;
   L.meublesAppart = []; const nMb = {}, mb = (g, nom) => { nMb[nom] = (nMb[nom] || 0) + 1; L.meublesAppart.push({ id: nom + "#" + nMb[nom], nom, g }); return g; };   // (les meubles qu'on peut déplacer : l'aménagement)   // (le plafond ; les quatre marches, de 17 cm, entre z = 0 et z = 1,05)
   const niveau = z => z > ZM1 ? H4 : 0;
@@ -6117,7 +6118,7 @@ function construireAppart(A, L, scene) {
   const piece = (x0, x1, z0, z1, genre, trous = {}, matMur) => { const y = trous.y != null ? trous.y : niveau((z0 + z1) / 2); if (genre) sol(x0, x1, z0, z1, y, genre);
     murTroue("z", x0 + E / 2, z0, z1, trous.x0, y, matMur); murTroue("z", x1 - E / 2, z0, z1, trous.x1, y, matMur);
     murTroue("x", z0 + E / 2, x0 + E, x1 - E, trous.z0, y, matMur); murTroue("x", z1 - E / 2, x0 + E, x1 - E, trous.z1, y, matMur);
-    if (DECOR && x1 - x0 > 1.4) DECOR.piece(scene, { x0: x0 + E, x1: x1 - E, z0: z0 + E, z1: z1 - E }, y, HT, { sol: !!genre, murs: true });   /* (10.419 : la corniche, l'ombre des angles) */
+    if (DECOR && x1 - x0 > 1.4 && !(PEINT && trous.peint)) DECOR.piece(scene, { x0: x0 + E, x1: x1 - E, z0: z0 + E, z1: z1 - E }, y, HT, { sol: !!genre, murs: true });   /* (10.419 : la corniche, l'ombre des angles) */
     // la plinthe, tout autour (sauf dans les trous qui descendent jusqu'au sol)
     const pl = A.mat({ color: 0xd8ccb0, roughness: .6 }), plinthe = (axe, pos, de, a, tr, s) => { let u = de; const fin = (u0, u1) => { if (u1 - u0 > .02) A.ajoute(new THREE.BoxGeometry(...(axe === "z" ? [.02, .1, u1 - u0] : [u1 - u0, .1, .02])), pl, ...(axe === "z" ? [pos + s * .06, y + .05, (u0 + u1) / 2] : [(u0 + u1) / 2, y + .05, pos + s * .06]), false); };
       for (const t of (tr || []).filter(t => t.y0 < .05).sort((p, q) => p.c - q.c)) { fin(u, t.c - t.w / 2); u = t.c + t.w / 2; } fin(u, a); };
@@ -6159,8 +6160,8 @@ function construireAppart(A, L, scene) {
   /* le papier peint du second salon (d'après la photo : rayures beige et taupe, le grain de la toile) ; un morceau fait 1,06 m de large (4 rayures) sur 1,45 m de haut */
   const papier = papierPeint("images/appart/tapisserie-salon2.webp", 1.06, 1.45);
   const NX = XS + .3 + .45, NW = .9, NH = 2.1, NP = .3;   // (le renfoncement du second salon : à 30 cm du mur de gauche, large comme une porte)
-  piece(XS, -XC, ZC[6], ZC[7], "fonce", { x1: [porte(P.salon2, .9)], x0: [{ c: BAY, w: 2.6, y0: 0, h: 2.45 }], z0: [{ c: NX, w: NW, y0: 0, h: NH }] }, papier);  // le second salon, à côté
-  { const zf = ZC[6] + E - NP, z1 = ZC[6] + E, y = H4, pp = (w, h, x, yy, z, ry, rx = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), papier(w, h, 0, yy - y)); o.position.set(x, yy, z); o.rotation.set(rx, ry, 0); scene.add(o); return o; };
+  piece(XS, -XC, ZC[6], ZC[7], "fonce", { peint: true, x1: [porte(P.salon2, .9)], x0: [{ c: BAY, w: 2.6, y0: 0, h: 2.45 }], z0: [{ c: NX, w: NW, y0: 0, h: NH }] }, papier);  // le second salon, à côté
+  if (!PEINT) { const zf = ZC[6] + E - NP, z1 = ZC[6] + E, y = H4, pp = (w, h, x, yy, z, ry, rx = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), papier(w, h, 0, yy - y)); o.position.set(x, yy, z); o.rotation.set(rx, ry, 0); scene.add(o); return o; };
     pp(NW, NH, NX, y + NH / 2, zf, 0);   // le fond, tapissé
     pp(NP, NH, NX - NW / 2, y + NH / 2, (zf + z1) / 2, Math.PI / 2); pp(NP, NH, NX + NW / 2, y + NH / 2, (zf + z1) / 2, -Math.PI / 2);   // les côtés
     const haut = new THREE.Mesh(new THREE.PlaneGeometry(NW, NP), peinture); haut.rotation.x = Math.PI / 2; haut.position.set(NX, y + NH, (zf + z1) / 2); scene.add(haut);
@@ -6255,7 +6256,7 @@ function construireAppart(A, L, scene) {
   fenetre("z", XB - .05, (ZD + ZC[1]) / 2, .5, 1.75, .45, -1, 1, true); fenetre("z", XW + .05, (WZ[0] + WZ[1]) / 2, .45, H4 + 1.75, .45, 1, 1, true);
   fenetre("z", XD - .05, P.cuisine, 1.6, H4 + .8, 1.55, -1); fenetre("z", XS + .05, 6.8, 1.9, H4 + .5, 2.1, 1);
   // le bow-window du second salon : trois pans (un demi-hexagone) qui avancent dehors, une allège sous chaque fenêtre
-  { const xw = XS, pr = .8, a = BAY - 1.3, b = BAY + 1.3, ya = H4;
+  if (!PEINT) { const xw = XS, pr = .8, a = BAY - 1.3, b = BAY + 1.3, ya = H4;
     const pts = [[xw, a], [xw - pr, BAY - .65], [xw - pr, BAY + .65], [xw, b]];
     const sh = new THREE.Shape(); sh.moveTo(xw, -a); for (const [x, z] of pts.slice(1)) sh.lineTo(x, -z); sh.closePath();   // (la forme est dans le plan (x, −z) : couchée, elle tombe en (x, z))
     const plancher = new THREE.Mesh(new THREE.ShapeGeometry(sh), matSol.fonce(1, 1)); plancher.rotation.x = -Math.PI / 2; plancher.position.y = ya + .002; scene.add(plancher);
@@ -6675,10 +6676,10 @@ function construireAppart(A, L, scene) {
     b(.53, .44, .01, noirT, -.07, TH / 2 + .01, .135, tv);   // (la façade noire de l'écran)
     const ecranC = document.createElement("canvas"); ecranC.width = 320; ecranC.height = 240; const ex = ecranC.getContext("2d"); const ecranT = new THREE.CanvasTexture(ecranC); ecranT.colorSpace = THREE.SRGBColorSpace;
     const eg = new THREE.PlaneGeometry(.46, .345, 16, 12), ep = eg.attributes.position; for (let i = 0; i < ep.count; i++) ep.setZ(i, .02 * (1 - Math.pow(ep.getX(i) / .23, 2)) * (1 - Math.pow(ep.getY(i) / .1725, 2)));
-    const ecran = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ map: ecranT, toneMapped: false })); ecran.position.set(-.07, TH / 2 + .01, .141); tv.add(ecran);
+    const ecran = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ map: ecranT, toneMapped: false })); ecran.position.set(-.07, TH / 2 + .01, .141); tv.add(ecran); ecran.userData.garde = true;
     /* la vitre du tube, par-dessus l'image : les lignes, le bord sombre, le numéro de chaîne (dessinés une fois, pas à chaque image) */
     const vitreC = document.createElement("canvas"); vitreC.width = 320; vitreC.height = 240; const vx = vitreC.getContext("2d"), vitreT = new THREE.CanvasTexture(vitreC); vitreT.colorSpace = THREE.SRGBColorSpace;
-    const vitre = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ map: vitreT, transparent: true, depthWrite: false, toneMapped: false })); vitre.position.set(-.07, TH / 2 + .01, .1435); tv.add(vitre);
+    const vitre = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ map: vitreT, transparent: true, depthWrite: false, toneMapped: false })); vitre.position.set(-.07, TH / 2 + .01, .1435); tv.add(vitre); vitre.userData.garde = true;
     // le panneau de droite : la plaque de la marque, les touches des chaînes, le bouton marche, la grille du haut-parleur
     b(.12, .44, .012, grisT, .27, TH / 2 + .01, .136, tv); b(.09, .02, .004, A.mat({ color: 0xd8d4c8, metalness: .5, roughness: .3 }), .27, TH - .05, .143, tv);
     for (let i = 0; i < 8; i++) b(.032, .014, .01, A.mat({ color: 0x2a2a2c, roughness: .4 }), .27 + (i % 2 ? .022 : -.022), TH - .12 - Math.floor(i / 2) * .026, .145, tv);
@@ -6686,7 +6687,7 @@ function construireAppart(A, L, scene) {
     const marche = b(.03, .02, .012, A.mat({ color: 0xc8c4bc, roughness: .4 }), .27, .24, .146, tv); const voyant = b(.008, .008, .004, A.mat({ color: 0xff2a1a, emissive: 0xff1000, emissiveIntensity: .9 }), .3, .24, .148, tv);
     const antenne = (a) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.003, .004, .45, 6), A.mat({ color: 0xd8d8d8, metalness: .8, roughness: .2 })); t.position.set(Math.sin(a) * .16, TH + .2, -.2); t.rotation.z = -a; tv.add(t); };
     antenne(.5); antenne(-.45); b(.1, .03, .07, noirT, 0, TH + .025, -.2, tv);   // (l'antenne en V, posée dessus)
-    const lueur = new THREE.PointLight(0x9ab8ff, 0, 3, 2); lueur.position.set(0, TH / 2, .6); tv.add(lueur);
+    const lueur = new THREE.PointLight(0x9ab8ff, 0, 3, 2); lueur.position.set(0, TH / 2, .6); tv.add(lueur); lueur.userData.garde = true;
     // la lecture : une vidéo par chaîne (la bibliothèque de l'administrateur) ; la neige quand il n'y a rien
     const video = vivreVideo(document.createElement("video")); video.playsInline = true; video.preload = "auto"; video.crossOrigin = "anonymous"; video.setAttribute("playsinline", "");
     const petitC = document.createElement("canvas"); petitC.width = 480; petitC.height = 360; const petitX = petitC.getContext("2d"); const videoT = new THREE.CanvasTexture(petitC); videoT.colorSpace = THREE.SRGBColorSpace; videoT.generateMipmaps = false; videoT.minFilter = THREE.LinearFilter;   /* (la vidéo réduite à la taille de l'écran de la télé, 25 images par seconde : envoyée en pleine définition à chaque image, elle faisait ramer tout le jeu) */   // (la vidéo va droit sur l'écran, image par image, en pleine définition)
@@ -6799,7 +6800,7 @@ function construireAppart(A, L, scene) {
     m(new THREE.CylinderGeometry(.014, .012, .025, 12), douille, -.005);   // (le culot à vis)
     m(new THREE.SphereGeometry(.03, 16, 12), verre, -.055, 1, 1.15); m(new THREE.CylinderGeometry(.014, .022, .03, 12), verre, -.025);   // (la poire de verre ambré)
     for (const a of [0, 2.1, 4.2]) { const f = m(new THREE.BoxGeometry(.002, .036, .002), filament, -.05); f.position.x = Math.cos(a) * .008; f.position.z = Math.sin(a) * .008; f.rotation.z = Math.cos(a) * .12; } };
-  for (const [x, z] of [[0, -3.85], [0, 6], [-3.25, -1.9], [-3.25, -6.1], [3.25, -1.9], [3.9, -5.6], [3.25, P.cuisine], [-3.5, 2.1], [-4, 6.8], [-4, 12.15]]) { ampoule(x, z); if (DECOR && Math.abs(x) > 1) DECOR.rosace(scene, x, HT, z); }   // (10.419 : les rosaces de plâtre)
+  for (const [x, z] of [[0, -3.85], [0, 6], [-3.25, -1.9], [-3.25, -6.1], [3.25, -1.9], [3.9, -5.6], [3.25, P.cuisine], [-3.5, 2.1], [-4, 6.8], [-4, 12.15]]) { ampoule(x, z); if (DECOR && Math.abs(x) > 1 && !(PEINT && z === 12.15)) DECOR.rosace(scene, x, HT, z); }   // (10.419 : les rosaces de plâtre)
   const lampes = []; for (const [x, z, i] of [[0, -3.85, 1.6], [0, 6, 1.6], [-4, 12.15, 2.4], [-4, 6.8, 2.4], [-3.25, -3.85, 2.2], [3.25, -2.5, 2.2]]) { const l = new THREE.PointLight(0xffa450, i, 8, 1.5); l.position.set(x, HT - .2, z); scene.add(l); lampes.push({ l, x, z, i }); }
   L.lumieresAppart = { ampoules, lampes, amb: ambAppart, etat: {} };   // (les interrupteurs : chaque pièce, le couloir)
   // ---------- où l'on marche ----------
@@ -6822,6 +6823,7 @@ function construireAppart(A, L, scene) {
   L.portesAppart = [[.2, XC + .1, P.entree - .6, P.entree + .6], ...[[P.ch1, -1], [P.ch2, -1], [P.ch3, 1], [P.sdb, 1], [P.wc, -1], [P.salon, -1], [P.salon2, -1], [P.cuisine, 1]].map(([c, g]) => g < 0 ? [-XC - 1.1, -XC + .1, c - .6, c + .6] : [XC - .1, XC + 1.1, c - .6, c + .6])];   // (le couloir, et devant chaque porte : on ne pose rien)
   meublesSalonTele(L, scene, mb, R[10], H4); meublesChambres(L, scene, mb, R[1], R[2], R[3]); meublesInventaire(L, scene, mb, R[10]); meublesInventaire2(L, scene, mb, R[10]); for (const m of L.meublesAppart) if (!m.base) { m.base = { x: m.g.position.x, z: m.g.position.z, ry: m.g.rotation.y }; majBoiteMeuble(m); }   /* (les nouveaux meubles du salon de la télé) */
   chargerEtatAppart(L);   // (la place de chaque meuble, enregistrée)
+  if (PEINT) PEINT.salon(L, scene);   // (10.419 : le salon de la télé, modelé et éclairé dans Blender ; s'il n'arrive pas, l'ancien reste)
   L.limites = (x, z) => R.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d) && !FIXES.some(([a, b, c, d]) => x > a - MARGE && x < b + MARGE && z > c - MARGE && z < d + MARGE)
     && !L.meublesAppart.some(m => !m.range && !m.plat && !m.suspendu && m.bx && x > m.bx[0] - MARGE && x < m.bx[1] + MARGE && z > m.bx[2] - MARGE && z < m.bx[3] + MARGE);
   L.hauteur = (x, z) => z >= ZM1 ? H4 : z <= ZM0 ? 0 : Math.abs(x) < XC ? H4 * Math.ceil((z - ZM0) / ((ZM1 - ZM0) / 4)) / 4 : 0;   // (marche par marche)
@@ -19201,10 +19203,10 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id) };
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
-    .then(src => (MD[nom] = eval(src + "\n//# sourceURL=" + nom + ".js"))).catch(e => { MD_P[nom] = null; throw e; }); }
+    .then(async src => (MD[nom] = await eval(src + "\n//# sourceURL=" + nom + ".js"))).catch(e => { MD_P[nom] = null; throw e; }); }
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 const chargerMondes = id => Promise.all(mondesManquants(id).map(chargerMonde));
