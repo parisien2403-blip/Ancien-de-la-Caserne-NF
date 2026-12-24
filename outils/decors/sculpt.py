@@ -186,6 +186,8 @@ def remplir(D, c, V=None):
         k = e[A[:, 0]] & ~e[A[:, 1]]
         if not k.any(): break
         s_ = np.zeros_like(c); w = np.zeros(len(c)); np.add.at(s_, A[k, 0], c[A[k, 1]]); np.add.at(w, A[k, 0], 1); q = w > 0; c[q] = s_[q]/w[q, None]; e &= ~q
+    for _ in range(6):   # un coin noir tout seul (sommet coincé entre deux formes) remonte vers ses voisins
+        s_ = np.zeros_like(c); w = np.zeros(len(c)); np.add.at(s_, A[:, 0], c[A[:, 1]]); np.add.at(w, A[:, 0], 1); c = np.maximum(c, .5*s_/np.maximum(w, 1)[:, None])
     return c
 def copier(D, S):
     """la lumière de la version fine, reprise au plus près (même orientation) pour la version légère"""

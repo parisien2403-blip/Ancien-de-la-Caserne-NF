@@ -25,7 +25,7 @@ plan((-XM, -YM, .012), (1, 0, 0), (0, 1, 0), 2*XM, 2*YM, 'sol', lambda a, b: (a/
 for k, (n, (px, py, rz, dl)) in enumerate(MURS.items()):
     r = rot(rz, 'z'); plan(r@np.array([-dl, -.006, .86])+[px, py, 0], r@np.array([1, 0, 0]), (0, 0, 1), 2*dl, ZC+.05-.86, 'papier', lambda a, b: (a/.72, (b+.86)/.96), 4+476*(k % 2), 460+150*(k//2), [(a+dl, b+dl, z-.86) for a, b, z in TROUS[n]])
     plan(r@np.array([-dl, -.014, 0])+[px, py, 0], r@np.array([1, 0, 0]), (0, 0, 1), 2*dl, .87, 'boiserie', lambda a, b: (0, 0), 4+476*(k % 2), 780+80*(k//2), [(a+dl, b+dl, z) for a, b, z in TROUS[n]])
-BAIE = [(-XM, -1.3), (-XM, 1.3), (-XM-.9, .65), (-XM-.9, -.65)]; PL.append(([np.array([x, y, .012]) for x, y in BAIE[::-1]], [((x+XM)/1.44, (y+YM)/1.44) for x, y in BAIE[::-1]], [((480+(y+1.4)/PX)/AT, (944+(-x-XM)/PX)/AT) for x, y in BAIE[::-1]], 'sol', np.array([0, 0, 1.])))
+BAIE = [(-XM, -1.3), (-XM, 1.3), (-XM-.9, .65), (-XM-.9, -.65)]; PL.append(([np.array([x, y, .012]) for x, y in BAIE], [((x+XM)/1.44, (y+YM)/1.44) for x, y in BAIE], [((480+(y+1.4)/PX)/AT, (944+(-x-XM)/PX)/AT) for x, y in BAIE], 'sol', np.array([0, 0, 1.])))
 # ------------------------------------------------------------------ les boiseries, la corniche, la rosace
 G.objet('piece')
 PAN = [(0, 0), (0, .012), (.006, .018), (.014, .018), (.02, .012), (.028, .012), (.034, .006), (.044, .004), (.05, 0)]
@@ -193,6 +193,7 @@ def assise(W, places):
     U = np.linspace(-1, 1, 41); w = (W-.2)/2; Zh = [haut(u) for u in U]; nappe([[(u*w, .375, .2) for u in U], [(u*w, .375, z-.02) for u, z in zip(U, Zh)]][::-1], 'velours', None); lisr([(-w-.02, .33, .52)]+[(u*(w+.005), .325, haut(u)+.008) for u in np.linspace(-1, 1, 21)]+[(w+.02, .33, .52)], .026, 'acajou', 12, 5); nappe([[(u*w, .27, z-.0) for u, z in zip(U, Zh)], [(u*w, .375, z-.01) for u, z in zip(U, Zh)]], 'velours', None)
     boule(0, .31, haut(0)+.03, .032, 'acajou', (1.5, .7, 1)); [lisr([(0, .305, haut(0)+.03), (s*.06, .303, haut(0)+.052), (s*.13, .303, haut(.13/w)+.03), (s*.17, .303, haut(.17/w)+.042), (s*.155, .303, haut(.15/w)+.055)], [.014, .013, .011, .008, .006], 'acajou', 8) for s in (-1, 1)]
     [bx(s*(W/2-.12)-.045, s*(W/2-.12)+.045, .19, .37, .24, .66, 'velours', .02) for s in (-1, 1)]
+    for s in (-1, 1): h = haut(1.); nappe([[(s*(w-.001), .205+.07*(z-.3)/(h-.3), z), (s*(w-.001), .38, z)] for z in np.linspace(.3, h, 6)], 'velours', vers=(s, 0, 0))   # les joues du dossier
     for s in (-1, 1):   # les accoudoirs à crosse
         xa = s*(W/2-.085); bx(xa-.055, xa+.055, -.345, .35, .25, .60, 'velours', .03); r = .078; n = 25; A = np.linspace(-pi*.75, pi*.95, n); Yv = np.linspace(-.355, .34, 16); nappe([[(xa+s*(.012+r*math.cos(a)), y, .625+r*math.sin(a)) for a in (A if s > 0 else A)] for y in (Yv if s > 0 else Yv[::-1])], 'velours', [(y, a*r) for y in Yv for a in A], vers='dehors'); 
         sp = [(xa+s*(.012+(.076-.0085*t)*math.cos(1.2+t*1.15)), -.362, .625+(.076-.0085*t)*math.sin(1.2+t*1.15)) for t in np.linspace(0, 7.2, 40)]; tube(sp, np.linspace(.011, .006, 40), 'acajou', 8); lathe_c = [(xa+s*.012+.07*math.cos(a), -.352, .625+.07*math.sin(a)) for a in np.linspace(0, 2*pi, 28, endpoint=False)]; G.add(lathe_c, [np.arange(28)[None]], 'velours', None)
@@ -289,9 +290,14 @@ LAMPES = [lampe(p, E, CH, r) for p, E, r in LUM]; CIEL = [surface((-XM-1.02, 0, 
 def image(spp):
     cuire(pl, spp, True); A = np.empty(AT*AT*4, 'f4'); im.pixels.foreach_get(A); return A.reshape(AT, AT, 4)[..., :3].copy()
 def doux(A, n):   # on lisse le grain sans baver sur les bords des cases ; les points cachés sous une moulure reprennent leurs voisins
-    from PIL import Image as I, ImageFilter as F
-    fl = lambda X, r_: np.stack([np.array(I.fromarray(X[..., q].astype('f4')).filter(F.BoxBlur(r_))) for q in range(X.shape[2])], -1)
-    m = (A.sum(-1) > 1e-5).astype('f4')[..., None]; g = fl(A*m, 9).mean(-1, keepdims=True)/np.maximum(fl(m, 9), 1e-4); m2 = m*(A.mean(-1, keepdims=True) > g*.42); s2, w2 = fl(A*m2, 5), fl(m2, 5); B = np.where((m > 0) & (m2 < 1) & (w2 > .03), s2/np.maximum(w2, 1e-4), A)
+    def fl(X, r_):
+        for ax in (0, 1): c = np.cumsum(np.pad(X.astype('f8'), [(r_+1, r_) if q == ax else (0, 0) for q in range(3)]), axis=ax); n_ = X.shape[ax]; X = (np.take(c, np.arange(n_)+2*r_+1, ax)-np.take(c, np.arange(n_), ax))/(2*r_+1)
+        return X
+    lu = A.mean(-1, keepdims=True); m = (lu > 1e-5).astype('f8')
+    for _ in range(2): g = fl(lu*m, 8)/np.maximum(fl(m, 8), 1e-4); m = m*(lu > g*.62)   # ce qui est bien plus sombre que son entourage est caché sous une moulure
+    q = 1-m; m = m*(np.roll(q, 1, 0)+np.roll(q, -1, 0)+np.roll(q, 1, 1)+np.roll(q, -1, 1) < 3); B = A*m; w = m.copy()
+    for r_ in (1, 1, 2, 2, 3, 4, 6): f = fl(w, r_); B = np.where(w > 0, B, fl(B, r_)/np.maximum(f, 1e-4)*(f > 1e-3)); w = np.maximum(w, (f > 1e-3)*1.)
+    m = w
     for _ in range(n): k = [(0, 1), (0, -1), (1, 0), (-1, 0), (0, 0), (0, 0)]; t = np.minimum(B, 3*fl(B*m, 2)/np.maximum(fl(m, 2), 1e-4)); s = sum(np.roll(t*m, q, (0, 1)) for q in k); w = sum(np.roll(m, q, (0, 1)) for q in k); B = np.where(m > 0, s/np.maximum(w, 1e-6), B)
     return B
 def regle(l, c):
