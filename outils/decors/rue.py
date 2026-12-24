@@ -1,7 +1,7 @@
 # Le mobilier de la voirie, Paris 1990 : l'abribus, son poteau, les feux tricolores et piétons, le cordon du restaurant, le cadre de la pancarte du Nautilus ; deux finesses
 #   python rue.py <dossier> [échantillons] [leger|compte]     Repère : x à droite, -y vers l'avant, z en haut
 import os, sys; ICI = os.path.dirname(os.path.abspath(__file__)); exec(open(ICI+'/haussmann.py').read().split("N = lambda n: n+(")[0].replace('__file__', "ICI+'/x'"))
-for n, c in (('bronze', '#3d352c'), ('bronze2', '#2e2821'), ('alu', '#a9aeb0'), ('vfeu', '#27362d'), ('noirf', '#17181a'), ('laitonv', '#d2a446'), ('laiton2', '#a87a2c'), ('velours', '#8e1622'), ('velours2', '#6d1019'), ('plaque', '#efe9da'), ('eteint', '#2a1212'), ('ora', '#c9782a')): mat(n, c)
+for n, c in (('bronze', '#3d352c'), ('bronze2', '#2e2821'), ('alu', '#a9aeb0'), ('vfeu', '#27362d'), ('noirf', '#17181a'), ('laitonv', '#d2a446'), ('laiton2', '#a87a2c'), ('velours', '#8e1622'), ('velours2', '#6d1019'), ('plaque', '#efe9da'), ('eteint', '#2a1212'), ('ora', '#c9782a'), ('caisse', '#9a7040'), ('caisse2', '#7d5730'), ('verreb', '#23402a'), ('paille', '#c99c56'), ('cire', '#f2e7cc'), ('fontn', '#23262a')): mat(n, c)
 N = lambda n: n+('_l' if LOIN else '')
 F_ = lambda a, b: a if not LOIN and not MOB else b
 def B(x0, x1, y0, y1, z0, z1, m, b=.008): (G.add([(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)], [np.array([[0, 4, 5, 1], [4, 6, 7, 5], [2, 0, 1, 3], [1, 5, 7, 3], [0, 2, 6, 4], [2, 3, 7, 6]])], m, L=9, ang=20, dehors=True) if LOIN or MOB else bx(x0, x1, y0, y1, z0, z1, m, b))
@@ -70,9 +70,27 @@ def nautilus():   # le cadre de fonte et d'or de la pancarte : les cordages, les
         T = np.linspace(.12, pi-.12, nn(61, 31)); nappe([[(r*R*math.cos(t)*(1+.03*math.cos(t*18)), -.045-.05*math.sin(r*pi*.6)-.012*math.cos(t*18)*r, z+r*R*1.25*math.sin(t)*(1+.03*math.cos(t*18))) for t in T] for r in (.08, .3, .55, .8, .95, 1.03)], g, vers=(0, -1, 0), L=9); [volute(s*.11, -.06, z+.03, .055, s, d, .06, 'xz') for s in S2]; boule(0, -.12, z+.06, .042, 'plaque', nu=14, nv=9)
         lisr([(0, .0, z+R*1.2), (0, -.10, z+R*1.35), (0, -.30, z+R*1.18), (0, -.36, z+.10)], .013, 'bronze2', 7, 4); lathe(0, -.36, z+.02, [(.085, -.0), (.075, .05), (.03, .09), (.02, .11), (0, .12)], g, 16, L=9)
     G.objet(N('lum_naut')); boule(0, -.36, z+.0, .055, 'lampe', nu=12 if not LOIN else 6, nv=8 if not LOIN else 4)
+def diner():   # la table du dîner aux chandelles : le pied de fonte, deux cageots retournés, la fiasque empaillée et ses coulures de cire, les deux mâts de guinguette
+    G.objet(N('table_diner')); f = 'fontn'; lathe(0, 0, 0, [(.0, .10), (.045, .10), (.05, .14), (.034, .18), (.03, .26), (.046, .30), (.046, .33), (.03, .36), (.028, .54), (.05, .58), (.10, .60), (.10, .62), (0, .62)], f, nn(16, 8, 6), L=9)
+    for a in np.arange(3)*2*pi/3+.5:   # trois pieds griffus, leur volute
+        d = np.array([math.cos(a), math.sin(a), 0]); lisr([tuple(d*r+(0, 0, z)) for r, z in ((.03, .16), (.12, .15), (.19, .06), (.25, .025))], [.022, .02, .018, .022], f, nn(7, 5, 3), 4 if not LOIN else 1); LOIN or boule(d[0]*.255, d[1]*.255, .024, .028, f, (1, 1, .8), 8, 5)
+    for s in S2:   # les cageots : quatre montants, les lattes disjointes, les clous
+        with G.at(s*.82, 0, 0, rz=s*.10):
+            if LOIN: B(-.21, .21, -.21, .21, 0, .22, 'caisse'); continue
+            [B(a*.185-.02, a*.185+.02, b*.185-.02, b*.185+.02, 0, .205, 'caisse2', .003) for a in S2 for b in S2]
+            for k, z in enumerate((.012, .082, .152)): [B(-.21, .21, *sorted((b*.205, b*.217)), z, z+.056, ('caisse', 'caisse2')[(k+(b > 0)) % 2], .003) for b in S2]; [B(*sorted((a*.205, a*.217)), -.205, .205, z, z+.056, ('caisse2', 'caisse')[(k+(a > 0)) % 2], .003) for a in S2]
+            [B(-.215, .215, -.215+i*.0875, -.215+i*.0875+.079, .205, .22, ('caisse', 'caisse2', 'caisse')[i % 3], .003) for i in range(5)]
+            MOB or [boule(a*.185, b*.219, z+.028+e, .005, 'alu', (1, .5, 1), 5, 3) for a in S2 for b in S2 for z in (.012, .082, .152) for e in (-.012, .012)]
+    x, y, z = -.2, .2, .652; lathe(x, y, z, [(.0, 0), (.05, 0), (.062, .03), (.066, .06), (.058, .10), (.035, .135), (.019, .16), (.017, .195), (.021, .20), (.021, .21), (.014, .212)], 'verreb', nn(18, 10, 6), L=9); lathe(x, y, z, [(.052, -.001), (.065, .03), (.0695, .06), (.061, .098)], 'paille', nn(18, 10, 6), L=9); lathe(x, y, z+.205, [(.015, 0), (.0165, .02), (.0155, .10), (.012, .112), (0, .108)], 'cire', nn(12, 8, 5), L=9)
+    if not LOIN and not MOB:
+        [tube([(x+(.0705-abs(h-.055)*.12)*math.cos(t), y+(.0705-abs(h-.055)*.12)*math.sin(t), z+h) for t in np.linspace(0, 2*pi, 17)], .0032, 'paille', 4, L=9) for h in np.arange(.012, .10, .012)]; tube([(x+.066, y, z+.09), (x+.085, y, z+.13), (x+.055, y, z+.155), (x+.022, y, z+.15)], .004, 'paille', 5, L=9)
+        q = np.random.default_rng(4)
+        for t in np.arange(7)*.9: L_ = q.uniform(.03, .11); c, s_ = math.cos(t), math.sin(t); r = lambda h: .0235 if h > .16 else .0235+(.16-h)*.62; H = np.linspace(.21, .21-L_, 5); lisr([(x+r(h)*c, y+r(h)*s_, z+h) for h in H], [.004, .005, .0045, .005, .0075], 'cire', 5, 3)
+    for s in S2:   # les mâts de guinguette : le socle lesté, le fût, la boule, le crochet
+        lathe(s*1.3, .75, 0, [(.17, 0), (.17, .03), (.15, .05), (.06, .07), (.045, .12), (.028, .16), (.026, 1.0), (.034, 1.02), (.034, 1.06), (.024, 1.08), (.020, 2.44), (.032, 2.46), (.032, 2.49), (.018, 2.51)], 'vfeu', nn(12, 8, 5), L=9); boule(s*1.3, .75, 2.54, .036, 'laitonv', (1, 1, 1.15), nn(12, 8, 5), nn(8, 6, 4)); LOIN or lisr([(s*1.3, .75, 2.36), (s*1.24, .75, 2.33), (s*1.21, .75, 2.39), (s*1.245, .75, 2.42)], .007, 'laitonv', 5, 3)
 def tout(loin):
     global LOIN, R_
-    LOIN = loin; R_ = np.random.default_rng(9); sculpt.FIN = .5 if (loin or MOB) else 1.; abri(); feux(); cordon(); nautilus()
+    LOIN = loin; R_ = np.random.default_rng(9); sculpt.FIN = .5 if (loin or MOB) else 1.; abri(); feux(); cordon(); nautilus(); diner()
 tout(False); tout(True)
 if __name__ == '__main__':
     NOMS = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NOMS}; print({n: len(d['T']) for n, d in D0.items()}, round(time.time()-t0), 's', flush=True)
@@ -85,7 +103,7 @@ if __name__ == '__main__':
             if n.startswith(('verre', 'lum')): plat(n); continue
             if n.endswith('_l'): copier(D0[n], D0[n[:-2]]); continue
             if seul and n in VX and n not in seul: D0[n] = VX[n]; continue
-            scene(); o, D = poser(n); c_ = bpy.context.scene.cycles; c_.max_bounces = 2; c_.diffuse_bounces = 1; fond((1, 1, 1), 1.); z = -.01 if n in ('abribus', 'arret', 'feu_car', 'feu_pi', 'potelet', 'n_cadre') else -9; me = bpy.data.meshes.new('fond'); me.from_pydata([(-9, -9, z), (9, -9, z), (9, 9, z), (-9, 9, z)], [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(bpy.data.objects.new('fond', me))
+            scene(); o, D = poser(n); c_ = bpy.context.scene.cycles; c_.max_bounces = 2; c_.diffuse_bounces = 1; fond((1, 1, 1), 1.); z = -.01 if n in ('abribus', 'arret', 'feu_car', 'feu_pi', 'potelet', 'n_cadre', 'table_diner') else -9; me = bpy.data.meshes.new('fond'); me.from_pydata([(-9, -9, z), (9, -9, z), (9, 9, z), (-9, 9, z)], [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(bpy.data.objects.new('fond', me))
             c = remplir(D, cuire(o, SPP)); J = lisse(D, c, r=.02).mean(1, keepdims=True); D['J'] = np.repeat(np.clip(J, 0, 1.2), 3, 1); D['L'] = D['J']*0; D0[n] = D; print(n, np.percentile(J, [2, 50, 98]).round(3), round(time.time()-t0), 's', flush=True)
         pickle.dump(D0, open(TMP, 'wb'))
     os.makedirs(OUT, exist_ok=True); f = f"{OUT}/rue{'-l' if MOB else ''}.bin"; ecrire(f, D0, {}); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t0), 's')

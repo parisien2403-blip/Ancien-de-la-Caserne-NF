@@ -88,13 +88,18 @@ def livre_plat(x, y, z, k, rx=-.35, w=.15, h=.215):   # un livre présenté de f
         if k % 3 == 0: cerc(0, -.002, h*.36, w*.26, c, 11)
         elif k % 3 == 1: pl([(a*w, -.002, b*h) for a, b in ((-.34, .10), (.34, .10), (.34, .54), (-.34, .54))], ('ciel', 'couchant', 'papier')[k % 3]); pl([(a*w, -.004, b*h) for a, b in ((-.20, .10), (.20, .10), (.02, .46))], 'encre')
         else: [pl([(a*w, -.002, b*h) for a, b in ((-.30, .16+.12*q), (.30, .16+.12*q), (.30, .20+.12*q), (-.30, .20+.12*q))], c) for q in range(3)]
+def dos(Y, H, k):   # (10.437) le dos des boîtes, vu du fleuve : les planches, les pentures, les cornières rivetées, le crochet qui tient au parapet
+    if LOIN: [bx(-1.0, 1.0, .388, .397, Y+z, Y+z+.03, 'vertf', .002, L=.9) for z in (.0, H-.04)]; return
+    e = np.r_[np.arange(0, H, .165), H]; [bx(-.985, .985, .386, .400, a+Y+.004, b+Y-.004, ('vert', 'vert', 'vertf')[(i*2+k) % 3], .005, L=.9) for i, (a, b) in enumerate(zip(e, e[1:])) if b-a > .04]
+    for x in (-.985, -.34, .34, .985): bx(x-.022, x+.022, .396, .411, Y+.01, Y+H-.01, 'vertf', .004, L=.9); MOB or [boule(x, .412, Y+z, .010, 'fonte', nu=5, nv=3) for z in np.arange(.08, H-.04, .165)]
+    for x in (-.66, .66): bx(x-.03, x+.03, .400, .414, Y+H-.34, Y+H-.02, 'fonte', .004, L=.9); tube([(x-.05, .418, Y+H-.02), (x+.05, .418, Y+H-.02)], .014, 'fonte', 6, L=9); bx(x-.028, x+.028, .39, .47, Y-.02, Y, 'fonte', .003, L=.9); bx(x-.028, x+.028, .455, .47, Y-.20, Y, 'fonte', .003, L=.9)
 def boite_b(k):
     global R_
     R_ = np.random.default_rng(40+k); Y = 1.12; G.objet(N(f'm_boite{k}')); m, i_ = 'vert', ('dedans', 'mousse', 'papier')[k]
     bx(-1.0, 1.0, -.39, .39, Y, Y+.05, 'vertf', .008, L=.9); bx(-1.0, 1.0, -.39, -.365, Y, Y+.50, m, .006, L=.9); bx(-1.0, 1.0, .365, .39, Y, Y+1.62, m, .006, L=.9); [bx(*sorted((s*1.0, s*.975)), -.39, .39, Y, Y+.60, m, .006, L=.9) for s in S2]; nappe([[(x, .362, z) for x in (-.97, .97)] for z in (Y+.4, Y+1.6)], i_, vers=(0, -1, 0))
     if not LOIN:   # la tôle nervurée, les cornières rivetées, les cadenas
         [bx(-1.01, 1.01, -.402, -.385, Y+z, Y+z+.035, 'vertf', .005, L=.9) for z in (.0, .465)]; [bx(x-.018, x+.018, -.402, -.385, Y+.03, Y+.47, 'vertf', .005, L=.9) for x in (-.985, -.34, .34, .985)]; [boule(x, -.404, Y+z, .010, 'laiton', nu=5, nv=3) for x in (-.985, -.34, .34, .985) for z in (.06, .16, .26, .36, .44)]; bx(-.05, .05, -.43, -.40, Y+.40, Y+.49, 'laiton', .010, L=9)
-    q = lambda t: (.39-1.12*t, Y+1.62+.12*t); a, b = q(0), q(1); G.add([(x, y, z+e) for x in (-1.03, 1.03) for y, z in (a, b) for e in (0, .035)], [np.array([[0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5], [0, 2, 3, 1], [4, 5, 7, 6]])], m, L=.9, dehors=True); nappe([[(x, *(np.array(q(t))-(0, .004))) for x in (-.99, .99)] for t in (.03, .97)], i_, vers=(0, 0, -1))   # l'abattant levé en auvent
+    dos(Y, 1.62, k); q = lambda t: (.39-1.12*t, Y+1.62+.12*t); a, b = q(0), q(1); G.add([(x, y, z+e) for x in (-1.03, 1.03) for y, z in (a, b) for e in (0, .035)], [np.array([[0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5], [0, 2, 3, 1], [4, 5, 7, 6]])], m, L=.9, dehors=True); nappe([[(x, *(np.array(q(t))-(0, .004))) for x in (-.99, .99)] for t in (.03, .97)], i_, vers=(0, 0, -1))   # l'abattant levé en auvent
     if not LOIN: nappe([[(x, b[0]-.004, b[1]+.03-(.13 if e else 0)-(.035*abs(math.sin(x*3.05*pi)) if e else 0)) for x in np.linspace(-1.03, 1.03, 37 if not MOB else 19)] for e in (0, 1)], ('vertf', 'rouge', 'vertf')[k], vers=(0, -1, 0), L=9)
     [tube([(s*.96, -.36, Y+.50), (s*.96, b[0]+.10, b[1]-.01)], .010, 'fonte', 5, L=9) for s in S2]; bx(-.97, .97, -.34, .34, Y+.30, Y+.33, 'chene', .004, L=.9)
     for y, z in ((.19, .52), (.0, .43), (-.18, .34)): bx(-.965, .965, y-.02, y+.16, Y+z-.03, Y+z, 'chene', .004, L=.9); rayon(-.95, .95, y, Y+z, .225 if not LOIN else .23, prof=.14)
@@ -106,7 +111,7 @@ def boite_b(k):
     for i in range(4): x = -.72+i*.48; vue(x, -.415, Y-.36+.02, .38, .52 if (i+k) % 2 else .50, i*3+k+2) if (i+k) % 5 != 4 else 0
 def bouquins():
     [boite_b(k) for k in range(3)]; Y = 1.12
-    G.objet(N('m_boitef')); bx(-1.0, 1.0, -.39, .39, Y, Y+.52, 'vert', .008, L=.9)   # la boîte fermée : le couvercle en dos d'âne, les cornières, les cadenas
+    G.objet(N('m_boitef')); bx(-1.0, 1.0, -.39, .39, Y, Y+.52, 'vert', .008, L=.9); dos(Y, .49, 1)   # la boîte fermée : le couvercle en dos d'âne, les cornières, les cadenas
     U = np.linspace(-1, 1, 7 if not LOIN else 4); nappe([[(x, u*.41, Y+.52+.13*(1-u*u)) for x in (-1.02, 1.02)] for u in U], 'vert', vers=(0, 0, 1)); [pl([(s*1.02, u*.41*s, Y+.52+.13*(1-u*u)) for u in U], 'vert') for s in S2]; bx(-1.02, 1.02, -.42, .42, Y+.49, Y+.525, 'vertf', .008, L=.9)
     if not LOIN: [bx(x-.018, x+.018, -.402, -.385, Y+.02, Y+.50, 'vertf', .005, L=.9) for x in (-.985, -.34, .34, .985)]; [boule(x, -.404, Y+z, .010, 'laiton', nu=5, nv=3) for x in (-.985, -.34, .34, .985) for z in (.08, .20, .32, .44)]; [(bx(x-.035, x+.035, -.45, -.41, Y+.36, Y+.43, 'laiton', .010, L=9), tube([(x-.02, -.43, Y+.43), (x-.02, -.43, Y+.47), (x+.02, -.43, Y+.47), (x+.02, -.43, Y+.43)], .007, 'etain', 5, L=9), bx(x-.02, x+.02, -.425, -.405, Y+.44, Y+.56, 'fonte', .004, L=9)) for x in (-.66, .66)]; tube([(-1.04, -.22, Y+.25), (-1.04, .22, Y+.25)], .012, 'fonte', 5, L=9)
     G.objet(N('m_tourniquet')); tube([(0, 0, .08), (0, 0, 1.86)], .018, 'etain', 6, L=9); lathe(0, 0, 0, [(.26, 0), (.25, .03), (.05, .07), (.03, .12)], 'fonte', 12 if not LOIN else 6, L=9); boule(0, 0, 1.90, .035, 'laiton', nu=8, nv=6)

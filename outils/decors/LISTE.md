@@ -31,7 +31,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Brasseries, fleuriste, bancs, réverbères, bouquinistes, colonne Morris, fontaine de la placette, métro Guimard (10.430)
 - [x] Roulotte des marionnettes, chevalet et affiche, orgue de Barbarie, étal de la fleuriste (10.435, `foire.py`)
 - [x] Façades d'angle, immeubles du lointain (`lointain.py`), abribus, feux, écorce des platanes (10.436)
-- [ ] Images encore collées : livres, Quasimodo, tête de Clopin, vieux monsieur ; projecteur, table du dîner ; le bus
+- [x] Table du dîner, lampions, dos des boîtes de bouquinistes, couvertures des deux livres (10.437)
+- [ ] Avec les personnages : Quasimodo, tête de Clopin, vieux monsieur, chats, rat, pigeon, les deux chiens ; le bus
 
 ## Montmartre
 - [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque
