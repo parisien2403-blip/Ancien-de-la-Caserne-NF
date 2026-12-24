@@ -25,7 +25,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Parvis, point zéro, Charlemagne, fontaine, square
 - [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, bouquinistes, la Seine, bateaux-mouches, péniches
 - [x] Immeubles, cafés, terrasses, Shakespeare and Company (10.429)
-- [ ] Bouche de métro Guimard, immeubles du lointain
+- [x] Brasseries, fleuriste, bancs, réverbères, bouquinistes, colonne Morris, fontaine de la placette, métro Guimard (10.430)
+- [ ] Immeubles du lointain, abribus, feux, étal de fleurs, orgue, roulotte
 
 ## Montmartre
 - [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque

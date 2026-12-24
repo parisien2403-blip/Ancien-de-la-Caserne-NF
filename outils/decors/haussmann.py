@@ -199,8 +199,57 @@ def rez():
     bx(-r, r, .24, .40, zc-.20, zc-.08, 'chene', .02, L=.8); bx(-.045, .045, .25, .32, .04, zc-.2, 'chenef', .02, L=.8)
     if not LOIN: [tube([(0, .30, zc-.08), (r*.96*math.cos(u), .30, zc-.08+(r*.60)*math.sin(u))], .012, 'fonte', 5, L=9) for u in np.linspace(.15, pi-.15, 9)]; [tube([(k*r*math.cos(u), .29, zc-.08+k*r*.60*math.sin(u)) for u in U], .012, 'fonte', 5, L=9) for k in (.45, .75)]; bx(w-.14, w+.10, -.06, -.02, 2.55, 2.72, 'email', .006, L=9); profil([(w-.13, 2.56), (w+.09, 2.56), (w+.09, 2.71), (w-.13, 2.71)], [(0, .061), (.006, .064), (.012, .061)], 'blanc', L=9)
     nappe([[(x, .36, z) for x in (-r, r)] for z in (zc-.1, zc+r*.62)], 'noir', vers=(0, -1, 0))
+def brasserie():
+    # la devanture Belle Époque : le soubassement sculpté et sa barre de cuivre, la glace cintrée à la frise gravée, les colonnettes à chapiteau doré
+    for porte in (0, 1):
+        G.objet(N('brasp' if porte else 'bras')); w = WB; y = -.02
+        for s in S2:
+            bx(*sorted((s*(w+.13), s*(w-.09))), y-.10, .06, 0, 3.16, 'teinte', .010, L=.8); bx(*sorted((s*(w+.16), s*(w-.11))), y-.20, .06, 0, .74, 'teinte', .016, L=.8); bx(*sorted((s*(w+.17), s*(w-.12))), y-.21, .06, .70, .78, 'teinte', .02, L=.8); bx(*sorted((s*(w+.16), s*(w-.11))), y-.20, .06, 2.92, 3.16, 'teinte', .02, L=.8)
+            if LOIN: continue
+            x = s*(w+.02); lathe(x, y-.13, .78, [(.075, 0), (.075, .04), (.055, .07), (.048, .12), (.050, .9), (.040, 1.86), (.055, 1.90), (.042, 1.93)], 'teinte', 12, L=.8); [acanthe(x+d, y-.135, 2.70, .20, .13, 'or') for d in (-.045, .045)]; lathe(x, y-.13, 1.45, [(.056, 0), (.062, .02), (.056, .04)], 'or', 10, L=9); profil([(x-.08, .14), (x+.08, .14), (x+.08, .62), (x-.08, .62)], [(0, .20), (.006, .235), (.024, .235), (.034, .205)], 'teinte', L=.8); boule(x, y-.215, .38, .036, 'or', (1, .5, 1.5), 9, 6)
+        zt = 2.52; b = lambda t: .34*math.sin(pi*t)   # le haut cintré de la glace
+        X = np.linspace(-w, w, 5 if LOIN else 13); nappe([[(x, y-.02, zt+b((x+w)/(2*w))) for x in X], [(x, y-.02, 3.0) for x in X]], 'teinte', vers=(0, -1, 0)); nappe([[(x, q, zt+b((x+w)/(2*w))) for x in X] for q in (y-.02, .05)], 'teinte', vers=(0, 0, -1)); bx(-w, w, y-.06, .06, 2.96, 3.18, 'teinte', .012, L=.8)
+        if not LOIN:
+            lisr([(x, y-.035, zt+b((x+w)/(2*w))+.01) for x in np.linspace(-w, w, 9)], .018, 'or', 6, 2); acanthe(0, y-.03, 2.84, .22, .22, 'or'); [volute(s*.16, y-.05, 2.93, .06, s=s, e=.030, plan='xz', m='or') for s in S2]
+            [lisr([(s*.10, .016, 2.60+q*.0), (s*.26, .016, 2.70), (s*.42, .016, 2.58), (s*.56, .016, 2.62)], .006, 'creme', 4, 4) for s in S2 for q in (0,)]; nappe([[(x, .018, z) for x in (-w, w)] for z in (2.36, 2.375)], 'creme', vers=(0, -1, 0), L=9); nappe([[(x, .018, z) for x in (-w, w)] for z in (2.50, 2.51)], 'creme', vers=(0, -1, 0), L=9); n = 13
+            for i in range(n): x = -w+(i+.5)*2*w/n; G.add([(x-.03, .018, 2.4375), (x, .018, 2.395), (x+.03, .018, 2.4375), (x, .018, 2.48)], [np.array([[0, 1, 2, 3]])], 'creme', L=9)
+        if porte:
+            a = .47; bx(-w, w, y-.22, .30, 0, .10, 'socle', .02, L=.8); [bx(*sorted((s*w, s*(a+.03))), y-.03, .06, .08, .74, 'teinte', .01, L=.8) for s in S2]; [bx(*sorted((s*(a+.05), s*a)), y-.04, .07, .10, 2.56, 'teinte', .01, L=.8) for s in S2]; [bx(*sorted((s*(a+.01), s*(a-.08))), .025, .075, .10, 2.46, 'chene', .012, L=.8) for s in S2]; [bx(*sorted((s*.045, s*.005)), .025, .075, .10, 2.46, 'chene', .012, L=.8) for s in S2]; bx(-a, a, .025, .075, .10, .78, 'chene', .012, L=.8); bx(-a, a, .025, .075, 2.36, 2.46, 'chene', .012, L=.8)
+            LOIN or [(tube([(s*.07, -.03, .95), (s*.07, -.06, 1.0), (s*.07, -.06, 1.42), (s*.07, -.03, 1.47)], .014, 'laiton', 7, L=9), bx(*sorted((s*.06, s*.38)), .012, .028, .14, .30, 'laiton', .004, L=9)) for s in S2]
+        else:
+            bx(-w, w, y-.10, .06, 0, .70, 'teinte', .012, L=.8); bx(-w, w, y-.16, .08, .68, .76, 'teinte', .02, L=.8); bx(-w, w, y-.13, .05, 0, .12, 'teinte2', .012, L=.8); [bx(x-.018, x+.018, y-.02, .04, .74, 2.40, 'laiton', .008, L=9) for x in (-.30, .30)]
+            if not LOIN:
+                for c, h in ((-.555, .20), (0, .27), (.555, .20)): profil([(c-h, .18), (c+h, .18), (c+h, .60), (c-h, .60)], [(0, .10), (.008, .136), (.026, .136), (.038, .108), (.06, .108)], 'teinte', L=.8); [volute(c+s*.07, y-.125, .39, .055, s=s, e=.035, plan='xz', m='or') for s in S2]
+                tube([(-w+.02, .10, 1.52), (w-.02, .10, 1.52)], .014, 'laiton', 7, L=9); XX = np.linspace(-w+.02, w-.02, 31 if not MOB else 17); nappe([[(x, .10+.018*math.sin(x*38), z) for x in XX] for z in (.80, 1.16, 1.51)], 'voile', vers=(0, -1, 0), L=9)   # le brise-bise de lin
+    w = WB; G.objet(N('b_bras')); boite('carreau', 'creme')   # la salle : les banquettes de moleskine, les grandes glaces, les nappes blanches, les globes
+    for s in S2:
+        nappe([[(s*(w-.012), y, z) for y in (.1, 3.2)] for z in (.1, 1.45)], 'chene', vers=(-s, 0, 0)); bx(*sorted((s*w, s*(w-.36))), 1.0, 3.0, .1, .50, 'rouge', .05); bx(*sorted((s*w, s*(w-.12))), 1.0, 3.0, .48, 1.08, 'rouge', .04); bx(*sorted((s*w, s*(w-.05))), .9, 3.1, 1.44, 1.50, 'chenef', .01)
+        with G.at(s*(w-.015), 2.0, 2.15, rz=-s*pi/2): nappe([[(x, -.004, z) for x in (-.85, .85)] for z in (-.52, .52)], 'miroir', vers=(0, -1, 0)); profil([(-.92, -.58), (.92, -.58), (.92, .58), (-.92, .58)], [(0, 0), (0, .035), (.03, .05), (.07, .015)], 'or', L=9)
+        if not LOIN: tube([(s*(w-.14), 1.0, 1.24), (s*(w-.14), 3.0, 1.24)], .014, 'laiton', 6, L=9); [boule(s*(w-.115), y, z, .014, 'laiton', nu=5, nv=3) for y in np.arange(1.15, 3, .23) for z in (.66, .88)]
+    bx(-w, w, 3.0, 3.2, .1, 1.1, 'chene', .02); nappe([[(x, 3.1, z) for x in (-w+.1, w-.1)] for z in (1.35, 2.8)], 'miroir', vers=(0, -1, 0)); profil([(-w+.06, 1.3), (w-.06, 1.3), (w-.06, 2.86), (-w+.06, 2.86)], [(0, -3.1), (0, -3.05), (.05, -3.03), (.10, -3.09)], 'or', L=9)
+    for x, y in ((-.36, 1.35), (.36, 1.35), (-.36, 2.35), (.36, 2.35)):
+        bx(x-.20, x+.20, y-.28, y+.28, .80, .83, 'blanc', .008); [nappe([[(x+t*.21+.012*math.sin(q*40)*(1-k), y+q, .82-.34*k) for q in np.linspace(-.29, .29, 11 if not LOIN else 2)] for k in (0, 1)], 'blanc', vers=(t, 0, 0), L=9) for t in S2]; [nappe([[(x+q, y+t*.29, .82-.34*k) for q in (-.21, .21)] for k in (0, 1)], 'blanc', vers=(0, t, 0), L=9) for t in S2]; tube([(x, y, .1), (x, y, .8)], .03, 'fonte', 6, L=9)
+        if LOIN: continue
+        for t in S2: lathe(x, y+t*.16, .832, [(.07, 0), (.10, .008), (.10, .012), (.06, .006), (0, .006)], 'miroir', 14, L=9); lathe(x+.12, y+t*.10, .832, [(.026, 0), (.004, .008), (.004, .07), (.03, .10), (.028, .15)], 'miroir', 8, L=9)
+        bouteille(x-.10, y, .83, 0); lathe(x+.02, y, .83, [(.02, 0), (.028, .04), (.018, .08)], 'or', 8, L=9); [boule(x+.02+.02*math.cos(a), y+.02*math.sin(a), .93, .017, 'gera', nu=6, nv=4) for a in (0, 2, 4)]
+    tube([(0, 1.7, 2.75), (0, 1.7, 3.42)], .012, 'laiton', 5, L=9)   # le lustre à quatre globes
+    for a in np.arange(4)*pi/2+.4: lisr([(0, 1.7, 2.80), (.16*math.cos(a), 1.7+.16*math.sin(a), 2.68), (.28*math.cos(a), 1.7+.28*math.sin(a), 2.80)], .012, 'laiton', 5, 3); boule(.28*math.cos(a), 1.7+.28*math.sin(a), 2.90, .085, 'lampe', nu=10, nv=7)
+    LAMPES[N('b_bras')] = [(0, 1.3, 2.5), (0, 2.4, 2.5)]
+def fleuriste():
+    w = WB; G.objet(N('b_fleur')); boite('carreau', 'verdure'); R = np.random.default_rng(11); C = (('gera', 'l0'), ('l3', 'pain2'), ('gera2', 'creme'), ('blanc', 'creme'), ('l4', 'l6'), ('l8', 'gera'))
+    def bouquet(x, y, z, r, k, h=.34):   # le seau de zinc, les feuilles, les têtes de fleurs
+        lathe(x, y, z, [(r*.72, 0), (r, h), (r*1.05, h), (r*1.05, h+.015)], 'zinc', 10 if not LOIN else 6, L=9)
+        if LOIN: boule(x, y, z+h+r*.7, r*1.25, C[k % 6][0], (1, 1, .8), 7, 4); return
+        boule(x, y, z+h+r*.45, r*1.05, 'feuille2', (1, 1, .8), 9, 6)
+        for i in range(11 if not MOB else 7): a, q = i*2.4, math.sqrt((i+.5)/11); p = (x+r*1.35*q*math.cos(a), y+r*1.35*q*math.sin(a), z+h+r*(1.55-.75*q*q)); boule(*p, r*.32, C[k % 6][i % 2], (1, 1, .75), 6, 3); i % 3 == 0 and feuille((p[0], p[1], p[2]-.03), (math.cos(a), math.sin(a), .3), r*.6, r*.25, 'feuille')
+    for j, (y, z) in enumerate(((.34, .1), (.70, .42), (1.06, .74), (2.9, .95), (2.9, 1.55))):
+        j and bx(-w+.02, w-.02, y-.18, y+.18 if j < 3 else 3.2, (z-.34 if j < 3 else z-.04), z, 'latte_' if False else 'chene', .01); [bouquet(x, y, z, .105, i*2+j, .24) for i, x in enumerate(np.linspace(-w+.16, w-.16, 6))]
+    bx(-.55, .55, 1.75, 2.25, .1, .98, 'chene', .02); [bouquet(s*.36, 2.0, .98, .09, 2+s, .2) for s in S2]
+    if not LOIN:
+        for i in range(9): x = -w+.1+i*(2*w-.2)/8; lisr([(x, .32, 3.40), (x+.04, .30, 3.12), (x-.03, .34, 2.86+.12*(i % 3))], .006, 'feuille2', 4, 3); [feuille((x+R.normal(0, .02), .32, 3.34-.07*q), (R.normal(), R.normal(), -.6), .10, .05, ('feuille', 'feuille2')[q % 2]) for q in range(7)]
+    globe(0, 1.5, 2.75)
 def boite(sol, murs, plafond='creme'):   # la pièce derrière la vitrine
-    w = WB; nappe([[(x, y, .10) for x in np.linspace(-w, w, 4)] for y in np.linspace(.05, 3.2, 5)], sol, vers=(0, 0, 1)); nappe([[(x, y, 3.42) for x in np.linspace(-w, w, 4)] for y in np.linspace(.05, 3.2, 5)], plafond, vers=(0, 0, -1)); nappe([[(x, 3.2, z) for x in np.linspace(-w, w, 4)] for z in np.linspace(.1, 3.42, 6)], murs, vers=(0, -1, 0)); [nappe([[(s*w, y, z) for y in np.linspace(.05, 3.2, 5)] for z in np.linspace(.1, 3.42, 6)], murs, vers=(-s, 0, 0)) for s in S2]
+    w = WB-.018; nappe([[(x, y, .10) for x in np.linspace(-w, w, 4)] for y in np.linspace(.05, 3.2, 5)], sol, vers=(0, 0, 1)); nappe([[(x, y, 3.42) for x in np.linspace(-w, w, 4)] for y in np.linspace(.05, 3.2, 5)], plafond, vers=(0, 0, -1)); nappe([[(x, 3.2, z) for x in np.linspace(-w, w, 4)] for z in np.linspace(.1, 3.42, 6)], murs, vers=(0, -1, 0)); [nappe([[(s*w, y, z) for y in np.linspace(.05, 3.2, 5)] for z in np.linspace(.1, 3.42, 6)], murs, vers=(-s, 0, 0)) for s in S2]
     if sol == 'carreau' and not LOIN: [nappe([[(-w+(i+.5+a)*2*w/6, .05+(j+.5+b)*3.15/10, .104) for a in (-.5, .5)] for b in (-.5, .5)], 'carreau2', vers=(0, 0, 1), L=9) for i in range(6) for j in range(10) if (i+j) % 2]
 def globe(x, y, z, r=.13): tube([(x, y, z+r), (x, y, 3.42)], .010, 'laiton', 5, L=9); boule(x, y, z, r, 'lampe', nu=12, nv=8); LAMPES[G.cur] = LAMPES.get(G.cur, [])+[(x, y, z-.25)]; lathe(x, y, z+r*.8, [(.05, 0), (.05, .05), (.015, .09)], 'laiton', 8, L=9)
 LAMPES = {}
@@ -319,8 +368,10 @@ def dome():   # le dôme d'angle : le tambour et ses œils-de-bœuf, la calotte 
 N = lambda n: n+('_l' if LOIN else '')
 def tout(loin):
     global LOIN, R_
-    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; etages(); haut(); rez(); boutiques(); terrasse(); dome()
+    LOIN = loin; R_ = np.random.default_rng(7); sculpt.FIN = .5 if (loin or MOB) else 1.; etages(); haut(); rez(); boutiques(); terrasse(); dome(); brasserie(); fleuriste()
 tout(False); tout(True)
+for n_ in ('dev', 'devp', 'bras', 'brasp', 'bandeau', 'store'):   # ce qui n'est pas peint à la couleur de la boutique (dorures, cuivres, rideaux) : à part, sans teinte
+    for q_ in ('', '_l'): A_ = G.objs[n_+q_]; G.objs[n_+'o'+q_] = [e for e in A_ if not e[2].startswith('teinte')]; G.objs[n_+q_] = [e for e in A_ if e[2].startswith('teinte')]
 if __name__ == '__main__':
     NOMS = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NOMS}; print({n: len(d['T']) for n, d in D0.items()}, round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
@@ -331,7 +382,7 @@ if __name__ == '__main__':
         seul = [q for q in os.environ.get('SEUL', '').split(',') if q]; VX = pickle.load(open(TMP, 'rb')) if seul else {}
         for n in NOMS:
             if n.startswith(VU): D0[n].update(J=np.full((len(D0[n]['V']), 3), .44), L=np.zeros((len(D0[n]['V']), 3))); continue
-            if n.endswith('_l'): copier(D0[n], D0[n[:-2]]); continue
+            if n.endswith('_l'): copier(D0[n], D0[n[:-2]] if n[:-2] in D0 else D0[n[:-3]]); continue
             if seul and n in VX and n not in seul: D0[n] = VX[n]; continue
             scene(); o, D = poser(n); c_ = bpy.context.scene.cycles; bou = n.startswith('b_'); c_.max_bounces = 4 if bou else 2; c_.diffuse_bounces = 3 if bou else 1; pl = []
             fond((1, 1, 1), .25 if bou else 1.)
