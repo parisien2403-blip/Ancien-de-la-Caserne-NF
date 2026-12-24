@@ -63,5 +63,38 @@ void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot
 }`;
 const SC_mat = {}, SC_dedans = (t, enc, verre, or) => { const k = verre ? "verre" : or ? "or" : t; if (SC_mat[k]) return SC_mat[k]; const M = SC_M[t] || [], D = verre ? { VERRE: 1 } : { ...(M[0] && { CARTE: 1 }), ...(M[1] && { RELIEF: 1 }), ...(t === "dallage" && { SOL: 1 }), ...(or && { DORE: 1 }) };
   return SC_mat[k] = new THREE.ShaderMaterial({ defines: D, uniforms: { ...SC_U, enc: { value: enc }, tC: { value: M[0] || null }, tN: { value: M[1] || null } }, vertexColors: true, side: THREE.DoubleSide, vertexShader: SC_VS, fragmentShader: SC_FS }); };
-const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square", "notredame/interieur", "notredame/meubles", "notredame/croix", "notredame/carrousel"] };   // (les morceaux de chaque lieu)
-({ a: f => !!SC_P[f], poser: SC_poser, U: SC_U, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })
+/* (10.429) les immeubles, travée par travée : chaque morceau (étage, balcon, devanture, boutique…) est répété ; près du regard, la version fine ; plus loin, la version simple ; ceux qui tournent le dos ne sont pas dessinés */
+const SC_VITRE = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { nuit: { value: 0 }, base: { value: .2 } },
+  vertexShader: `varying vec3 vN, vW; varying float vA; void main(){ mat4 m = modelMatrix;
+#ifdef USE_INSTANCING
+m = m * instanceMatrix;
+#endif
+vA = 0.;
+#ifdef USE_INSTANCING_COLOR
+vA = instanceColor.r;
+#endif
+vec4 w = m * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(m) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform float nuit, base; varying vec3 vN, vW; varying float vA; void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N; vec3 R = reflect(-V, N); float F = pow(1. - max(dot(N, V), 0.), 3.);
+  float toits = .16 + .05 * step(.5, fract((vW.x + vW.z + R.x * 9. + R.z * 9.) * .11)); vec3 ciel = mix(vec3(.78, .80, .80), vec3(.30, .47, .70), smoothstep(.15, .9, R.y)), c = mix(vec3(.34, .31, .27), ciel, smoothstep(toits - .02, toits + .02, R.y)); float a = mix(base, .82, F);
+  if (nuit > .5) { float l = step(.5, vA); c = mix(vec3(.05, .07, .13), vec3(1., .70, .34) * (.75 + .25 * fract(vA * 7.3)), l); a = mix(mix(base * .7, .7, F), .62, l); }
+  gl_FragColor = vec4(c, a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
+const SC_bati = (chemin, scene) => { const R = {}, LIBRE = /^(chem|dome|antenne|terrasson|t_|toit)/, GEO = SC_P[chemin], tmp = new THREE.Vector3(), nuit = []; let vus = null, dernier = null;
+  const P = (n, T, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col = 0xffffff) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(sx, sy, sz)); if (T) m.premultiply(T); const e = m.elements, l = Math.hypot(e[8], e[10]) || 1; (R[n] = R[n] || []).push({ m, x: e[12], y: e[13], z: e[14], nx: e[8] / l, nz: e[10] / l, c: new THREE.Color(col) }); };
+  const mur = o => { const M = SC_M.assise || []; return mur.m = mur.m || new THREE.MeshStandardMaterial({ map: M[0] || null, normalMap: M[1] || null, roughness: .93, color: 0xddd2ba }); };
+  const bloc = (T, w, h, d, x, y, z, geo) => { let g = geo; if (!g) { g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, D = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) uv.setXY(i, uv.getX(i) * D[i >> 2][0] / 2.625, uv.getY(i) * D[i >> 2][1] / 2.625); } const o = new THREE.Mesh(g, mur()); o.position.set(x, y, z); o.applyMatrix4(T); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+  const fin = () => { vus = []; for (const n in R) { const L = R[n], verre = n.startsWith("verre"), V = [];
+      for (const s of ["", "_l"]) { if (!GEO[n + s]) continue; const b = SC_poser(chemin, n + s), mt = verre ? SC_VITRE() : b.material, im = new THREE.InstancedMesh(b.geometry, mt, L.length); if (verre) { mt.uniforms.base.value = n === "verre_d" ? .10 : .24; nuit.push(v => { mt.uniforms.nuit.value = v; }); im.renderOrder = 2; }
+        if (n.startsWith("b_")) for (const q of mt) { q.emissive.set(0xffffff); q.emissiveIntensity = .5; nuit.push(v => { q.emissiveIntensity = v ? .78 : .5; }); } else if (!verre) for (const q of mt) nuit.push(v => { q.emissive.set(v ? 0xffb46a : 0xf2ebdc); q.emissiveIntensity = v ? .10 : .19; });   /* (le jour, la clarté du ciel jusque dans l'ombre) */
+        im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); im.count = 0; im.frustumCulled = false; im.receiveShadow = !verre; im.castShadow = false; im.userData.dyn = im.userData.feuillage = true; scene.add(im); V.push(im); }
+      vus.push([n, L, V, LIBRE.test(n)]); } };
+  /* à chaque image : ne refait le tri que si le regard a bougé */
+  const maj = cam => { if (!vus || !cam) return; const p = cam.getWorldPosition(tmp).clone(), d = cam.getWorldDirection(new THREE.Vector3()); if (dernier && dernier.p.distanceToSquared(p) < 1 && dernier.d.dot(d) > .985) return; dernier = { p, d }; const RP = SC_leger ? 13 : 25;
+    for (const [n, L, V, libre] of vus) { let a = 0, b = 0; const g = V[0].geometry, tri = (g.index ? g.index.count : g.attributes.position.count) / 3, RP2 = (RP * (tri > 5000 ? .62 : 1)) ** 2;   /* (les morceaux les plus fouillés : de plus près seulement) */ const petit = n === "geran" || n === "goutte" || n.startsWith("t_") || n === "antenne"; for (const q of L) { const dx = q.x - p.x, dy = q.y + 1.5 - p.y, dz = q.z - p.z, r2 = dx * dx + dy * dy + dz * dz; if (!libre && dx * q.nx + dz * q.nz > 1.2) continue; if (r2 > 200 && dx * d.x + dy * d.y + dz * d.z < .22 * Math.sqrt(r2)) continue; if (petit && r2 > 12000) continue;
+        const pres = r2 < RP2 || !V[1], im = V[pres ? 0 : 1], i = pres ? a++ : b++; q.m.toArray(im.instanceMatrix.array, i * 16); q.c.toArray(im.instanceColor.array, i * 3); }
+      V.forEach((im, k) => { im.count = k ? b : a; im.visible = im.count > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true; }); } };
+  return { P, bloc, fin, maj, nuit: v => nuit.forEach(f => f(v)) }; };
+const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square", "notredame/interieur", "notredame/meubles", "notredame/croix", "notredame/carrousel", "paris/haussmann"] };   // (les morceaux de chaque lieu)
+({ a: f => !!SC_P[f], poser: SC_poser, bati: SC_bati, U: SC_U, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })

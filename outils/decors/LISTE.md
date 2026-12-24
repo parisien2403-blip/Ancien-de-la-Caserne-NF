@@ -24,7 +24,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Carrousel
 - [ ] Parvis, point zéro, Charlemagne, fontaine, square
 - [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, bouquinistes, la Seine, bateaux-mouches, péniches
-- [ ] Immeubles, cafés, Shakespeare and Company, bouche de métro Guimard
+- [x] Immeubles, cafés, terrasses, Shakespeare and Company (10.429)
+- [ ] Bouche de métro Guimard, immeubles du lointain
 
 ## Montmartre
 - [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque
