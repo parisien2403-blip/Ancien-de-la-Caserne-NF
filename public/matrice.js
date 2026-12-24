@@ -2086,7 +2086,7 @@ function construireRue(A, T, L, scene) {
   L.depart = [.8, -5.2]; L.taille = 1.85; L.suivi = { d: 7.5, h: 8.5, av: 3, vy: 2 }; L.fov = [60, 72];
   L.boite = [-55, 54, -11.8, 6.3]; L.zone = [-54.4, 53.4, -26, 6.4];
   L.cam = { pos: [.8, 8.5, 2.3], vise: [.8, 2, -8] };
-  if (SKR) { const KR = [CAS, HAR, MER, CHR, RUR]; for (const k of KR) k.fin(); if (VERR) VERR.fin(); let nk = null; L.batiments = { maj: c => KR.forEach(k => k.maj(c)), vide: () => KR.forEach(k => k.vide()), nuit: () => { const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; for (const k of KR) k.nuit(v); for (const [m, a, b] of NUITR) m.emissiveIntensity = v ? b : a; } };
+  if (SKR) { const KR = [CAS, HAR, MER, CHR, RUR]; for (const k of KR) k.fin(); if (VERR) VERR.fin(); let nk = null; L.batiments = { maj: c => KR.forEach(k => k.maj(c)), vide: () => KR.forEach(k => k.vide()), nuit: () => { const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; for (const k of KR) k.nuit(v); for (const [m, a, b] of NUITR) m.emissiveIntensity = v ? b : a; } }; if (DECOR) messageriesDeLoin(A, L, scene);
     const a0 = L.anim; L.anim = t => { a0(t); L.batiments.nuit(); if (M && M.L === L) L.batiments.maj(M.camera); }; }
 }
 
@@ -2993,11 +2993,105 @@ function toitPoubelle(A, L, scene) {
   const h0 = L.hauteur; L.hauteur = (x, z, p) => { if (surMontee(x, z)) { const y0 = RU.y(z), t = Math.max(0, Math.min(1, (x - XG) / (x0 - XG))), yb = y0 + 1.3;   // (d'abord sur le conteneur, puis sur le toit)
       return t < .55 ? y0 + (yb - y0) * Math.min(1, t / .3) : yb + (yh - yb) * Math.min(1, (t - .55) / .3); }
     if (surToit(x, z) && haut(p)) return yh; return h0 ? h0(x, z, p) : 0; }; }
+/* (10.452) la grille sculptée d'un bloc, coupée en trois : le battant de gauche, celui de droite, l'imposte (au-dessus de h) qui ne bouge pas */
+function couperGrille(v, h) { const g = v.geometry, ix = g.index.array, p = g.attributes.position, B = [[], [], []], G = [[], [], []];
+  for (const q of g.groups.length ? g.groups : [{ start: 0, count: ix.length, materialIndex: 0 }]) { const n = B.map(b => b.length); for (let i = q.start; i < q.start + q.count; i += 3) { const a = ix[i], b = ix[i + 1], c = ix[i + 2], y = (p.getY(a) + p.getY(b) + p.getY(c)) / 3, x = p.getX(a) + p.getX(b) + p.getX(c); B[y > h ? 2 : x < 0 ? 0 : 1].push(a, b, c); } B.forEach((b, k) => { if (b.length > n[k]) G[k].push([n[k], b.length - n[k], q.materialIndex]); }); }
+  return B.map((b, k) => { const e = new THREE.BufferGeometry(); for (const n in g.attributes) e.setAttribute(n, g.attributes[n]); e.setIndex(b); for (const q of G[k]) e.addGroup(...q); e.computeBoundingSphere(); const o = new THREE.Mesh(e, v.material); Object.assign(o.userData, v.userData, k < 2 ? { battant: k } : { fixeG: true }); return o; }); }
+/* (10.452) les vrais sols des rues : l'asphalte, le granit des bordures, les pavés du caniveau, à l'échelle partout ; w, d : ce que couvre une fois l'image des coordonnées, en mètres */
+function solsRue(liste) { const S = MD.sculpte; return (n, w, d, e, c, r = .92) => { const q = S.tex(n) || [], f = t => { if (!t) return null; const k = t.clone(); k.repeat.set(w / e, d / e); k.needsUpdate = true; return k; }; const m = new THREE.MeshStandardMaterial({ map: f(q[0]), normalMap: f(q[1]), color: c, roughness: r, emissive: c }); m.emissiveMap = m.map; m.emissiveIntensity = n === "brique" ? .5 : .24; (liste || []).push(m); return m; }; }
+/* (10.452) l'entrée de la rue des Messageries vue de la rue du Faubourg, tant que la vraie n'est pas là (et toujours, sur les petits téléphones) : ses deux premiers rangs d'immeubles, la chaussée, les trottoirs */
+function messageriesDeLoin(A, L, scene) {
+  const S = MD.sculpte, PI = Math.PI, dz = 41.35, HAU = S.bati("paris/haussmann", scene), MEU = S.bati("paris/mobilier", scene), K = S.bati("paris/champs", scene), KS = [HAU, MEU, K], NUIT = [], n0 = scene.children.length, KM = solsRue(), G = new THREE.Group(); let g = 9041; const al = () => (g = (g * 16807) % 2147483647) / 2147483647, y = z => DH_.y(z), ZB = DH_.ZB;
+  const im = S.immeubles({ HAU, MEU, PLUS: { G: S.morceaux("paris/champs"), K }, scene, L, OBS: [], NUIT, tT: (w, h, f) => { const t = tex(toile(w, h, f)); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; }, mat: A.mat, al, TROT: 0, NOMS: [["ANTIQUITÉS", 0, 0]], COMM: [["GALERIE", 0], ["TAPISSIER", 0], ["BOULANGERIE", 0]], genre: () => null, BOUTS: { cafe: ["#6e1518"] }, STORES: { cafe: ["#9e1a24"] } });
+  const rang = (x, rot, a, b, n, noms, cote) => { const w = (b - a) / n; for (let k = 0; k < n; k++) { const z0 = b - k * w, z1 = z0 - w; im(x, (z0 + z1) / 2 - dz, rot, w - .04, 5, false, k % 2 ? "long" : "std", 0, [noms[k], 0, /CAF/.test(noms[k]) ? 1 : 0, 0], k ? [0, 0] : cote, 10, Math.min(y(z0), y(z1))); } };
+  rang(DH_.XE2, PI / 2, -61.4, ZB - 1.9, 6, ["ANTIQUITÉS", "FOURREUR", "PAPETERIE", "CONFECTION", "CRISTAUX", "IMPRIMERIE"], [1, 0]); rang(DH_.XO, -PI / 2, -56, ZB, 6, ["CAFÉ DU FAUBOURG", "BOULANGERIE", "CRISTAUX", "CONFECTION", "RESTAURANT", "FLEURS"], [0, 2]); im(44, -61.4 - dz, 0, 18, 5, false, "std", 0, ["PORCELAINES", 0, 0, 0], [0, 0], 10, y(-61.4));
+  const sol = (x0, x1, h, m) => { for (const [a, b] of [[ZB, -45], [-45, -61.4]]) { const q = new THREE.BufferGeometry(), Y = [y(a) + h, y(b) + h]; q.setAttribute("position", new THREE.Float32BufferAttribute([x0, Y[0], a - dz, x1, Y[0], a - dz, x1, Y[1], b - dz, x0, Y[1], b - dz], 3)); q.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute([x0, -a, x1, -a, x1, -b, x0, -b], 2)); q.setIndex([0, 1, 2, 0, 2, 3]); const o = new THREE.Mesh(q, m); o.receiveShadow = true; scene.add(o); } };
+  sol(DH_.XR, DH_.XF, .01, KM("bitume", 1, 1, 3, 0x7c7c80)); const T = KM("bitume", 1, 1, 3, 0xd6dade); sol(DH_.XE2, DH_.XR, .12, T); sol(DH_.XF, DH_.XO, .12, T);
+  for (const k of KS) k.fin(); for (const o of scene.children.slice(n0)) if (!o.isInstancedMesh) G.attach(o); G.userData.feuillage = G.userData.dyn = true; scene.add(G);
+  let nk = null; const c = L.batiments, p = new THREE.Vector3(), maj = m => { m.getWorldPosition(p); const v = !!M && M.L === L && !M.jumeauJ && p.x > 18; G.visible = v; for (const k of KS) if (v) k.maj(m); else k.vide(); }; L.batiments = { maj: m => { c.maj(m); maj(m); }, vide: () => { c.vide(); G.visible = false; for (const k of KS) k.vide(); }, nuit: () => { c.nuit(); const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; for (const k of KS) k.nuit(v); for (const [m, a, b] of NUIT) m.emissiveIntensity = v ? b : a; } };
+}
+/* (10.452) la rue des Messageries et la rue d'Hauteville resculptées : la caserne de brique sur ses deux rues, l'angle « Garde républicaine », les immeubles de pierre, l'immeuble courbe à persiennes, la Cité d'Hauteville, et au bout la place et l'église Saint-Vincent-de-Paul */
+function ruesSculptees(A, L, scene, KM) {
+  const S = MD.sculpte, PI = Math.PI, { Y0, XE, ZN, C, XR, XF, XO, ZR, ZF, ZO, XW, XEst, ZS, Z7, XC, XE2, ZJ, ZB, AX, AR, ZR2 } = DH_, kit = c => S.bati(c, scene), HV = kit("rue/hauteville"), BR = kit("rue/murs"), HAR = kit("paris/haussmann"), MER = kit("paris/mobilier"), CHR = kit("paris/champs"), RUR = kit("paris/rue"), VEL = kit("montmartre/velos"), KS = [HV, BR, HAR, MER, CHR, RUR, VEL], NUIT = [], VER = MD.decor && MD.decor.verger ? MD.decor.verger(scene) : null, n0 = scene.children.length;
+  const plan = (x, y, z, rot) => new THREE.Matrix4().makeRotationY(rot).setPosition(x, y, z), YT = Y0 + .12; let g = 9041; const al = () => (g = (g * 16807) % 2147483647) / 2147483647;
+  /* --- la caserne : ses deux longues façades de brique, avancées de 30 cm (les fenêtres se creusent dans l'épaisseur) --- */
+  { const B = assembleur(BR, 913), { mur } = B, zE0 = XE - C - .124, xN0 = C + ZN + .124, sou = { sou: 4 };
+    const rue = (T, w, yh, ori) => { const n = Math.floor((w - 1.2) / 3.7), cols = [...Array(n)].map((_, i) => (i - (n - 1) / 2) * 3.7), xo = ori == null ? null : cols.reduce((a, b) => Math.abs(b - ori) < Math.abs(a - ori) ? b : a); mur(T, { x0: -w / 2, x1: w / 2, y0: 0, soc: .59, ys: 4.41, yh, cols, sty: "a", bandes: [4.05, 16.0], sans: (x, k) => x === xo && k < 4, ouv: cols.map(x => ["br_g", x, .98]), gou: cols.filter((_, i) => i % 4 === 1).map(x => x + 1.85), coins: [[-w / 2, 1], [w / 2, -1]], toit: sou });
+      if (xo != null) { HV.P("m_ori", T, xo, 4.90, 0); HV.P("verre_ori", T, xo, 4.90, 0, 0, 1, 1, 1, new THREE.Color(.6, 0, 0)); } };
+    const wM = Z7 - zE0, wH = xN0 - XC; rue(plan(XE + .30, Y0, (zE0 + Z7) / 2, PI / 2), wM, 22.05, wM / 2 - 9.5); rue(plan((xN0 + XC) / 2, Y0, ZN - .30, PI), wH, 24.99, -wH / 2 + 9.5);
+    // le pan coupé : l'arc, la table « GARDE RÉPUBLICAINE », la colonne de fenêtres à balcon
+    const P0 = L.porcheHorloge, T = new THREE.Matrix4(); P0.ga.updateWorldMatrix(true, false); T.copy(P0.ga.matrixWorld).multiply(new THREE.Matrix4().makeRotationY(PI).setPosition(0, P0.yb, -10.30)); const e = 10.79 / 10.54;
+    HV.P("m_pan", T, 0, 0, 0, 0, e); mur(T, { x0: -5.395, x1: 5.395, sansPied: true, ys: 8.82, yh: 23.52, cols: [0], sty: "b", gou: [-4.9, 4.9], toit: sou }); for (let f = 0; f < 4; f++) HV.P("m_pba", T, 0, 8.82 + f * 2.94 + .22, 0);
+    HV.P("m_pos", T, 4.25, 1.05, .09); HV.P("m_p30", T, -4.25, 3.4, .05);
+    if (L.objK) { const R = P0.ga.matrixWorld.clone().multiply(new THREE.Matrix4().makeRotationY(-PI / 2).setPosition(2.255, P0.yb, -3.4)), v = new THREE.Vector3().setFromMatrixPosition(R), z = new THREE.Vector3(0, 0, 1).transformDirection(R); L.objK.push(["p_ent", v.x, v.y, v.z, Math.atan2(z.x, z.z)]);
+      const t = tex(toile(320, 104, (c) => { c.fillStyle = "#20563c"; c.fillRect(0, 0, 320, 104); c.fillStyle = "#173a7a"; c.fillRect(8, 8, 304, 88); c.fillStyle = "#f7f5ec"; c.font = "bold 58px Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("POSTE", 160, 56); })), pq = new THREE.Mesh(new THREE.PlaneGeometry(.5, .16), A.mat({ map: t, roughness: .25 })); pq.position.set(0, 2.98, .05); pq.applyMatrix4(R); scene.add(pq); } }
+  /* --- les immeubles de pierre --- */
+  const PLUS = { G: { ...S.morceaux("paris/champs"), ...S.morceaux("rue/hauteville") }, K: { P: (n, ...a) => (S.morceaux("rue/hauteville")[n] ? HV : CHR).P(n, ...a) } }, toileN = (w, h, f) => { const t = tex(toile(w, h, f)); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+  const poseur = (HAU, MEU, PLUS) => S.immeubles({ HAU, MEU, PLUS, scene, L, OBS: [], NUIT, tT: toileN, mat: A.mat, al, TROT: 0, NOMS: [["ANTIQUITÉS", 0, 0]], COMM: [["TAPISSIER", 0], ["SERRURERIE", 0], ["BOULANGERIE", 0], ["CORDONNERIE", 0], ["GALERIE", 0]],
+    genre: (n) => /ALIMENT/.test(n) ? "epi" : /BAINS/.test(n) ? "san" : /FOURR|MODE|CONFEC|CHAUSS|CORDON/.test(n) ? "mode" : /CRIST|PORCEL|TAPISS|SERRUR/.test(n) ? "galerie" : /PRESSE/.test(n) ? "livre" : /RESTAUR/.test(n) ? "bras" : null,
+    BOUTS: { epi: ["#1f5a38"], san: ["#2a5674"], mode: ["#3a1c2a", "#1c1c20"], cafe: ["#6e1518"], galerie: ["#1c1c20", "#3b2a1c", "#23405a"] }, STORES: { epi: ["#1f7a3a"], san: ["#3f7a96"], mode: ["#7a2a34"], cafe: ["#9e1a24"] } }), im = poseur(HAR, MER, PLUS);
+  const i_ = (x, z, rot, W, nE, nom, o = {}) => (o.im || im)(x, z, rot, W - .04, nE, false, o.t || "std", o.coin || 0, [nom, 0, o.cafe || 0, 0, o.p], o.c || [0, 0], o.D || 12, o.y == null ? Y0 : o.y);
+  // la rue des Messageries, côté caserne (peu profonds : derrière, ce sont les cours)
+  const long = (a, b, n, f) => { const w = (b - a) / n; for (let k = 0; k < n; k++) { const z0 = a + k * w; f((z0 + z0 + w) / 2, w, k, Math.min(DH_.y(z0), DH_.y(z0 + w))); } };
+  { const N1 = ["RELIURE D'ART", "FOURRURES", "IMPRIMERIE"], N2 = ["CRISTAUX", "CONFECTION", "PAPETERIE", "FOURREUR", "ANTIQUITÉS"]; long(Z7, ZJ, 3, (z, w, k, y) => i_(XE + .02, z, PI / 2, w, 5, N1[k], { D: 5, y })); long(ZJ, ZB - 1.9, 5, (z, w, k, y) => i_(XE2, z, PI / 2, w, k % 2 ? 4 : 5, N2[k], { D: 5, y, t: k % 2 ? "long" : "std", c: k === 0 ? [0, 2] : k === 4 ? [1, 0] : [0, 0] })); }
+  // en face ; l'immeuble au dôme fait l'angle
+  { const N1 = ["PORCELAINES", "FOURRURES", "LIBRAIRIE"], N2 = ["CORDONNERIE", "CRÈMERIE", "TAPISSIER", "FLEURS"], N3 = ["RESTAURANT", "CONFECTION", "CRISTAUX", "BOULANGERIE", "CAFÉ DU FAUBOURG"]; i_(XO, -134, -PI / 2, 16, 5, "HÔTEL D'HAUTEVILLE", { c: [2, 0], coin: -1, D: 12.4 });
+    long(-126, -78, 3, (z, w, k, y) => i_(XO, z, -PI / 2, w, 5 - (k % 2), N1[k], { y, t: k === 1 ? "long" : "std" })); long(-78, -41, 4, (z, w, k, y) => i_(XO, z, -PI / 2, w, k % 2 ? 5 : 4, N2[k], { y })); long(-41, ZB, 5, (z, w, k, y) => i_(XO, z, -PI / 2, w, k % 2 ? 5 : 5, N3[k], { y, cafe: k === 0 || k === 4, t: k % 2 ? "long" : "std", c: k === 4 ? [0, 2] : [0, 0] })); }
+  // la rue d'Hauteville, côté caserne : après le carrefour, puis au-delà de la caserne
+  [[66.4, 10], [75.7, 8.6], [88, 16], [104, 16], [120, 16], [136, 16]].forEach(([x, w], k) => i_(x, ZN, PI, w, 5 - (k % 3 === 1), ["MODE ENFANTS", "SERRURERIE", "FOURRURES", "PORCELAINES", "CONFECTION", "PAPETERIE"][k], { t: k > 1 && k % 2 ? "long" : "std" }));
+  { const z = ZN - DH_.DC; [[XC - 4.5, 9], [XC - 13.25, 8.5], [-66.1, 17.2], [-83.35, 17.3]].forEach(([x, w], k) => i_(x, z, PI, w, k === 1 ? 4 : 5, ["GALERIE D'HAUTEVILLE", "CRISTAUX", "CONFECTION", "CAFÉ DE L'ÉGLISE"][k], { cafe: k === 3, t: k === 2 ? "long" : "std", c: k === 0 ? [1, 0] : k === 3 ? [0, 2] : [0, 0], D: k === 3 ? 18 : 12 })); }
+  // en face : l'alimentation, les bains, le café « La Galinette cendrée » ; les deux coins de la Cité d'Hauteville
+  [[-84, 16, "CRÈMERIE", { c: [2, 0], D: 18 }], [-68, 16, "PORCELAINES", { t: "long" }], [-52, 16, "MODE", {}], [-36, 16, "ALIMENTATION GÉNÉRALE", {}], [-20, 16, "FOURRURES", { t: "long" }], [-7.8, 8.4, "RESTAURANT", { c: [0, 2], D: DH_.CL, cafe: 1 }], [11.8, 16.4, "BAINS & SANITAIRES", { c: [2, 0], D: DH_.CL }], [28, 16, "LA GALINETTE CENDRÉE", { cafe: 1 }], [74, 12, "PAPETERIE", {}], [88, 16, "FOURREUR", { t: "long" }], [104, 16, "CRISTAUX", {}], [120, 16, "CONFECTION", { t: "long" }], [136, 16, "BOULANGERIE", {}]].forEach(([x, w, n, o], k) => i_(x, ZO, 0, w, 5 - (k % 4 === 1), n, o));
+  { const T = plan(28, Y0, ZO, 0), p = 15.96 / 6; for (let i = 0; i < 6; i++) for (const f of [0, 2, 3]) HAR.P("geran", T, -7.98 + (i + .5) * p, 4.4 + f * 3.15, 0, 0, p / 2.625); }   // (le café, fleuri à tous ses étages)
+  i_(0, ZO - DH_.CL, 0, 12, 5, "IMPRIMERIE", { t: "long" });   // (le fond de la Cité)
+  i_(146, (ZN + ZO) / 2, -PI / 2, 34, 5, "HÔTEL DE LA POSTE", {});   // (la rue tourne, tout au bout, à l'est)
+  // la place, devant l'église
+  for (const [z, rot] of [[-125, PI], [-173, 0]]) [-101, -117, -133].forEach((x, k) => i_(x, z, rot, 16, 5 - (k === 1), ["HÔTEL DE LA PLACE", "LIBRAIRIE", "ANTIQUITÉS"][k], { t: k === 1 ? "long" : "std" }));
+  // au bout de la rue des Messageries, de l'autre côté de la rue du Faubourg : les mêmes immeubles que dans la rue du Faubourg
+  //   (seulement tant que la vraie rue du Faubourg n'est pas affichée à côté : elle prend alors leur place)
+  const nF = scene.children.length, KF = [kit("paris/haussmann"), kit("paris/mobilier"), kit("paris/champs")], imF = poseur(KF[0], KF[1], { G: PLUS.G, K: KF[2] });
+  i_(32, 48.15, PI, 16, 4, "CAFÉ DU CONSERVATOIRE", { cafe: 1, y: 0, im: imF }); i_(48, 48.15, PI, 16, 5, "GALERIE POISSONNIÈRE", { y: 0, im: imF });
+  { const q = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), KM("bitume", 40, 16, 3, 0x8c8c90)); q.rotation.x = -PI / 2; q.position.set(44, .003, ZB + 7.6); q.receiveShadow = true; scene.add(q); }
+  const GF = new THREE.Group(); GF.userData.feuillage = GF.userData.dyn = true; for (const k of KF) k.fin(); for (const o of scene.children.slice(nF)) if (!o.isInstancedMesh) GF.attach(o);
+  /* --- l'immeuble blanc à persiennes : sa façade creusée en demi-cercle, puis droite --- */
+  { const trav = (T, e, k) => { const c = new THREE.Color(1, 1, 1); HV.P("vo_r", T, 0, 0, 0, 0, e); for (let f = 0; f < 5; f++) { const y = 4.4 + f * 3.15, ou = (k * 5 + f * 3) % 7 > 1; HV.P(ou ? "vo_e" : "vo_f", T, 0, y, 0, 0, e); if (ou) HV.P("verre_vo", T, 0, y, 0, 0, e, 1, 1, new THREE.Color(al() < .4 ? .5 + al() * .5 : 0, 0, 0)); } HV.P("vo_c", T, 0, 20.15, 0, 0, e, 1, 1, c); HV.P("toit_v", T, 0, 20.76, 0, 0, e); };
+    for (let k = 0; k < 10; k++) { const a = (k + .5) * PI / 10, r = AR * Math.cos(PI / 20); trav(plan(AX + Math.cos(a) * r, Y0, ZO - Math.sin(a) * r, Math.atan2(-Math.cos(a), Math.sin(a))), 1, k); }
+    for (let k = 0; k < 6; k++) trav(plan(AX + AR + (k + .5) * 16 / 6, Y0, ZO, 0), 16 / 6 / 2.514, k + 3); }
+  /* --- l'église --- */
+  HV.P("p_eglise", plan(-150, Y0, (ZN + ZO) / 2, PI / 2), 0, 0, 0);
+  /* --- le mobilier --- */
+  const xN0 = C + ZN; for (let x = XW + 6; x < xN0 - 14; x += 8.5) if (x >= XC + 1.5 && VER) VER.plante(x, YT, ZR + 1.25, .66);
+  if (VER) for (const x of [-98, -107, -116]) for (const s of [-1, 1]) VER.plante(x, YT, -149 + s * 16, .84);
+  for (let x = XW + 6 + 4.25; x < xN0 - 14; x += 8.5) if (x >= XC + 2 && Math.abs(x + 12) >= 5) MER.P("m_banc", null, x, YT, ZR + 1.5, 0); MER.P("m_banc", null, -11.5 - .5 + (((-12 - (XW + 10.25)) / 8.5 - Math.round((-12 - (XW + 10.25)) / 8.5)) * -8.5), YT, ZR + 1.5, 0);
+  for (const x of [-44, -16, 19, 40, 66, 92, 118, -74]) for (const n of ["m_reverbere", "lum_reverbere"]) MER.P(n, null, x, YT, ZF - .45, 0); for (const [x, z] of [[-100, -158], [-100, -140], [-118, -166], [-118, -132]]) for (const n of ["m_double", "lum_double"]) MER.P(n, null, x, YT, z, PI / 2);
+  for (const [x, z] of [[XF + .5, -120], [XF + .5, -92], [XF + .5, -64], [XF + .5, -30], [XF + .5, 2], [XF + .5, 26]]) for (const n of ["m_reverbere", "lum_reverbere"]) MER.P(n, null, x, DH_.y(z) + .12, z, 0);
+  for (const [x, z] of [[-4.6, ZF - .5], [21, ZF - .5], [56, ZF - .5], [XF + .55, -106], [XF + .55, -10]]) MER.P("m_corbeille", null, x, DH_.y(z) + .12, z, 0);
+  for (let x = 33; x < XEst - 1; x += 2.6) if (Math.abs(x - 40) > .5 && Math.abs(x - 66) > .5 && !(x > 36.8 && x < 41.2)) HV.P("m_ptl", null, x, YT, ZF - .25); for (let k = 1; k < 8; k += 2) { const a = PI + k / 8 * PI / 2; HV.P("m_ptl", null, XF + 2.5 + Math.cos(a) * 2.25, YT, ZR + 2.5 + Math.sin(a) * 2.25); }
+  for (let k = 0; k < 4; k++) { const x = 36.4 + k * .9, z = ZF - 1.15; HV.P("m_arc", null, x, YT, z); if (k !== 2) { VEL.P("velo_c", null, x + .14, YT, z, k % 2 * PI, 1, 1, 1, [0x3a6ea5, 0x7a2430, 0, 0x2f5a3a][k]); VEL.P("velo_a", null, x + .14, YT, z, k % 2 * PI); } }
+  HV.P("m_pst", null, 61.5, YT, ZR2 + .35, PI); HV.P("m_pst", null, XR - .4, DH_.y(-70) + .12, -70, PI / 2);
+  for (const s of [-2.6, 2.6]) HV.P("m_eta", null, -36 + s, YT, ZO + .15); for (const [n, x, y, z, ry] of L.tablesK || []) HAR.P(n, null, x, y, z, ry);
+  /* --- les bordures de granit et les caniveaux pavés --- */
+  { const gra = KM("taille", 1, 1, 1.6, 0xb4afa6), pav = KM("pave", 1, 1, 2.4, 0xb8b2a8); for (const m of [gra, pav]) m.side = THREE.DoubleSide;
+    const ruban = (pts, a, b, dy, m) => { const P = [], U = [], I = []; let l = 0; pts.forEach(([x, z], i) => { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)]; let tx = q[0] - p[0], tz = q[1] - p[1]; const k = Math.hypot(tx, tz) || 1; tx /= k; tz /= k; if (i) l += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]); for (const o of [a, b]) { P.push(x - tz * o, DH_.y(z) + dy, z + tx * o); U.push(l, o); } if (i) { const j = 2 * i; I.push(j - 2, j - 1, j, j, j - 1, j + 1); } });
+      const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); ge.setAttribute("normal", new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); ge.setIndex(I); const o = new THREE.Mesh(ge, m); o.receiveShadow = true; o.material.side = THREE.DoubleSide; scene.add(o); (L.solsPlus = L.solsPlus || []).push(o); };
+    const arc = (x, z, r, a0, a1, n = 10) => [...Array(n + 1)].map((_, k) => { const a = a0 + (a1 - a0) * k / n; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }), RA = DH_.RA, LA = DH_.LA, LB = DH_.LB, LP = DH_.LP;
+    const V = [[[-92, ZR], ...arc(XR - RA, ZR + RA, RA, -PI / 2, 0), [XR, -75], [XR, -45], [XR, ZB]], [[XF, ZB], [XF, -45], [XF, -75], ...arc(XF + 2.5, ZR + 2.5, 2.5, PI, PI * 1.5), [52, ZR], [56, ZR2], [146, ZR2]], [[-3.6, ZF], [-92, ZF]], [[146, ZF], [LB + .8, ZF], [LB, ZF - LP], [LA, ZF - LP], [LA - .8, ZF], [3.6, ZF]]];
+    for (const p of V) { ruban(p, 0, .28, .1235, gra); ruban(p, -.42, 0, .013, pav); } }
+  { const q = new THREE.Mesh(new THREE.PlaneGeometry(60, 48), KM("pave", 60, 48, 2.4, 0xd0c9bc)); q.rotation.x = -PI / 2; q.position.set(-122, Y0 + .005, -149); q.receiveShadow = true; scene.add(q); }
+  /* --- tout ce qui vient d'être posé d'un bloc (gros œuvre, toits, enseignes) : fondu ensemble, et montré seulement quand on est dehors --- */
+  for (const k of KS) k.fin(); if (VER) VER.fin(); const sols = new Set(L.solsPlus || []), tout = scene.children.slice(n0).filter(o => !sols.has(o)), G = new THREE.Group(); G.userData.feuillage = G.userData.dyn = true; const parM = new Map(), briq = new Set();
+  for (const o of tout) { if (o.isInstancedMesh && o.count === 0) { for (const m of [].concat(o.material)) if (m.emissiveMap && m.map === (S.tex("brique") || [])[0]) briq.add(m); continue; } if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent) { if (!parM.has(o.material)) parM.set(o.material, []); parM.get(o.material).push(o); continue; } G.attach(o); }
+  for (const [m, l] of parM) { const P = [], N = [], U = []; for (const o of l) { o.updateMatrixWorld(true); const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld); for (const [T, k] of [[P, "position"], [N, "normal"], [U, "uv"]]) for (const v of q.attributes[k].array) T.push(v); scene.remove(o); q.dispose(); }
+    const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); q.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; o.userData.feuillage = o.userData.dyn = true; G.add(o); }
+  scene.add(G, GF); let nk = null, vu = null; const p = new THREE.Vector3(), dehors = m => { if (!M) return false; m.getWorldPosition(p); if (M.L === L) return DH_.zone(p.x, p.z) || p.x - p.z > 146; return !!M.jumeauJ && M.jumeauJ.L === L && p.x > 18 && p.x < 76 && p.z < 9; };   // (de la rue du Faubourg aussi, on les voit, dans l'axe)
+  const maj = m => { const d = dehors(m); if (d !== vu) { vu = d; G.visible = d; } for (const k of KS) if (d) k.maj(m); else k.vide(); const f = d && !M.jumeauJ; GF.visible = f; for (const k of KF) if (f) k.maj(m); else k.vide(); }, vide = () => { vu = false; G.visible = GF.visible = false; for (const k of [...KS, ...KF]) k.vide(); }, nuit = () => { const v = L.nuit ? 1 : 0; if (v === nk) return; nk = v; for (const k of [...KS, ...KF]) k.nuit(v); for (const [m, a, b] of NUIT) m.emissiveIntensity = v ? b : a; for (const m of briq) m.emissiveIntensity = v ? .13 : .46; L.solsKM.forEach(m => { m.emissiveIntensity = v ? .05 : .24; }); };
+  L.finHau = () => { const c = L.batiments || { maj() {}, vide() {}, nuit() {} }; L.batiments = { maj: m => { c.maj(m); maj(m); }, vide: () => { c.vide(); if (!(M && M.jumeauJ && M.jumeauJ.L === L)) vide(); }, rues: maj, nuit: () => { c.nuit(); nuit(); } }; };
+}
 function ruesDehors(A, L, scene) { const n0R = scene.children.length; try { ruesDehors0(A, L, scene); } finally {
   // les immeubles des rues : posés à plat dans la scène (leurs pièces se fusionnent avec le décor : bien moins d'appels de dessin, la rue est plus fluide)
   for (const g of scene.children.slice(n0R)) if (g.isGroup && g.userData.nuit && !g.userData.perso) { g.updateMatrixWorld(true); for (const o of [...g.children]) scene.attach(o); scene.remove(g); } } }
 function ruesDehors0(A, L, scene) {
-  DH_.voit = [];   // (les obstacles des rues : refaits à chaque construction)
+  DH_.voit = []; const HK = !!L.hauK, KM = HK ? solsRue(L.solsKM = []) : null;   // (les obstacles des rues : refaits à chaque construction ; HK : les rues sont resculptées, voir ruesSculptees)
   const T = textures(), { Y0, XE, ZN, C, XR, XF, XO, ZR, ZF, ZO, XW, XEst, ZS, Z7 } = DH_, P0 = L.porcheHorloge; if (!P0) return;
   graine = 302; L.nuitObjets = L.nuitObjets || []; L.silhouettes = L.silhouettes || [];
   const { ga, gp, yb } = P0, A0 = A, AG = { ...A0, ajoute: (...g) => { const o = A0.ajoute(...g); ga.add(o); return o; } };
@@ -3011,17 +3105,17 @@ function ruesDehors0(A, L, scene) {
   sh.moveTo(-WP / 2, 0); sh.lineTo(WP / 2, 0); sh.lineTo(WP / 2, H); sh.lineTo(-WP / 2, H); sh.closePath();
   const tr = new THREE.Path(); tr.moveTo(-AW / 2, 0); tr.lineTo(-AW / 2, AH - AW / 2); tr.absarc(0, AH - AW / 2, AW / 2, Math.PI, 0, true); tr.lineTo(AW / 2, 0); tr.closePath(); sh.holes.push(tr);
   const tP = tex(toilePanCoupe(WP, H, AW, AH)); tP.repeat.set(-1 / WP, 1 / H); tP.offset.set(.5, 0);
-  const brique = A.mat({ color: 0x8a4a36, roughness: .95 });
-  AG.ajoute(new THREE.ExtrudeGeometry(sh, { depth: 2, bevelEnabled: false, curveSegments: 20 }), [A.mat({ map: tP }), brique], 0, yb, -10);
+  const brique = HK ? KM("brique", 1, 1, .98, 0xffffff) : A.mat({ color: 0x8a4a36, roughness: .95 });
+  AG.ajoute(new THREE.ExtrudeGeometry(sh, { depth: 2, bevelEnabled: false, curveSegments: 20 }), [HK ? brique : A.mat({ map: tP }), brique], 0, yb, -10);
   // sous la voûte, dans le mur de droite (en allant vers le portail) : la porte du poste de garde, où se tient le gendarme
-  { const bois = A.mat({ color: 0x3b2618, roughness: .6 }), cadre = A.mat({ color: 0xe6e0d4, roughness: .75 }), laiton = A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 });
+  if (!HK) { const bois = A.mat({ color: 0x3b2618, roughness: .6 }), cadre = A.mat({ color: 0xe6e0d4, roughness: .75 }), laiton = A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 });
     const fr = AG.ajoute(new THREE.BoxGeometry(.12, 2.5, 1.3), cadre, 2.29, yb + 1.25, -3.4, false);
     const po = AG.ajoute(new THREE.BoxGeometry(.05, 2.3, 1.06), bois, 2.205, yb + 1.15, -3.4, false);
     for (const [y, h] of [[.6, .8], [1.65, .9]]) AG.ajoute(new THREE.BoxGeometry(.03, h, .8), A.mat({ color: 0x2e1d12, roughness: .6 }), 2.165, yb + y, -3.4, false);
     AG.ajoute(new THREE.SphereGeometry(.035, 8, 6), laiton, 2.13, yb + 1.1, -3.0, false);
     const pq = AG.ajoute(new THREE.PlaneGeometry(.5, .16), A.mat({ map: tex(toile(160, 52, (c) => { c.fillStyle = "#1d3f73"; c.fillRect(0, 0, 160, 52); c.fillStyle = "#f4f1e6"; c.font = "bold 20px Arial"; c.textAlign = "center"; c.fillText("POSTE", 80, 34); })) }), 2.22, yb + 2.6, -3.4, false); pq.rotation.y = -Math.PI / 2; }
   // le linteau de pierre « GARDE RÉPUBLICAINE », en relief : ses ressauts aux deux bouts, la rangée de denticules dessous
-  { const LW = 8.4, LH = 1.75, y0 = yb + AH + 1.05, blanc = A.mat({ map: tex(toile(256, 256, (c) => pierre(c, 0, 0, 256, 256, "#e8e2d5", 40, 120)), 1, 1), roughness: .85 });
+  if (!HK) { const LW = 8.4, LH = 1.75, y0 = yb + AH + 1.05, blanc = A.mat({ map: tex(toile(256, 256, (c) => pierre(c, 0, 0, 256, 256, "#e8e2d5", 40, 120)), 1, 1), roughness: .85 });
     // les lettres en relief, taillées dans la même pierre blanche : l'ombre portée en bas à droite, la lumière en haut à gauche (et le relief, par la carte de bosses)
     const lettresL = (c, w, couleur, ombre, lum) => { c.textAlign = "center"; c.textBaseline = "middle"; c.font = "bold 74px Georgia, serif";
       const ligne = (t, y, esp) => { const n = t.length; for (let k = 0; k < n; k++) { const X = w / 2 + (k - (n - 1) / 2) * esp;
@@ -3037,7 +3131,7 @@ function ruesDehors0(A, L, scene) {
     AG.ajoute(new THREE.BoxGeometry(LW + .3, .14, .5), blanc, 0, y0 + LH + .07, -10.22);
     for (const ey of [9.9, 12.9, 15.9, 18.9]) AG.ajoute(new THREE.BoxGeometry(2.9, .16, .55), blanc, 0, yb + ey + .02, -10.27); }   // (les dalles des balcons)
   // sur le pilier de droite : la boîte aux lettres jaune de La Poste et le panneau d'interdiction de stationner ; et les potelets au bord du trottoir
-  { const ja = A.mat({ color: 0xf2c418, roughness: .4 }), jaF = A.mat({ color: 0xd8ac10, roughness: .5 });
+  if (!HK) { const ja = A.mat({ color: 0xf2c418, roughness: .4 }), jaF = A.mat({ color: 0xd8ac10, roughness: .5 });
     // la boîte aux lettres de La Poste : jaune, toit arrondi, la fente, le logo (l'oiseau bleu), les heures de levée
     const face = A.mat({ map: tex(toile(220, 248, (c, w, h) => { c.fillStyle = "#f2c418"; c.fillRect(0, 0, w, h); c.fillStyle = "#1a1a1a"; c.beginPath(); c.roundRect(30, 26, 160, 16, 8); c.fill();
       c.fillStyle = "#e0b010"; c.fillRect(0, 50, w, 3); c.fillStyle = "#1d3f8a"; c.beginPath(); c.arc(110, 104, 34, 0, 7); c.fill();
@@ -3053,14 +3147,14 @@ function ruesDehors0(A, L, scene) {
     AG.ajoute(new THREE.CylinderGeometry(.3, .3, .02, 32), A.mat({ color: 0x9a9a9a, metalness: .5 }), -3.0, yb + 2.5, -10.0).rotation.x = Math.PI / 2;   // (le dos du panneau)
     const noir = A.mat({ color: 0x1a1a1a, roughness: .5 }); for (let k = -4; k <= 4 && false; k++) { if (Math.abs(k) < 2) continue;   // (pas de potelets sur ce trottoir)
       AG.ajoute(new THREE.CylinderGeometry(.06, .07, .9, 8), noir, k * 1.3, yb + .57, -13.2); } }
-  { const v = AG.ajoute(new THREE.PlaneGeometry(AW, 2.2), A.mat({ map: tex(T.paves, 1.2, .6) }), 0, yb + .012, -9, false); v.rotation.x = -Math.PI / 2; }
+  { const v = AG.ajoute(new THREE.PlaneGeometry(AW, HK ? 2.6 : 2.2), HK ? KM("pave", AW, 2.6, 2.4, 0xd8d0c2) : A.mat({ map: tex(T.paves, 1.2, .6) }), 0, yb + .012, -9, false); v.rotation.x = -Math.PI / 2; }
   // les deux massifs de brique qui comblent l'angle, entre le pan coupé et les deux longs bâtiments
   for (const sg of [-1, 1]) { const s = new THREE.Shape(), pts = [[5.27, -10], [9.62, -5.66], [3.96, 0], [4.1, -8]];
     pts.forEach(([a, b], k) => k ? s.lineTo(sg * a, -b) : s.moveTo(sg * a, -b)); s.closePath();
     const m = AG.ajoute(new THREE.ExtrudeGeometry(s, { depth: H - .2, bevelEnabled: false }), [A.mat({ color: 0x6f6f72, roughness: .8 }), brique], 0, yb, 0); m.rotation.x = -Math.PI / 2; }
   // le portail : ses deux battants s'ouvrent, rabattus contre les murs de la voûte (le haut, l'imposte en demi-lune, reste en place)
-  if (ouvrirDehors) { const R = AW / 2, GH = AH - AW / 2, bat = [new THREE.Group(), new THREE.Group()]; bat[0].position.set(-R + .06, 0, 0); bat[1].position.set(R - .06, 0, 0); gp.add(...bat);
-    for (const o of [...gp.children]) { if (bat.includes(o) || o.position.y > GH + .3) continue; const k = o.position.x < -.02 ? 0 : 1; bat[k].attach(o); }
+  if (ouvrirDehors) { if (L.coursK) for (const o of [...gp.children]) if (o.geometry && o.geometry.type === "TorusGeometry") gp.remove(o);   /* (les médaillons sont sculptés avec la grille) */ const R = AW / 2, GH = AH - AW / 2, bat = [new THREE.Group(), new THREE.Group()]; bat[0].position.set(-R + .06, 0, 0); bat[1].position.set(R - .06, 0, 0); gp.add(...bat);
+    for (const o of [...gp.children]) { if (bat.includes(o) || o.position.y > GH + .3 || o.userData.fixeG) continue; const k = o.userData.battant != null ? o.userData.battant : o.position.x < -.02 ? 0 : 1; bat[k].attach(o); }
     L.dehorsOuvert = true; P0.ouv = 0;
     // il s'ouvre tout seul quand quelqu'un s'en approche (d'un côté ou de l'autre), et se referme derrière
     const cx = RU.xB - RU.pc / 2, cz = RU.zA + RU.pc / 2, gx = cx + (0 - (-9.2)) / Math.SQRT2, gz = cz + (0 + -9.2) / Math.SQRT2; let tPrec = 0;
@@ -3071,32 +3165,32 @@ function ruesDehors0(A, L, scene) {
   const facade = (larg, haut, x, z, ry, o) => { const t = tex(toileMessageries(larg, haut, o)), m = new THREE.Mesh(new THREE.PlaneGeometry(larg, haut), A.mat({ map: t, roughness: .92 }));
     m.position.set(x, Y0 + haut / 2, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
   const zE0 = XE - C, xN0 = C + ZN;   // (où la façade de la rue rejoint le pan coupé : z = -134,8 côté Messageries, x = 30,8 côté Hauteville)
-  facade(Z7 - zE0, 22.4, XE + .02, (zE0 + Z7) / 2, Math.PI / 2, { pas: 3.7 });
-  facade(xN0 - (-26.6), 25.7, (xN0 - 26.6) / 2, ZN - .02, Math.PI, { pas: 3.7, hauteville: true });
-  { const XC = DH_.XC, lg = -26.6 - XC, t = tex(toileMessageries(lg, 25.7, { pas: 3.7, hauteville: true })), b = A.mat({ color: 0x8a4a36, roughness: .95 });   // (la suite de la caserne, rue d'Hauteville)
-    A.ajoute(new THREE.BoxGeometry(lg, 25.7, 8), [b, b, A.mat({ color: 0x6f6f72 }), b, b, A.mat({ map: t, roughness: .92 })], (XC - 26.6) / 2, Y0 + 12.85, ZN + 4);
+  if (!HK) facade(Z7 - zE0, 22.4, XE + .02, (zE0 + Z7) / 2, Math.PI / 2, { pas: 3.7 });
+  if (!HK) facade(xN0 - (-26.6), 25.7, (xN0 - 26.6) / 2, ZN - .02, Math.PI, { pas: 3.7, hauteville: true });
+  { const XC = DH_.XC, lg = -26.6 - XC, t = HK ? null : tex(toileMessageries(lg, 25.7, { pas: 3.7, hauteville: true })), b = HK ? KM("brique", 8, 25.7, .98, 0xffffff) : A.mat({ color: 0x8a4a36, roughness: .95 });   // (la suite de la caserne, rue d'Hauteville)
+    A.ajoute(new THREE.BoxGeometry(lg, 25.7, 8), [b, b, A.mat({ color: 0x6f6f72 }), b, b, HK ? b : A.mat({ map: t, roughness: .92 })], (XC - 26.6) / 2, Y0 + 12.85, ZN + 4);
     // au bout : le mur de brique peinte en blanc, en biais, qui avance vers la rue ; puis les immeubles parisiens, alignés plus près de la chaussée
     // au bout : le mur de pierre blanche, à angle droit, qui avance vers la rue ; puis les immeubles parisiens, alignés plus près de la chaussée
-    { const tb = tex(toile(120, 880, (c, w, h) => pierre(c, 0, 0, w, h, "#ecebe5", 34, 70))), mb = new THREE.Mesh(new THREE.PlaneGeometry(DH_.DC, 22), A.mat({ map: tb, roughness: .9 }));
+    if (!HK) { const tb = tex(toile(120, 880, (c, w, h) => pierre(c, 0, 0, w, h, "#ecebe5", 34, 70))), mb = new THREE.Mesh(new THREE.PlaneGeometry(DH_.DC, 22), A.mat({ map: tb, roughness: .9 }));
       mb.position.set(XC + .03, Y0 + 11, ZN - DH_.DC / 2); mb.rotation.y = Math.PI / 2; scene.add(mb); }
     const xa = XC, za = ZN - DH_.DC;
-    [[xa - 4.5, 9, 340], [xa - 13.25, 8.5, 341]].forEach(([xc, l, g], k) => { const o = A.haussmann({ x: xc, z: za, largeur: l, etages: 6, rot: Math.PI, teinte: k ? "#e8dcc2" : "#e6dbc4", graine: g }); o.position.y = Y0; L.nuitObjets.push(...o.userData.nuit); L.silhouettes.push(...o.userData.silhouettes); }); }
+    if (!HK) [[xa - 4.5, 9, 340], [xa - 13.25, 8.5, 341]].forEach(([xc, l, g], k) => { const o = A.haussmann({ x: xc, z: za, largeur: l, etages: 6, rot: Math.PI, teinte: k ? "#e8dcc2" : "#e6dbc4", graine: g }); o.position.y = Y0; L.nuitObjets.push(...o.userData.nuit); L.silhouettes.push(...o.userData.silhouettes); }); }
   // les avancées de pierre en encorbellement, près de l'angle, une sur chaque rue (du 1er au 4e étage)
-  { const pr = A.mat({ map: tex(toile(256, 256, (c) => pierre(c, 0, 0, 256, 256, "#dcd6ca", 34, 80)), 1, 3), roughness: .85 });
+  if (!HK) { const pr = A.mat({ map: tex(toile(256, 256, (c) => pierre(c, 0, 0, 256, 256, "#dcd6ca", 34, 80)), 1, 3), roughness: .85 });
     const fen = A.mat({ map: tex(toile(80, 400, (c, w, h) => { pierre(c, 0, 0, w, h, "#dcd6ca", 34, 80); for (let e = 0; e < 4; e++) { const Y = 20 + e * 98; const g = c.createLinearGradient(0, Y, 0, Y + 62); g.addColorStop(0, "#6d7d86"); g.addColorStop(1, "#2c363e"); c.fillStyle = g; c.fillRect(14, Y, 52, 62); c.fillStyle = "#eeeae2"; c.fillRect(38, Y, 4, 62); } })), roughness: .8 });
     const oriel = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, Y0, z); g.rotation.y = ry; scene.add(g);
       const b = new THREE.Mesh(new THREE.BoxGeometry(2.6, 11.8, .75), [pr, pr, pr, pr, fen, pr]); b.position.set(0, 5.0 + 5.9, .375); b.castShadow = true; g.add(b);
       [[2.6, .3, .62], [2.0, .3, .45], [1.4, .3, .28]].forEach(([w, h, d], k) => { const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pr); c.position.set(0, 5.0 - .15 - k * .3, d / 2); g.add(c); }); };
     oriel(XE, zE0 + 9.5, Math.PI / 2); oriel(xN0 - 9.5, ZN, Math.PI); }
   // les arbres, sur le trottoir de la caserne, rue d'Hauteville
-  { const tronc = A.mat({ color: 0x5b4a3a, roughness: 1 }), verts = [0x4f7f36, 0x5e8f3e, 0x46732f, 0x6a9a48].map(c => A.mat({ color: c, roughness: 1, flatShading: true })), grille = A.mat({ color: 0x2a2c2e, metalness: .4 });
+  if (!HK) { const tronc = A.mat({ color: 0x5b4a3a, roughness: 1 }), verts = [0x4f7f36, 0x5e8f3e, 0x46732f, 0x6a9a48].map(c => A.mat({ color: c, roughness: 1, flatShading: true })), grille = A.mat({ color: 0x2a2c2e, metalness: .4 });
     for (let x = XW + 6; x < xN0 - 14; x += 8.5) { if (x < DH_.XC + 1.5) continue; const z = ZR + 1.25; A.ajoute(new THREE.CylinderGeometry(.13, .18, 4.4, 8), tronc, x, Y0 + 2.2, z).userData.perso = true;   // (perso : la caméra passe à travers les arbres, au lieu de sauter devant soi) A.ajoute(new THREE.BoxGeometry(1.3, .03, 1.3), grille, x, Y0 + .135, z, false);
       for (let k = 0; k < 5; k++) { const r = 1.3 + alea() * .9; const f = A.ajoute(new THREE.IcosahedronGeometry(r, 1), verts[Math.floor(alea() * 4)], x + (alea() - .5) * 1.8, Y0 + 5.2 + alea() * 2.2, z + (alea() - .5) * 1.6); f.scale.y = .85; f.userData.perso = true; } } }
   // entre les arbres : les bancs doubles de Paris (deux assises dos à dos, pieds de fonte, lattes de bois vertes) ; on peut s'y asseoir, d'un côté ou de l'autre
   { const fonteB = A.mat({ color: 0x1f3326, roughness: .45, metalness: .5 }), latte = A.mat({ color: 0x2f5a3c, roughness: .7 }), zc = ZR + 1.25, Yb = Y0 + .12;
     L.tabourets = L.tabourets || [];
     for (let x = XW + 6 + 4.25, k = 0; x < xN0 - 14; x += 8.5, k++) { if (x < DH_.XC + 2 || Math.abs(x + 12) < 5) continue;
-      const g = new THREE.Group(); g.position.set(x, Yb, zc); scene.add(g); const m = (geo, mat, px, py, pz, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
+      const g = new THREE.Group(); g.position.set(x, Yb, zc); if (!HK) scene.add(g); const m = (geo, mat, px, py, pz, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.rotation.x = rx; o.castShadow = true; g.add(o); return o; };
       for (const sz of [-1, 1]) { for (let j = 0; j < 3; j++) m(new THREE.BoxGeometry(2.0, .035, .11), latte, 0, .44, sz * (.12 + j * .13));   // (les assises)
         for (let j = 0; j < 3; j++) m(new THREE.BoxGeometry(2.0, .1, .03), latte, 0, .58 + j * .13, sz * (.05 + j * .02), sz * -.12); }   // (les dossiers, légèrement inclinés)
       for (const lx of [-.88, .88]) { m(new THREE.BoxGeometry(.06, .06, 1.0), fonteB, lx, .41, 0); m(new THREE.BoxGeometry(.07, .9, .07), fonteB, lx, .45, 0);
@@ -3106,34 +3200,38 @@ function ruesDehors0(A, L, scene) {
       for (const sx of [-.5, .5]) L.tabourets.push([x + sx, zc - .3, Math.PI, .4], [x + sx, zc + .3, 0, .4]); } }   // (la place, le sens où l'on regarde, la hauteur de l'assise)
   // au bout, du même côté : l'immeuble de pierre du n° 7
   // la suite de la rue, côté caserne : deux immeubles de pierre (le n° 7…), un petit décroché, puis les immeubles jusqu'à l'angle de la rue du Faubourg
-  { const XE2 = DH_.XE2, ZJ = DH_.ZJ, ZB = DH_.ZB, pan = (x, z0, z1, g, ry = Math.PI / 2) => { const l = Math.abs(z1 - z0), t = tex(toileHaussmann(l, 6, ["#e6dbc4", "#e3d6ba", "#eae1cc"][g % 3], 87 + g)), y0 = Math.min(DH_.y(z0), DH_.y(z1));
+  { const XE2 = DH_.XE2, ZJ = DH_.ZJ, ZB = DH_.ZB, pan = (x, z0, z1, g, ry = Math.PI / 2) => { if (HK) return; const l = Math.abs(z1 - z0), t = tex(toileHaussmann(l, 6, ["#e6dbc4", "#e3d6ba", "#eae1cc"][g % 3], 87 + g)), y0 = Math.min(DH_.y(z0), DH_.y(z1));
       const m = new THREE.Mesh(new THREE.PlaneGeometry(l, 22.8), A.mat({ map: t })); m.position.set(x, y0 + 11.4, (z0 + z1) / 2); m.rotation.y = ry; scene.add(m);
       A.ajoute(new THREE.BoxGeometry(.5, .5, l), A.mat({ color: 0xd8cdb6 }), x + .2, y0 + 22.6, (z0 + z1) / 2); };
     pan(XE + .02, Z7, Z7 + 14, 0); pan(XE + .02, Z7 + 14, ZJ, 1);
-    { const tb = tex(toile(80, 880, (c, w, h) => pierre(c, 0, 0, w, h, "#e6dbc4", 34, 70))), mj = new THREE.Mesh(new THREE.PlaneGeometry(XE2 - XE, 22.8), A.mat({ map: tb })); mj.position.set((XE + XE2) / 2, DH_.y(ZJ) - .6 + 11.4, ZJ); mj.rotation.y = Math.PI; scene.add(mj); }   // (le retour du décroché)
+    if (!HK) { const tb = tex(toile(80, 880, (c, w, h) => pierre(c, 0, 0, w, h, "#e6dbc4", 34, 70))), mj = new THREE.Mesh(new THREE.PlaneGeometry(XE2 - XE, 22.8), A.mat({ map: tb })); mj.position.set((XE + XE2) / 2, DH_.y(ZJ) - .6 + 11.4, ZJ); mj.rotation.y = Math.PI; scene.add(mj); }   // (le retour du décroché)
     for (let k = 0, z = ZJ; z < ZB - .1; k++) { const z1 = Math.min(ZB, z + 16); pan(XE2 + .02, z, z1, k + 2); z = z1; } }
   // les plaques de rue (émail bleu de Paris) et le numéro 2
-  const plaque = (lignes, x, y, z, ry, w = 1.5) => { const t = tex(toile(300, 100, (c, W, Hh) => { c.fillStyle = "#2b6e4f"; c.fillRect(0, 0, W, Hh); c.fillStyle = "#1d3f73"; c.fillRect(6, 6, W - 12, Hh - 12); c.strokeStyle = "#f4f1e6"; c.lineWidth = 2; c.strokeRect(11, 11, W - 22, Hh - 22);
-      c.fillStyle = "#f4f1e6"; c.textAlign = "center"; c.textBaseline = "middle"; const l = lignes.split("|"); l.forEach((s, k) => { c.font = `bold ${k === l.length - 1 ? 34 : 20}px Arial`; c.fillText(s, W / 2, Hh / 2 + (k - (l.length - 1) / 2) * 30); }); }));
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 3), A.mat({ map: t, roughness: .3 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); };
-  plaque("8e Arr.t|RUE DES|MESSAGERIES", XE + .04, Y0 + 3.2, zE0 + .95, Math.PI / 2, .75);   // (petite, sur la brique, entre l'angle et la première fenêtre)
-  plaque("10e Arr.t|RUE|D'HAUTEVILLE", xN0 - 1.0, Y0 + 3.2, ZN - .04, Math.PI, .75);
-  plaque("2", XE + .04, Y0 + 2.55, zE0 + .95, Math.PI / 2, .3);
+  const plaque = (lignes, x, y, z, ry, w = 1.5) => { const l = lignes.split("|"), num = l.length < 2, H0 = num ? 220 : 250, t = tex(toile(num ? 300 : 460, H0, (c, W, Hh) => { c.fillStyle = "#20563c"; c.fillRect(0, 0, W, Hh);   // (l'émail : le listel vert, le champ bleu, les lettres blanches, un reflet, les quatre vis)
+      const g = c.createLinearGradient(0, 0, W * .3, Hh); g.addColorStop(0, "#28508f"); g.addColorStop(.45, "#173a7a"); g.addColorStop(1, "#122f66"); c.fillStyle = g; c.fillRect(13, 13, W - 26, Hh - 26); c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 2; c.strokeRect(13, 13, W - 26, Hh - 26);
+      c.textAlign = "center"; c.textBaseline = "middle"; const ecr = (s, y, f) => { c.font = `bold ${f}px "Arial Narrow", "Liberation Sans Narrow", Arial`; while (c.measureText(s).width > W - 56) c.font = `bold ${--f}px "Arial Narrow", "Liberation Sans Narrow", Arial`; c.fillStyle = "rgba(0,10,35,.55)"; c.fillText(s, W / 2 + 2, y + 3); c.fillStyle = "#f7f5ec"; c.fillText(s, W / 2, y); };
+      if (num) ecr(l[0], Hh / 2 + 6, 170); else { ecr(l[0], 44, 34); c.fillStyle = "#f7f5ec"; c.fillRect(W / 2 - 60, 68, 120, 2); l.slice(1).forEach((s, k) => ecr(s, 112 + k * 74, 68)); }
+      for (const a of [24, W - 24]) for (const b of [24, Hh - 24]) { c.fillStyle = "#c9ccd0"; c.beginPath(); c.arc(a, b, 5, 0, 7); c.fill(); c.strokeStyle = "#5a5f66"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(a - 3, b - 2); c.lineTo(a + 3, b + 2); c.stroke(); } }));
+    const h = w * H0 / (num ? 300 : 460), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .025), [0, 0, 0, 0, 1, 0].map(q => A.mat(q ? { map: t, roughness: .22, metalness: .1 } : { color: 0x20563c, roughness: .4 }))); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); }, RP = HK ? .30 : 0;
+  plaque("10e Arr.t|RUE DES|MESSAGERIES", XE + .04 + RP, Y0 + 3.2, zE0 + .95, Math.PI / 2, .75);   // (petite, sur la brique, entre l'angle et la première fenêtre)
+  plaque("10e Arr.t|RUE|D'HAUTEVILLE", xN0 - 1.0, Y0 + 3.2, ZN - .04 - RP, Math.PI, .75);
+  plaque("2", XE + .04 + RP, Y0 + 2.5, zE0 + .95, Math.PI / 2, .3);
   /* --- le sol : chaussées, trottoirs (bordures de granit) --- */
-  const bit = A.mat({ map: tex(T.bitume, 1, 1), color: 0x6f6f74 }), plat = (x0, x1, z0, z1) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); const t = bit.map.clone(); t.repeat.set((x1 - x0) / 6, (z1 - z0) / 6); t.needsUpdate = true;
+  const bit = A.mat({ map: tex(T.bitume, 1, 1), color: 0x6f6f74 }), plat = (x0, x1, z0, z1) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); if (HK) { const o = A.ajoute(g, KM("bitume", x1 - x0, z1 - z0, 3, 0x7c7c80), (x0 + x1) / 2, Y0 + .004, (z0 + z1) / 2, false); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; (L.solsPlus = L.solsPlus || []).push(o); return; } const t = bit.map.clone(); t.repeat.set((x1 - x0) / 6, (z1 - z0) / 6); t.needsUpdate = true;
     const o = A.ajoute(g, A.mat({ map: t, color: 0x6f6f74 }), (x0 + x1) / 2, Y0 + .004, (z0 + z1) / 2, false); o.rotation.x = -Math.PI / 2; (L.solsPlus = L.solsPlus || []).push(o); };
-  plat(XR, XF, ZR, ZS); plat(XW, XEst, ZF, ZR);
-  const dessus = A.mat({ map: tex(T.trottoir, .5, .5), roughness: .92 }), bord = A.mat({ map: tex(T.granit, .5, .5), roughness: .85 });
+  const XWv = HK ? -92 : XW, XEv = HK ? 146 : XEst;   // (ce qu'on voit, au-delà de ce qu'on peut parcourir)
+  plat(XR, XF, ZR, ZS); plat(XWv, XEv, ZF, ZR);
+  const dessus = HK ? KM("bitume", 1, 1, 3, 0xd6dade) : A.mat({ map: tex(T.trottoir, .5, .5), roughness: .92 }), bord = HK ? KM("taille", 1, 1, 1.6, 0xb4afa6) : A.mat({ map: tex(T.granit, .5, .5), roughness: .85 });
   const dalle = (pts) => { const s = new THREE.Shape(); pts.forEach(([x, z], k) => k ? s.lineTo(x, -z) : s.moveTo(x, -z)); s.closePath();
     const o = A.ajoute(new THREE.ExtrudeGeometry(s, { depth: .12, bevelEnabled: false }), [dessus, bord], 0, Y0, 0, false); o.rotation.x = -Math.PI / 2; o.receiveShadow = true; (L.solsPlus = L.solsPlus || []).push(o); };
   { const RA = DH_.RA, arc = []; for (let k = 0; k <= 12; k++) { const a = -k / 12 * Math.PI / 2; arc.push([XR - RA + Math.cos(a) * RA, ZR + RA + Math.sin(a) * RA]); }   // (l'angle du trottoir de la caserne : un grand arrondi)
-    dalle([[XW, ZN], [xN0 - .35, ZN], [XE, zE0 + .35], [XE, ZS], [XR, ZS], ...arc, [XW, ZR]]); plat(XR - RA, XR, ZR, ZR + RA); }   // (jusque sous la façade du pan coupé : plus de jour au pied du mur)              // le trottoir de la caserne, qui tourne l'angle
+    dalle([[XWv, ZN], [xN0 - .35, ZN], [XE, zE0 + .35], [XE, ZS], [XR, ZS], ...arc, [XWv, ZR]]); plat(XR - RA, XR, ZR, ZR + RA); }   // (jusque sous la façade du pan coupé : plus de jour au pied du mur)              // le trottoir de la caserne, qui tourne l'angle
   { const RC = 2.5, arc = []; for (let k = 0; k <= 8; k++) { const a = Math.PI + k / 8 * Math.PI / 2; arc.push([XF + RC + Math.cos(a) * RC, ZR + RC + Math.sin(a) * RC]); }   // (l'angle du trottoir, arrondi ; puis il se resserre en douceur, d'après la photo)
-    dalle([...arc, [52, ZR], [56, DH_.ZR2], [XEst, DH_.ZR2], [XEst, ZN], [XO, ZN], [XO, ZS], [XF, ZS]]); plat(XF, XF + RC, ZR, ZR + RC); }   // celui d'en face, rue des Messageries (et, après le carrefour, plus étroit)
-  plat(XO + 3, XEst, ZR, DH_.ZR2);
+    dalle([...arc, [52, ZR], [56, DH_.ZR2], [XEv, DH_.ZR2], [XEv, ZN], [XO, ZN], [XO, ZS], [XF, ZS]]); plat(XF, XF + RC, ZR, ZR + RC); }   // celui d'en face, rue des Messageries (et, après le carrefour, plus étroit)
+  plat(XO + 3, XEv, ZR, DH_.ZR2);
   { const f = A.ajoute(new THREE.PlaneGeometry(4.2, 4.2), dessus, XO + 2, Y0 + .123, ZN + 2, false); f.rotation.x = -Math.PI / 2; }   // (sous l'angle arrondi de l'immeuble au dôme : plus de trou dans le sol)
   { const c = A.ajoute(new THREE.CircleGeometry(DH_.AR, 32, 0, Math.PI), dessus, DH_.AX, Y0 + .121, ZO, false); c.rotation.x = -Math.PI / 2; (L.solsPlus = L.solsPlus || []).push(c); }   // (le sol du renfoncement)
-  dalle([[XW, ZO], [DH_.CX - 3.6, ZO], [DH_.CX - 3.6, ZF], [XW, ZF]]); dalle([[DH_.CX + 3.6, ZO], [XEst, ZO], [XEst, ZF], [DH_.LB + .8, ZF], [DH_.LB, ZF - DH_.LP], [DH_.LA, ZF - DH_.LP], [DH_.LA - .8, ZF], [DH_.CX + 3.6, ZF]]);   /* (avec le renfoncement de l'aire de livraison, d'après la photo) */
+  dalle([[XWv, ZO], [DH_.CX - 3.6, ZO], [DH_.CX - 3.6, ZF], [XWv, ZF]]); dalle([[DH_.CX + 3.6, ZO], [XEv, ZO], [XEv, ZF], [DH_.LB + .8, ZF], [DH_.LB, ZF - DH_.LP], [DH_.LA, ZF - DH_.LP], [DH_.LA - .8, ZF], [DH_.CX + 3.6, ZF]]);   /* (avec le renfoncement de l'aire de livraison, d'après la photo) */
   { const LA = DH_.LA, LB = DH_.LB, LP = DH_.LP, z0 = ZF - LP, sol = A.mat({ color: 0x2f2d2b, roughness: .95 }), jaune = new THREE.MeshBasicMaterial({ color: 0xe0b52a });
     const s0 = new THREE.Shape([new THREE.Vector2(LA - .8, -ZF), new THREE.Vector2(LB + .8, -ZF), new THREE.Vector2(LB, -z0), new THREE.Vector2(LA, -z0)]); const fo = A.ajoute(new THREE.ShapeGeometry(s0), sol, 0, Y0 + .004, 0, false); fo.rotation.x = -Math.PI / 2; fo.receiveShadow = true;
     const trait = (x1, z1, x2, z2) => { const l = Math.hypot(x2 - x1, z2 - z1), t = A.ajoute(new THREE.PlaneGeometry(l, .1), jaune, (x1 + x2) / 2, Y0 + .012, (z1 + z2) / 2, false); t.rotation.set(-Math.PI / 2, 0, -Math.atan2(z2 - z1, x2 - x1)); };
@@ -3142,13 +3240,13 @@ function ruesDehors0(A, L, scene) {
     const tx = toile(256, 64, (c) => { c.fillStyle = "#e0b52a"; c.font = "bold 44px Arial"; c.textAlign = "center"; c.fillText("LIVRAISON", 128, 48); });
     const ec = A.ajoute(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({ map: tex(tx), transparent: true }), (LA + LB) / 2, Y0 + .014, ZF + .8, false); ec.rotation.set(-Math.PI / 2, 0, 0); }   // (le trottoir d'en face, coupé par l'entrée de la Cité d'Hauteville : une rue, les voitures y tournent)                                         // celui d'en face, rue d'Hauteville
   /* --- les immeubles d'en face --- */
-  const im = (o) => { const g = A.haussmann(o); g.position.y = Y0; L.nuitObjets.push(...g.userData.nuit); L.silhouettes.push(...g.userData.silhouettes); return g; };
+  const im = (o) => { if (HK) return new THREE.Group(); const g = A.haussmann(o); g.position.y = Y0; L.nuitObjets.push(...g.userData.nuit); L.silhouettes.push(...g.userData.silhouettes); return g; };
   const teintes = ["#e3d6ba", "#e8dcc2", "#d9c9a6", "#e6dbc4", "#eae1cc"];
   [[-132.4, 12.8], [-118, 16], [-102, 16], [-86, 16], [-70, 16], [-59.5, 5], [-49, 16], [-33, 16], [-17, 16], [-1, 16], [15, 16], [28.43, 10.85]].forEach(([zc, l], k) => { const g = im({ x: XO, z: zc, largeur: l, etages: 6 - (k % 3 === 1), rot: -Math.PI / 2, teinte: teintes[k % 5], graine: 310 + k, rdc: k > 5 ? [RDC_HV.porte, null, RDC_HV.resto, null, RDC_HV.mode, null][k - 6] : null }); g.position.y = Math.min(DH_.y(zc - l / 2), DH_.y(zc + l / 2)); });
   im({ x: 56.6, z: ZN, largeur: 8.8, etages: 6, rot: Math.PI, teinte: "#cdb994", graine: 336, rdc: RDC_HV.porteVerte });
-  { const po = A.mat({ color: 0x2a2d30, metalness: .5 }), x = 61.5, z = DH_.ZR2 - .3; A.ajoute(new THREE.CylinderGeometry(.04, .04, 2.6, 8), po, x, Y0 + 1.42, z);   // (le panneau « stationnement interdit », sur son poteau au bord du trottoir)
+  if (!HK) { const po = A.mat({ color: 0x2a2d30, metalness: .5 }), x = 61.5, z = DH_.ZR2 - .3; A.ajoute(new THREE.CylinderGeometry(.04, .04, 2.6, 8), po, x, Y0 + 1.42, z);   // (le panneau « stationnement interdit », sur son poteau au bord du trottoir)
     const pn = A.ajoute(new THREE.CylinderGeometry(.3, .3, .03, 24), [A.mat({ color: 0xc22a2a }), A.mat({ map: tex(toile(64, 64, (c) => { c.fillStyle = "#c22a2a"; c.beginPath(); c.arc(32, 32, 32, 0, 7); c.fill(); c.fillStyle = "#2a4fa8"; c.beginPath(); c.arc(32, 32, 25, 0, 7); c.fill(); c.strokeStyle = "#c22a2a"; c.lineWidth = 7; c.beginPath(); c.moveTo(14, 14); c.lineTo(50, 50); c.stroke(); })) }), A.mat({ color: 0x888888 })], x - .05, Y0 + 2.5, z); pn.rotation.z = Math.PI / 2; }
-  for (let k = 1; k < 8; k += 2) { const a = Math.PI + k / 8 * Math.PI / 2; A.ajoute(new THREE.CylinderGeometry(.055, .065, .9, 8), A.mat({ color: 0x1a1a1a }), XF + 2.5 + Math.cos(a) * 2.25, Y0 + .57, ZR + 2.5 + Math.sin(a) * 2.25); }   // (les potelets, autour de l'angle)
+  if (!HK) for (let k = 1; k < 8; k += 2) { const a = Math.PI + k / 8 * Math.PI / 2; A.ajoute(new THREE.CylinderGeometry(.055, .065, .9, 8), A.mat({ color: 0x1a1a1a }), XF + 2.5 + Math.cos(a) * 2.25, Y0 + .57, ZR + 2.5 + Math.sin(a) * 2.25); }   // (les potelets, autour de l'angle)
     // (le même immeuble de l'angle, sa façade sur la rue d'Hauteville)
   [-52, -36, -20, -8, 12, 28, 44, 60, 74].forEach((xc, k) => { if (k === 6) return; const g = im({ x: xc, z: ZO, largeur: k === 8 ? 12 : k === 3 ? 8 : 16, etages: 6 - (k % 2), rot: 0, teinte: teintes[(k + 2) % 5], graine: 320 + k, rdc: k === 5 ? RDC_HV.galinette : k === 1 ? RDC_HV.superette : k === 4 ? RDC_HV.bains : [RDC_HV.mode, RDC_HV.resto, RDC_HV.porte, null][k % 4] });
     if (k === 7) { const c = g.children.find(o => o.isMesh && o.geometry.type === "BoxGeometry"); if (c && Array.isArray(c.material)) { c.material = c.material.slice(); c.material[4] = A.mat({ map: tex(toileVolets(16, 5)) }); } } });   // (en face du carrefour : l'immeuble blanc à volets gris, d'après la photo)
@@ -3159,10 +3257,10 @@ function ruesDehors0(A, L, scene) {
     for (const sg of [-1, 1]) { const f = A.ajoute(new THREE.PlaneGeometry(.9, .9), dessus, cx + sg * 3.75, Y0 + .121, z0 + .1, false); f.rotation.x = -Math.PI / 2; }   // (au pied des deux coins : plus de jour dans le sol)
     im({ x: cx - 3.6, z: (z0 - .4 + z1) / 2, largeur: DH_.CL - .4, etages: 6, rot: Math.PI / 2, teinte: teintes[1], graine: 340 });
     im({ x: cx + 3.6, z: (z0 - .4 + z1) / 2, largeur: DH_.CL - .4, etages: 6, rot: -Math.PI / 2, teinte: teintes[3], graine: 341, rdc: RDC_HV.bains });
-    const t = tex(toileRueLoin(7.2, 26, 1.7)), m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 26), A.mat({ map: t, roughness: 1 })); m.position.set(cx, Y0 + 13, z1 + .05); scene.add(m);
+    if (!HK) { const t = tex(toileRueLoin(7.2, 26, 1.7)), m = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 26), A.mat({ map: t, roughness: 1 })); m.position.set(cx, Y0 + 13, z1 + .05); scene.add(m); }
   }
   // à l'angle, le café « La Galinette cendrée » (d'après la photo) : ses stores rouges, et sa devanture qui tourne sur l'immeuble en demi-cercle
-  { const rouge = A.mat({ color: 0x9e1a24, roughness: .7, side: THREE.DoubleSide }), bandeau = (lg) => A.mat({ map: tex(toile(Math.round(lg * 60), 40, (c, w, h) => { c.fillStyle = "#9e1a24"; c.fillRect(0, 0, w, h); c.fillStyle = "#f4ead8"; c.font = "bold 22px Georgia"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("LA GALINETTE CENDRÉE", w / 2, h / 2 + 1); })), side: THREE.DoubleSide });
+  if (!HK) { const rouge = A.mat({ color: 0x9e1a24, roughness: .7, side: THREE.DoubleSide }), bandeau = (lg) => A.mat({ map: tex(toile(Math.round(lg * 60), 40, (c, w, h) => { c.fillStyle = "#9e1a24"; c.fillRect(0, 0, w, h); c.fillStyle = "#f4ead8"; c.font = "bold 22px Georgia"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("LA GALINETTE CENDRÉE", w / 2, h / 2 + 1); })), side: THREE.DoubleSide });
     const store = (xc, lg, z0, ry, lettres) => { const g = new THREE.Group(); g.position.set(xc, Y0 + 3.55, z0); g.rotation.y = ry; scene.add(g);
       const t = new THREE.Mesh(new THREE.PlaneGeometry(lg, 1.15), rouge); t.rotation.x = -Math.PI / 2 + .55; t.position.set(0, -.25, .5); g.add(t);
       const b = new THREE.Mesh(new THREE.PlaneGeometry(lg, .32), lettres ? bandeau(lg) : rouge); b.position.set(0, -.68, .98); g.add(b); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); };
@@ -3176,7 +3274,7 @@ function ruesDehors0(A, L, scene) {
   { const bl = new THREE.MeshBasicMaterial({ color: 0xeeeeea }); for (let x = XR + .45; x < XF - .3; x += .95) { const b = A.ajoute(new THREE.PlaneGeometry(.5, 2.6), bl, x, Y0 + .016, ZN + 2.6, false); b.rotation.x = -Math.PI / 2; } }   // (le passage piéton de la rue des Messageries, juste après le carrefour, d'après la photo)
   { const bl = new THREE.MeshBasicMaterial({ color: 0xeeeeea }); for (let z = ZF + .5; z < ZR - .3; z += .95) { const b = A.ajoute(new THREE.PlaneGeometry(2.6, .5), bl, 34.3, Y0 + .016, z, false); b.rotation.x = -Math.PI / 2; } }   /* (et celui de la rue d'Hauteville, devant le portail et le café) */
   // les jardinières fleuries aux fenêtres et aux balcons de l'immeuble du café (d'après la photo), et la verdure sur son toit
-  { const terre = [A.mat({ color: 0xa8552e, roughness: .9 }), A.mat({ color: 0x3a5a2a, roughness: .9 }), A.mat({ color: 0xe8e2d6, roughness: .8 })], feuil = [0x3f7a2e, 0x4f8f3a, 0x2f6a26].map(c => A.mat({ color: c, roughness: 1, flatShading: true })), fleur = [0xd8203a, 0xe85a8a, 0xf2f2f0, 0xe8a020].map(c => A.mat({ color: c, roughness: .8 }));
+  if (!HK) { const terre = [A.mat({ color: 0xa8552e, roughness: .9 }), A.mat({ color: 0x3a5a2a, roughness: .9 }), A.mat({ color: 0xe8e2d6, roughness: .8 })], feuil = [0x3f7a2e, 0x4f8f3a, 0x2f6a26].map(c => A.mat({ color: c, roughness: 1, flatShading: true })), fleur = [0xd8203a, 0xe85a8a, 0xf2f2f0, 0xe8a020].map(c => A.mat({ color: c, roughness: .8 }));
     const H = 4.2 + 6 * 3.1; let gk = 7;
     for (let e = 0; e < 6; e++) for (let c = 0; c < 5; c++) { gk = (gk * 16807) % 2147483647; if (gk % 10 < 4) continue; const x = 20 + 1.6 + c * 3.2, y = Y0 + H - (e * 3.1 + .55 + .78) - .82, z = ZO + .16;
       A.ajoute(new THREE.BoxGeometry(1.0, .18, .22), terre[gk % 3], x, y, z);
@@ -3184,10 +3282,10 @@ function ruesDehors0(A, L, scene) {
         if ((gk + k) % 2) A.ajoute(new THREE.SphereGeometry(.05, 6, 4), fleur[(gk >> 3) % 4], x - .36 + k * .24, y + .27, z + .1, false); } }
     for (let k = 0; k < 7; k++) { const b = A.ajoute(new THREE.IcosahedronGeometry(.7 + (k % 3) * .25, 1), feuil[k % 3], 21 + k * 2.3, Y0 + H + 1.0 + (k % 2) * .4, ZO - 2.2, false); b.scale.y = .9; } }
   for (const [xa, xb] of [[25.3, 35.6], [-43.2, -28.8]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(xb - xa, 2.75), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
-    v.position.set((xa + xb) / 2, Y0 + 1.5, ZO + .04); v.visible = false; scene.add(v); L.nuitObjets.push(v);
+    v.position.set((xa + xb) / 2, Y0 + 1.5, ZO + .04); v.visible = false; if (!HK) { scene.add(v); L.nuitObjets.push(v); }
     const l = new THREE.PointLight(0xffc880, 40, 9, 1.6); l.position.set((xa + xb) / 2, Y0 + 2.4, ZO + 1.6); l.visible = false; scene.add(l); L.nuitObjets.push(l); }
   // l'immeuble blanc d'en face : sa façade se creuse en demi-cercle, le trottoir s'y élargit (d'après la photo)
-  { const R = DH_.AR, H = 4.2 + 6 * 3.1, t = tex(toileVolets(Math.PI * R, 6)); t.wrapS = THREE.ClampToEdgeWrapping;
+  if (!HK) { const R = DH_.AR, H = 4.2 + 6 * 3.1, t = tex(toileVolets(Math.PI * R, 6)); t.wrapS = THREE.ClampToEdgeWrapping;
     const arc = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true, Math.PI / 2, Math.PI), A.mat({ map: t, side: THREE.BackSide })); arc.position.set(DH_.AX, Y0 + H / 2, ZO); arc.receiveShadow = true; scene.add(arc);
     { const tl = tex(toile(64, 80, (c) => { c.fillStyle = "#f2efe6"; c.fillRect(0, 0, 64, 80); const g = c.createLinearGradient(0, 10, 0, 76); g.addColorStop(0, "#5a6670"); g.addColorStop(1, "#2a323a"); c.fillStyle = g; c.fillRect(10, 12, 44, 60); c.fillStyle = "#f2efe6"; c.fillRect(30, 12, 4, 60); c.fillRect(10, 36, 44, 3); })), mf = A.mat({ map: tl }), blancL = A.mat({ color: 0xf2efe6 }), zincL = A.mat({ color: 0x5e676d, roughness: .5, metalness: .3 });   // (les lucarnes du toit de zinc, tout le long du demi-cercle)
       for (let k = 0; k < 9; k++) { const th = Math.PI / 2 + .22 + k * (Math.PI - .44) / 8, r = R + .4, g = new THREE.Group(); g.position.set(DH_.AX + Math.sin(th) * r, Y0 + H + 1.35, ZO + Math.cos(th) * r); g.rotation.y = th + Math.PI; scene.add(g);
@@ -3196,12 +3294,12 @@ function ruesDehors0(A, L, scene) {
     const corn = new THREE.Mesh(new THREE.CylinderGeometry(R - .25, R - .25, .3, 40, 1, true, Math.PI / 2, Math.PI), A.mat({ color: 0xe8e4da, side: THREE.DoubleSide })); corn.position.set(DH_.AX, Y0 + H, ZO); scene.add(corn);
     const lan = A.mat({ color: 0x1d1f22, metalness: .4, roughness: .5 }); A.ajoute(new THREE.CylinderGeometry(.07, .12, 6.4, 10), lan, DH_.AX + 2.5, Y0 + 3.3, ZF - .5); A.ajoute(new THREE.BoxGeometry(.4, .55, .4), A.mat({ color: 0xf3ead2, emissive: 0x332a18 }), DH_.AX + 2.5, Y0 + 6.7, ZF - .5); }
   // au bout, à l'ouest : la rue d'Hauteville monte vers l'église Saint-Vincent-de-Paul (un mur peint en trompe-l'œil : on ne va pas plus loin)
-  { const W = ZN - ZO + 6, t = tex(toileEglise(W, 30)), m = new THREE.Mesh(new THREE.PlaneGeometry(W, 30), A.mat({ map: t, roughness: 1 })); m.position.set(XW + .3, Y0 + 15, (ZO + ZN) / 2); m.rotation.y = Math.PI / 2; scene.add(m); }
+  if (!HK) { const W = ZN - ZO + 6, t = tex(toileEglise(W, 30)), m = new THREE.Mesh(new THREE.PlaneGeometry(W, 30), A.mat({ map: t, roughness: 1 })); m.position.set(XW + .3, Y0 + 15, (ZO + ZN) / 2); m.rotation.y = Math.PI / 2; scene.add(m); }
   // au bout, à l'est : la rue d'Hauteville continue de descendre — un mur peint en trompe-l'œil (on ne va pas plus loin), et les immeubles côté caserne jusque-là
-  { const t = tex(toileRueLoin(ZN - ZO + 6, 28, 1.7)), m = new THREE.Mesh(new THREE.PlaneGeometry(ZN - ZO + 6, 28), A.mat({ map: t, roughness: 1 })); m.position.set(XEst - .3, Y0 + 14, (ZO + ZN) / 2); m.rotation.y = -Math.PI / 2; scene.add(m); }
+  if (!HK) { const t = tex(toileRueLoin(ZN - ZO + 6, 28, 1.7)), m = new THREE.Mesh(new THREE.PlaneGeometry(ZN - ZO + 6, 28), A.mat({ map: t, roughness: 1 })); m.position.set(XEst - .3, Y0 + 14, (ZO + ZN) / 2); m.rotation.y = -Math.PI / 2; scene.add(m); }
   [[66.5, 11], [76, 8]].forEach(([xc, l], k) => im({ x: xc, z: ZN, largeur: l, etages: 6, rot: Math.PI, teinte: k ? teintes[2] : "#d5c39e", graine: 334 + k, rdc: k ? null : RDC_HV.porte }));
   // les potelets noirs, au bord des trottoirs de la rue d'Hauteville après le carrefour ; des vélos accrochés à leurs arceaux
-  { const noir = A.mat({ color: 0x1a1a1a, roughness: .5 }), tete = A.mat({ color: 0xd8d8d4, roughness: .4, metalness: .3 });
+  if (!HK) { const noir = A.mat({ color: 0x1a1a1a, roughness: .5 }), tete = A.mat({ color: 0xd8d8d4, roughness: .4, metalness: .3 });
     for (let x = 33; x < XEst - 1; x += 2.6) for (const z0 of [ZF + .25]) {   // (côté caserne : pas de potelets)
       const z = z0 > ZF + 1 && x > 52 ? Math.min(DH_.ZR2, DH_.ZR + (DH_.ZR2 - DH_.ZR) * (x - 52) / 4) - .25 : z0; if (z0 > ZF + 1 && x > XF - .5 && x < XF + 2.6) continue; if (z > ZR - 1 && x > XR - 1 && x < XF + 1) continue; if (z < ZF + 1 && Math.abs(x - DH_.AX) < DH_.AR - 1 && false) continue; A.ajoute(new THREE.CylinderGeometry(.055, .065, .9, 8), noir, x, Y0 + .57, z); A.ajoute(new THREE.SphereGeometry(.07, 8, 6), tete, x, Y0 + 1.03, z, false); }
     const fer = A.mat({ color: 0x2b2d30, metalness: .5, roughness: .4 }), roue = A.mat({ color: 0x151515, roughness: .7 }), cadres = [0x3a6ea5, 0x1e1e1e, 0x7a8a3a, 0xb03a2e];
@@ -3209,7 +3307,7 @@ function ruesDehors0(A, L, scene) {
       for (const dz of [-.45, .45]) { const r = A.ajoute(new THREE.TorusGeometry(.32, .03, 6, 18), roue, x + .12, Y0 + .44, z + dz, false); r.rotation.y = Math.PI / 2; }
       const f = A.ajoute(new THREE.BoxGeometry(.04, .05, .9), A.mat({ color: cadres[k] }), x + .12, Y0 + .62, z, false); A.ajoute(new THREE.BoxGeometry(.04, .3, .04), A.mat({ color: cadres[k] }), x + .12, Y0 + .78, z + .3, false); } }
   // l'immeuble de l'angle, en face du portail : son angle arrondi, et son dôme de zinc (d'après la photo)
-  { const R = 3.2, cx = XO + R, cz = ZN + R, H = 4.2 + 6 * 3.1, y0 = Y0;
+  if (!HK) { const R = 3.2, cx = XO + R, cz = ZN + R, H = 4.2 + 6 * 3.1, y0 = Y0;
     const tr = tex(toileHaussmann(2 * Math.PI * R / 4 + .4, 6, "#d8c8a4", 337, (x, w, yr, h) => { x.fillStyle = "#d3c3a0"; x.fillRect(0, yr, w, h); x.fillStyle = "#bfae8a"; for (let k = 0; k < 6; k++) x.fillRect(0, yr + k * 28, w, 2); x.fillStyle = "#2a2622"; x.fillRect(w * .3, yr + 40, w * .4, h - 46); x.fillStyle = "#55606a"; x.fillRect(w * .3 + 4, yr + 44, w * .4 - 8, h - 54); })), tour = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, Math.PI, Math.PI / 2), A.mat({ map: tr, side: THREE.DoubleSide }));
     tour.position.set(cx, y0 + H / 2, cz); tour.castShadow = true; scene.add(tour);
     const zinc = A.mat({ color: 0x8e979c, roughness: .45, metalness: .35 }), dome = new THREE.Mesh(new THREE.SphereGeometry(R + .3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), zinc); dome.scale.y = 1.25; dome.position.set(cx, y0 + H + .2, cz); scene.add(dome);
@@ -3222,7 +3320,7 @@ function ruesDehors0(A, L, scene) {
       g.setIndex([0, 2, 1, 1, 2, 3]); g.computeVertexNormals(); const o = A.ajoute(g, m, 0, 0, 0, false); o.receiveShadow = true; (L.solsPlus = L.solsPlus || []).push(o); return o; };
     const bord = (x, z0, z1) => { const g = new THREE.BufferGeometry(), a = DH_.y(z0), b = DH_.y(z1);
       g.setAttribute("position", new THREE.Float32BufferAttribute([x, a, z0, x, a + .12, z0, x, b, z1, x, b + .12, z1], 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 0, .1, (z1 - z0) / 2, 0, (z1 - z0) / 2, .1], 2)); g.setIndex([0, 1, 2, 1, 3, 2, 0, 2, 1, 1, 2, 3]); g.computeVertexNormals(); A.ajoute(g, bordM, 0, 0, 0, false); };
-    const bitS = A.mat({ map: tex(T.bitume, 1, 1), color: 0x6f6f74 }), troS = A.mat({ map: tex(T.trottoir, 1, 1), roughness: .92 }), bordM = A.mat({ map: tex(T.granit, 1, 1), roughness: .85, side: THREE.DoubleSide });
+    const bitS = HK ? KM("bitume", 6, 6, 3, 0x7c7c80) : A.mat({ map: tex(T.bitume, 1, 1), color: 0x6f6f74 }), troS = HK ? KM("bitume", 2, 2, 3, 0xd6dade) : A.mat({ map: tex(T.trottoir, 1, 1), roughness: .92 }), bordM = HK ? Object.assign(KM("taille", 2, 1.2, 1.6, 0xb4afa6), { side: THREE.DoubleSide }) : A.mat({ map: tex(T.granit, 1, 1), roughness: .85, side: THREE.DoubleSide });
     for (const [z0, z1] of [[ZS, -45], [-45, DH_.ZB]]) { quad(XR, XF, z0, z1, bitS, .012, 6); quad(XF, XO, z0, z1, troS, .12); bord(XF, z0, z1); }
     quad(XE, XR, ZS, DH_.ZJ, troS, .12); quad(DH_.XE2, XR, DH_.ZJ, -45, troS, .12); quad(DH_.XE2, XR, -45, DH_.ZB, troS, .12); bord(XR, ZS, -45); bord(XR, -45, DH_.ZB); }
   // la circulation de la rue d'Hauteville (sens unique) : voitures et bus sortent du fond de la rue, passent devant le carrefour, et repartent sous la porte cochère, à l'autre bout
@@ -3232,7 +3330,7 @@ function ruesDehors0(A, L, scene) {
   arabeDuCoin(L, scene, -36, ZO);   // (en face : la supérette, son étalage de fruits et légumes, et son patron)
   // les voitures garées en file, des deux côtés de la rue des Messageries (des Clio et des 106)
   { const VOM = []; let n = 0;
-    for (const [xv, rot] of [[XR + .95, Math.PI / 2], [XF - .95, -Math.PI / 2]]) for (let z = -132; z < 24; z += 4.7) { if (Math.random() < .18 || (z > -50 && z < -40)) continue;
+    for (const [xv, rot] of [[XR + .95, Math.PI / 2], [XF - .95, -Math.PI / 2]]) for (let z = -132; z < 24; z += 4.7) { if (SANS_AUTO || Math.random() < .18 || (z > -50 && z < -40)) continue;   /* (les voitures : refaites plus tard) */
       const mo = n % 2 ? "106" : "clio", g = citadine(scene, mo, COULEURS_90[(n * 5 + 3) % COULEURS_90.length], xv, z, rot); n++; g.position.y = DH_.y(z); g.updateMatrixWorld(true); for (const o of [...g.children]) scene.attach(o); scene.remove(g);   // (posées à plat dans la scène : fusionnées avec le décor, bien plus léger)
       VOM.push([xv - .9, xv + .9, z - 1.95, z + 1.95]); }
     DH_.voit = (DH_.voit || []).concat(VOM); L.voituresMess = VOM; }
@@ -3240,12 +3338,13 @@ function ruesDehors0(A, L, scene) {
   L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && x > DH_.XE2 && x < XO && z > DH_.ZP, vers: "rue", continu: [0, -41.35, 0], centre: [(XE + XO) / 2, DH_.ZP + .5], messageries: true });
   /* --- les candélabres --- */
   const fonte = A.mat({ color: 0x1c2226, roughness: .5, metalness: .5 });
-  const cand = (x, z, dx, dz) => { A.ajoute(new THREE.CylinderGeometry(.06, .12, 6.6, 10), fonte, x, Y0 + 3.3, z).userData.perso = true; A.ajoute(new THREE.CylinderGeometry(.16, .2, .6, 10), fonte, x, Y0 + .3, z);
+  const cand = (x, z, dx, dz) => { if (HK) { const l = new THREE.PointLight(0xffcf8a, 60, 22, 1.4); l.position.set(x + dx * .7, Y0 + 4.5, z + dz * .7); l.visible = false; scene.add(l); L.nuitObjets.push(l); return; } A.ajoute(new THREE.CylinderGeometry(.06, .12, 6.6, 10), fonte, x, Y0 + 3.3, z).userData.perso = true; A.ajoute(new THREE.CylinderGeometry(.16, .2, .6, 10), fonte, x, Y0 + .3, z);
     const lx = x + dx * 1.1, lz = z + dz * 1.1; A.ajoute(new THREE.BoxGeometry(Math.abs(dx) * 1.1 + .06, .06, Math.abs(dz) * 1.1 + .06), fonte, x + dx * .55, Y0 + 6.75, z + dz * .55); A.ajoute(new THREE.CylinderGeometry(.1, .28, .45, 8), fonte, lx, Y0 + 6.9, lz);
     const v = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .35, 8), new THREE.MeshStandardMaterial({ color: 0xf3ead2, roughness: .3 })); v.position.set(lx, Y0 + 6.55, lz); scene.add(v);
     const halo = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .35, 8), new THREE.MeshBasicMaterial({ color: 0xffd99a })); halo.position.copy(v.position); halo.visible = false; scene.add(halo); L.nuitObjets.push(halo);
     const l = new THREE.PointLight(0xffcf8a, 60, 22, 1.4); l.position.set(lx, Y0 + 6.2, lz); l.visible = false; scene.add(l); L.nuitObjets.push(l); };
   for (const x of [-44, -16, 19, 40, 66]) cand(x, ZF - .45, 0, 1);
+  if (HK) ruesSculptees(A, L, scene, KM);
   // les passages de la cour (salle des fêtes, vestibule, étages…) ont été tracés sans limite de côté : jamais depuis les rues (on entrait dans la salle des fêtes en descendant la rue des Messageries)
   for (const pt of L.portails) { if (pt.messageries) continue; const d0 = pt.dans; pt.dans = (x, z) => !DH_.rue(x, z) && d0(x, z); }
   // la carte des passages (pour aller où l'on touche, en contournant les murs) couvre aussi les rues
@@ -3258,6 +3357,8 @@ function ruesDehors0(A, L, scene) {
         if (d) { L.suiviAvantDH = L.suivi; L.suivi = { d: 6.5, h: 4.4, av: 4, vy: 1.8 }; const v = new THREE.Vector3(); M.camera.getWorldDirection(v); M.yaw = Math.atan2(-v.x, -v.z); }
         else { if (L.suiviAvantDH) L.suivi = L.suiviAvantDH; else delete L.suivi; M.yawDehors = 0; }
         M.camE = null; } }; }
+  /* (dans les rues, la vue porte jusqu'à l'église : la brume recule ; elle revient comme avant dès qu'on rentre) */
+  if (HK) { let br = null; const anim2 = L.anim; L.anim = (t) => { anim2 && anim2(t); const f = M && M.L === L && M.scene && M.scene.fog, d = !!f && !L.apo && !L.sh && !M.halloween && !!L.suiviDH; if (d && !br && f.isFog && f.far === 160) { br = { f, n: f.near, l: f.far }; f.near = 130; f.far = 640; } else if (br && (!d || f !== br.f)) { br.f.near = br.n; br.f.far = br.l; br = null; } }; }
   const lim0 = L.limites; L.limites = (x, z) => (lim0 && lim0(x, z)) || (!!L.dehorsOuvert && DH_.dedans(x, z));
   const h0 = L.hauteur; L.hauteur = (x, z, p) => DH_.zone(x, z) ? DH_.h(x, z) : h0 ? h0(x, z, p) : 0;
   const cam0 = L.contraindreCam; L.contraindreCam = (pos, moi) => { const mp = moi.g.position;
@@ -3513,7 +3614,7 @@ function rueEnPente(A, L, scene, SOL, zT, DB) {
   trottoir(A, L, C3.x - 1.6, C3.x - .4, zA + RU.cour, zT, ["x0"], { ang, y: z => RU.y(z) });   // (le trottoir du mur noir, prolongé le long de la nouvelle barrière)
   // à droite : le long bâtiment de brique (plus d'arcades au rez-de-chaussée : de gauche à droite, l'escalier Z, une double porte, l'escalier Y, l'escalier X, et des fenêtres entre)
   { const PC = RU.pc, zb = zA + PC, lg = C3.z0 - zb, f = A.ajoute(new THREE.PlaneGeometry(lg, 22 + drop + RU.DH), A.mat({ map: tex(toileBriqueBandes(lg, 22 + drop + RU.DH, { pas: 5.1, saut: c => zb + (lg - Math.floor(lg / 5.1) * 5.1) / 2 + (c + .5) * 5.1 > zT - 2.6 })), roughness: .9 }), xB, (22 - drop - RU.DH) / 2, (C3.z0 + zb) / 2, false); f.rotation.y = -Math.PI / 2; if (L.mursS) f.visible = false; allumerPlan(L, scene, f);
-    A.ajoute(new THREE.BoxGeometry(8, 23.5, lg), A.mat({ color: 0x8a4a36 }), xB + 4.01 + (L.mursS ? .3 : 0), 11.75 - drop, (C3.z0 + zb) / 2);
+    A.ajoute(new THREE.BoxGeometry(L.hauK ? 7.3 : 8, 23.5, lg), A.mat({ color: 0x8a4a36 }), xB + (L.hauK ? 3.66 : 4.01) + (L.mursS ? .3 : 0), 11.75 - drop, (C3.z0 + zb) / 2);
     const pas = 5.1, n = Math.floor(lg / pas), z0c = zb + (lg - n * pas) / 2, PORTES = { 0: "Z", 2: "DD", 4: "Y", 6: "X" };   // (sous les colonnes des fenêtres des étages, espacées : une fenêtre entre deux portes)
     const pierreC = A.mat({ color: 0xe6e0d4, roughness: .75 }), bois = A.mat({ color: 0x3e2a1c, roughness: .6 }), bois2 = A.mat({ color: 0x33221a, roughness: .6 }), vitre = A.mat({ color: 0x2f3a46, roughness: .2, metalness: .3 }), laiton = A.mat({ color: 0xc9a227, metalness: .7, roughness: .3 });
     for (let c = 0; c < n; c++) { const z = z0c + (c + .5) * pas; if (z > zT - 2.6) continue; const y0 = z < zA + RU.cour ? RU.y(z) : RU.yC(Math.min(z, zT)), g = new THREE.Group(); g.position.set(xB, y0, z); g.rotation.y = -Math.PI / 2; scene.add(g);
@@ -3604,7 +3705,7 @@ function rueEnPente(A, L, scene, SOL, zT, DB) {
       for (const [x1, y1, x2, y2] of [[-.9, .75, 0, 1.5], [0, 1.5, .9, .75], [.9, .75, 0, 0], [0, 0, -.9, .75]]) { const L2 = Math.hypot(x2 - x1, y2 - y1), r = bx(L2, .05, (x1 + x2) / 2, GH + .05 + (y1 + y2) / 2, fer, .04, .01); r.rotation.z = Math.atan2(y2 - y1, x2 - x1); }   // le losange
       const ci = A.ajoute(new THREE.TorusGeometry(R - .03, .05, 6, 40, Math.PI), fer, AX, yb + GH, zg, false); }
     { const zg = zA - prof + .2, gp = new THREE.Group(); ga.updateMatrixWorld(true); gp.position.set(AX, yb, zg); ga.add(gp); gp.updateMatrixWorld(true); for (const o of ga.children.slice(n0, -1)) gp.attach(o);   // (le portail : d'un seul bloc, qu'on peut abattre — à l'apocalypse, nos héros le font sauter)
-      if (L.coursK) { const v = MD.sculpte.poser("rue/cours", "m_hog"); gp.add(v); }
+      if (L.coursK) { const v = MD.sculpte.poser("rue/cours", "m_hog"); if (ouvrirDehors) gp.add(...couperGrille(v, 3.3)); else gp.add(v); }
       L.porcheHorloge = { ga, gp, zg, yb, jour }; }
     { const A = Am;
     /* au-dessus de l'arcade (d'après la photo) : le large bandeau de pierre blanche ; dessus, le petit pavillon blanc de l'horloge octogonale
@@ -8065,7 +8166,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
     const fondW = 44, fondH = 27, socle = 6.4;
     const fond = toileFondCour();
     // le bâtiment du fond, percé du passage carré (4,8 m × 4,4 m) qu'on traverse
-    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
+    if (!copie && DECOR && MD.sculpte && MD.sculpte.a("rue/murs") && MD.sculpte.a("rue/cour")) { L.mursS = []; if (MD.sculpte.a("rue/cours")) L.coursK = true; if (MD.sculpte.a("rue/objets")) L.objK = []; L.hauK = ["rue/hauteville", "paris/haussmann", "paris/mobilier", "paris/champs", "paris/rue", "montmartre/velos"].every(f => MD.sculpte.a(f)); }   /* (10.449 : les murs de brique des autres cours, resculptés : les anciens volumes reculent de 28 cm) */
     A.facadePercee({ largeur: fondW, hauteur: fondH, profondeur: L.mursS ? 11.7 : 12, toileFacade: fond, passage: { largeur: 4.8, hauteur: 4.4 }, x: 0, z: -18, couleurPassage: 0xcfc4b0 });
     const SCO = !copie && DECOR && MD.sculpte && MD.sculpte.a("rue/cour");   /* (10.448 : la cour resculptée, posée 30 cm devant les anciens murs) */ if (SCO) L.courS = true;
     // les balcons en relief
@@ -9218,7 +9319,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   let finObj = null; if (L.objK) try { finObj = objetsSculptes(scene, L); } catch (e) { console.warn("objets", e); }   // (avant que les pièces soient fondues ensemble)
   if (id === "grande") { const n = fusionStatique(scene, L, L.nFus || 0); trace("fusion " + n); }   // (avant les pigeons : eux bougent)
   if (id === "grande" && !copie) pigeons(L, scene);   // (après les trottoirs : ils marchent dessus)
-  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj();
+  if (id === "grande" && L.courS) courSculptee(scene, L); if (L.mursS) mursSculptes(scene, L); if (L.coursK) coursSculptes(scene, L); if (finObj) finObj(); if (L.finHau) L.finHau();
   // nuages
   if (L.interieur) return L;
   const nt = tex(T.nuage);
@@ -9655,7 +9756,7 @@ export async function ouvrir(ctx) {
       }
     }
     seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } tS = performance.now();
-    { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else B.vide(); } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
+    { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.x > 36 && c.x < 52 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else { B.vide(); if (B.rues) B.rues(M.camera); } } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
     if (M.feuHV && M.feuHV.length && !M.cine) animerFeu(M.feuHV, performance.now(), 16000);   // (les traînées de feu de la DeLorean finissent de brûler, puis s'éteignent)
     { const h = C3.enHaut() + 2 * C3.enBas(); if (h !== M.hautVu) { M.hautVu = h; if (M.L) M.L.grille = M.L.grilleAdmin = null; } }
@@ -16747,11 +16848,11 @@ function arabeDuCoin(L, scene, xc, zf) {
   const ajoute = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o; };
   // le store à rayures vertes et blanches, au-dessus de l'étalage
   const store = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.6), new THREE.MeshStandardMaterial({ map: tex(toile(256, 64, (c) => { for (let k = 0; k < 16; k++) { c.fillStyle = k % 2 ? "#f2efe6" : "#1f7a3a"; c.fillRect(k * 16, 0, 16, 64); } c.fillStyle = "#1f7a3a"; for (let k = 0; k < 16; k++) { c.beginPath(); c.arc(k * 16 + 8, 60, 8, 0, Math.PI); c.fill(); } })), side: THREE.DoubleSide, roughness: .7 }));
-  store.rotation.x = -Math.PI / 2 + .45; store.position.set(xc, Y + 3.0, zf + .75); scene.add(store);
+  store.rotation.x = -Math.PI / 2 + .45; store.position.set(xc, Y + 3.0, zf + .75); if (!L.hauK) scene.add(store);
   // l'étalage : deux tréteaux en gradins, des cagettes pleines
   const FR = [[0xe8302a, .05, "pommes"], [0xf28a1e, .055, "oranges"], [0xf2d22a, .045, "citrons"], [0x3a9d3a, .05, "pommes vertes"], [0x6a2a6a, .03, "raisins"], [0xe86a3a, .03, "tomates"], [0x3a7a2a, .07, "salades"], [0xf2e2a0, .06, "melons"], [0xd8a030, .05, "poires"], [0x2a5a1a, .04, "courgettes"]];
   let n = 0;
-  for (const cx of [xc - 2.6, xc + 2.6]) { for (const [dz, hy] of [[.35, .55], [.95, .8]]) { ajoute(new THREE.BoxGeometry(3.2, .05, .55), bois, cx, Y + hy, zf + dz); }
+  if (!L.hauK) for (const cx of [xc - 2.6, xc + 2.6]) { for (const [dz, hy] of [[.35, .55], [.95, .8]]) { ajoute(new THREE.BoxGeometry(3.2, .05, .55), bois, cx, Y + hy, zf + dz); }
     for (const dx of [-1.5, 1.5]) for (const dz of [.15, 1.2]) ajoute(new THREE.BoxGeometry(.05, dz > 1 ? .55 : .8, .05), bois, cx + dx, Y + (dz > 1 ? .27 : .4), zf + dz);
     for (const [dz, hy] of [[.35, .8], [.95, .55]]) for (let k = 0; k < 4; k++) { const [col, r] = FR[n++ % FR.length], x = cx - 1.2 + k * .8, z = zf + dz;
       const cag = ajoute(new THREE.BoxGeometry(.72, .14, .48), bois, x, Y + hy + .1, z); const mf = new THREE.MeshStandardMaterial({ color: col, roughness: .45 });
@@ -16791,11 +16892,11 @@ function arabeDuCoin(L, scene, xc, zf) {
 function terrasseGalinette(A, L, scene, Y, zf) {
   const fonte = A.mat({ color: 0x1e1e1e, metalness: .5, roughness: .4 }), plateau = A.mat({ color: 0xd8d4cc, roughness: .3, metalness: .2 }), rotin = A.mat({ color: 0xb8823e, roughness: .8 });
   const aj = (g, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-  const chaise = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, Y, z); g.rotation.y = ry; scene.add(g);
+  const chaise = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, Y, z); g.rotation.y = ry; if (L.hauK) (L.tablesK = L.tablesK || []).push(["t_chaise", x, Y, z, ry]); else scene.add(g);
     aj(g, new THREE.CylinderGeometry(.2, .2, .04, 14), rotin, 0, .46, 0); for (const [a, b] of [[.13, .13], [-.13, .13], [.13, -.13], [-.13, -.13]]) aj(g, new THREE.CylinderGeometry(.012, .012, .46, 6), fonte, a, .23, b);
     const d = aj(g, new THREE.TorusGeometry(.19, .025, 6, 14, Math.PI), rotin, 0, .72, -.17); d.rotation.x = .15; aj(g, new THREE.BoxGeometry(.32, .24, .03), rotin, 0, .6, -.19); };
   const PEAUX = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b"], HAUTS = ["#2f5fae", "#c8404a", "#e8e2d6", "#3a7a4a"], CH = ["#5a3a22", "#141010", "#e2c27a", "#2a1a12"], E = [];
-  [[27.6, 0], [32.4, 1]].forEach(([xt, k]) => { const zt = zf + 1.5; const g = new THREE.Group(); g.position.set(xt, Y, zt); scene.add(g);
+  [[27.6, 0], [32.4, 1]].forEach(([xt, k]) => { const zt = zf + 1.5; const g = new THREE.Group(); g.position.set(xt, Y, zt); if (L.hauK) (L.tablesK = L.tablesK || []).push(["t_table", xt, Y, zt, k]); else scene.add(g);
     aj(g, new THREE.CylinderGeometry(.32, .32, .03, 20), plateau, 0, .74, 0); aj(g, new THREE.CylinderGeometry(.03, .03, .72, 8), fonte, 0, .37, 0); aj(g, new THREE.CylinderGeometry(.22, .25, .03, 14), fonte, 0, .015, 0);
     for (const dx of [-.12, .12]) { const v = aj(g, new THREE.CylinderGeometry(.03, .025, .1, 10), new THREE.MeshStandardMaterial({ color: 0xe3a92c, transparent: true, opacity: .85, roughness: .1 }), dx, .8, 0); }
     [[-.62, 0, Math.PI / 2], [.62, 0, -Math.PI / 2]].forEach(([dx, dz, ry], i) => { chaise(xt + dx, zt + dz, ry);

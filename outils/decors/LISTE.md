@@ -11,7 +11,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Voûte d'entrée, battants, garde de 1887 en bronze (10.448, `voute.py`)
 - [x] Rue du Faubourg-Poissonnière : immeubles, boutiques, portes cochères, réverbères, potelets, passages (10.447)
 - [ ] Rue du Faubourg-Poissonnière : abribus, échafaudage, trottoirs en relief, voitures
-- [ ] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul
+- [x] Rue des Messageries, rue d'Hauteville, église Saint-Vincent-de-Paul (10.452 : `hauteville.py` ; la rue vue du Faubourg aussi)
 - [x] Cour d'honneur : horloge (à la vraie heure), pavillons, porche, ailes (10.448, `cour.py`)
 - [ ] Cour d'honneur : bus des garages, immeubles derrière
 - [x] Deuxième et troisième cours, rue en pente : toutes les façades de brique, portes A à Z, passages, toits (10.449, `murs.py`)

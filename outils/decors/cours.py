@@ -132,7 +132,7 @@ def porche():   # le porche de l'horloge : l'arcade, sa voûte de brique, le ban
         a, b = w+.42, 2.70; lz(*sorted((s*a, s*b)), -.38, -.04, zb, zb+.13, 'pb', .015); lz(*sorted((s*(a-.04), s*(b+.04))), -.40, -.02, zb+.92, zb+1.07, 'pb', .02); lz(*sorted((s*(b-.28), s*b)), -.36, -.06, zb+.13, zb+.92, 'pb', .015); [lathe(s*x, -.21, zb+.13, [(.10, 0), (.10, .06), (.05, .11), (.115, .32), (.12, .42), (.055, .60), (.05, .66), (.09, .72), (.10, .79)] if not LOIN else [(.09, 0), (.11, .38), (.07, .79)], 'pb', F3(11, 8, 5), L=9) for x in np.linspace(a+.13, b-.42, 3)]
 def portail():   # les aiguilles de l'horloge ; le portail de fer au bout de la voûte : deux battants à barreaux, le bas de tôle à tables, l'imposte à rayons et son losange
     for nm, l, e in (('m_ohh', .36, .038), ('m_ohm', .54, .026)): G.objet(N(nm)); G.add([(-e, -.060, -.13), (e, -.060, -.13), (e*.5, -.062, l*.72), (e*1.5, -.062, l*.76), (0, -.064, l), (-e*1.5, -.062, l*.76), (-e*.5, -.062, l*.72)], [np.arange(7)[None]], 'noir', L=9); boule(0, -.062, 0, .05, 'dor', (1, .4, 1), 10, 6)
-    G.objet(N('m_hog')); R, h = 2.3, 3.3; [lz(x-.05, x+.05, -.05, .05, 0, h, 'fonte', .012) for x in (-R+.05, 0, R-.05)]; [lz(-R, R, -.035, .035, z-.035, z+.035, 'fonte', .01) for z in (.08, 1.22, 2.30, h-.04)]
+    G.objet(N('m_hog')); R, h = 2.3, 3.3; [lz(x-.05, x+.05, -.05, .05, 0, h, 'fonte', .012) for x in (-R+.05, R-.05)]; [lz(*sorted((s*.004, s*.075)), -.05, .05, 0, h, 'fonte', .012) for s in S2]; [lz(*sorted((s*.004, s*R)), -.035, .035, z-.035, z+.035, 'fonte', .01) for z in (.08, 1.22, 2.30, h-.04) for s in S2]
     for s in S2:
         a, b = sorted((s*.06, s*(R-.10))); lz(a, b, -.012, .012, .10, 1.20, 'vertf', .002)
         for u, v in ((a+.09, (a+b)/2-.05), ((a+b)/2+.05, b-.09)): 
