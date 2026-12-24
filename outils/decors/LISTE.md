@@ -16,7 +16,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Cour d'honneur : bus des garages, immeubles derrière
 - [x] Deuxième et troisième cours, rue en pente : toutes les façades de brique, portes A à Z, passages, toits (10.449, `murs.py`)
 - [x] Murs mitoyens, local électrique, déchetterie, armoires techniques, tour E, porche à l'horloge octogonale et son portail (10.450, `cours.py`)
-- [ ] Deuxième et troisième cours : marches, bacs à fleurs, barrières, murets, terrasse, panneaux de liège, local poubelle, banc, corbeilles, lavoirs
+- [x] Deuxième et troisième cours : marches, bacs à fleurs, barrières, murets, terrasse, panneaux de liège, local poubelle, banc, corbeilles, portes I, J et infirmerie (10.451)
+- [ ] Les lavoirs et l'entrée du stand
 - [ ] Étages, sous-sol, salle des fêtes, mess, poste, Grand Rex, passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
