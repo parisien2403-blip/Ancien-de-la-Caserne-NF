@@ -1,4 +1,5 @@
 # Le Noël des Champs-Élysées et la grande roue ; la tour Eiffel, dentelle de fer (pièces : chalets garnis, nœuds, bac doré, roue, nacelle, tour)
+#   NOM=chalets PIECES=chalet,etals python noel.py …/paris : les chalets seuls, pour le parvis de Notre-Dame
 #   python noel.py <dossier> [échantillons] [leger|compte|apercu]     Repère : x à droite, -y devant, z en haut
 import os; exec(open(os.path.dirname(os.path.abspath(__file__))+'/commun.py').read())
 for n, c in dict(b0='#cf9658', b1='#bd8346', b2='#dca768', bf='#8a5a32', bs='#5e3c20', neige='#f4f7fb', neige2='#dfe8f2', vert='#1f4a2a', vert2='#2c6238', rouge='#a81420', rouge2='#7a0c16', or_='#e0ac3a', orf='#a97a20', fer='#22262a', acier='#c9ced4', acierf='#8e969e', cuivre='#b8683a', creme='#f2e6c8', verre='#cfe0dc', vin='#5a0c18', choco='#4a2814', pain='#a8642a', pain2='#c8853c', glace='#fbf4ec', marron='#3f2010', marronc='#6b3a1c', rose='#e26a96', bleu='#3a78c0', jaune='#e8c234', vert3='#4aa050', blanc='#f6f4ee', velours='#a01020', velours2='#7c0a18', terre='#2c2016', ampoule='#ffe2a0', eiffel='#7d6a55', eiffelf='#5d4d3c', papier='#d8c8a0').items(): mat(n, c)
@@ -180,4 +181,4 @@ def tout(loin):
     global LOIN, R_
     LOIN = loin; R_ = np.random.default_rng(5); sculpt.FIN = .5 if (loin or MOB) else 1.; [globals()[q]() for q in os.environ.get('PIECES', 'chalet,etals,deco,etoile,roue,quai,nacelle,eiffel').split(',')]
 tout(False); tout(True)
-if __name__ == '__main__': finition('noel', sols=dict(m_noeud=None, nacelle=None, roue=None, quai=0, lum_noel=None, lum_etoile=None), vu=('lum_noel', 'lum_etoile'), r_l=.05, clair=.38)
+if __name__ == '__main__': finition(os.environ.get('NOM', 'noel'), sols=dict(m_noeud=None, nacelle=None, roue=None, quai=0, lum_noel=None, lum_etoile=None), vu=('lum_noel', 'lum_etoile'), r_l=.05, clair=.38)
