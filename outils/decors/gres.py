@@ -16,3 +16,8 @@ g1, g2, g3 = bruit(N, N, 3, 3, 5), bruit(N, N, 160, 160, 2), bruit(N, N, 40, 40,
 # l'inox brossé : le fil du métal en travers, les reflets larges de la pièce (1,4 m)
 f = R.random((N, N)); F = np.fft.fft2(f); fx, fy = np.fft.fftfreq(N)[None], np.fft.fftfreq(N)[:, None]; b = np.real(np.fft.ifft2(F*np.exp(-2*(np.pi*46*fx)**2-2*(np.pi*.7*fy)**2))); b = (b-b.mean())/b.std(); y = np.arange(N)/N*2*np.pi; r = .5+.22*np.sin(y+.6)+.16*np.sin(2*y+2)+.10*np.sin(5*y+1); r = r[:, None]+.10*(bruit(N, N, 4, 2, 3)-.5)
 C = teinte(np.clip(r, 0, 1), (150, 155, 161), (252, 253, 255))*(1+.030*b)[..., None]; sauve(C, 'inox', 84); normale(b*.25, .8, 'inox')
+# le granito des escaliers : ciment gris-crème, éclats de marbre blancs, noirs et rouges, poli (1,2 m)
+T = np.array((196, 188, 172.))*(.94+.12*bruit(N, N, 6, 6, 4))[..., None]; H = np.zeros((N, N)); Y, X = np.mgrid[-9:10, -9:10]
+for _ in range(15000):
+    y, x = R.integers(N, size=2); a = R.random()*3.14; l, w = R.uniform(1.6, 6.5), R.uniform(1.4, 4.5); u = X*np.cos(a)+Y*np.sin(a); v = -X*np.sin(a)+Y*np.cos(a); k = np.clip((1-np.maximum(np.abs(u)/l+np.abs(v)/w*.5, np.abs(v)/w))*4, 0, 1)[..., None]; c = np.array([(232, 226, 212), (222, 212, 192), (92, 86, 80), (150, 84, 64), (168, 160, 146), (206, 184, 150)][R.choice(6, p=[.34, .2, .14, .08, .14, .1])], float)*R.uniform(.9, 1.06); I = np.ix_((y+np.arange(-9, 10)) % N, (x+np.arange(-9, 10)) % N); T[I] = T[I]*(1-k)+c*k
+sauve(T, 'granito', 84); normale(bruit(N, N, 60, 60, 4)*.6, .5, 'granito')
