@@ -5,7 +5,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 // la caserne (la Matrice) fermée pour travaux : seul l'administrateur (badge 1) peut y entrer — la même chose dans public/index.html
-const CASERNE_TRAVAUX = false;
+const CASERNE_TRAVAUX = true;
 
 const DOMAINE = "caserne-nf";
 const QUALITES = ["fils du Garde", "fille du Garde", "épouse du Garde", "Gendarme"];
@@ -457,7 +457,7 @@ export class Compteur extends DurableObject {
     try { moi = this.moi(url.searchParams.get("t") || ""); } catch (e) { return new Response(e.message, { status: e.status || 401 }); }
     const s = this.sql.exec("SELECT exclu_jusqua FROM matrice_sanctions WHERE numero = ?", Number(moi.numero)).toArray()[0];
     if (s && s.exclu_jusqua && new Date(s.exclu_jusqua) > new Date()) return new Response("Exclu de la Matrice jusqu'au " + new Date(s.exclu_jusqua).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }), { status: 403 });
-    if (CASERNE_TRAVAUX && Number(moi.numero) !== 1) return new Response("Toutes nos excuses : la caserne est fermée pendant quelques temps, des travaux sont en cours. Elle rouvre très bientôt !", { status: 403 });   // (pendant les travaux : l'administrateur seul)
+    if (CASERNE_TRAVAUX && Number(moi.numero) !== 1 && url.pathname !== "/api/appel") return new Response("En travaux, durée indéterminée : la caserne est fermée pour le moment.", { status: 403 });   // (pendant les travaux : l'administrateur seul ; les appels en hologramme marchent toujours)
     if (url.pathname === "/api/appel") return this.ouvrirAppel(moi);   // (l'appel en hologramme : une ligne à part, qui ne ferme pas la Matrice)
     const p = this.personneMatrice(moi.numero);
     // un seul appareil à la fois dans la Matrice : l'ancien est fermé
