@@ -62,6 +62,42 @@ PB = [(0, 0), (.10, .02), (.16, .10), (.12, .16), (.30, .30), (.36, .32), (.36, 
 CT = [-19.05, -6.9, 6.9, 19.05]   # les quatre contreforts
 def feuilles(x0, x1, y, z, e=.20, pas=.36): [crochet(x, y, z, (0, -1, 0), e) for x in np.arange(x0+pas/2, x1, pas*(1 if not LEGER else 1.6))]
 def cercle(R, y, r, m='sculpte', n=64, seg=7, x=0, z=0): n = int(n*F0**.6); tube([(x+R*math.cos(t), y, z+R*math.sin(t)) for t in np.linspace(0, 2*pi, n+1)], r, m, seg)
+# ------------------------------------------------------------------ les vitraux et leurs fenêtres
+Lf = (lambda a, b: b if LEGER else a)
+def dans(nom): return type('D', (), {'__enter__': lambda s: (setattr(s, 'c', G.cur), G.objet(nom)), '__exit__': lambda s, *a: setattr(G, 'cur', s.c)})()
+def vitre(o, zb, y, nom, k=0):   # le verre d'une lancette : panneaux de couleur sertis, bordure rouge
+    with dans(nom):
+        plein(o, y+.03, 'noir', zb); H_ = o.som()-.1; w = o.hw-.05; n = max(2, round((o.hs-zb)/Lf(.7, 1.9))); Z = np.linspace(zb+.04, o.hs, n+1)
+        for i, (a, b) in enumerate(zip(Z, Z[1:])):
+            for x0, x1, c in ((-w, -w*.72, 'v1'), (w*.72, w, 'v1'), (-w*.69, 0, ('v0', 'v5', 'v4')[(i+k) % 3]), (0, w*.69, ('v5', 'v0', 'v0')[(i+k) % 3])): nappe([[(o.cx+x0, y, z), (o.cx+x1-.012, y, z)] for z in (a+.015, b-.015)], c, vers=(0, -1, 0))
+            if not LEGER:   # le médaillon : son filet d'or, son fond, la petite scène
+                for q, (r1, r0, c) in enumerate(((1, .84, 'v2'), (.80, .34, ('v1', 'v3', 'v1', 'v5')[(i+k) % 4]), (.30, .02, ('v7', 'v2')[(i+k) % 2]))): nappe([[(o.cx+r*w*.52*math.cos(t), y-.004, (a+b)/2+r*min(w*.52, (b-a)*.44)*math.sin(t)) for t in np.linspace(0, 2*pi, 11)] for r in (r1, r0)], c, vers=(0, -1, 0))
+        plein(Og(o.cx, o.hs, o.hw-.06, o.c), y, 'v0', o.hs, 0, rang=2)
+def rosette(x, z, R, y, nom, n=6):   # le petit cercle à lobes au-dessus des lancettes
+    cercle(R, y, R*.13, x=x, z=z, n=Lf(30, 22), seg=6); [cercle(R*.30, y+.02, R*.07, x=x+R*.55*math.cos(a), z=z+R*.55*math.sin(a), n=11, seg=4) for a in np.arange(n)*2*pi/n+pi/2] if not LEGER else 0
+    with dans(nom): nappe([[(x+r*math.cos(t), y+.06, z+r*math.sin(t)) for t in np.linspace(0, 2*pi, 13)] for r in (R, R*.5, .01)], 'v1', vers=(0, -1, 0))
+def fenetre(cx, zb, hs, hw, c, nom, y=0, prof=.62, k=0, gable=0):   # la grande fenêtre : ébrasement mouluré, deux lancettes, une rosette, le gâble et ses crochets
+    o = Og(cx, hs, hw, c); bande(o, [(.30, y), (.26, y+.10), (.12, y+.14), (.10, y+prof*.5), (0, y+prof*.58), (0, y+prof)], 'taille', 10, zb)
+    for off, dy, r in ((.30, -.03, .08), (.11, .16, .06)): tore(o, off, y+dy, r, 'sculpte', 10, zb+.05, 6)
+    Y = y+prof-.10; R = hw*.42; zr = o.som()-R*1.75; L_ = [Og(cx+s*hw/2, min(hs, zr-R*1.35)-.1, hw/2-.07, .28) for s in (-1, 1)]; plein(o, Y+.06, 'abri', L_[0].hs-.0)
+    for i, l in enumerate(L_): tore(l, .02, Y, .055, 'sculpte', 5, zb, 4); vitre(l, zb, Y+.02, nom, k+i)
+    col(cx, Y-.02, zb, L_[0].hs, .07, seg=7); rosette(cx, zr, R, Y, nom, 5); nappe([[(cx-hw-.3, y-e, z), (cx+hw+.3, y-e, z)] for e, z in ((0, zb-.32), (.16, zb-.22), (.16, zb-.12), (-prof, zb+.05))], 'taille')
+    if gable:
+        za = o.som(.3)-.35; zt = o.som()+gable; xb = hw+.75; zs = hs+.15
+        for s in (-1, 1): nappe([[(cx+s*xb*(1-t), y-e, zs+(zt-zs)*t+h) for t in np.linspace(0, 1, 5)] for e, h in ((0, -.12), (.13, -.08), (.18, .06), (.08, .13), (-.25, .13))], 'taille', vers=(s*.6, -.6, .6)); [crochet(cx+s*xb*(1-t), y-.06, zs+(zt-zs)*t+.1, (s*.7, -.25, .3), .22) for t in np.linspace(.08, .9, Lf(8, 5))]
+        lathe(cx, y-.02, zt+.05, [(.07, 0), (.07, .3), (.17, .38), (.12, .48), (.05, .55), (.05, .75), (.11, .84), (0, 1.0)], 'sculpte', 8); n = 9
+        nappe([[(cx+xb*x, y-.0, zz(x)) for x in np.linspace(-1, 1, 2*n+1)] for zz in (lambda x: min(o.haut(cx+xb*x, .3) if abs(xb*x) < hw+.3 else zs, zs+(zt-zs)*(1-abs(x))), lambda x: zs+(zt-zs)*(1-abs(x)))], 'taille', vers=(0, -1, 0)); cercle(.26, y-.03, .05, x=cx, z=zt-1.05, n=16, seg=5)
+    return o
+def rosace(z0, R, y, nom, m='sculpte'):
+    f = R/5.6; P = lambda r, a: (r*f*math.cos(a), y, z0+r*f*math.sin(a)); n1 = Lf(9, 6)
+    for r, e in ((5.45, .13), (5.2, .08), (3.0, .10), (.72, .10)): cercle(r*f, y, e*f, z=z0, n=72 if r > 2 else 28)
+    for i in range(12): a = i*pi/6; tube([P(.78, a), P(.92, a), P(2.15, a), P(2.3, a)], [.11*f, .065*f, .065*f, .11*f], m, 6); tube([P(2.3+.48*math.sin(pi*v)**.7, a+pi/6*v) for v in np.linspace(0, 1, n1)], .062*f, m, 6); cercle(.18*f, y, .04*f, x=2.74*f*math.cos(a), z=z0+2.74*f*math.sin(a), n=14, seg=5)
+    for i in range(24): a = i*pi/12+pi/24; tube([P(3.08, a), P(3.2, a), P(4.45, a), P(4.58, a)], [.10*f, .06*f, .06*f, .10*f], m, 6); tube([P(4.58+.36*math.sin(pi*v)**.7, a+pi/12*v) for v in np.linspace(0, 1, n1)], .058*f, m, 6); cercle(.20*f, y, .04*f, x=4.98*f*math.cos(a+0), z=z0+4.98*f*math.sin(a), n=14, seg=5)
+    with dans(nom):
+        def sec(r0, r1, a0, a1, c): g = .012; nappe([[(r*f*math.cos(a), y+.10, z0+r*f*math.sin(a)) for a in np.linspace(a0+g/max(r, .3), a1-g/max(r, .3), 3)] for r in (r0+g, r1-g)], c, vers=(0, -1, 0))
+        for n, off, L_ in ((12, 0, ((.05, .70, 1, 'v2'), (.78, 1.2, 2, 'v0 v5'), (1.2, 1.32, 1, 'v2'), (1.32, 1.95, 3, 'v1 v0 v1'), (1.95, 2.95, 2, 'v0 v4'))), (24, pi/24, ((3.08, 3.4, 2, 'v0 v1'), (3.4, 3.5, 1, 'v2'), (3.5, 4.1, 3, 'v5 v1 v5'), (4.1, 4.2, 1, 'v2'), (4.2, 4.65, 2, 'v0 v4'), (4.65, 5.4, 3, 'v0 v1 v0')))):
+            for i in range(n): a = i*2*pi/n+off; q = 2*pi/n; [[sec(r0, r1, a+q*j/k, a+q*(j+1)/k, c.split()[(j+(i % 2 if k > 1 else 0)) % len(c.split())]) for j in range(k)] for r0, r1, k, c in L_]
+        nappe([[(r*math.cos(t), y+.12, z0+r*math.sin(t)) for t in np.linspace(0, 2*pi, 41)] for r in (5.6*f, .01)], 'noir', vers=(0, -1, 0))
 def finir(NOMS, OUT, nom, SPP, TMP, t0, fois={}, sol=True, cache=None):
     """compter, puis l'ombre douce du ciel sur chaque morceau, puis le fichier du jeu ; les objets « verre… » n'ont pas d'ombre ; cache : {morceau: fonction qui pose des voisins pour l'ombre}"""
     import pickle, time

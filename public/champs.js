@@ -679,7 +679,7 @@ function construireChamps(A0, L, scene) { const THREE = __T3V();
       const ind = tT(256, 64, (c, w, h) => { c.fillStyle = "#111"; c.fillRect(0, 0, w, h); c.fillStyle = "#ffb020"; c.font = "bold 44px Arial"; c.textAlign = "center"; c.fillText("73  ÉTOILE", w / 2, 48); });
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .45), new THREE.MeshBasicMaterial({ map: ind })); sg.rotation.y = Math.PI / 2; sg.position.set(Lg / 2 + .03, 2.95, 0); g.add(sg);
       for (const s of [-1, 1]) { vbox(g, .06, .2, .36, phare, Lg / 2, .75, s * .85); vbox(g, .06, .2, .3, feuR, -Lg / 2, .85, s * .9); for (const x of [Lg * .32, -Lg * .3]) { const r = new THREE.Mesh(rG, noir); r.scale.set(1.5, 1.5, 1.4); r.position.set(x, .46, s * 1.12); g.add(r); } } return [g, Lg]; };
-    const VEH = []; CHEM.forEach((C, li) => { const n = PEU ? 20 : 56; for (let i = 0; i < n; i++) { const [g, Lg] = (li === 0 ? i % 4 === 1 : i % 7 === 3) ? bus() : auto(i * 3 + li * 7); g.userData.dyn = true; g.position.y = .1; G.add(g);
+    const VEH = []; CHEM.forEach((C, li) => { const n = PEU ? 20 : 56; for (let i = 0; i < n; i++) { const estB = li === 0 ? i % 4 === 1 : i % 7 === 3; if (SANS_AUTO && !(estB && i % 8 < 4)) continue; const [g, Lg] = estB ? bus() : auto(i * 3 + li * 7); g.userData.dyn = true; g.position.y = .1; G.add(g);
         VEH.push({ g, C, s: (i + al() * .4) / n * C.T, v: 0, vmax: Lg > 8 ? 9 : 11 + (i % 4) * 1.6, Lg }); } });
     // les passages piétons (bandes blanches) et les feux tricolores, de chaque côté
     { const blanc = mat({ color: 0xf4f4f0, roughness: .6 }), fonteF = mat({ color: 0x2a2d2a, metalness: .4, roughness: .5 }), LUMF = [0xff2a1a, 0xffb020, 0x30ff70].map(c => new THREE.MeshBasicMaterial({ color: c })), ETEINT = mat({ color: 0x1a1a1a });

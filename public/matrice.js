@@ -2661,6 +2661,8 @@ function poussette(scene) {   // une poussette des années 80 : châssis chromé
 /* (10.425) les figurants — ceux qui passent, s'attablent, font la queue — sont retirés en attendant d'être refaits ; restent ceux à qui l'on parle et ceux des spectacles. Pour les remettre : SANS_PNJ = false.
    Ils existent toujours (leurs animations ne cassent pas), mais plus aucune caméra ne les voit */
 const SANS_PNJ = true, FIGURANTS = [];
+/* (10.426) plus de voitures, de motos ni de camions dans Paris non plus, en attendant de les refaire : seuls les bus roulent (on les prend pour voyager). Les véhicules des histoires (Resident Evil, Silent Hill, Kingston…) restent. Pour les remettre : SANS_AUTO = false */
+const SANS_AUTO = true;
 const figurant = (...l) => { if (SANS_PNJ) for (const o of l) { FIGURANTS.push(o); o.traverse(q => q.layers.disableAll()); } return l[0]; }, figurant3D = o => figurant(personne3D(o));
 let figT = 0; const balayerFigurants = (t) => { if (t !== undefined) { if (t - figT < 700) return; figT = t; }   /* (chapeaux et accessoires ajoutés après coup ; on oublie ceux d'un lieu quitté) */
   for (let i = FIGURANTS.length; i--;) { const o = FIGURANTS[i]; let r = o; while (r.parent) r = r.parent; if (t !== undefined && M && r !== M.scene) { if ((o.userData.figP = (o.userData.figP || 0) + 1) > 90) FIGURANTS.splice(i, 1); continue; } o.userData.figP = 0; o.traverse(q => { if (q.layers.mask) q.layers.disableAll(); }); } };
@@ -3412,7 +3414,7 @@ function rueEnPente(A, L, scene, SOL, zT, DB) {
   // (accrochées là où était le bonhomme sur les photos : sur le long mur de brique du local poubelle, et sur la barrière noire au bout du creux)
   { const zq = RU.zA + RU.cour - 4 + 2.2; corbeilleParis(A, scene, -C3.LB / 2 - 4 - .02, RU.y(zq) + .25, zq, -Math.PI / 2); }
   corbeilleParis(A, scene, C3.x - .2 + .55, RU.y(RU.zA + RU.cour) + .3, RU.zA + RU.cour + .15, Math.PI);
-  { const zc = RU.zA + RU.cour - 4 - 1.9, xc = -9.6; C3.camionPos = [xc, zc]; (L.jourObjets = L.jourObjets || []).push(L.camionBenne = camionPoubelle(A, scene, xc, RU.y(zc), zc, 0)); C3.camion = [xc - 6.8, xc + 4.8, zc - 1.4, zc + 1.4]; }   // (le jour seulement)   // le camion-benne de la Propreté de Paris, garé devant le local poubelle, l'arrière vers lui
+  { const zc = RU.zA + RU.cour - 4 - 1.9, xc = -9.6; C3.camionPos = [xc, zc]; (L.jourObjets = L.jourObjets || []).push(L.camionBenne = camionPoubelle(A, scene, xc, RU.y(zc), zc, 0)); C3.camion = SANS_AUTO ? null : [xc - 6.8, xc + 4.8, zc - 1.4, zc + 1.4]; if (SANS_AUTO) L.camionBenne.traverse(o => o.layers.disableAll()); }   // (le jour seulement)   // le camion-benne de la Propreté de Paris, garé devant le local poubelle, l'arrière vers lui
   // les toits des immeubles autour de la place, comme sur les photos : brisis de tuiles, terrasson de zinc, garde-corps, souches de cheminée
   { const xw = -C3.x - 6, xa = xB - RU.pc;
     toitParisien(A, scene, xw, xa, zA, zA - 8, 24);                                              // le mur du fond de la place
@@ -5086,8 +5088,8 @@ function circulationRue(L, scene, O) {
     const obst = O.nom && L.obstRue || []; if (obst.some(o => Math.abs(o.z - O.z) < 2 && Math.abs(o.x - O.x0) < 16)) prochain = Math.max(prochain, t + 600);   /* (le camion de livraison s'engage : on attend qu'il soit passé) */
     const leger = typeof MOBILE !== "undefined" && (MOBILE || GPU_MODESTE); if (leger && enRoute.length >= 5) prochain = Math.max(prochain, t + 800);   // (10.22) sur téléphone : cinq voitures au plus par voie
     if (t > prochain && !L.apo && !(M && M.halloween)) { const dernier = enRoute[enRoute.length - 1];
-      if (!dernier || (dernier.g.position.x - O.x0) * O.sens > 12 + dernier.L + 6) { const r0 = Math.random(), v = r0 < .14 ? busVrai() : r0 < .32 ? moto() : r0 < .6 ? citadineVraie() : voiture(); v.g.position.set(O.x0, O.y, O.z); v.g.rotation.y = O.sens > 0 ? 0 : Math.PI; scene.add(v.g); enRoute.push(v);
-        prochain = t + (O.dense && !leger ? (Math.random() < .5 ? 1300 + Math.random() * 1800 : 3000 + Math.random() * 4500) : Math.random() < .3 ? 1500 + Math.random() * 2500 : 7000 + Math.random() * 16000); }   // parfois deux ou trois à la suite, souvent rien pendant un moment
+      if (!dernier || (dernier.g.position.x - O.x0) * O.sens > 12 + dernier.L + 6) { const r0 = Math.random(), v = SANS_AUTO || r0 < .14 ? busVrai() : r0 < .32 ? moto() : r0 < .6 ? citadineVraie() : voiture(); v.g.position.set(O.x0, O.y, O.z); v.g.rotation.y = O.sens > 0 ? 0 : Math.PI; scene.add(v.g); enRoute.push(v);
+        prochain = t + (SANS_AUTO ? 26000 + Math.random() * 20000 : O.dense && !leger ? (Math.random() < .5 ? 1300 + Math.random() * 1800 : 3000 + Math.random() * 4500) : Math.random() < .3 ? 1500 + Math.random() * 2500 : 7000 + Math.random() * 16000); }   // parfois deux ou trois à la suite, souvent rien pendant un moment
       else prochain = t + 800; }
     for (let i = enRoute.length - 1; i >= 0; i--) { const v = enRoute[i], dev = enRoute[i - 1];
       // la vitesse voulue : on freine et on s'arrête devant quelqu'un sur la chaussée (≈ 1 m avant), et derrière le véhicule qui précède (pas de dépassement) ; on repart quand c'est libre
@@ -8273,7 +8275,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
        et face aux bâtiments devant les portes M et N, I et J, B, C et D, et devant F et G face à la rampe ; on ne passe pas à travers */
     if (!copie) { const VO = L.voitures = [], CIT = COULEURS_90.map((c, i) => [i % 2 ? "106" : "clio", COULEURS_90[(i * 7) % COULEURS_90.length]]);
       const haut = (x, z) => { try { return L.hauteur ? L.hauteur(x, z) : 0; } catch (e) { return 0; } };
-      let n = 0; L.voituresG = []; const garer = (x, z, rot) => { if (sansVoituresGB) return;
+      let n = 0; L.voituresG = []; const garer = (x, z, rot) => { if (sansVoituresGB || (SANS_AUTO && !voituresRE)) return;
         if (voituresRE) { const vg = voitureRE(scene, x, haut(x, z), z, rot, COULEURS_RE[n++ % COULEURS_RE.length], false); L.voituresG.push(vg); const lg = 2.25, la = .92, c = Math.abs(Math.cos(rot)) > .5; VO.push(c ? [x - lg, x + lg, z - la, z + la] : [x - la, x + la, z - lg, z + lg]); return; }   /* (à Resident Evil : la Pontiac de Silent Hill, de toutes les couleurs) */
         const [mo, co] = CIT[n++ % CIT.length], g = citadine(scene, mo, co, x, z, rot); g.position.y = haut(x, z); g.updateMatrixWorld(true);
         for (const o of [...g.children]) scene.attach(o); scene.remove(g);   // (posées à plat dans la scène : elles se fondent avec le décor, c'est plus léger)
@@ -13494,7 +13496,7 @@ function livraisonRue(L, scene) {
   const zSur = (x, a, b) => { const k = Math.max(0, Math.min(1, (a - x) / (a - b))); return k * k * (3 - 2 * k); };   // (l'entrée et la sortie de l'aire : une courbe en S)
   const fin = () => { if (T.g) { scene.remove(T.g); T.g = null; } carton.visible = false; if (M && M.gens && M.gens.get(LIV)) retirerAncien(LIV); L.obstRue = []; T.phase = "attente"; T.t = performance.now() + 70000 + Math.random() * 60000; };
   const anim0 = L.anim; L.anim = (tm) => { anim0 && anim0(tm); const dt = avant ? Math.min(.1, (tm - avant) / 1000) : 0; avant = tm;
-    const ok = !!M && M.L === L && !L.apo && !L.sh && !L.nuit && !L.gb && !L.bttf && !PETIT && L.dehorsOuvert;
+    const ok = !SANS_AUTO && !!M && M.L === L && !L.apo && !L.sh && !L.nuit && !L.gb && !L.bttf && !PETIT && L.dehorsOuvert;
     if (!ok) { if (T.phase !== "attente") fin(); return; }
     const C = L.circH, voie = (a, b) => !C || !C.enRoute.some(v => v.g.position.x > a && v.g.position.x < b);
     if (T.phase === "attente") { if (tm > T.t && voie(X0 - 30, X0 + 5)) { T.g = camionLivraison(); scene.add(T.g); T.x = X0; T.z = ZV; T.v = 7; T.phase = "arrive"; L.obstRue = [obst]; } else return; }
@@ -16015,7 +16017,7 @@ L.feuEtat = (tm) => { const c = (tm / 1000) % 38; return { B: c < 20 ? "vert" : 
   const LBT = [["michael", "#141416", "#141416", "#0e0e0e"], ["david", "#f2f0ea", "#f2f0ea", "#e8e4dc"], ["sam", "#22324f", "#22324f", "#1a1a1a"], ["dwayne", "#1a1a1e", "#1a1a1e", "#0e0e0e"], ["marko", "#5a1a2a", "#141416", "#0e0e0e"], ["paul", "#2a2a30", "#2a2a30", "#0e0e0e"], ["edgar", "#3a4a3a", "#2a3028", "#1a1a1a"], ["alan", "#3a3e46", "#3a3e46", "#1a1a1a"], ["tim", "#141416", "#141416", "#0e0e0e"]];
   const STARS = LBT.map((d, k) => ({ d, num: -300 - k, u: (k / LBT.length + .05) % 1, cote: k % 2 ? .45 : -.45, v: .14 + (k % 3) * .02, arret: 0 }));
   const sortir = () => { for (const S of STARS) if (M && M.gens.get(S.num)) retirerAncien(S.num); }; quitterLieu.add(sortir);
-  const a0 = L.anim; let tp = 0; L.anim = (tm) => { a0 && a0(tm); const ok = !!M && M.L === L && !L.apo && !M.sansFigurants;   /* (10.179 : la première, le jour comme le soir) */ TR.visible = LIMO.visible = ok;
+  const a0 = L.anim; let tp = 0; L.anim = (tm) => { a0 && a0(tm); const ok = !!M && M.L === L && !L.apo && !M.sansFigurants;   /* (10.179 : la première, le jour comme le soir) */ TR.visible = ok; LIMO.visible = ok && !SANS_AUTO;
     if (!ok) { pf.intensity = 0; tp = 0; for (const S of STARS) if (M && M.gens.get(S.num)) retirerAncien(S.num); return; }
     const dt = tp ? Math.min(.1, (tm - tp) / 1000) : 0; tp = tm; let fort = 0, fp = null;
     for (const F of FL) { const c = ((tm / 1000 + F.ph) % F.per); const a = c < .09 ? 1 - c / .09 : 0; F.fl.material.opacity = a; if (a > fort) { fort = a; fp = F.fl; } }   // (les flashs, chacun à son rythme)
