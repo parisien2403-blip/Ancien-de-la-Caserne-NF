@@ -23,7 +23,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Derrière : square Jean-XXIII, fontaine de la Vierge, grilles, bancs, massifs, quai de l'Archevêché, bras de Seine ; arbres du quartier
 - [x] Carrousel
 - [ ] Parvis, point zéro, Charlemagne, fontaine, square
-- [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, bouquinistes, la Seine, bateaux-mouches, péniches
+- [x] Bateaux : bateau-mouche, verrière, péniches, remorqueur, canot, vedette, péniche habitée, bateau-restaurant et sa terrasse (10.431)
+- [ ] Ponts (Petit-Pont, Pont au Double, Pont-Neuf, Pont des Arts), quais, l'eau de la Seine, pancarte du Nautilus, cordon du restaurant ; plus tard, les pilotes et les passagers
 - [x] Immeubles, cafés, terrasses, Shakespeare and Company (10.429)
 - [x] Brasseries, fleuriste, bancs, réverbères, bouquinistes, colonne Morris, fontaine de la placette, métro Guimard (10.430)
 - [ ] Immeubles du lointain, abribus, feux, étal de fleurs, orgue, roulotte
