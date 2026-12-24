@@ -28,7 +28,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Pancarte du Nautilus, cordon du restaurant ; plus tard, les pilotes et les passagers
 - [x] Immeubles, cafés, terrasses, Shakespeare and Company (10.429)
 - [x] Brasseries, fleuriste, bancs, réverbères, bouquinistes, colonne Morris, fontaine de la placette, métro Guimard (10.430)
-- [ ] Immeubles du lointain, abribus, feux, étal de fleurs, orgue, roulotte
+- [x] Roulotte des marionnettes, chevalet et affiche, orgue de Barbarie, étal de la fleuriste (10.435, `foire.py`)
+- [ ] Immeubles du lointain, abribus, feux
 
 ## Montmartre
 - [ ] Sacré-Cœur : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile, intérieur et mosaïque
