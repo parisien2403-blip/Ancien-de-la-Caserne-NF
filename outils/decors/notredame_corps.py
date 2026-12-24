@@ -25,7 +25,7 @@ def fenetre(cx, zb, hs, hw, c, nom, y=0, prof=.62, k=0, gable=0):   # la grande 
     col(cx, Y-.02, zb, L_[0].hs, .07, seg=7); rosette(cx, zr, R, Y, nom, 5); nappe([[(cx-hw-.3, y-e, z), (cx+hw+.3, y-e, z)] for e, z in ((0, zb-.32), (.16, zb-.22), (.16, zb-.12), (-prof, zb+.05))], 'taille')
     if gable:
         za = o.som(.3)-.35; zt = o.som()+gable; xb = hw+.75; zs = hs+.15
-        for s in (-1, 1): nappe([[(cx+s*xb*(1-t), y-e, zs+(zt-zs)*t+h) for t in np.linspace(0, 1, 5)] for e, h in ((0, -.12), (.13, -.08), (.18, .06), (.08, .13), (-.25, .13))], 'taille'); [crochet(cx+s*xb*(1-t), y-.06, zs+(zt-zs)*t+.1, (s*.7, -.25, .3), .22) for t in np.linspace(.08, .9, Lf(8, 5))]
+        for s in (-1, 1): nappe([[(cx+s*xb*(1-t), y-e, zs+(zt-zs)*t+h) for t in np.linspace(0, 1, 5)] for e, h in ((0, -.12), (.13, -.08), (.18, .06), (.08, .13), (-.25, .13))], 'taille', vers=(s*.6, -.6, .6)); [crochet(cx+s*xb*(1-t), y-.06, zs+(zt-zs)*t+.1, (s*.7, -.25, .3), .22) for t in np.linspace(.08, .9, Lf(8, 5))]
         lathe(cx, y-.02, zt+.05, [(.07, 0), (.07, .3), (.17, .38), (.12, .48), (.05, .55), (.05, .75), (.11, .84), (0, 1.0)], 'sculpte', 8); n = 9
         nappe([[(cx+xb*x, y-.0, zz(x)) for x in np.linspace(-1, 1, 2*n+1)] for zz in (lambda x: min(o.haut(cx+xb*x, .3) if abs(xb*x) < hw+.3 else zs, zs+(zt-zs)*(1-abs(x))), lambda x: zs+(zt-zs)*(1-abs(x)))], 'taille', vers=(0, -1, 0)); cercle(.26, y-.03, .05, x=cx, z=zt-1.05, n=16, seg=5)
     return o
@@ -100,11 +100,11 @@ with G.at(XC, CY, 0, rz=pi/2):
     pose('apotre4', 0, -.25, 1.4, 2.4, 'statue'); bx(-.22, .22, -.45, .1, 0, 1.4, 'taille', .04); bx(-.12, .12, -.05, .1, 1.4, 4.45, 'taille', .03); wf = -1.38; XB = 3.6
     perce(-XB, XB, 0, 8.4, wf, [(o, n*t, 0)], 'mur'); [nappe([[(s*XB, y, z) for y in (wf, 0)] for z in (0, 4, 8.4)], 'mur', vers=(s, 0, 0)) for s in (-1, 1)]; nappe([[(x, y, z) for x in (-XB, 0, XB)] for y, z in ((wf, 8.4), (0, 8.8))], 'taille', vers=(0, -.3, 1))
     zt = 13.4
-    for s in (-1, 1): nappe([[(s*(XB+.1)*(1-u), wf-e, 7.1+(zt-7.1)*u+h) for u in np.linspace(0, 1, 7)] for e, h in ((0, -.16), (.16, -.1), (.22, .06), (.1, .16), (-.3, .16))], 'taille'); [crochet(s*(XB+.1)*(1-u), wf-.08, 7.2+(zt-7.1)*u, (s*.7, -.2, .3), .3) for u in np.linspace(.06, .92, Lf(11, 6))]; pinacle(s*(XB+.35), wf+.3, 6.6, .42, 5.2)
+    for s in (-1, 1): nappe([[(s*(XB+.1)*(1-u), wf-e, 7.1+(zt-7.1)*u+h) for u in np.linspace(0, 1, 7)] for e, h in ((0, -.16), (.16, -.1), (.22, .06), (.1, .16), (-.3, .16))], 'taille', vers=(s*.6, -.6, .6)); [crochet(s*(XB+.1)*(1-u), wf-.08, 7.2+(zt-7.1)*u, (s*.7, -.2, .3), .3) for u in np.linspace(.06, .92, Lf(11, 6))]; pinacle(s*(XB+.35), wf+.3, 6.6, .42, 5.2)
     mur(-XB-.1, XB+.1, 7.6, 10.6, .02, 'mur'); nappe([[(XB*x, wf-.07, (max(o.haut(XB*x, n*t) if abs(XB*x) < 1.95+n*t else 4.5, 7.0) if k == 0 else 0)+(k and max(7.0, 7.1+(zt-7.1)*(1-abs(x))))) for x in np.linspace(-1, 1, 25)] for k in (0, 1)], 'taille', vers=(0, -1, 0)); cercle(.55, wf-.04, .09, z=10.6, n=26); [cercle(.2, wf-.04, .05, x=.30*math.cos(a), z=10.6+.30*math.sin(a), n=12, seg=5) for a in np.arange(3)*2*pi/3+pi/2]; pinacle(0, wf, zt, .2, 1.9)
     for s in (-1, 1):   # les gâbles aveugles et les statues de part et d'autre, les contreforts d'angle, leurs clochetons
         perce(*sorted((s*XB, s*(HC-.2))), 0, 10.5, 0, [(Og(s*5.55, 6.2, 1.25, .9), 0, 2.2)]); a_ = Og(s*5.55, 6.2, 1.25, .9); plein(a_, .5, 'abri', 2.2); bande(a_, [(0, 0), (0, .5)], 'taille', 8, 2.2); tore(a_, .06, -.03, .08, 'sculpte', 8, 2.2, 6); bx(*sorted((s*4.2, s*6.9)), -.5, .4, 1.9, 2.2, 'taille', .04); [pose(k_, s*5.55+d, -.05, 2.2, 2.5, 'statue', rz=-d*.4) for k_, d in (('ange2', -.62), (('apotre0' if s < 0 else 'roi2'), .55))]
-        for sg in (-1, 1): nappe([[(s*5.55+sg*1.6*(1-u), -e, 6.7+3.4*u+h) for u in (0, .5, 1)] for e, h in ((0, -.1), (.14, 0), (0, .12))], 'taille'); [crochet(s*5.55+sg*1.6*(1-u), -.05, 6.8+3.4*u, (sg*.7, -.2, .3), .22) for u in np.linspace(.1, .9, Lf(6, 3))]
+        for sg in (-1, 1): nappe([[(s*5.55+sg*1.6*(1-u), -e, 6.7+3.4*u+h) for u in (0, .5, 1)] for e, h in ((0, -.1), (.14, 0), (0, .12))], 'taille', vers=(0, -1, 0)); [crochet(s*5.55+sg*1.6*(1-u), -.05, 6.8+3.4*u, (sg*.7, -.2, .3), .22) for u in np.linspace(.1, .9, Lf(6, 3))]
         x0, x1 = sorted((s*(HC-.75), s*(HC+.75)))
         for z0, z1, w in ((0, 16.2, 1.5), (16.2, 33.2, 1.1)): nappe([[(x, y, z) for x, y in ((x0, .5), (x0, -w), ((x0+x1)/2, -w), (x1, -w), (x1, .5))] for z in np.linspace(z0, z1, round((z1-z0)/1.6))], 'mur', vers='dehors'); nappe([[(x0-.06, -w-.03, z1), (x1+.06, -w-.03, z1)], [(x0-.06, -w+.45, z1+.55), (x1+.06, -w+.45, z1+.55)]], 'taille', vers=(0, -1, 1))
         pinacle(s*HC, -.25, 33.4, .95, 10.2); pose('gargouille_', s*HC, -1.1, 32.4, 1.7, 'chimere', rx=.14); console(s*HC, -1.62, 9.0, .25); pose('apotre2', s*HC, -1.60, 9.0, 2.2, 'statue'); dais(s*HC, -1.60, 11.3, .38)
@@ -120,7 +120,7 @@ with G.at(XC, CY, 0, rz=pi/2):
     for i in range(6): a_ = i*pi/3+pi/6; cercle(.50, .36, .07, x=1.05*math.cos(a_), z=37.4+1.05*math.sin(a_), n=20, seg=6)
     cercle(.45, .36, .07, z=37.4, n=18, seg=6)
     with dans(NC): nappe([[(r*math.cos(t_), .46, 37.4+r*math.sin(t_)) for t_ in ro] for r in (1.8, 1.0, .01)], 'v0', vers=(0, -1, 0))
-    for s in (-1, 1): nappe([[(s*7.5*(1-u), .25-e, 33.4+(ZG-33.4)*u+h) for u in np.linspace(0, 1, 9)] for e, h in ((0, -.2), (.24, -.1), (.30, .1), (.12, .25), (-.5, .25))], 'taille'); [crochet(s*7.5*(1-u), .1, 33.6+(ZG-33.4)*u, (s*.7, -.2, .3), .36) for u in np.linspace(.05, .94, Lf(16, 9))]; [bx(s*x_-.45, s*x_+.45, .0, .28, z_, z_+.14, 'taille', .03) for x_, z_ in ((4.4, 34.0),)]; pose('p_roi' if LEGER else 'roi1', s*4.4, .1, 34.14, 1.9, 'statue')
+    for s in (-1, 1): nappe([[(s*7.5*(1-u), .25-e, 33.4+(ZG-33.4)*u+h) for u in np.linspace(0, 1, 9)] for e, h in ((0, -.2), (.24, -.1), (.30, .1), (.12, .25), (-.5, .25))], 'taille', vers=(s*.6, -.6, .6)); [crochet(s*7.5*(1-u), .1, 33.6+(ZG-33.4)*u, (s*.7, -.2, .3), .36) for u in np.linspace(.05, .94, Lf(16, 9))]; [bx(s*x_-.45, s*x_+.45, .0, .28, z_, z_+.14, 'taille', .03) for x_, z_ in ((4.4, 34.0),)]; pose('p_roi' if LEGER else 'roi1', s*4.4, .1, 34.14, 1.9, 'statue')
     pose('ange2', 0, .1, ZG+.1, 1.9, 'statue')
 for s in (-1, 1):   # les murs de côté du croisillon, leurs fenêtres
     with G.at(0, CY+s*(HC+.3), 0, rz=pi if s > 0 else 0):

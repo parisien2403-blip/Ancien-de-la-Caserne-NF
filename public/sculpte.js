@@ -10,5 +10,5 @@ async function SC_charger(chemin) { const r = await fetch(`decors/${chemin}${SC_
   return SC_P[chemin] = P; }
 /* poser un morceau : rend son objet (à placer) ; ne se fond pas avec le reste du décor */
 const SC_poser = (chemin, nom) => { const P = SC_P[chemin][nom], m = new THREE.Mesh(P.g, P.tex.map(t => { const M = SC_M[t] || [], mt = new THREE.MeshStandardMaterial({ vertexColors: true, map: M[0] || null, normalMap: M[1] || null, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .93, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance *= vColor.rgb;"); }; mt.customProgramCacheKey = () => "sculpte"; return mt; }));   /* (la lueur de nuit suit les creux de la pierre) */ m.castShadow = m.receiveShadow = true; m.userData.feuillage = m.userData.sculpte = true; return m; };
-const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps"] };   // (les morceaux de chaque lieu)
+const SC_LOTS = { rue: ["rue/porche"], notredame: ["notredame/facade", "notredame/corps", "notredame/square"] };   // (les morceaux de chaque lieu)
 ({ a: f => !!SC_P[f], poser: SC_poser, lot: async id => { for (const f of SC_LOTS[id]) if (!SC_P[f]) await SC_charger(f); } })
