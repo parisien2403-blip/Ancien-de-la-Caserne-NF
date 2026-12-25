@@ -30,7 +30,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Saint-Vincent-de-Paul, refaite d'après les photos de la place Franz-Liszt : façade ET intérieur
 - [x] Passage Jouffroy
 - [x] Appartement : salon de la télé
-- [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
+- [x] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes (10.464)
+- [ ] Appartement : les objets de l'inventaire (Minitel, poupées, horloges, miroirs, plantes, tableaux, sapin, crèche…)
 
 ## Notre-Dame et la Seine
 - [x] Façade : trois portails (Jugement, Vierge, Sainte-Anne), voussures, tympans, pentures, galerie des 28 rois, Vierge et anges, Adam et Ève, rose, baies, grande galerie
@@ -83,3 +84,11 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] pâtés de maisons derrière le village, murs de soutènement, lune, lierre
 - [x] boutiques d'angle ouvertes, 86 devantures contrôlées
 - [x] intérieurs propres (10.444) : pharmacie, tabac-presse, chapelier, fleuriste, fromagerie, chocolatier
+
+## Les cinématiques : TOUTES à repenser (demande du 25 décembre)
+Mise en scène, cadrages, lumières, étincelles, particules, matières ; on garde les voix, les textes et les musiques. Une cinématique se coche quand elle a été regardée du début à la fin, de nuit comme de jour.
+- [ ] Notre-Dame : le lâcher de lanternes (et celui du bateau-mouche), la danse avec la lune, la pêche à la lune, la lettre au ciel, Bella Notte, la fête (grand mât), la mise en lumière de la façade, le rat du quai, les autres (23 scènes dans notredame.js)
+- [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
+- [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
+- [ ] Nautilus (5), avec Atlantide et Titanic
+- [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)

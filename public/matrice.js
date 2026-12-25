@@ -6444,7 +6444,7 @@ function enfiladeChene(g) {
 /* là où poser une fenêtre par-dessus le monde : l'élément en plein écran s'il y en a un (sinon elle resterait cachée derrière), sinon la page */
 const hoteFS = () => (window.hotePlein ? window.hotePlein() : document.fullscreenElement || document.webkitFullscreenElement || document.body);   // (voir hotePlein, index.html : l'appli installée met toute la page en plein écran)
 function construireAppart(A, L, scene) {
-  const PEINT = MD.cuit && MD.cuit.salon ? MD.cuit : null;   /* (10.419 : le salon de la télé vient de Blender ; s'il manque, l'ancien est construit) */
+  const PEINT = MD.cuit && MD.cuit.salon ? MD.cuit : null, enfants0 = new Set(scene.children);   /* (10.419 : le salon de la télé vient de Blender ; s'il manque, l'ancien est construit) */
   const T = texturesAppart(), HT = 3.4, H4 = .68, ZM0 = 0, ZM1 = 1.05;
   L.meublesAppart = []; const nMb = {}, mb = (g, nom) => { nMb[nom] = (nMb[nom] || 0) + 1; L.meublesAppart.push({ id: nom + "#" + nMb[nom], nom, g }); return g; };   // (les meubles qu'on peut déplacer : l'aménagement)   // (le plafond ; les quatre marches, de 17 cm, entre z = 0 et z = 1,05)
   const niveau = z => z > ZM1 ? H4 : 0;
@@ -6944,10 +6944,10 @@ function construireAppart(A, L, scene) {
       cx.fillStyle = "#c0c0c0"; cx.fillRect(0, 458, 640, 22); cx.fillStyle = "#fff"; cx.fillRect(0, 458, 640, 1); cx.fillStyle = "#000"; cx.font = "bold 11px Arial"; cx.fillText("Démarrer", 14, 474); }
     const ecranT = new THREE.CanvasTexture(can); ecranT.colorSpace = THREE.SRGBColorSpace;
     const ecrGeo = new THREE.PlaneGeometry(.29, .218, 16, 12), ep = ecrGeo.attributes.position; for (let i = 0; i < ep.count; i++) ep.setZ(i, .012 * (1 - Math.pow(ep.getX(i) / .145, 2)) * (1 - Math.pow(ep.getY(i) / .109, 2)));
-    const ecr = new THREE.Mesh(ecrGeo, new THREE.MeshBasicMaterial({ map: ecranT, color: 0xe8e8e8, toneMapped: false })); ecr.position.set(0, .298, .151); mo.add(ecr);
+    const ecr = new THREE.Mesh(ecrGeo, new THREE.MeshBasicMaterial({ map: ecranT, color: 0xe8e8e8, toneMapped: false })); ecr.position.set(0, .298, PEINT && PEINT.appart ? .142 : .151); mo.add(ecr); ecr.userData.garde = true;
     b(.4, .055, .05, beige, 0, .062, .12, mo).position.y = .095; const pw = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .01, 16), beigeF); pw.rotation.x = Math.PI / 2; pw.position.set(.15, .1, .147); mo.add(pw);
     b(.005, .005, .004, A.mat({ color: 0x3aff6a, emissive: 0x20d040, emissiveIntensity: .8 }), .125, .1, .147, mo); for (let i = 0; i < 4; i++) b(.018, .008, .006, beigeF, -.04 + i * .025, .1, .147, mo);
-    const lueur = new THREE.PointLight(0x9ac0ff, .5, 1.6, 2); lueur.position.set(-.12, BH + .3, .65); g.add(lueur);
+    const lueur = new THREE.PointLight(0x9ac0ff, .5, 1.6, 2); lueur.position.set(-.12, BH + .3, .65); g.add(lueur); lueur.userData.garde = true;
     // le clavier (les touches dessinées sur le dessus, en relief léger) et la souris, son fil
     const touches = tex(toile(512, 180, (x, w, h) => { x.fillStyle = "#cfcabb"; x.fillRect(0, 0, w, h); const t = (a, b2, c, d) => { x.fillStyle = "#f2efe4"; x.fillRect(a, b2, c, d); x.fillStyle = "#b9b3a2"; x.fillRect(a, b2 + d - 3, c, 3); x.fillRect(a + c - 2, b2, 2, d); };
       for (let i = 0; i < 13; i++) t(6 + i * 24 + (i > 0 ? 8 : 0) + Math.floor(i / 4) * 6, 6, 21, 20);
@@ -7175,6 +7175,7 @@ function construireAppart(A, L, scene) {
   L.portesAppart = [[.2, XC + .1, P.entree - .6, P.entree + .6], ...[[P.ch1, -1], [P.ch2, -1], [P.ch3, 1], [P.sdb, 1], [P.wc, -1], [P.salon, -1], [P.salon2, -1], [P.cuisine, 1]].map(([c, g]) => g < 0 ? [-XC - 1.1, -XC + .1, c - .6, c + .6] : [XC - .1, XC + 1.1, c - .6, c + .6])];   // (le couloir, et devant chaque porte : on ne pose rien)
   meublesSalonTele(L, scene, mb, R[10], H4); meublesChambres(L, scene, mb, R[1], R[2], R[3]); meublesInventaire(L, scene, mb, R[10]); meublesInventaire2(L, scene, mb, R[10]); for (const m of L.meublesAppart) if (!m.base) { m.base = { x: m.g.position.x, z: m.g.position.z, ry: m.g.rotation.y }; majBoiteMeuble(m); }   /* (les nouveaux meubles du salon de la télé) */
   chargerEtatAppart(L);   // (la place de chaque meuble, enregistrée)
+  if (PEINT && PEINT.appart) { const mbl = new Set(L.meublesAppart.map(q => q.g)), s = new Set(sols); PEINT.appart(L, scene, scene.children.filter(o => !enfants0.has(o) && !o.isLight && !mbl.has(o) && !s.has(o) && !o.userData.garde)); }   // (10.464 : tout l'appartement, modelé et éclairé dans Blender)
   if (PEINT) PEINT.salon(L, scene);   // (10.419 : le salon de la télé, modelé et éclairé dans Blender ; s'il n'arrive pas, l'ancien reste)
   L.limites = (x, z) => R.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d) && !FIXES.some(([a, b, c, d]) => x > a - MARGE && x < b + MARGE && z > c - MARGE && z < d + MARGE)
     && !L.meublesAppart.some(m => !m.range && !m.plat && !m.suspendu && m.bx && x > m.bx[0] - MARGE && x < m.bx[1] + MARGE && z > m.bx[2] - MARGE && z < m.bx[3] + MARGE);
@@ -7279,8 +7280,8 @@ function meublesSalonTele(L, scene, mb, rect, y0) { const [x0, x1, z0, z1] = rec
 
 // caser un nouveau meuble dans sa pièce : le dos contre un mur, sans chevaucher les autres (la première fois ; ensuite, sa place enregistrée)
 function caserMeuble(L, m, rect) { const [x0, x1, z0, z1] = rect, W = [x0 - .25, x1 + .25, z0 - .25, z1 + .25], g = m.g; let best = null;
-  for (const ry of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) for (let x = x0; x <= x1 + .001; x += .25) for (let z = z0; z <= z1 + .001; z += .25) {
-    g.position.x = x; g.position.z = z; g.rotation.y = ry; if (!placeMeubleOK(L, m)) continue; const [a, b, c, d] = m.bx, f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+  for (const strict of [true, false]) if (!best) for (const ry of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) for (let x = x0; x <= x1 + .001; x += .25) for (let z = z0; z <= z1 + .001; z += .25) {
+    g.position.x = x; g.position.z = z; g.rotation.y = ry; if (!placeMeubleOK(L, m)) continue; const [a, b, c, d] = m.bx; if (strict && (a < W[0] - .02 || b > W[1] + .02 || c < W[2] - .02 || d > W[3] + .02)) continue;   /* (10.464 : dans sa pièce, pas à cheval sur le mur) */ const f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
     const gaps = [[a - W[0], 1, 0], [W[1] - b, -1, 0], [c - W[2], 0, 1], [W[3] - d, 0, -1]]; let sc = 9;
     for (const [gp, nx, nz] of gaps) if (nx * f.x + nz * f.z > .9) sc = Math.min(sc, Math.max(0, gp));   // (le dos contre le mur : la face vers la pièce)
     if (!best || sc < best.sc) best = { sc, x, z, ry }; }
@@ -7352,7 +7353,7 @@ function meublesChambres(L, scene, mb, R1, R2, R3) { const M3 = (c, r = .8, o = 
     const ecranT = tex(toile(320, 240, (x, w, h) => { const gr = x.createRadialGradient(w * .55, h * .5, 10, w / 2, h / 2, w * .7); gr.addColorStop(0, "#6b4fb8"); gr.addColorStop(.5, "#2b2a6e"); gr.addColorStop(1, "#0b0c1c"); x.fillStyle = gr; x.fillRect(0, 0, w, h);
       x.fillStyle = "rgba(255,255,255,.05)"; for (let y = 0; y < h; y += 3) x.fillRect(0, y, w, 1); x.fillStyle = "#f4f1ea"; x.font = "bold 26px 'Arial Black', Arial"; x.textAlign = "center"; x.fillText("SUPER NINTENDO", w / 2, h / 2 - 8);
       x.font = "bold 18px 'Courier New', monospace"; x.fillStyle = "#ffd75e"; x.fillText("▶ CHOISIS TON JEU", w / 2, h / 2 + 30); }));   // (comme la télé du bar : la Super Nintendo allumée)
-    const ec = new THREE.Mesh(new THREE.PlaneGeometry(.42, .31), new THREE.MeshStandardMaterial({ map: ecranT, emissive: 0xffffff, emissiveMap: ecranT, emissiveIntensity: .75, roughness: .15 })); ec.position.set(0, .21, .202); tv.add(ec);
+    const ec = new THREE.Mesh(new THREE.PlaneGeometry(.42, .31), new THREE.MeshStandardMaterial({ map: ecranT, emissive: 0xffffff, emissiveMap: ecranT, emissiveIntensity: .75, roughness: .15 })); ec.position.set(0, .21, .202); tv.add(ec); ec.userData.garde = true;
     // la Super Nintendo, ses deux manettes, des cartouches
     { const sn = new THREE.Group(); sn.position.set(.3, .8, .02); g.add(sn); const gS = M3(0xb9b8bd, .55), gF = M3(0x6f6e75, .5), violet = M3(0x6a4aa8, .5);
       bx(sn, .24, .06, .2, gS, 0, .03, 0); bx(sn, .1, .03, .07, gF, 0, .075, -.02); bx(sn, .03, .015, .03, violet, -.08, .065, .07); bx(sn, .03, .015, .03, gF, -.04, .065, .07);
@@ -7585,7 +7586,7 @@ function meublesInventaire2(L, scene, mb, rect) { const M3 = (c, r = .8, o = {})
     const mv = cy(g, .008, .008, .09, or, -.16, .02, .1, 6); mv.rotation.z = Math.PI / 2; sp(g, .015, M3(0x1a1a1a, .4), -.2, .02, .1); }   // (la manivelle)
 }
 /* s'asseoir ou s'allonger dans l'appartement : les chaises, les fauteuils, les bergères, le canapé ; les lits, les canapés-lits, le lit superposé (en bas) */
-const SIEGES_APPART = [[/^Chaise/, "assis", .46, [[0, 0]]], [/^Bergère/, "assis", .54, [[0, .03]]], [/^Fauteuil/, "assis", .55, [[0, .12]]], [/^Canapé en tissu/, "assis", .55, [[-.6, .12], [0, .12], [.6, .12]]],
+const SIEGES_APPART = [[/^Chaise/, "assis", .46, [[0, 0]]], [/^Bergère/, "assis", .54, [[0, .15]]], [/^Fauteuil/, "assis", .55, [[0, .12]]], [/^Canapé en tissu/, "assis", .55, [[-.6, .12], [0, .12], [.6, .12]]],
   [/^Lit deux places/, "allonge", .58, [[0, 1.05]]], [/^Canapé-lit/, "allonge", .5, [[0, .05]]], [/^Lit superposé/, "allonge", .45, [[0, .05]]]];
 function siegeAppart(x, z) { const L = M.L; if (!L || !L.meublesAppart) return null; let best = null, bd = 1.3;
   for (const m of L.meublesAppart) { if (m.range || !m.g.visible) continue; const s = SIEGES_APPART.find(([re]) => re.test(m.nom)); if (!s) continue; const [, sorte, h, places] = s;
