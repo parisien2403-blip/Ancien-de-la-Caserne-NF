@@ -17,6 +17,7 @@ export const LIEUX = {
   fetes: { nom: "La salle des fêtes", icone: "🎉" },
   etage: { nom: "Les étages", icone: "🚪" },
   rex: { nom: "Bonne-Nouvelle (le Grand Rex)", icone: "🎬" },
+  vincent: { nom: "L'église Saint-Vincent-de-Paul", icone: "⛪" },
   jouffroy: { nom: "Le passage Jouffroy", icone: "🛍️" },
   tertre: { nom: "Montmartre, la place du Tertre", icone: "🎨" },
   corbier: { nom: "Le Corbier, le Front de Neige", icone: "🏔️" },
@@ -2472,17 +2473,28 @@ function toileBriqueBandes(L, H, o = {}) {   // une façade de brique à bandeau
    - en face, des immeubles parisiens ; la rue d'Hauteville en travers, fermée de chaque côté. Le portail est ouvert (seulement dans la vraie caserne). */
 const DH_ = { Y0: -1.3, XE: 38, ZN: -142, C: 172.8, XR: 41, XF: 47, XO: 49, ZR: -146.5, ZF: -153, ZO: -156, XW: -60, XEst: 80, ZS: -75, Z7: -74, XC: -40, DC: 2.3, XE2: 40.05, ZJ: -46, ZB: 33.85, ZP: 30.3, AX: 44, AR: 8, ZR2: -144.3, CX: 0, CL: 20, RA: 4.5, LA: 5.8, LB: 13.6, LP: 1.8 };   // (RA : le grand arrondi de l'angle du trottoir de la caserne)   // (CX : la Cité d'Hauteville, en face de la caserne, 8 m de large ; CL : on y entre de 20 m)   // (AX, AR : le renfoncement en demi-cercle de l'immeuble blanc, en face du carrefour ; ZR2 : le trottoir, plus étroit, après le carrefour côté sud)   // (ZS : la fin du plat ; puis la rue monte jusqu'au niveau de la cour, et continue jusqu'à la rue du Faubourg : ZB, le bord de son trottoir — le même repère que le porche, décalé de 41,35 m ; ZP : le passage d'une scène à l'autre ; XE2 : le nu des façades côté caserne, après le décroché en ZJ)   // (XC : rue d'Hauteville, le bout de la caserne ; après le mur blanc en biais, les immeubles avancent de DC vers la rue)
 DH_.bord = x => x < DH_.XC + .3 ? DH_.ZN - DH_.DC : DH_.ZN;   // (le décroché, à angle droit)   // (le nu des façades, côté caserne, rue d'Hauteville)   // (DX, DZ : de la rue des Messageries d'ici à son bout, dans la scène de la rue du Faubourg)
-DH_.zone = (x, z) => RU.lz(x, z) < -7.9 || (x > DH_.XE && z < DH_.ZJ) || (x > 40 && z >= DH_.ZJ && z < 40) || z < DH_.ZN;   // (au-delà de la grille)
+/* (10.462) la place Franz-Liszt et l'église Saint-Vincent-de-Paul : ly va de la place (-26,6) au portail (1,8) ; les trois volées du grand escalier (début, niveau, marches, giron, demi-largeur) */
+DH_.VOL = [[-26.6, 0, 13, .32, 13.4], [-20, 2.6, 14, .32, 11.6], [-13, 5.4, 13, .32, 10.4]];
+DH_.hSV = (x, z) => { const ly = -150 - x; let h = 0; for (const [y0, z0, n, g] of DH_.VOL) if (ly > y0) h = z0 + Math.min(n, Math.floor((ly - y0) / g) + 1) * .2; return h; };
+DH_.surSV = (x, z) => x < -123.4;
+DH_.placeOK = (x, z, m = .3) => { const ly = -150 - x, lx = Math.abs(z + 149); if (x > -59.4 || !(DH_.svOK && DH_.svOK())) return false;
+  if (x > -91.5) return z > DH_.ZO + m && z < DH_.bord(x) - m;                                   // le bout de la rue d'Hauteville
+  if (ly < -27.7) return lx < 23.6 - m;                                                         // la place
+  if (ly > 1.45 || lx > (ly < -20.5 ? 13.4 : ly < -13.5 ? 11.6 : ly < -8.9 ? 10.4 : 12.1) - m) return false;   // les volées, entre leurs rampes
+  for (const y of [-7.2, -2.7]) for (const c of [2.5, 7.5, 12.5]) if ((y < -5 || c > 3) && Math.hypot(ly - y, lx - c) < 1.45 + (m - .3)) return false;   // les colonnes du portique
+  return true; };
+DH_.svOK = () => !!(MD.sculpte && MD.sculpte.a("rue/vincent"));
+DH_.zone = (x, z) => (x < -88 && z < -118) || RU.lz(x, z) < -7.9 || (x > DH_.XE && z < DH_.ZJ) || (x > 40 && z >= DH_.ZJ && z < 40) || z < DH_.ZN;   // (au-delà de la grille)
 DH_.y = z => z <= -75 ? DH_.Y0 : z >= -45 ? 0 : DH_.Y0 * (-45 - z) / 30;   // (la rue des Messageries remonte doucement, de 1,30 m, jusqu'au niveau de la cour et de la rue du Faubourg)
 DH_.rue = (x, z) => DH_.zone(x, z) && !(Math.abs(RU.lx(x, z)) < 3 && RU.lz(x, z) > -10.05);   // (dans les rues : dehors, mais pas sous la voûte)
 DH_.dedans = (x, z) => DH_.dedans0(x, z) && !(DH_.voit || []).some(([a, b, c, d]) => x > a - .2 && x < b + .2 && z > c - .2 && z < d + .2);   // (on ne traverse pas les voitures garées)
-DH_.dedans0 = (x, z) => (x > DH_.XE + .3 && x < DH_.XO - .3 && z > DH_.ZO + .3 && z < DH_.ZJ - .3) || (x > DH_.XE2 + .3 && x < DH_.XO - .3 && z >= DH_.ZJ - .3 && z < DH_.ZP + 1.2)          // la rue des Messageries, jusqu'au Faubourg
+DH_.dedans0 = (x, z) => DH_.placeOK(x, z) || (x > DH_.XE + .3 && x < DH_.XO - .3 && z > DH_.ZO + .3 && z < DH_.ZJ - .3) || (x > DH_.XE2 + .3 && x < DH_.XO - .3 && z >= DH_.ZJ - .3 && z < DH_.ZP + 1.2)          // la rue des Messageries, jusqu'au Faubourg
   || (Math.abs(x - DH_.CX) < 3.6 && z <= DH_.ZO + .3 && z > DH_.ZO - DH_.CL + .4)   // (la Cité d'Hauteville)
   || (Math.hypot(x - DH_.AX, z - DH_.ZO) < DH_.AR - .4 && z <= DH_.ZO + .3)   // (le renfoncement en demi-cercle, en face du carrefour)
   || (x > DH_.XW + .6 && x < DH_.XEst - .6 && z > DH_.ZO + .3 && z < DH_.bord(x) - .3 && !(x < 17.5 && Math.abs(z - (DH_.ZR + 1.25)) < .35 && (r => Math.min(r, 8.5 - r))(((x - DH_.XW - 6) % 8.5 + 8.5) % 8.5) < .4))   // la rue d'Hauteville (pas à travers les troncs)
   || (x - z > DH_.C + .35 && x <= DH_.XE + .3 && z >= DH_.ZN - .3)                                          // devant le pan coupé
   || (Math.abs(RU.lx(x, z)) < 1.9 && RU.lz(x, z) <= -7.4 && RU.lz(x, z) >= -10.6 && (!M || !M.L || !M.L.porcheHorloge || M.L.porcheHorloge.ouv > .75 || Math.abs(RU.lz(x, z) + 9.2) > .5));   // le bout de la voûte (on passe la grille quand elle est ouverte)
-DH_.h = (x, z) => z < DH_.ZF && Math.abs(x - DH_.CX) < 3.6 ? (z < DH_.ZO - .1 && Math.abs(x - DH_.CX) > 2.9 ? DH_.Y0 + .12 : DH_.Y0) : z < DH_.ZO - .1 && Math.abs(x - DH_.CX) < 4 ? (Math.abs(x - DH_.CX) > 2.9 ? DH_.Y0 + .12 : DH_.Y0) : RU.lz(x, z) > -10.05 && Math.abs(RU.lx(x, z)) < 3 && x - z < DH_.C ? DH_.Y0 : ((x < DH_.XR || x > DH_.XF) && !(x > DH_.XR - DH_.RA && z < DH_.ZR + DH_.RA && Math.hypot(x - DH_.XR + DH_.RA, z - DH_.ZR - DH_.RA) > DH_.RA) && z > (x > 56 ? DH_.ZR2 : x > 52 ? DH_.ZR + (DH_.ZR2 - DH_.ZR) * (x - 52) / 4 : DH_.ZR)) || z < DH_.ZF ? DH_.y(z) + .12 : DH_.y(z);
+DH_.h = (x, z) => x < -123.4 ? DH_.Y0 + DH_.hSV(x, z) : x < -92 ? DH_.Y0 + (Math.abs(z + 149) < 4 ? 0 : .12) : z < DH_.ZF && Math.abs(x - DH_.CX) < 3.6 ? (z < DH_.ZO - .1 && Math.abs(x - DH_.CX) > 2.9 ? DH_.Y0 + .12 : DH_.Y0) : z < DH_.ZO - .1 && Math.abs(x - DH_.CX) < 4 ? (Math.abs(x - DH_.CX) > 2.9 ? DH_.Y0 + .12 : DH_.Y0) : RU.lz(x, z) > -10.05 && Math.abs(RU.lx(x, z)) < 3 && x - z < DH_.C ? DH_.Y0 : ((x < DH_.XR || x > DH_.XF) && !(x > DH_.XR - DH_.RA && z < DH_.ZR + DH_.RA && Math.hypot(x - DH_.XR + DH_.RA, z - DH_.ZR - DH_.RA) > DH_.RA) && z > (x > 56 ? DH_.ZR2 : x > 52 ? DH_.ZR + (DH_.ZR2 - DH_.ZR) * (x - 52) / 4 : DH_.ZR)) || z < DH_.ZF ? DH_.y(z) + .12 : DH_.y(z);
 { const h0 = DH_.h; DH_.h = (x, z) => z < DH_.ZF && z > DH_.ZF - DH_.LP + .05 && x > DH_.LA - .4 && x < DH_.LB + .4 ? DH_.y(z) : h0(x, z); }   /* (l'aire de livraison, au niveau de la chaussée) */
 let ouvrirDehors = false;
 /* les rez-de-chaussée d'en face, rue d'Hauteville (d'après la photo) : une boutique de mode à grandes vitrines, un restaurant aux stores rouges */
@@ -3027,7 +3039,7 @@ function immeublesCour(A, L, scene) {
 }
 /* (10.452) la rue des Messageries et la rue d'Hauteville resculptées : la caserne de brique sur ses deux rues, l'angle « Garde républicaine », les immeubles de pierre, l'immeuble courbe à persiennes, la Cité d'Hauteville, et au bout la place et l'église Saint-Vincent-de-Paul */
 function ruesSculptees(A, L, scene, KM) {
-  const S = MD.sculpte, PI = Math.PI, { Y0, XE, ZN, C, XR, XF, XO, ZR, ZF, ZO, XW, XEst, ZS, Z7, XC, XE2, ZJ, ZB, AX, AR, ZR2 } = DH_, kit = c => S.bati(c, scene), HV = kit("rue/hauteville"), BR = kit("rue/murs"), HAR = kit("paris/haussmann"), MER = kit("paris/mobilier"), CHR = kit("paris/champs"), RUR = kit("paris/rue"), VEL = kit("montmartre/velos"), KS = [HV, BR, HAR, MER, CHR, RUR, VEL], NUIT = [], VER = MD.decor && MD.decor.verger ? MD.decor.verger(scene) : null, n0 = scene.children.length;
+  const S = MD.sculpte, PI = Math.PI, { Y0, XE, ZN, C, XR, XF, XO, ZR, ZF, ZO, XW, XEst, ZS, Z7, XC, XE2, ZJ, ZB, AX, AR, ZR2 } = DH_, kit = c => S.bati(c, scene), HV = kit("rue/hauteville"), BR = kit("rue/murs"), SV = kit("rue/vincent"), HAR = kit("paris/haussmann"), MER = kit("paris/mobilier"), CHR = kit("paris/champs"), RUR = kit("paris/rue"), VEL = kit("montmartre/velos"), KS = [HV, BR, SV, HAR, MER, CHR, RUR, VEL], NUIT = [], VER = MD.decor && MD.decor.verger ? MD.decor.verger(scene) : null, n0 = scene.children.length;
   const plan = (x, y, z, rot) => new THREE.Matrix4().makeRotationY(rot).setPosition(x, y, z), YT = Y0 + .12; let g = 9041; const al = () => (g = (g * 16807) % 2147483647) / 2147483647;
   /* --- la caserne : ses deux longues façades de brique, avancées de 30 cm (les fenêtres se creusent dans l'épaisseur) --- */
   { const B = assembleur(BR, 913), { mur } = B, zE0 = XE - C - .124, xN0 = C + ZN + .124, sou = { sou: 4 };
@@ -3073,10 +3085,15 @@ function ruesSculptees(A, L, scene, KM) {
     for (let k = 0; k < 10; k++) { const a = (k + .5) * PI / 10, r = AR * Math.cos(PI / 20); trav(plan(AX + Math.cos(a) * r, Y0, ZO - Math.sin(a) * r, Math.atan2(-Math.cos(a), Math.sin(a))), 1, k); }
     for (let k = 0; k < 6; k++) trav(plan(AX + AR + (k + .5) * 16 / 6, Y0, ZO, 0), 16 / 6 / 2.514, k + 3); }
   /* --- l'église --- */
-  HV.P("p_eglise", plan(-150, Y0, (ZN + ZO) / 2, PI / 2), 0, 0, 0);
+  for (const n of ["p_svC", "p_svP", "p_svE"]) SV.P(n, plan(-150, Y0, (ZN + ZO) / 2, PI / 2), 0, 0, 0);   // (10.462 : refaite d'après la place Franz-Liszt)
   /* --- le mobilier --- */
   const xN0 = C + ZN; for (let x = XW + 6; x < xN0 - 14; x += 8.5) if (x >= XC + 1.5 && VER) VER.plante(x, YT, ZR + 1.25, .66);
   if (VER) for (const x of [-98, -107, -116]) for (const s of [-1, 1]) VER.plante(x, YT, -149 + s * 16, .84);
+  { const CER = MD.decor && MD.decor.verger ? MD.decor.verger(scene) : null;   // (10.462) les cerisiers du Japon en fleur, sur les terrasses de l'église
+    if (CER) { for (const s of [-1, 1]) for (const [x, y, d, k] of [[-134.6, 5.4, 16.6, .52], [-135.2, 5.4, 20.6, .46], [-126.6, .1, 17.6, .5]]) CER.plante(x, Y0 + y, -149 + s * d, k); CER.fin();
+      const t = new THREE.CanvasTexture(toile(256, 256, x => { let q = 77; const h = () => (q = (q * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 95; i++) { const a = h() * 6.28, d = Math.sqrt(h()) * 108, X = 128 + Math.cos(a) * d, Y = 128 + Math.sin(a) * d, r = 9 + h() * 8, o = h() * 6; x.fillStyle = ["#f3b9cb", "#eba3bb", "#f8d3de", "#df8fab", "#f6c6d4"][i % 5]; for (let k = 0; k < 5; k++) { x.beginPath(); x.ellipse(X + Math.cos(o + k * 1.257) * r * .6, Y + Math.sin(o + k * 1.257) * r * .6, r * .55, r * .4, o + k * 1.257, 0, 7); x.fill(); } x.fillStyle = "#b8476c"; x.beginPath(); x.arc(X, Y, r * .2, 0, 7); x.fill(); } })); t.colorSpace = THREE.SRGBColorSpace;
+      for (const f of CER.feuilles || []) { f.material = f.material.clone(); f.material.map = t; f.material.color.setScalar(1.7); f.material.needsUpdate = true; }
+      { let hv = null; const an = L.anim; L.anim = t => { an && an(t); const h = !!(M && M.hiver && M.L === L); if (h !== hv) { hv = h; for (const f of [...(CER.feuilles || []), ...(VER.feuilles || [])]) f.visible = !h; } }; } } }   // (l'hiver : les branches nues)
   for (let x = XW + 6 + 4.25; x < xN0 - 14; x += 8.5) if (x >= XC + 2 && Math.abs(x + 12) >= 5) MER.P("m_banc", null, x, YT, ZR + 1.5, 0); MER.P("m_banc", null, -11.5 - .5 + (((-12 - (XW + 10.25)) / 8.5 - Math.round((-12 - (XW + 10.25)) / 8.5)) * -8.5), YT, ZR + 1.5, 0);
   for (const x of [-44, -16, 19, 40, 66, 92, 118, -74]) for (const n of ["m_reverbere", "lum_reverbere"]) MER.P(n, null, x, YT, ZF - .45, 0); for (const [x, z] of [[-100, -158], [-100, -140], [-118, -166], [-118, -132]]) for (const n of ["m_double", "lum_double"]) MER.P(n, null, x, YT, z, PI / 2);
   for (const [x, z] of [[XF + .5, -120], [XF + .5, -92], [XF + .5, -64], [XF + .5, -30], [XF + .5, 2], [XF + .5, 26]]) for (const n of ["m_reverbere", "lum_reverbere"]) MER.P(n, null, x, DH_.y(z) + .12, z, 0);
@@ -3094,7 +3111,8 @@ function ruesSculptees(A, L, scene, KM) {
     for (const p of V) { ruban(p, 0, .28, .1235, gra); ruban(p, -.42, 0, .013, pav); } }
   { const q = new THREE.Mesh(new THREE.PlaneGeometry(60, 48), KM("pave", 60, 48, 2.4, 0xd0c9bc)); q.rotation.x = -PI / 2; q.position.set(-122, Y0 + .005, -149); q.receiveShadow = true; scene.add(q); }
   /* --- tout ce qui vient d'être posé d'un bloc (gros œuvre, toits, enseignes) : fondu ensemble, et montré seulement quand on est dehors --- */
-  for (const k of KS) k.fin(); if (VER) VER.fin(); const sols = new Set(L.solsPlus || []), tout = scene.children.slice(n0).filter(o => !sols.has(o)), G = new THREE.Group(); G.userData.feuillage = G.userData.dyn = true; const parM = new Map(), briq = new Set();
+  for (const k of KS) k.fin(); { const tv = S.tex("vincent"); if (tv) scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.map === tv[0]) { m.emissive.setScalar(1); m.emissiveMap = tv[0]; m.emissiveIntensity = .30; m.roughness = .6; } }); }   // (10.462 : les laves émaillées du porche gardent leur éclat à l'ombre)
+  if (VER) VER.fin(); const sols = new Set(L.solsPlus || []), tout = scene.children.slice(n0).filter(o => !sols.has(o)), G = new THREE.Group(); G.userData.feuillage = G.userData.dyn = true; const parM = new Map(), briq = new Set();
   for (const o of tout) { if (o.isInstancedMesh && o.count === 0) { for (const m of [].concat(o.material)) if (m.emissiveMap && m.map === (S.tex("brique") || [])[0]) briq.add(m); continue; } if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent) { if (!parM.has(o.material)) parM.set(o.material, []); parM.get(o.material).push(o); continue; } G.attach(o); }
   for (const [m, l] of parM) { const P = [], N = [], U = []; for (const o of l) { o.updateMatrixWorld(true); const q = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld); for (const [T, k] of [[P, "position"], [N, "normal"], [U, "uv"]]) for (const v of q.attributes[k].array) T.push(v); scene.remove(o); q.dispose(); }
     const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); q.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); const o = new THREE.Mesh(q, m); o.castShadow = o.receiveShadow = true; o.userData.feuillage = o.userData.dyn = true; G.add(o); }
@@ -3363,7 +3381,8 @@ function ruesDehors0(A, L, scene) {
   // les passages de la cour (salle des fêtes, vestibule, étages…) ont été tracés sans limite de côté : jamais depuis les rues (on entrait dans la salle des fêtes en descendant la rue des Messageries)
   for (const pt of L.portails) { if (pt.messageries) continue; const d0 = pt.dans; pt.dans = (x, z) => !DH_.rue(x, z) && d0(x, z); }
   // la carte des passages (pour aller où l'on touche, en contournant les murs) couvre aussi les rues
-  if (L.zone) L.zone = [Math.min(L.zone[0], XW), Math.max(L.zone[1], XO + .2), Math.min(L.zone[2], ZO - DH_.CL - .2), Math.max(L.zone[3], DH_.ZP + 1.4)];
+  if (HK) L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && DH_.svOK() && x < -150.7 && x > -152.5 && Math.abs(z + 149) < 1.7, vers: "vincent", arrivee: [0, -3.7], yaw: 0, indice: [-150.9, -149] });   // (10.462 : le portail de l'église)
+  if (L.zone) L.zone = [Math.min(L.zone[0], -153), Math.max(L.zone[1], XO + .2), Math.min(L.zone[2], ZO - DH_.CL - .2), Math.max(L.zone[3], DH_.ZP + 1.4)];
   /* --- on peut y marcher : les limites, la hauteur, la caméra --- */
   // dehors, la caméra suit derrière soi et tourne avec la vue (dans la caserne, elle est fixe : dans une rue étroite, elle restait coincée dans un angle)
   { const anim1 = L.anim; L.anim = (t) => { anim1 && anim1(t); if (!M || M.L !== L || !M.camera) return; const moi = M.moiNum && M.gens.get(M.moiNum); if (!moi) return;
@@ -3378,9 +3397,9 @@ function ruesDehors0(A, L, scene) {
   const h0 = L.hauteur; L.hauteur = (x, z, p) => DH_.zone(x, z) ? DH_.h(x, z) : h0 ? h0(x, z, p) : 0;
   const cam0 = L.contraindreCam; L.contraindreCam = (pos, moi) => { const mp = moi.g.position;
     if (DH_.rue(mp.x, mp.z)) {   // dehors : la caméra reste dans la rue (rapprochée de son bonhomme si elle entrerait dans un mur)
-      const ok = (x, z) => (Math.abs(x - DH_.CX) < 3.8 && z < ZO + .5 && z > ZO - DH_.CL + .2) || (x > XE + .2 && x < XO - .2 && z > ZO + .2 && z < DH_.ZJ) || (x > DH_.XE2 + .2 && x < XO - .2 && z >= DH_.ZJ - .2 && z < DH_.ZB + 4) || (x > XW + .4 && x < XEst - .4 && z > ZO + .2 && z < DH_.bord(x) - .2) || (x - z > C + .2 && x <= XE + .2 && z >= ZN - .2);
+      const ok = (x, z) => (x < XW + .8 && DH_.svOK() && (x > -91 ? z > ZO + .2 && z < DH_.bord(x) - .2 : x > -152 && Math.abs(z + 149) < 23.4)) || (Math.abs(x - DH_.CX) < 3.8 && z < ZO + .5 && z > ZO - DH_.CL + .2) || (x > XE + .2 && x < XO - .2 && z > ZO + .2 && z < DH_.ZJ) || (x > DH_.XE2 + .2 && x < XO - .2 && z >= DH_.ZJ - .2 && z < DH_.ZB + 4) || (x > XW + .4 && x < XEst - .4 && z > ZO + .2 && z < DH_.bord(x) - .2) || (x - z > C + .2 && x <= XE + .2 && z >= ZN - .2);
       if (mp.x > XE && mp.z > ZN - .5) { pos.x = Math.max(pos.z > DH_.ZJ - .5 ? DH_.XE2 + .4 : XE + .4, Math.min(XO - .4, pos.x)); pos.z = Math.max(ZO + .4, Math.min(DH_.ZB + 4, pos.z)); if (pos.z < ZN) pos.x = Math.max(XE + .4, pos.x); }   // (rue des Messageries : la caméra reste entre les deux façades, et tourne librement)
-      else if (mp.z < ZN - .3 && mp.x - mp.z < C + 3) { pos.z = Math.max(ZO + .4, Math.min(DH_.bord(pos.x) - .4, pos.z)); pos.x = Math.max(XW + .6, Math.min(XEst - .6, pos.x)); }   // (rue d'Hauteville : de même)
+      else if (mp.z < ZN - .3 && mp.x - mp.z < C + 3) { if (mp.x > -89) pos.z = Math.max(ZO + .4, Math.min(DH_.bord(pos.x) - .4, pos.z)); pos.x = Math.max(DH_.svOK() ? -150.6 : XW + .6, Math.min(XEst - .6, pos.x)); if (pos.x < -123) pos.y = Math.max(pos.y, DH_.Y0 + DH_.hSV(pos.x) + 1.2); }   // (rue d'Hauteville : de même)
       if (!ok(pos.x, pos.z)) { let a = 0, b = 1; for (let k = 0; k < 10; k++) { const t = (a + b) / 2; if (ok(mp.x + (pos.x - mp.x) * t, mp.z + (pos.z - mp.z) * t)) a = t; else b = t; } pos.x = mp.x + (pos.x - mp.x) * a; pos.z = mp.z + (pos.z - mp.z) * a; pos.y = Math.max(pos.y, mp.y + 2.4); }
       pos.y = Math.min(pos.y, mp.y + 14); return true; }
     return cam0 ? cam0(pos, moi) : false; };
@@ -8409,6 +8428,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   if (id === "rue") construireRue(A, T, L, scene);
   if (id === "rex") construireRex(A, L, scene);
   if (id === "jouffroy") construireJouffroy(A, L, scene);
+  if (id === "vincent") construireVincent(A, L, scene);
   if (id === "tertre") MD.montmartre.construireTertre(A, L, scene);
   if (id === "corbier") MD.corbier.construireCorbier(A, L, scene);
   if (id === "vosges") MD.vosges.construireVosges(A, L, scene);
@@ -15179,6 +15199,33 @@ function cineMetro(dep, arr) { if (!M || M.cine) return; const scene = M.scene, 
    La grande galerie (x ∈ [-2, 2], de z = 0, le boulevard, à z = -72, l'Hôtel Chopin et son horloge) : le porche blanc, puis la verrière en berceau ;
    le coude, vers l'ouest (z ∈ [-72, -68.5]) : la Librairie du Passage, l'escalier qui descend (1,4 m) ;
    la seconde galerie (x ∈ [-12, -8.5], de z = -68.5 à -128) : la verrière à deux pans, les marchands d'estampes et d'affiches, la sortie vitrée rue de la Grange-Batelière, en face du passage Verdeau. */
+/* (10.462) l'intérieur de Saint-Vincent-de-Paul, d'après les photos : on entre sous l'orgue (z = 0), l'autel est au fond (z = -47,6) */
+function construireVincent(A, L, scene) {
+  const F = "rue/vincent_in", S = DECOR && MD.sculpte && MD.sculpte.a(F), G = new THREE.Group(); scene.add(G); G.userData.dyn = true; let nuit = 0;
+  L.sol = A.ajoute(new THREE.PlaneGeometry(36, 60), new THREE.MeshBasicMaterial({ visible: false }), 0, 0, -26, false); L.sol.rotation.x = -Math.PI / 2; scene.background = new THREE.Color(0x0c0a08); scene.fog = null;
+  if (S) { const P = pieceSculptee(G, F, [["b_inV", .5], ["v_vit", .95], ["v_ciel", 1.25], ["v_glo", 1.7]]); P[0].receiveShadow = false;
+    // les rais de lumière : de la verrière ronde vers l'autel, des fenêtres hautes vers la nef
+    const rai = toile(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,240,205,.55)"); g.addColorStop(1, "rgba(255,240,205,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); const c = x.createLinearGradient(0, 0, w, 0); c.addColorStop(0, "#000"); c.addColorStop(.18, "rgba(0,0,0,0)"); c.addColorStop(.82, "rgba(0,0,0,0)"); c.addColorStop(1, "#000"); x.globalCompositeOperation = "destination-out"; x.fillStyle = c; x.fillRect(0, 0, w, h); });
+    const mr = new THREE.MeshBasicMaterial({ map: tex(rai), transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), rais = [];
+    const plan = (a, b, w) => { const d = new THREE.Vector3().subVectors(b, a), o = new THREE.Mesh(new THREE.PlaneGeometry(w, d.length()), mr); o.position.copy(a).addScaledVector(d, .5); o.up.set(0, 0, 1); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.clone().normalize()); o.userData.dyn = true; G.add(o); rais.push(o); };
+    for (let k = 0; k < 11; k += 2) plan(new THREE.Vector3(9.6, 18, -4 * k - 2), new THREE.Vector3(-3.5, 4.5, -4 * k - 4.5), 2);
+    const amb = new THREE.HemisphereLight(0xffe9c4, 0x4a3524, .5); scene.add(amb); const cho = new THREE.PointLight(0xffd9a0, 40, 26, 1.7); cho.position.set(0, 8, -43); scene.add(cho); const nef = new THREE.PointLight(0xffd9a0, 26, 34, 1.6); nef.position.set(0, 9, -20); scene.add(nef);
+    const regler = n => { nuit = n; const q = (o, l) => { for (const m of o.material) m.emissiveIntensity = l; }; q(P[0], n ? .34 : .5); q(P[1], n ? .04 : .85); q(P[2], n ? .04 : 1.1); q(P[3], n ? 2.1 : 1.6); mr.opacity = n ? 0 : .16; amb.intensity = n ? .3 : .5; }; regler(0); L.setNuit = n => { L.nuit = n; regler(n); }; }
+  else { const m = new THREE.MeshStandardMaterial({ color: 0xcbbda0, roughness: .9, side: THREE.BackSide }), o = new THREE.Mesh(new THREE.BoxGeometry(34.4, 20, 58), m); o.position.set(0, 10, -28); G.add(o); scene.add(new THREE.HemisphereLight(0xffe9c4, 0x4a3524, 2)); }
+  L.hauteur = (x, z) => { const y = -z; return Math.abs(x) < 7.4 && y > 39.36 ? Math.min(5, Math.floor((y - 39.36) / .36) + 1) * .2 : 0; };
+  L.limites = (x, z) => { const y = -z, a = Math.abs(x); if (y < .4 || a > 15.7 || y > 44) return false;
+    if (a < 2.6 && y < 2.05) return a < 1.1 && y > 1.1;                                     // le tambour de la porte
+    if (Math.hypot(a - 3.6, y - 1) < .85 || Math.hypot(a - 3.4, y - 3) < .9) return false;   // les bénitiers, les colonnes de la tribune
+    if (y > 39.2) { if (a > 7.1) return y < 41.2 && a > 9.2; if (y > 40.4 && y < 41.1) return a < 1.4; if (Math.hypot(a - 4.6, y - 42) < .6) return false; return a < 6.9; }   // le chœur, derrière sa clôture de marbre
+    if (y > 4) { const k = Math.round(y / 4) * 4; if (k < 44 && (Math.hypot(a - 8, y - k) < 1.15 || Math.hypot(a - 12.7, y - k) < 1)) return false; }   // les colonnes
+    if (x > 5 && x < 7.9 && y > 17.9 && y < 23.4) return false;                             // la chaire
+    return !(a > 1.55 && a < 6.7 && y > 6.4 && y < 38 && !(y > 23.8 && y < 25.2)); };       // les chaises
+  L.contraindreCam = (pos, moi) => { const q = moi.g.position, a = Math.abs(q.x), s = Math.sign(q.x) || 1; if (a < 7.4) pos.x = Math.max(-7.1, Math.min(7.1, pos.x)); else pos.x = s * Math.max(9.1, Math.min(16.7, s * pos.x)); if (a >= 7.4 && a < 9.1) pos.x = Math.max(-16.7, Math.min(16.7, pos.x));
+    pos.z = Math.max(a < 7.4 ? -44 : -42, Math.min(Math.abs(pos.x) < 2.6 ? -2.2 : -.6, pos.z)); pos.y = Math.min(pos.y, 7.5); return true; };
+  L.portails.push({ dans: (x, z) => Math.abs(x) < 1.2 && z > -2.1, vers: "grande", arrivee: [-149.3, -149], yaw: -Math.PI / 2, indice: [0, -2.0] });
+  L.interieur = true; L.sansPNJ = true; L.zone = [-17.2, 17.2, -57, 0]; L.boite = [-17.2, 17.2, -57, 0]; L.plafond = 20; L.suivi = { d: 5.2, h: 2.9, av: 6, vy: 2.6 };
+  L.depart = [0, -4]; L.cam = { pos: [0, 3, -3], vise: [0, 5.5, -46] };
+}
 function construireJouffroy(A, L, scene) {
   const tT = (w, h, f, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } return t; };
   const mat = (o) => new THREE.MeshStandardMaterial({ roughness: .8, ...o });
@@ -19847,7 +19894,7 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", vosges: id => id === "vosges", champs: id => id === "champs", decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-vincent": id => id === "vincent", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   if (nom.startsWith("sc-")) return MD_P[nom] = MD_P[nom] || chargerMonde("sculpte").then(s => s.lot(nom.slice(3))).then(() => MD[nom] = true).catch(e => { MD_P[nom] = null; throw e; });   /* (10.422 : les morceaux sculptés, lieu par lieu) */
   return MD_P[nom] = MD_P[nom] || fetch(nom + ".js?v=" + (new URL(import.meta.url).searchParams.get("v") || DIAG_V))   /* (la version du site : chaque mise à jour recharge les mondes) */.then(r => { if (!r.ok) throw new Error(nom + ".js : " + r.status); return r.text(); })
@@ -19855,7 +19902,7 @@ function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
+const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-vincent": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)
