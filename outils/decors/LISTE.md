@@ -93,7 +93,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : la nuit de Noël dans la nef, « O Holy Night » (10.468 : anges et colombe sculptés par feerie.py, ailes plume par plume, étoile, gloire, rais dans feerie.js)
 - [x] Notre-Dame : la Fête des Fous (10.469 : outils/decors/fous.py ; feux, fumée, confettis, feu d'artifice dans feerie.js ; reste les personnages, à refaire plus tard)
 - [x] Notre-Dame : les marionnettes de Clopin (10.470 : outils/decors/marionnettes.py ; échos de cloche dans feerie.js)
-- [ ] Notre-Dame, la suite : la mise en lumière de la façade, le chœur (Sister Act), le manège, le vélo volant, les tours, le ballon, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
+- [x] Notre-Dame : les trois lumières de la façade, peintes sur la pierre sculptée (10.471 : FE.facade dans feerie.js)
+- [ ] Notre-Dame, la suite : le chœur (Sister Act), le manège, le vélo volant, les tours, le ballon, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
 - [ ] Nautilus (5), avec Atlantide et Titanic

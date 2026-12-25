@@ -885,7 +885,7 @@ function construireNotreDame(A, L, scene) {
   // (la cathédrale est construite en long sur x : on la tourne d'un quart de tour, la façade face au pont et à la Seine, au fond du parvis)
   { const vus = new Set(); for (const o of scene.children.slice(i0ND)) o.traverse(q => { for (const m of [].concat(q.material || [])) { if (!m || !m.isMeshStandardMaterial || vus.has(m) || m.emissiveIntensity > 0) continue; vus.add(m); if (m.emissive && m.emissive.getHex() !== 0) continue; m.emissive = new THREE.Color(0xffb050); const toit = m.metalness > .3; NUIT.push([m, 0, toit ? .04 : .1]); } }); }   // (la nef, les arcs-boutants, le chevet : illuminés eux aussi)
   { const T = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(58, 0, -96); for (const o of scene.children.slice(i0ND)) o.applyMatrix4(T); }
-  if (NDS) { L.facMats = []; const met = (n, x, y, z, ry = 0, sx = 1) => { const o = MD.sculpte.poser("notredame/facade", n); if (n !== "bas") (L.facCachee = L.facCachee || []).push(o); o.position.set(x, y, z); o.rotation.y = ry; o.scale.x = sx; scene.add(o); for (const m of o.material) { const v = n === "verre"; m.emissive.setHex(v ? 0xffffff : 0xffa838); m.emissiveIntensity = v ? .25 : 0; if (v) m.roughness = .22; else L.facMats.push(m); NUIT.push(v ? [m, .25, 3.2] : [m, 0, .09]); } return o; };
+  if (NDS) { L.facMats = []; const met = (n, x, y, z, ry = 0, sx = 1) => { const o = MD.sculpte.poser("notredame/facade", n); if (n !== "bas") (L.facCachee = L.facCachee || []).push(o); o.position.set(x, y, z); o.rotation.y = ry; o.scale.x = sx; scene.add(o); (L.facLum = L.facLum || []).push(o); for (const m of o.material) { const v = n === "verre"; m.emissive.setHex(v ? 0xffffff : 0xffa838); m.emissiveIntensity = v ? .25 : 0; if (v) m.roughness = .22; else L.facMats.push(m); NUIT.push(v ? [m, .25, 3.2] : [m, 0, .09]); } return o; };
     for (const n of ["bas", "haut", "verre"]) met(n, -1, 0, -70); for (const s of [-1, 1]) { met("tour", -1 + s * 13.4, 0, -76.6); met("flanc", -1, 0, -70, 0, s); } }
   const DEDANS = [];
   if (NDC) { const cote = { 1: [], [-1]: [] }, fond = [], haut = [];   // (ce qui se voit d'un côté, du chevet, d'en haut)
@@ -4035,49 +4035,20 @@ function construireNotreDame(A, L, scene) {
         const a0dl = L.actionLieu; L.actionLieu = (x, z, moi) => { const r = a0dl && a0dl(x, z, moi); if (r) return r; return Math.hypot(x - CX, z - CZ) < 1.4 ? (L.nuit && FE.prechargerDame(), FE.texLune()) && { type: "lieu", id: "lune", label: "🌙 Tendre la main vers la lune", faire: danser } : null; }; } }
     /* (10.188) au point zéro, le soir : on choisit la mise en lumière de la façade — dorée (comme d'habitude), bleu et or, les vitraux, le bleu étoilé ;
        un grand projecteur, sur le parvis côté Seine, peint la façade (une image projetée, qui épouse les reliefs) */
-    { const DX = FAC.x, FY = 31, FZ = FAC.z, N = 1024, KP = N / 2 / 36.8, X = (m) => N / 2 + m * KP, Y = (m) => N / 2 - (m - FY) * KP;
-      const cv = document.createElement("canvas"); cv.width = cv.height = N; const c = cv.getContext("2d"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-      const proj = new THREE.SpotLight(0xffffff, 0, 0, .52, .08, 0); proj.position.set(DX, 14, FZ + 62); proj.target.position.set(DX, FY, FZ); proj.map = tex; scene.add(proj); scene.add(proj.target);
-      const al = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
-      const ogv = (cx, b, lg, ht) => { c.beginPath(); c.moveTo(X(cx - lg / 2), Y(b)); c.lineTo(X(cx - lg / 2), Y(b + ht - lg * .6)); c.quadraticCurveTo(X(cx - lg / 2), Y(b + ht), X(cx), Y(b + ht)); c.quadraticCurveTo(X(cx + lg / 2), Y(b + ht), X(cx + lg / 2), Y(b + ht - lg * .6)); c.lineTo(X(cx + lg / 2), Y(b)); };
-      const tracer = (col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = "round";
-        for (const x of [-20, -13.3, -6.8, 6.8, 13.3, 20]) { c.beginPath(); c.moveTo(X(x), Y(0)); c.lineTo(X(x), Y(x * x > 50 ? 62 : 41.5)); c.stroke(); }
-        for (const y of [0.3, 11.5, 13.6, 17.2, 20.3, 33.8, 41.5, 60]) { c.beginPath(); c.moveTo(X(-20), Y(y)); c.lineTo(X(20), Y(y)); c.stroke(); }
-        for (const [cx, lg] of [[-10, 5.4], [0, 6.2], [10, 5.4]]) { for (const e of [0, 1.2, 2.4]) { ogv(cx, 0, lg + e, 9.5 + e * .6); c.stroke(); } }
-        for (const cx of [-10, 10]) { ogv(cx, 20.5, 6, 9); c.stroke(); for (const dx of [-1.5, 1.5]) { ogv(cx + dx, 21, 2.2, 7.5); c.stroke(); } }
-        for (let k = 0; k < 28; k++) { ogv(-18.5 + k * 37 / 28 + .66, 13.8, 1.1, 3); c.stroke(); }
-        for (let k = 0; k < 18; k++) { ogv(-18.4 + k * 2.15 + .65, 34.4, 1.3, 5.6); c.stroke(); }
-        for (const cx of [-13.4, 13.4]) for (const dx of [-3, 3]) { ogv(cx + dx, 42, 3.2, 15.5); c.stroke(); }
-        for (const r of [4.8, 5.4, 2.2]) { c.beginPath(); c.arc(X(0), Y(25.5), r * KP, 0, 7); c.stroke(); }
-        for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; c.beginPath(); c.moveTo(X(0) + Math.cos(a) * 2.2 * KP, Y(25.5) + Math.sin(a) * 2.2 * KP); c.lineTo(X(0) + Math.cos(a) * 4.8 * KP, Y(25.5) + Math.sin(a) * 4.8 * KP); c.stroke(); } };
-      const dessins = {
-        bleuor() { c.fillStyle = "#0a2aff"; c.fillRect(0, 0, N, N); const g = c.createLinearGradient(0, Y(62), 0, Y(0)); g.addColorStop(0, "rgba(90,140,255,.5)"); g.addColorStop(1, "rgba(10,30,200,.3)"); c.fillStyle = g; c.fillRect(0, 0, N, N);
-          for (let x = -20; x < 20; x += 1.66) { c.fillStyle = "rgba(255,190,40,.55)"; c.fillRect(X(x), Y(60), 2, (Y(41.5) - Y(60))); c.fillRect(X(x), Y(11.5), 2, Y(0) - Y(11.5)); }
-          tracer("#ffc22a", 5); for (let k = 0; k < 28; k++) { c.fillStyle = k % 2 ? "#e0283a" : "#2a8cff"; c.fillRect(X(-18.5 + k * 37 / 28 + .25), Y(16.2), .8 * KP, 2.2 * KP); } },
-        vitraux() { c.fillStyle = "#1a2cc8"; c.fillRect(0, 0, N, N); const cols = ["#ff2a3a", "#2aff6a", "#ffd02a", "#2ae8ff", "#ff4ad8", "#ff8a1a", "#3a5aff", "#b0ff3a"];
-          for (let i = 0; i < 2600; i++) { const x = al() * N, y = al() * N, r = 3 + al() * 9; c.fillStyle = cols[(al() * cols.length) | 0]; c.globalAlpha = .55; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.fill(); } c.globalAlpha = 1;
-          const perso = (x, y, h, k) => { const r1 = cols[k % 8], r2 = cols[(k + 3) % 8]; c.fillStyle = r1; c.beginPath(); c.moveTo(X(x), Y(y + h * .78)); c.lineTo(X(x + h * .28), Y(y)); c.lineTo(X(x - h * .28), Y(y)); c.fill();
-            c.fillStyle = r2; c.fillRect(X(x - h * .2), Y(y + h * .7), h * .4 * KP, h * .18 * KP); c.fillStyle = "#ffe0b0"; c.beginPath(); c.arc(X(x), Y(y + h * .88), h * .1 * KP, 0, 7); c.fill(); c.strokeStyle = "#ffd02a"; c.lineWidth = 3; c.beginPath(); c.arc(X(x), Y(y + h * .88), h * .15 * KP, 0, 7); c.stroke(); };
-          [[-16.5, 21, 6], [-4, 21.5, 5.5], [4, 21.5, 5.5], [16.5, 21, 6], [-16.5, 43, 7], [16.5, 43, 7], [-10, 2, 6], [10, 2, 6], [-18, 2, 5], [18, 2, 5]].forEach(([x, y, h], k) => perso(x, y, h, k * 3 + 1));
-          for (let k = 0; k < 28; k++) { c.fillStyle = cols[k % 8]; c.fillRect(X(-18.5 + k * 37 / 28 + .25), Y(16.6), .8 * KP, 2.6 * KP); }
-          for (let r = 4.8; r > .5; r -= .6) { c.fillStyle = cols[(r * 5 | 0) % 8]; c.beginPath(); c.arc(X(0), Y(25.5), r * KP, 0, 7); c.fill(); }
-          tracer("#ffe24a", 4); },
-        etoile(tm) { const g = c.createLinearGradient(0, Y(62), 0, Y(0)); g.addColorStop(0, "#1630ff"); g.addColorStop(.6, "#1c78ff"); g.addColorStop(1, "#1ae0ff"); c.fillStyle = g; c.fillRect(0, 0, N, N);
-          for (let i = 0; i < 260; i++) { const x = ((i * 397.1) % N), sp = 12 + (i % 7) * 5, y = ((i * 211.7) + tm * sp / 1000 * 3) % N, tw = .45 + .55 * Math.abs(Math.sin(tm / 600 + i)); c.fillStyle = `rgba(255,255,255,${tw})`; c.beginPath(); c.arc(x, N - y, 1.5 + (i % 4), 0, 7); c.fill(); }
-          tracer("rgba(160,235,255,.7)", 3); } };
-      const masque = () => { c.fillStyle = "#000"; c.fillRect(0, 0, X(-20.6), N); c.fillRect(X(20.6), 0, N, N); c.fillRect(0, 0, N, Y(62.5)); c.fillRect(0, Y(-.2), N, N); c.fillRect(X(-6.9), 0, X(6.9) - X(-6.9), Y(41.4)); };   /* (rien en dehors de la façade : les immeubles voisins restent dans le noir) */
-      for (const k of Object.keys(dessins)) { const f = dessins[k]; dessins[k] = (tm) => { f(tm); masque(); }; }
-      const TEINTE = { dore: new THREE.Color(0xffffff), bleuor: new THREE.Color(0x3a58ff), vitraux: new THREE.Color(0xa0a4ff), etoile: new THREE.Color(0x1478ff) };   /* (la pierre elle-même prend la teinte : un vrai bleu profond, pas délavé) */
-      let mode = "dore", cible = 0, it = 0, derD = 0, suivant = null; L.facOr = 1;
-      AMB.push((tm) => { const nuit = (L.nuitSP || 0) > .5, voulu = nuit && mode !== "dore" ? 1 : 0; if (suivant && it < .02) { mode = suivant; suivant = null; if (dessins[mode]) { dessins[mode](tm); tex.needsUpdate = true; } }
-        cible = suivant ? 0 : voulu; it += (cible - it) * .04; proj.intensity = it * 3.4; L.facOr = (1 - Math.min(1, it * 1.3)) * (L.feteFac ?? 1);
+    { /* (10.471 : repensée — la lumière est peinte sur la pierre sculptée elle-même : elle épouse chaque roi, chaque arc, chaque pétale de la rose, et elle bouge ; elle naît de la rose et gagne toute la façade, les couleurs retombent sur le parvis) */
+      const FE = MD.feerie, NUM = { dore: 0, bleuor: 1, vitraux: 2, etoile: 3 }, POSE = L.facLum || [], lum = FE && POSE.length ? FE.facade(scene, POSE) : null, NT = 256, cv = document.createElement("canvas"); cv.width = cv.height = NT; const c = cv.getContext("2d"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const proj = new THREE.SpotLight(0xffffff, 0, 0, .62, .9, 0); proj.position.set(FAC.x, 46, FAC.z + 5); proj.target.position.set(FAC.x, 0, FAC.z + 27); proj.map = tex; scene.add(proj); scene.add(proj.target);   /* (ce que la façade renvoie sur le parvis) */
+      const reflet = (m) => { const al = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7), T = { dore: ["#ffb050"], bleuor: ["#1438ff", "#2050ff", "#0a28e0", "#ffb030"], vitraux: ["#ff2030", "#2040ff", "#ffb020", "#10c040", "#a020ff", "#10a0ff", "#ff6010"], etoile: ["#1050d0", "#1890ff", "#4030c0"] }[m]; c.globalAlpha = 1; c.fillStyle = m === "vitraux" ? "#101030" : T[0]; c.fillRect(0, 0, NT, NT); c.filter = "blur(5px)"; for (let k = 0; k < 90; k++) { c.globalAlpha = .55; c.fillStyle = T[(al() * T.length) | 0]; c.beginPath(); c.ellipse(al() * NT, al() * NT, 8 + al() * 22, 5 + al() * 13, al() * 3, 0, 7); c.fill(); } c.filter = "none"; c.globalAlpha = 1; tex.needsUpdate = true; };
+      let mode = "dore", it = 0, front = 99, avant = "dore", derT = 0, suivant = null; L.facOr = 1; const SOMBRE = { bleuor: new THREE.Color(0x141c58), vitraux: new THREE.Color(0x1c1838), etoile: new THREE.Color(0x0c1c48) }, NOIR = new THREE.Color(0);
+      AMB.push((tm) => { const dt = Math.max(0, Math.min(.1, (tm - derT) / 1000)); derT = tm; if (FE && !M.cine) FE.tic(); const nuit = (L.nuitSP || 0) > .5; if (suivant && front > 60) { avant = mode; mode = suivant; suivant = null; front = nuit ? -4 : 99; if (mode !== "dore") reflet(mode); } if (front < 61) front += dt * (4 + front * .42); const k = Math.min(1, Math.max(0, front / 46));
+        const voulu = !nuit ? 0 : mode === "dore" ? 1 - k : avant === "dore" ? k : 1; it = nuit ? voulu : Math.max(0, it - dt); const op = it > 0 || (nuit && front < 61); proj.intensity = it * 5 * (L.feteFac ?? 1); L.facOr = (1 - it) * (L.feteFac ?? 1);
+        if (lum) { lum.G.visible = op; lum.u.uA.value = NUM[avant]; lum.u.uB.value = NUM[mode]; lum.u.uF.value = front; lum.u.uOp.value = (nuit ? 1 : it) * (.25 + .75 * (L.feteFac ?? 1)); }
         for (const [s2, i] of L.SPfac || []) s2.intensity = (L.nuitSP || 0) * i * L.facOr;
         if (!L.facBase && L.facMats) L.facBase = L.facMats.map(m => [m.color.clone(), m.emissive.clone()]);
-        if (L.facBase) { const tint = TEINTE[mode] || TEINTE.dore, k = Math.min(1, it * 1.2); L.facMats.forEach((m, j) => { m.color.copy(L.facBase[j][0]).lerp(tint, k * .85); m.emissive.copy(L.facBase[j][1]).lerp(tint, k); }); }
-        if (mode === "etoile" && it > .02 && tm - derD > 110) { derD = tm; dessins.etoile(tm); tex.needsUpdate = true; } });
+        if (L.facBase && it !== L.facIt) { L.facIt = it; const tint = SOMBRE[mode] || SOMBRE[avant] || NOIR; L.facMats.forEach((m, j) => { m.color.copy(L.facBase[j][0]).lerp(tint, it * .85); m.emissive.copy(L.facBase[j][1]).lerp(NOIR, it); }); } });
       const choisir = (m) => { if (m === mode && !suivant) return; suivant = m; try { envoyerWS({ t: "facadeND", m }); } catch (e) {}
         sousTitre("", { dore: "La façade retrouve sa lumière dorée…", bleuor: "Bleu et or… comme un manteau royal.", vitraux: "Les vitraux sortent de la pierre et s'allument sur toute la façade.", etoile: "Une nuit d'étoiles se pose sur Notre-Dame…" }[m], 4200); };
-      L.dbgFacade = (m) => { suivant = m; };
+      L.dbgFacade = (m, f) => { if (m) suivant = m; if (f !== undefined) front = f; };
       L.facadeRecue = (m) => { if (m && m !== (suivant || mode)) suivant = m; }; setTimeout(() => { try { envoyerWS({ t: "facadeND" }); } catch (e) {} }, 1500);
       const menuF = () => { if (M.manMenu && M.manMenu.d && M.manMenu.d.isConnected) return; if (!L.nuit) { sousTitre("", "Reviens ce soir : d'ici, on peut changer les lumières de Notre-Dame…", 4200); return; }
         const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:rgba(20,22,40,.95);color:#fff;border-radius:16px;padding:16px 18px;width:min(86vw,320px);box-shadow:0 8px 30px rgba(0,0,0,.5);font:15px Lato,Arial,sans-serif;text-align:center";
