@@ -323,4 +323,6 @@ def passantef(): return _passant(dict(sc=1.02, joue=1.08, nez=.88, nezl=.94, sou
 def passanteg(): return _passant(dict(sc=1.02, m=.95, joue=1.0, nez=1.02, nezl=.98, sourire=.9, arc=1.35, age=.5, ouv=.55), 'chignon', True, True)
 def passantm(): return _passant(dict(sc=1.06, zc=1.572, m=1.12, menton=1.25, joue=.95, nez=1.12, nezl=1.12, levre=.82, bouche=1.08, homme=True, cils=False, sourcil=1.6, arc=.6, oeil=.95, ouv=.54), 'court', False)
 def passantv(): return _passant(dict(sc=1.05, zc=1.572, m=1.06, menton=1.15, joue=1.08, nez=1.25, nezl=1.2, busque=.6, levre=.74, bouche=1.08, homme=True, cils=False, sourcil=1.8, arc=.5, age=1.0, lunettes=True, oeil=.92, ouv=.46), 'court', False, True, True)
+def voyageur():   # le petit voyageur des étoiles : les cheveux d'or en bataille, le long manteau vert, l'écharpe (le bout qui flotte est fait dans le jeu)
+    return _passant(dict(sc=1.36, zc=1.602, m=.98, joue=1.22, nez=.60, nezl=.88, levre=.92, bouche=.92, sourire=1.4, oeil=1.16, arc=1.0, ouv=.80, menton=.92, crane=1.02, cils=False, sourcil=1.0), 'folle', True, True, True)
 if __name__ == '__main__': fabriquer(globals()[NOM])
