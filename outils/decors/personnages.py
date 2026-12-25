@@ -4,9 +4,9 @@
 import os, sys, time, pickle; ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 from math import sin, cos, pi
 import sculpt; from sculpt import *; from sculpt import _maillage; from glaise import Glaise, reduire
-OUT = sys.argv[1]; NOM = sys.argv[2]; SPP = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 48; LEG = 'leger' in sys.argv; t0 = time.time(); S2 = (-1, 1); A_ = np.array
-if LEG: sculpt.FIN = .55
-F_ = lambda a, b: b if LEG else a; sm = lambda u: (lambda q: q*q*(3-2*q))(np.clip(u, 0, 1)); R_ = np.random.default_rng(5)
+OUT = sys.argv[1]; NOM = sys.argv[2]; SPP = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 48; FOU = 'foule' in sys.argv; LEG = FOU or 'leger' in sys.argv; t0 = time.time(); S2 = (-1, 1); A_ = np.array
+if LEG: sculpt.FIN = .32 if FOU else .55
+F_ = lambda a, b: (max(4, int(b*.6)) if FOU and isinstance(b, int) and b > 4 else b) if LEG else a; sm = lambda u: (lambda q: q*q*(3-2*q))(np.clip(u, 0, 1)); R_ = np.random.default_rng(5)
 OS = ['bassin', 'buste', 'tete', 'machoire', 'bras0', 'avant0', 'bras1', 'avant1', 'cuisse0', 'tibia0', 'cuisse1', 'tibia1', 'oeil0', 'oeil1', 'paup0', 'paup1', 'plume', 'cape']; IO = {n: i for i, n in enumerate(OS)}
 from math import sin, cos, pi
 TAG = {}
@@ -46,12 +46,13 @@ def oeil(q, c, r, ir='iris'):   # le globe, peint en cercles ; la paupière du h
     with os_('oeil%d' % b):
         for a0, a1, m, e in ((0, .22, 'pup', .0), (.22, .30, ir+'2', 0), (.30, .40, ir+'1', 0), (.40, .47, ir+'0', 0), (.47, pi, 'blanc', 0)): nappe([[(c[0]+r*sin(a)*cos(t), c[1]-r*cos(a), c[2]+r*sin(a)*sin(t)) for t in np.linspace(0, 2*pi, n+1)] for a in np.linspace(a0, a1, 3 if a1 < 1 else F_(12, 7))], m, vers='dehors')
     with os_('tete'): boule(c[0]-.0052, c[1]-r*.965, c[2]+.0066, .0030, 'clair', (1, .5, 1), 8, 6); boule(c[0]+.0048, c[1]-r*.985, c[2]-.0050, .0014, 'clair', (1, .5, 1), 6, 5)
-def paupieres(q, c, r, ouv, m='peau', cil='noir'):
-    b = 0 if q < 0 else 1; R = r*1.075; n = F_(22, 12)
+def paupieres(q, c, r, ouv, m='peau', cil='noir', kR=1.075, bas=True, lg=1.):
+    b = 0 if q < 0 else 1; R = r*kR; n = F_(22, 12)
     f = lambda t, a, R=R: (c[0]+R*cos(t)*cos(a), c[1]-R*sin(t)*cos(a), c[2]+R*sin(a))   # t le long de l'œil, a la hauteur
     with os_('paup%d' % b):
         h = lambda t: ouv*(.55+.45*sin(t))+.10*q*cos(t)*-1; nappe([[f(t, h(t)+(1.45-h(t))*v) for t in np.linspace(.05, pi-.05, n)] for v in np.linspace(0, 1, F_(8, 5))], m, vers='dehors'); lisr([f(t, h(t), R*1.01) for t in np.linspace(.12, pi-.12, 9)], [.0010, .0021, .0014], cil, 6, 3)
-        for k in range(F_(9, 0)): t = .35+k*.30; p = A_(f(t, h(t), R)); d = A_(f(t, h(t)+.55, R*1.42))-p; lisr([p, p+d*.55+A_([0, -.001, 0]), p+d*.8+A_([0, 0, .003])], [.0007, .0006, .0002], cil, 4, 2)
+        for k in range(F_(9, 0)): t = .35+k*.30; p = A_(f(t, h(t), R)); d = A_(f(t, h(t)+.55, R*(1+.42*lg)))-p; lisr([p, p+d*.55+A_([0, -.001, 0]), p+d*.8+A_([0, 0, .003])], [.0007, .0006, .0002], cil, 4, 2)
+    if not bas: return
     with os_('tete'): g = lambda t: -.62*(.6+.4*sin(t)); nappe([[f(t, -1.45+(g(t)+1.45)*v) for t in np.linspace(.05, pi-.05, n)] for v in np.linspace(0, 1, F_(6, 4))], m, vers='dehors')
 # ===================================================================================== Clopin
 def clopin():
@@ -226,8 +227,9 @@ def clopin():
         oeil0=tuple(TT+TM@A_((-.0345, -.0735, .008))), oeil1=tuple(TT+TM@A_((.0345, -.0735, .008))), paup0=tuple(TT+TM@A_((-.0345, -.0735, .008))), paup1=tuple(TT+TM@A_((.0345, -.0735, .008))), plume=(.085, -.075, 1.70), cape=(0, .12, 1.34)), taille=1.72, main=(0, 0, .74))
 def lathe_y(c, r, m):   # une rondelle ouvragée, tournée vers l'avant
     n = F_(28, 16); nappe([[(c[0]+q*cos(a), c[1]-d, c[2]+q*sin(a)) for a in np.linspace(0, 2*pi, n+1)] for q, d in ((r, 0), (r*1.0, .004), (r*.9, .0062), (r*.72, .0045), (.0005, .005))], m, vers=(0, -1, 0))
-if __name__ == '__main__':
-    info = globals()[NOM](); noms = [n for n in G.objs if G.objs[n]]; D0 = {}
+def fabriquer(faire):
+    global t0
+    info = faire(); noms = [n for n in G.objs if G.objs[n]]; D0 = {}
     for n in noms:
         D = dict(zip('VNUMT', _maillage(n))); L = G.objs[n]; k = 0; U = np.zeros((len(D['V']), 2)); L_ = np.ones((len(D['V']), 3))
         for i in range(len(L)):
@@ -236,15 +238,16 @@ if __name__ == '__main__':
     print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
     TMP = os.environ.get('TMPDIR', '/tmp')+f'/perso-{NOM}.pkl'
-    if LEG:
+    if LEG and os.path.exists(TMP) and not FOU:
         A = pickle.load(open(TMP, 'rb'))
         for n in noms: t = D0[n]['L']; copier(D0[n], A[n]); D0[n]['L'] = t
     else:
         for n in noms:
             scene(); sculpt.poser; import types; U0 = D0[n]; o, D = sculpt.poser(n); c_ = bpy.context.scene.cycles; c_.max_bounces = 2; c_.diffuse_bounces = 1; fond((1, 1, 1), 1.); surface((0, -2.5, 3.2), (0, 0, 1.2), 2.5, 2.5, 60, (1, 1, 1)); c = remplir(D, cuire(o, SPP)); J = np.clip(lisse(D, c, r=.008).mean(1, keepdims=True), .16, 1.3); U0['J'] = np.repeat(J, 3, 1); print(n, np.percentile(J, [2, 50, 98]).round(3), round(time.time()-t0), 's', flush=True)
-        pickle.dump(D0, open(TMP, 'wb'))
+        if not LEG: pickle.dump(D0, open(TMP, 'wb'))
     def fondre(L):
         o = 0; T = []
         for n in L: T.append(D0[n]['T']+o); o += len(D0[n]['V'])
         return {**{k: np.concatenate([D0[n][k] for n in L]) for k in 'VNUMLJ'}, 'T': np.concatenate(T)}
-    os.makedirs(OUT, exist_ok=True); f = f"{OUT}/{NOM}{'-l' if LEG else ''}.bin"; ecrire(f, {'corps': fondre([n for n in noms if not n.startswith('main')]), 'mains': fondre([n for n in noms if n.startswith('main')])}, dict(perso=dict(info, noms=OS, matiere=[[m['rough'], m['metal'], m.get('et', 0)] for m in MAT.values()]))); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t0), 's')
+    os.makedirs(OUT, exist_ok=True); f = f"{OUT}/{NOM}{'-f' if FOU else '-l' if LEG else ''}.bin"; ecrire(f, {'corps': fondre([n for n in noms if not n.startswith('main')]), 'mains': fondre([n for n in noms if n.startswith('main')])}, dict(perso=dict(info, noms=OS, matiere=[[m['rough'], m['metal'], m.get('et', 0), m.get('gr', 0)] for m in MAT.values()]))); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t0), 's')
+if __name__ == '__main__': fabriquer(globals()[NOM])

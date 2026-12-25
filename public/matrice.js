@@ -13116,7 +13116,7 @@ async function dessinerCorps(p) {
 /* les personnages en vrai 3D (un modèle animé : repos, marche, course) — pour l'instant, l'administrateur seul ;
    dans les films (Resident Evil, Silent Hill, S.O.S. Fantômes, Santa Carla), assis ou en train de danser : on reste le bonhomme dessiné */
 /* la bibliothèque des personnages 3D : pour chaque membre, ses tenues complètes (un modèle animé chacune : repos, marche, course) */
-export const AVATARS_3D = { 1: [{ id: "blanc", nom: "T-shirt blanc, jean brut, chaussures camel", f: "avatars/0001.glb?v=5" }] };   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
+export const AVATARS_3D = { 1: [{ id: "blanc", nom: "Moi, sculpté : chemise en jean, tee-shirt gris", f: "avatars/0001.glb?v=5#sculpte" }, { id: "photo", nom: "Mon ancien moi : T-shirt blanc, jean brut", f: "avatars/0001.glb?v=5" }] };   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
 const av3Cache = {}; let gltfMod = null;
 // la taille d'un personnage 3D, mesurée sur son squelette (des pieds au sommet du crâne), dans les unités du modèle — la boîte englobante, elle, varie d'un modèle à l'autre (cheveux, armes, sac…)
 function hauteurOs(sc) { sc.updateMatrixWorld(true); const os = {}; sc.traverse(o => { if (o.isBone && !os[o.name]) os[o.name] = o; }); const y = n => os[n] ? os[n].getWorldPosition(new THREE.Vector3()).y : null;
@@ -13160,6 +13160,20 @@ function clipsDS(sc, mix, act, soldat) { sc.updateMatrixWorld(true); const q0 = 
 /* les danses de l'administrateur, sur chacun de ses bonshommes 3D */
 async function dansesAdmin(f, sc, mix, act) { if (!/avatars\/(0001|re2-mj)/.test(f) || !sc.getObjectByName("Hips")) return; const AD = await chargerAnimsMX("anims/danses-admin.json?v=4"); if (!AD) return;
   for (const n of DANSES_ADMIN) { const k = clipMXcible(AD, "d-" + ({ village: "ymca", breakdance: "break", thriller2: "thriller" }[n] || n), sc); if (k) { k.name = n; act[n] = mix.clipAction(k); } } }
+/* (10.473) notre personnage resculpté (outils/decors/gens.py, joueur) : l'ancien squelette continue de danser, de s'asseoir, de tenir les objets ; la sculpture le suit, os par os */
+async function habillerSculpte(A, chemin) { const S = MD.sculpte || await chargerMonde("sculpte"); if (!S) return; if (!S.a(chemin)) await S.charger(chemin); const sc = A.sc, P = S.personnage(chemin), u = P.userData; sc.updateMatrixWorld(true);
+  const os = {}; sc.traverse(o => { if (o.isBone && !os[o.name]) os[o.name] = o; }); const inv = new THREE.Matrix4(), m = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), sv = new THREE.Vector3();
+  const lire = (o, q, p) => { m.multiplyMatrices(inv, o.matrixWorld).decompose(p, q, sv); };
+  const LIENS = [["bassin", "Hips", null, null], ["buste", "Spine2", null, "bassin"], ["tete", "Head", null, "buste"], ["bras1", "LeftArm", "LeftForeArm", "buste", "avant1"], ["avant1", "LeftForeArm", "LeftHand", "bras1"], ["bras0", "RightArm", "RightForeArm", "buste", "avant0"], ["avant0", "RightForeArm", "RightHand", "bras0"],
+    ["cuisse1", "LeftUpLeg", "LeftLeg", "bassin", "tibia1"], ["tibia1", "LeftLeg", "LeftFoot", "cuisse1"], ["cuisse0", "RightUpLeg", "RightLeg", "bassin", "tibia0"], ["tibia0", "RightLeg", "RightFoot", "cuisse0"]].filter(l => os[l[1]] && u.os[l[0]]); if (LIENS.length < 11) return;
+  inv.copy(sc.matrixWorld).invert(); const R = {}, bas = new THREE.Vector3(0, -1, 0), H0 = new THREE.Vector3(); for (const [n, g, e] of LIENS) { const q = new THREE.Quaternion(), p = new THREE.Vector3(); lire(os[g], q, p); const a = new THREE.Quaternion(); if (e && os[e]) { lire(os[e], q1, v1); a.setFromUnitVectors(bas, v1.sub(p).normalize()); } if (n === "bassin") H0.copy(p); R[n] = q.invert().multiply(a); }
+  const F0 = ['LeftFoot', 'RightFoot'].map(n => { lire(os[n], q1, v1); return v1.y; }), JA = ['1', '0'];
+  const mes = []; sc.traverse(o => { if (o.isMesh) mes.push(o); }); for (const o of mes) o.visible = false; const B0 = u.os.bassin.position.clone(), e = H0.y / B0.y; P.scale.setScalar(e); sc.add(P); const W = {}; for (const [n] of LIENS) W[n] = new THREE.Quaternion();
+  let sk = null; P.traverse(o => { if (o.isSkinnedMesh) { sk = o.skeleton; o.frustumCulled = false; } }); const maj = sk.update.bind(sk);
+  sk.update = () => { inv.copy(sc.matrixWorld).invert(); for (const [n, g, , par] of LIENS) { lire(os[g], q1, v1); W[n].copy(q1).multiply(R[n]); const b = u.os[n]; if (par) b.quaternion.copy(W[par]).invert().multiply(W[n]); else { b.quaternion.copy(W[n]); b.position.copy(v1).sub(H0).divideScalar(e).add(B0); } }
+    /* (les pieds au sol : la cheville la plus basse de la sculpture à la hauteur de celle du squelette) */ { let a = 9, b = 9; for (const k of [0, 1]) { lire(os[k ? 'RightFoot' : 'LeftFoot'], q1, v1); a = Math.min(a, (v1.y - F0[k]) / e); const c = u.os['cuisse' + JA[k]], t = u.os['tibia' + JA[k]]; v2.copy(u.os.bassin.position).add(v1.copy(c.position).applyQuaternion(W.bassin)).add(v1.copy(t.position).applyQuaternion(W['cuisse' + JA[k]])).add(v1.set(0, -.385, 0).applyQuaternion(W['tibia' + JA[k]])); b = Math.min(b, v2.y - .060); } u.os.bassin.position.y += a - b; }
+    u.vivre(performance.now()); const g = A.girth || 1; P.scale.set(e * g, e, e * g); P.updateMatrixWorld(true); maj(); };
+  A.sculpte = P; A.teinter = (haut, bas2) => { const c = (haut || "") + (bas2 || ""); if (c === A.teinteC) return; A.teinteC = c; u.teindre({ 3: haut, 4: bas2 }); }; }
 function chargerAvatar3D(f) {
   if (!av3Cache[f]) av3Cache[f] = (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const g = await new gltfMod.GLTFLoader().loadAsync(f);
     const sc = g.scene, bb = new THREE.Box3().setFromObject(sc), mix = new THREE.AnimationMixer(sc), act = {}; for (const c of g.animations) act[c.name] = mix.clipAction(c);
@@ -13191,7 +13205,7 @@ function chargerAvatar3D(f) {
       if (AM) for (const [n, c] of [["idle", homme ? "h-idle" : "f-idle"], ...(homme ? [] : [["run", "f-course"]]), ["mortMX", "h-mort"], ["chuteMX", "h-chute"]]) {   /* (des civils : leur marche et leur course à eux, sans arme ni allure militaire) */ const k = clipMXcible(AM, c, sc); if (k) { k.name = n; act[n] = mix.clipAction(k); } }
       if (act.mortMX) { act.mortMX.setLoop(THREE.LoopOnce); act.mortMX.clampWhenFinished = true; } }
     await dansesAdmin(f, sc, mix, act);
-    return { sc, mix, act, U, h: ho || (hb > .5 && hb < 5 ? hb : 1.744) }; })().catch(e => { console.warn("avatar 3D", e); return null; });   /* (la boîte d'un modèle compressé est fausse : sa vraie taille, 1,74 m) */
+    const A = { sc, mix, act, U, h: ho || (hb > .5 && hb < 5 ? hb : 1.744) }; if (/#sculpte/.test(f)) await habillerSculpte(A, "perso/joueur").catch(e => console.warn("joueur sculpté", e)); return A; })().catch(e => { console.warn("avatar 3D", e); return null; });   /* (la boîte d'un modèle compressé est fausse : sa vraie taille, 1,74 m) */
   return av3Cache[f]; }
 /* les héros de Resident Evil en vraie 3D (des modèles des jeux, animés : repos, marche, course) : quand on les joue, ou quand ils nous accompagnent */
 const herosSH = h => h >= 69 && h !== 95;   // (les héros de Silent Hill : 69 et au-delà — sauf Jill, 95, de Resident Evil)
@@ -13212,7 +13226,7 @@ function girthAv3(A) { if (A.girthOK) return; A.girthOK = true; const vus = new 
       for (const [i, w] of idx) { const e = 1 + (g - 1) * w; S.makeScale(e, 1, e); m.multiplyMatrices(sk.bones[i].matrixWorld, S).multiply(sk.boneInverses[i]); m.toArray(sk.boneMatrices, i * 16); }
       if (sk.boneTexture) sk.boneTexture.needsUpdate = true; }; }); }
 function lookAv3(A, info) { const a = (!info.heros && info.av3) || {},   /* (un héros de Resident Evil garde ses couleurs, pas celles de notre personnage) */ C = a.c || {}, U = A.U, hx = (v, u) => { if (v) { const c = new THREE.Color(v); c.convertSRGBToLinear(); u.value.set(c.r, c.g, c.b, 1); } else u.value.w = 0; };
-  hx(C.haut, U.uHaut); hx(C.bas, U.uBas); hx(C.pieds, U.uPieds); }
+  hx(C.haut, U.uHaut); hx(C.bas, U.uBas); hx(C.pieds, U.uPieds); if (A.teinter) A.teinter(C.haut, C.bas); }
 function poserAvatar3D(p) { if (!av3OK(p)) return; const T = tenueAv3(p.info); if (p.av3 && p.av3f === T.f) { lookAv3(p.av3, p.info); corpsAv3(p, p.av3); return; }
   p.av3T = p.av3T || performance.now();
   chargerAvatar3D(T.f).then(async A => { if (!A) { p.av3Rate = true; return; } if (!M || M.gens.get(p.info.numero) !== p || !av3OK(p)) return;

@@ -87,7 +87,9 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 
 ## Les personnages : resculptés un à un (`personnages.py`, modèle : Clopin)
 - [x] Clopin, roi des Truands (10.472) : peau unique sur 18 os, yeux, paupières, mâchoire, plume et cape animés ; `MD.sculpte.personnage("perso/clopin")`
-- [ ] les sœurs et le chœur, le pape des Fous et sa troupe, les enfants, la dame aux lanternes, les serveurs, le peintre, puis tous les autres
+- [x] le joueur n° 1, d'après lui-même (10.473 : `gens.py joueur` ; l'ancien squelette l'anime, `habillerSculpte` dans matrice.js)
+- [x] les sœurs, la soliste, la novice, la pianiste, le chœur, les enfants, le prêtre, le pape et les cardinaux, quatre Parisiens de 1990 pour les foules (10.473 : `gens.py`, `MD.sculpte.foule`)
+- [ ] TOUS ceux qui ont une photo en guise de tête (demande du 25 décembre), puis les passants des rues ; le pape des Fous et sa troupe, les enfants, la dame aux lanternes, les serveurs, le peintre, puis tous les autres
 
 ## Les cinématiques : TOUTES à repenser (demande du 25 décembre)
 Mise en scène, cadrages, lumières, étincelles, particules, matières ; on garde les voix, les textes et les musiques. Une cinématique se coche quand elle a été regardée du début à la fin, de nuit comme de jour.
@@ -98,7 +100,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : la Fête des Fous (10.469 : outils/decors/fous.py ; feux, fumée, confettis, feu d'artifice dans feerie.js ; reste les personnages, à refaire plus tard)
 - [x] Notre-Dame : les marionnettes de Clopin (10.470 : outils/decors/marionnettes.py ; échos de cloche dans feerie.js)
 - [x] Notre-Dame : les trois lumières de la façade, peintes sur la pierre sculptée (10.471 : FE.facade dans feerie.js)
-- [ ] Notre-Dame, la suite : le chœur (Sister Act), le manège, le vélo volant, les tours, le ballon, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
+- [x] Notre-Dame : le concert des sœurs (10.473 : bouches sur la vraie voix, vitraux sur le battement, piano, tribune et portes de chêne sculptés par `chorale.py`)
+- [ ] Notre-Dame, la suite : le manège, le vélo volant, les tours, le ballon, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
 - [ ] Nautilus (5), avec Atlantide et Titanic
