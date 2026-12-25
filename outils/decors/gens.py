@@ -581,6 +581,27 @@ def fillette12():
         for q in S2: nappe([[(q*(.006+.082*u), .112+.020*sin(pi*u)+.006*cos(w*2), 1.040+w*(.010+.034*sin(pi*(.10+.72*u)))+.010*u) for w in np.linspace(-1, 1, 7)] for u in np.linspace(0, 1, F_(9, 6))], 'ton2', double=True); nappe([[(q*(.010+.036*t)+w*.018, .118+.030*t+.006*sin(w*3+t*5), 1.030-.260*t) for w in (-1, -.3, .3, 1)] for t in np.linspace(0, 1, 7)], 'ton2', double=True)
         boule(0, .120, 1.040, .015, 'ton2', (1, .7, 1.1), 10, 7)
     cheveux(v, 'carre'); return os_de(v, ep)
+def marin():   # le petit garçon de 1900 en costume marin : la vareuse blanche, le grand col bleu à trois galons, le nœud rouge, le pantalon bleu, le béret à pompon
+    M_('ton', '#f1ece0', .8, 0, 1, 3); M_('ton2', '#26345c', .8, 0, 1, 4); M_('pant', '#2a3658', .82, 0, 1, 4); M_('noeud', '#c01f2c', .5, 0, 1); M_('gal', '#ffffff', .7, 0, 0); M_('cheveu', '#5a3a22', .5, 0, 0, 2); M_('sourcil', '#4a2f1c', .7, 0, 0, 2); M_('soulier', '#17131a', .16, 0, 0, 0)
+    v = visage(dict(sc=1.46, zc=1.614, m=1.0, joue=1.28, nez=.64, nezl=.95, levre=.92, bouche=.96, sourire=1.4, oeil=1.12, arc=1.2, ouv=.76, menton=.92, crane=1.02, cils=False, sourcil=1.1)); ep = .152; cou(v); b = buste_(ep, 'ton', False, 1.0); pantalon('pant', .078, .92); souliers('soulier', .078)
+    jupe('ton', 1.07, .905, .150, .178, 16, None, None, amp=.003)
+    for q in S2:
+        manche(q, ep, 'ton', 0, 'ton', 'ton2', .825); main_(q, ep)
+    G.objet('buste'); As = np.linspace(-pi*.30, pi*1.30, F_(84, 42))
+    with os_('buste'):   # le grand col : rond devant en pointe, carré dans le dos
+        def f(a, t):
+            d = max(0., sin(a)); k = max(abs(cos(a)), abs(sin(a)))**(-.8*d*t); return ((.058+.118*t)*1.08*k*cos(a), .004+(.057+.080*t)*k*sin(a)-.010*t*(sin(a) < 0), 1.454-.024*t-(.095+.070*d)*t**2.0-.10*t*max(0., -sin(a))**3)
+        nappe([[f(a, t) for a in As] for t in np.linspace(0, 1, F_(12, 7))], 'ton2', double=True, vers=(0, 0, 1)); [lisr([A_(f(a, t))+A_((0, 0, .0016)) for a in As], .0022, 'gal', 5, 1) for t in (.93, .82, .71)]
+        nappe([[(x_*(1-t)*.98, -.076-.050*t**.6, 1.432-.115*t) for x_ in np.linspace(-.052, .052, 9)] for t in np.linspace(0, 1, 7)], 'gal', double=True, vers=(0, -1, 0))
+        boule(0, -.150, 1.292, .018, 'noeud', (1, .7, 1.1), 12, 8)
+        for q in S2: nappe([[(q*(.008+.070*u), -.150-.016*sin(pi*u), 1.292+w*(.008+.030*sin(pi*(.12+.72*u)))+.006*u) for w in np.linspace(-1, 1, 7)] for u in np.linspace(0, 1, F_(9, 6))], 'noeud', double=True); nappe([[(q*(.010+.034*t)+w*.018, -.152-.012*sin(pi*t)+.004*sin(w*3+t*5), 1.284-.150*t) for w in (-1, -.3, .3, 1)] for t in np.linspace(0, 1, 7)], 'noeud', double=True)
+    cheveux(v, 'court')
+    def beret():
+        Q = np.linspace(0, 2*pi, F_(60, 30)+1); H = lambda a, r, z: (r*.96*cos(a), r*1.10*sin(a), z)
+        nappe([[H(a, r, z) for a in Q] for r, z in ((.1085, .034), (.1110, .050), (.1100, .068))], 'gal', double=True, vers='dehors'); nappe([[H(a, r*(1+.012*sin(a*14)*(r > .11)), z) for a in Q] for r, z in ((.1100, .068), (.128, .074), (.143, .088), (.141, .103), (.112, .117), (.070, .125), (.030, .127), (.001, .127))], 'ton2', double=True, vers=(0, 0, 1)); lisr([H(a, .1122, .051) for a in Q[::2]], .0060, 'noeud', 6, 1)
+        [boule(.016*sin(i*2.4)*sqrt_(i/26), .016*cos(i*2.4)*sqrt_(i/26), .135+.010*(1-i/26), .0085, 'noeud', nu=7, nv=5) for i in range(26)]; [nappe([[(q*.012+w*.010+.010*t*q, .114+.018*t, .046-.110*t) for w in (-1, 0, 1)] for t in np.linspace(0, 1, 6)], 'ton2', double=True) for q in S2]
+    _teteobj(v, beret); return os_de(v, ep)
+sqrt_ = math.sqrt
 # ---------------------------------------------------------------- Jules Verne, d'après le bonhomme dessiné pour le jeu : les boucles blanches, la moustache en guidon, la grande redingote noire, le gilet bordeaux, la ceinture d'explorateur
 def verne():
     M_('peau', '#f0c2a2', .60, 0, 0, 1); M_('ton', '#1c1f2a', .82, 0, 1, 3); M_('ton2', '#6e1a2c', .62, 0, 1, 4); M_('soie', '#14151d', .30, 0, 1); M_('pant', '#5a5c66', .8, 0, 1); M_('cheveu', '#f1eee8', .6, 0, 0, 2); M_('argent', '#ffffff', .6, 0, 0, 0); M_('sourcil', '#eeeae2', .7, 0, 0, 0); M_('poil', '#f1eee8', .6, 0, 0, 0); M_('poil2', '#ffffff', .6, 0, 0, 0); M_('galon', '#d8a63e', .30, .9, 0, 0); M_('soulier', '#17141a', .16, 0, 0, 0); M_('cuir', '#7a4526', .5, 0, 0, 0); M_('cuir2', '#5a3018', .5, 0, 0, 0); M_('papier', '#efe3c6', .85, 0, 0, 0); M_('cadran', '#fbf8ee', .3, 0, 0, 0); M_('rosette', '#c81e24', .6, 0, 0, 0); M_('encre', '#2f4678', .5, 0, 0, 0)

@@ -24,7 +24,7 @@ def seau_(x, y, z, r=.13, h=.27):
 def bouquet(x, y, z, r, genre, k):
     R = np.random.default_rng(40+k); n = F3(20, 15, 8)
     P = [(x+r*1.25*math.sqrt((i+.5)/n)*cos(i*2.4), y+r*1.25*math.sqrt((i+.5)/n)*sin(i*2.4), z+.20+.10*(1-(i+.5)/n)+R.uniform(-.012, .012)) for i in range(n)]
-    nf = F3(60, 34, 10); A = R.uniform(0, 6.3, nf); q = np.sqrt(R.random(nf)); F_c = np.c_[x+r*1.15*q*np.cos(A), y+r*1.15*q*np.sin(A), z+.06+.16*R.random(nf)]; nuee(F_c, np.c_[np.cos(A)*1.2, np.sin(A)*1.2, .8+0*A], .085, ('fe1', 'fe2', 'tig', 'fe1'), 5, .5)
+    nf = F3(120, 60, 12); A = R.uniform(0, 6.3, nf); q = np.sqrt(R.random(nf)); F_c = np.c_[x+r*1.15*q*np.cos(A), y+r*1.15*q*np.sin(A), z+.06+.16*R.random(nf)]; nuee(F_c, np.c_[np.cos(A)*1.2, np.sin(A)*1.2, .8+0*A], .052 if not LOIN else .09, ('fe1', 'fe2', 'tig', 'fe1'), 5, .5)
     for i, p in enumerate(P):
         d = np.array((p[0]-x, p[1]-y, .24)); LOIN or lisr([(x+(p[0]-x)*.4, y+(p[1]-y)*.4, z), p], .0035, 'tig', 4, 2)
         if genre == 'rose': rose_(p, d, .62, (('p1', 'p2', 'p1') if k % 2 else ('b1', 'p2', 'b2')), F3(10, 7, 4), (5, 3) if not LOIN else (3, 3))
@@ -53,7 +53,7 @@ def voiture():
         nappe([[(x, -.68-.006*t, 2.12-t*(.075+.055*sin((x-x0)/(x1-x0)*pi))) for x in np.linspace(x0, x1, F3(9, 6, 3))] for t in (0, .5, 1)], m, double=True)
     for j, (x, y, z, r, g) in enumerate(((-.74, .24, 1.0, .125, 'viol'), (-.37, .22, 1.0, .125, 'rose'), (.0, .22, 1.0, .125, 'marg'), (.37, .22, 1.0, .125, 'rose'), (.74, .24, 1.0, .125, 'mug'), (-.62, .34, 1.30, .115, 'tour'), (-.21, .34, 1.30, .115, 'rose'), (.21, .34, 1.30, .115, 'viol'), (.62, .34, 1.30, .115, 'marg'), (-.70, -.20, .74, .14, 'mug'), (.70, -.20, .74, .14, 'rose'), (-.36, -.25, .74, .12, 'marg'), (.37, -.25, .74, .12, 'viol'))): seau_(x, y, z, r); bouquet(x, y, z+.23, r, g, j)
     seau_(0, -.24, .74, .165, .30)   # le seau des grandes roses rouges (posées à part)
-    R = np.random.default_rng(3); nf = F3(70, 40, 12); A = R.uniform(0, 6.3, nf); q = np.sqrt(R.random(nf)); nuee(np.c_[.19*q*np.cos(A), -.24+.19*q*np.sin(A), 1.0+.20*R.random(nf)], np.c_[np.cos(A), np.sin(A), .9+0*A], .10, ('fe1', 'fe2', 'tig', 'fe1'), 5, .5)
+    R = np.random.default_rng(3); nf = F3(150, 70, 14); A = R.uniform(0, 6.3, nf); q = np.sqrt(R.random(nf)); nuee(np.c_[.19*q*np.cos(A), -.24+.19*q*np.sin(A), 1.0+.20*R.random(nf)], np.c_[np.cos(A), np.sin(A), .9+0*A], .058 if not LOIN else .10, ('fe1', 'fe2', 'tig', 'fe1'), 5, .5)
     if not LOIN: tube([(.86, -.44, 1.92), (.86, -.44, 1.60)], .003, 'fer', 4); lz(.72, 1.0, -.455, -.445, 1.36, 1.60, 'no2', .005); cadre(.72, 1.0, 1.36, 1.60, 'kra', -.455, .010, .014); lettres('2 SOUS', .86, -.458, 1.50, .045, .002, 'blc', SR, 1., 6); lettres('LE BOUQUET', .86, -.458, 1.43, .026, .002, 'blc', SR, 1., 6)
 def roses():   # la grande rose rouge (l'origine au cœur, la tige dessous) ; sans son dernier pétale, qui s'envolera
     pc('m_rose'); T = [(.02, .01, -.62), (.006, -.012, -.40), (-.008, .006, -.18), (0, 0, 0)]; tige_(T)
