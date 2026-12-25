@@ -1160,4 +1160,4 @@ function construireChamps(A0, L, scene) { const THREE = __T3V();
         const [tx0, tz] = W.R[W.i], tx = tx0 + W.dx, dx = tx - m.position.x, dz = tz - m.position.z, d = Math.hypot(dx, dz); if (d < .4) { W.i = (W.i + 1) % W.R.length; continue; }
         const v = Math.min(d, W.v * dt); m.position.x += dx / d * v; m.position.z += dz / d * v; m.position.y = L.hauteur(m.position.x, m.position.z); m.rotation.y = Math.atan2(dx, dz); if (d2c < R2) m.userData.poser("marche", tm * W.v / 1.2); } }; }
 }
-({ construireChamps })
+({ construireChamps, lointains, CE_projete })

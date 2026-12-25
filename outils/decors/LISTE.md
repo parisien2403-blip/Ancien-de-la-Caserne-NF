@@ -72,6 +72,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
 - [ ] Tour Eiffel, Champ-de-Mars, carrousel, fontaines
 - [x] Autobus parisien 1990 (Renault SC10 : extérieur, intérieur, portes, voyageurs, machiniste) — bus.py, bus.js (10.493)
+- [x] La Libération de Paris, 26 août 1944 : avenue, foule, défilé, véhicules, drapeaux, ciel — liberation.py, liberation.js (10.494)
 
 ## Les autres mondes
 - [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
