@@ -13440,7 +13440,7 @@ function animerCercles(t) {
       halo.rotation.x = -Math.PI / 2; g.add(halo); g.renderOrder = 3;
       { let h = 0; try { h = M.L.hauteur ? M.L.hauteur(ce[0], ce[1], moi || {}) : 0; } catch (e) { h = null; } const y = c.pt.y != null ? (h != null && h > c.pt.y && h - c.pt.y < .3 ? h : c.pt.y) : (h || 0); g.position.set(ce[0], y + .04, ce[1]); } /* (10.02 : au-dessus du trottoir — le cercle de l'escalier Z était caché dessous) */ M.scene.add(g); c.g = g; c.anneau = anneau; c.halo = halo; c.disque = disque; }
     // il bat doucement, comme une lumière qui respire ; caché quand la porte n'est pas utilisable d'ici (les étages)
-    c.g.visible = !modeRE() && (c.pt.continu ? true : c.pt.dans(c.pt.zc[0], c.pt.zc[1])) && !(c.pt.secret && !estApo(M.lieu)) && (!lisaVivante() || c.pt.vers === "appart") && !(c.pt.vers === "z-rue" && !M.porcheOuvert);   // (le porche bouché : pas de cercle)   // (Lisa debout : les portes de la salle des fêtes restent closes)
+    c.g.visible = !modeRE() && !M.cine && (c.pt.continu ? true : c.pt.dans(c.pt.zc[0], c.pt.zc[1])) && !(c.pt.secret && !estApo(M.lieu)) && (!lisaVivante() || c.pt.vers === "appart") && !(c.pt.vers === "z-rue" && !M.porcheOuvert);   // (le porche bouché : pas de cercle)   // (Lisa debout : les portes de la salle des fêtes restent closes)
     const b = .5 + .5 * Math.sin(t / 420);
     c.anneau.material.opacity = .75 + .25 * b; c.halo.material.opacity = .25 + .3 * b; c.disque.material.opacity = .25 + .2 * b;
     c.halo.scale.setScalar(1 + .08 * b);

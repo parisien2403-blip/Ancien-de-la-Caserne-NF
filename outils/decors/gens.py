@@ -399,4 +399,72 @@ def danseur():
             c = Glaise((-.15, -.17, -.05), (.15, .16, .09), P_(.0040, .0058)); c.ell((0, .010, .022), (.116, .122, .034), .02); c.ell((0, .006, -.004), (.090, .100, .030), .02); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = (c.D+.0028*np.abs(np.sin(np.arctan2(Y-.01, X)*4))).astype('f4'); peau(c, 'ton', N_(2600, 800), 1); boule(0, .010, .058, .010, 'ton', (1, 1, .6), 9, 6)
             nappe([[((.090+.030*t*max(0, -sin(a)))*cos(a), .006+(.098+.058*t)*sin(a), -.006-.020*t) for a in np.linspace(-pi+.42, -.42, F_(20, 10))] for t in np.linspace(0, 1, 4)], 'ton', double=True, vers=(0, 0, 1))
     _teteobj(v, casq); return os_de(v, ep)
+# ---------------------------------------------------------------- sous les mers
+def nemo():   # le capitaine Nemo, d'après le livre : grand, le front large, le regard grave ; la barbe noire striée d'argent, la casquette au nautile d'or, la longue vareuse bleu nuit à double rangée de boutons
+    M_('peau', '#d9a987', .5, 0, 0, 1); M_('ton', '#1c2740', .80, 0, 1, 3); M_('ton2', '#151b2c', .82, 0, 1, 4); M_('cheveu', '#1f1a18', .5, 0, 0, 2); M_('argent', '#57524e', .5, 0, 0, 0); M_('poil', '#1f1a18', .6, 0, 0, 0); M_('poil2', '#4a4542', .6, 0, 0, 0); M_('sourcil', '#191513', .6, 0, 0, 0); M_('galon', '#d8a63e', .32, .85, 0, 0); M_('verni', '#0b0b0e', .12, 0, 0, 0); M_('cuir', '#3a2214', .4, 0, 0, 0); M_('soulier', '#141216', .3, 0, 0, 0); M_('iris0', '#1c2630', .2, 0, 0, 5); M_('iris1', '#3f5c74', .2, 0, 0, 5); M_('iris2', '#7d9db4', .2, 0, 0, 5)
+    v = visage(dict(sc=1.065, zc=1.580, crane=1.02, ecart=.0332, m=1.05, menton=1.12, joue=.84, nez=1.10, nezl=1.0, busque=.55, levre=.80, bouche=1.0, sourire=.10, oeil=.94, ouv=.345, sourcil=2.0, arc=.18, sch=-.0100, arcade=1.55, cils=False, age=.55, homme=True, ouverte=.02, clos=.45, barbe=True)); ep = .186; cou(v); b = buste_(ep, 'ton', False, 1.13); pantalon('ton2', .086, .98); jupe('ton', 1.07, .50, .150, .212, 6, 'ton2', None, amp=.006)
+    G.objet('jambes')
+    for q in S2:   # les hautes bottes de cuir noir
+        b_ = 0 if q < 0 else 1; j = Glaise((q*.086-.10, -.20, -.005), (q*.086+.10, .12, .47), P_(.0045, .0068)); j.cone((q*.086, .000, .42), (q*.086, .010, .10), .078, .066, .02); j.ell((q*.086, -.040, .040), (.046, .100, .036), .035); j.ell((q*.086, .025, .045), (.043, .048, .045), .02); j.D = np.maximum(np.maximum(j.D, .004-j.ax[2][None, None]), j.ax[2][None, None]-.42).astype('f4')
+        with os_('tibia%d' % b_, lambda V, b_=b_: (IO['cuisse%d' % b_], sm((V[:, 2]-.42)/.06))): peau(j, 'soulier', N_(3000, 900), 1); lisr([(q*.086+.0800*cos(a), .000+.0800*sin(a), .418) for a in np.linspace(0, 2*pi, F_(25, 13))], .0045, 'cuir', 6, 2)
+    for q in S2:
+        manche(q, ep, 'ton', z1=.800, fin=.034); main_(q, ep); b_ = 0 if q < 0 else 1; sx = q*ep; G.objet('bras%d' % b_)
+        with os_('avant%d' % b_):   # le parement et ses galons d'or, la boucle
+            nappe([[(sx+(.0435+.003*t+e)*cos(a), .001+(.0435+.003*t+e)*sin(a)*1.04, .905-.090*t) for a in np.linspace(0, 2*pi, F_(37, 19))] for t, e in ((0, -.004), (0, .0025), (.5, .0025), (1, .0025), (1, -.006))], 'ton2', vers='dehors')
+            for z in (.892, .879, .866): lisr([(sx+.0470*cos(a), .001+.0488*sin(a), z) for a in np.linspace(0, 2*pi, F_(33, 17))], .0021, 'galon', 5, 2)
+            lisr([(sx+q*.0475+q*.001*0, .001+.014*sin(a), .903+.012*(1-cos(a))) for a in np.linspace(0, 2*pi, F_(17, 9))], .0021, 'galon', 5, 2)
+        with os_('buste', lambda V, b_=b_: (IO['bras%d' % b_], .55*sm((np.abs(V[:, 0])-.13)/.07))):   # l'épaulette : la patte, le galon, la torsade
+            e = lambda u, w: (q*(.092+.112*u), .004+w*(.026+.006*u), 1.4095-.058*u**1.9+.010*(1-(w)**2)); nappe([[e(u, w) for w in np.linspace(-1, 1, F_(9, 5))] for u in np.linspace(0, 1, F_(9, 5))], 'ton2', double=True, vers=(0, 0, 1)); lisr([e(u, 1) for u in np.linspace(0, 1, 6)]+[e(1, w) for w in (.5, 0, -.5)]+[e(u, -1) for u in np.linspace(1, 0, 6)], .0032, 'galon', 6, 2); boule(*e(.10, 0), .0085, 'galon', (1, 1, .6), F_(12, 7), F_(7, 4)); volute_(e(.72, 0), q, .014)
+            if not FOU: [lisr([A_(e(1, w))+A_((0, 0, .001)), A_(e(1, w))+A_((q*.010, 0, -.010)), A_(e(1, w))+A_((q*.012, 0, -.034))], .0023, 'galon', 4, 2) for w in np.linspace(-.95, .95, F_(17, 9))]
+    G.objet('buste')
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.12))):   # le plastron croisé, le passepoil, les deux rangées de boutons, le ceinturon
+        L_ = lambda z: .058+.030*sm((z-1.02)/.36); nappe([[surf(b, -L_(z)+2*L_(z)*u, z, .0045+.0035*sin(pi*u)) for u in np.linspace(0, 1, F_(15, 8))] for z in np.linspace(1.045, 1.405, F_(16, 9))], 'ton', double=True, vers=(0, -1, 0))
+        lisr([surf(b, L_(z), z, .0050) for z in np.linspace(1.045, 1.405, F_(14, 8))]+[surf(b, x, 1.405+.004*(1-abs(x)/.09), .0050) for x in (.05, 0, -.05)], .0017, 'galon', 5, 2)
+        for q in S2:
+            for z in np.linspace(1.085, 1.365, 6): p = A_(surf(b, q*(L_(z)-.020), z, .0085)); boule(*p, .0088, 'galon', (1, .55, 1), F_(14, 8), F_(9, 5)); tube([tuple(p+A_((.0092*cos(a), .0015, .0092*sin(a)))) for a in np.linspace(0, 2*pi, F_(15, 9))], .0012, 'galon', 4)
+        C_ = lambda t, h: (.153*1.10*cos(t), .004+.121*1.16*sin(t), 1.040+h); R9 = np.linspace(0, 2*pi, F_(57, 29)); nappe([[(C_(t, h)[0]*(1+e), C_(t, h)[1]*(1+e), C_(t, h)[2]) for t in R9] for h, e in ((-.021, -.02), (-.021, .012), (.021, .012), (.021, -.02))], 'cuir', vers='dehors'); p = A_(C_(-pi/2, 0))+A_((0, -.006, 0)); [lisr([tuple(p+A_((.024*k*cos(a), -.002, .019*k*sin(a)))) for a in np.linspace(0, 2*pi, F_(25, 13))], .0028, 'galon', 6, 2) for k in (1, .55)]; volute_(tuple(p+A_((0, -.003, 0))), 1, .012, face=True)
+    with os_('buste'):   # le col montant, son galon et ses deux feuilles brodées
+        co = lambda a, t, e=0: ((.0665-.0035*t+.016*(1-t)**3+e)*cos(a), .009+(.0615-.0035*t+.016*(1-t)**3+e)*sin(a), 1.398+.069*t+.006*max(0, sin(a))*t); A9 = np.linspace(-pi/2+.02, 3*pi/2-.02, F_(49, 25)); nappe([[co(a, t) for a in A9] for t in np.linspace(0, 1, F_(6, 4))], 'ton2', double=True, vers='dehors'); lisr([co(a, 1, .0005) for a in A9], .0024, 'galon', 6, 1); [lisr([co(-pi/2+q*(.16+.42*u), .42+.20*sin(u*3), .0028) for u in np.linspace(0, 1, 6)], [.0008, .0026, .0010], 'galon', 5, 2) for q in S2]; [boule(*co(-pi/2+q*(.24+.11*k), .42+.20*sin((.24+.11*k-.16)/.42*3)+w*.16, .0030), .0050, 'galon', (.9, .35, .5), F_(8, 5), F_(5, 3)) for q in S2 for k in range(4) for w in S2]
+    g = v['g']; wj = lambda V: (IO['machoire'], (lambda p: sm((-.0625-p[:, 2])/.008)*sm((-p[:, 1]-.012)/.045))(loc(V, v['TM'], v['TT'])))
+    def poil_(V, F): p = loc(V[F].mean(1), v['TM'], v['TT']); a = np.arctan2(p[:, 0], -p[:, 1]); return (np.abs(np.abs(p[:, 0])-.017-.10*np.maximum(0, -.09-p[:, 2])) < .0030).__and__(p[:, 2] < -.088).astype(int)
+    with dans_tete(v):   # la barbe : pleine, taillée court sur les joues, en pointe carrée sous le menton, mèche après mèche
+        c = Glaise((-.108, -.150, -.185), (.108, .060, .030), P_(.0021, .0032)); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); sh = c.D.shape; PP = np.stack(np.meshgrid(*c.ax, indexing='ij'), -1).reshape(-1, 3); Df = tri_(g, PP).reshape(sh); ax_ = np.abs(X)
+        jl = -.0420+.0470*sm((ax_-.030)/.044); th = .0038+.0050*sm((-.050-Z)/.030)+.0016*sm((ax_-.05)/.02); lev = (np.sqrt((X/.0225)**2+((Z+.0665)/.0078)**2)-1)*.008; c.D = np.maximum(np.maximum(Df-th, Z-jl), np.maximum(-lev, Y-.012)).astype('f4'); c.ell((0, -.0640, -.1180), (.0400, .0290, .0330), .018); c.D = np.maximum(c.D, -lev).astype('f4')
+        Rb = np.random.default_rng(5)
+        for k in range(N_(150, 60)):
+            x = (k/(N_(150, 60)-1)*2-1); a = x*1.62; r = 1-abs(x)**2.2*.30; z0 = -.076+.066*abs(x)**1.6+Rb.uniform(-.012, .004); p = A_(surf(g, .0700*sin(a) if abs(x) < .62 else np.sign(x)*(.052+.026*(abs(x)-.62)/.38), z0, .003)) if abs(x) < .80 else A_((np.sign(x)*(.0725+.006*(1-abs(x))), -.030+.045*(abs(x)-.8)/.2, z0)); L9 = (.030+.034*(1-abs(x))**.7)*Rb.uniform(.8, 1.05); d = A_((-x*.32, -.10*(1-abs(x)), -1.)); c.meche([p, p+d*L9*.4+A_((0, -.0035, 0)), p+d*L9*.8+A_((.002*sin(k*2.3), -.002, 0)), p+d*L9*1.08+A_((.003*sin(k*1.7), .002, 0))], [.0030, .0052, .0046, .0010], .0026, 5)
+        c.D = np.maximum(c.D, -lev*.9).astype('f4')
+    with os_('tete', wj), dans_tete(v): V, F = c.peau(1); V, F = reduire(V, F, N_(12000, 3000)); K = poil_(np.c_[V]@v['TM'].T+v['TT'], F); [G.add(V, F[K == k], m, L=9) for k, m in ((0, 'cheveu'), (1, 'argent')) if (K == k).any()]
+    if not FOU:   # poil après poil, par-dessus, quelques fils d'argent
+        with os_('tete', wj), dans_tete(v):
+            gr_ = lambda p: (lambda n: n/np.linalg.norm(n))(A_([float(tri_(c, (p+e)[None])[0]-tri_(c, (p-e)[None])[0]) for e in np.eye(3)*.003]))
+            for i in Rb.permutation(len(V))[:N_(2600, 700)]:
+                p = A_(V[i]); x = abs(p[0]); 
+                if p[1] > .006 or p[2] < -.142 or (x < .027 and p[2] > -.0775): continue
+                n = gr_(p)
+                if n[2] > .75 or n[2] < -.8 or n[1] > .3: continue
+                l = Rb.uniform(.006, .013); d = A_((-p[0]*1.2+Rb.normal()*.10, -.10 if x > .05 else 0, -1.)); d = d-n*(d @ n); d /= np.linalg.norm(d); lisr([p, p+d*l*.5+n*.0013, p+d*l+n*.0004], [.0005, .0008, .0002], 'argent' if Rb.random() < .12+.30*(abs(x-.02) < .008) else 'cheveu', 3, 1)
+    cheveux(v, 'court')
+    def tete_():
+        for q in S2:   # la moustache, les pattes, les tempes grises
+            m = Glaise((-.060, -.130, -.090), (.060, -.060, -.025), P_(.0016, .0026))
+            for k in range(8): t = k/7; m.meche([(q*.0012, -.1055+.001*t, -.0425-.0060*t), (q*.014, -.1060+.001*t, -.0465-.0070*t), (q*(.029+.002*t), -.0945, -.0545-.0060*t), (q*(.0365+.003*t), -.0850, -.0660-.0050*t)], [.0028, .0038, .0034, .0010], .0016, 6)
+            peau(m, 'cheveu', N_(2200, 600), 1); [lisr([(q*(.0775+.0010*k), -.030+.009*k, .040), (q*(.0820+.0010*k), -.026+.009*k, .012), (q*(.0800+.0012*k), -.022+.009*k, -.014)], [.0030, .0042, .0016], 'argent' if k % 2 == 0 else 'cheveu', 6, 3) for k in range(5)]
+        with G.at(0, .006, .066, rx=-.13):   # la casquette de marine
+            ov = lambda a, r, z, e=1.13: (r*cos(a), .006+r*e*sin(a), z); A0 = np.linspace(0, 2*pi, F_(61, 31)); nappe([[ov(a, r, z) for a in A0] for r, z in ((.0890, -.012), (.0915, -.006), (.0925, .022), (.0915, .028))], 'ton2', vers='dehors')
+            nappe([[(lambda s, r, z: (r*cos(a), .006+r*1.10*sin(a)-.006*z*20*0, z+.018*s*max(0, -sin(a))**1.5))(s, r*(1+.006*sin(a*9)*(r > .1)), z) for a in A0] for r, z, s in ((.0915, .028, 0), (.1010, .040, .35), (.1130, .054, .75), (.1175, .062, .95), (.1140, .070, 1.), (.095, .075, 1.), (.050, .073, .9), (.002, .071, .8))], 'ton', vers='dehors'); lisr([(.1178*cos(a), .006+.1178*1.10*sin(a), .0615+.0175*max(0, -sin(a))**1.5) for a in A0], .0018, 'ton2', 5, 1)
+            for z in (.000, .016): lisr([ov(a, .0935, z) for a in A0], .0022, 'galon', 6, 1)
+            if not FOU: [lisr([ov(a, .0940, .002+.012*(i % 2)), ov(a+.055, .0948, .008), ov(a+.11, .0940, .014-.012*(i % 2))], .0014, 'galon', 4, 2) for i, a in enumerate(np.linspace(0, 2*pi, F_(58, 30)))]
+            vi = lambda a, t: ((.0905+.004*t)*cos(a)*(1-.02*t), .006+(.1020+.046*t*sin(pi*(a+pi+.0)/pi)**.0*max(0, -sin(a))**.8)*sin(a), -.008-.026*t*max(0, -sin(a))**1.1-.004*t*t); AV = np.linspace(-pi+.30, -.30, F_(29, 15)); nappe([[vi(a, t) for a in AV] for t in np.linspace(0, 1, F_(7, 5))], 'verni', double=True, vers=(0, 0, 1)); lisr([vi(a, 1.0) for a in AV], .0020, 'verni', 6, 1); lisr([(A_(ov(a, .0945, -.004))) for a in np.linspace(-pi+.18, -.18, F_(21, 11))], .0024, 'galon', 6, 1); [boule(*ov(-pi/2+q*1.38, .0950, -.002), .0050, 'galon', nu=F_(10, 6), nv=F_(7, 4)) for q in S2]
+            o = A_((0, -.1075, .040)); volute_(tuple(o), 1, .0175, face=True, e=.0030)   # l'insigne : le nautile d'or entre deux rameaux d'algues
+            for q in S2:
+                T = [(q*(.012+.022*u), -.1055+.0085*u*u*1.6, .024+.026*u**1.2) for u in np.linspace(0, 1, 6)]; lisr(T, [.0020, .0013, .0006], 'galon', 5, 2); [boule(T[i][0]+q*w*.0045, T[i][1]-.0008, T[i][2]+.002-w*.003, .0050, 'galon', (.42, .30, .95), F_(8, 5), F_(6, 4)) for i in range(1, 6) for w in S2]
+    _teteobj(v, tete_); return os_de(v, ep)
+def tri_(g, P):   # la distance à une argile, lue entre ses cases
+    q = (P-g.mn)/g.pas; n = np.array(g.D.shape); ou = ((q < 0) | (q > n-1.001)).any(1); q = np.clip(q, 0, n-1.001); i = q.astype(int); f = q-i; O = 0
+    for c in np.ndindex(2, 2, 2): O = O+g.D[tuple((i+c).T)]*np.prod(np.where(np.array(c) == 1, f, 1-f), 1)
+    return np.where(ou, .05, O)
+def volute_(o, q, r, face=False, e=.0024):   # une petite spirale d'or brodée : la coquille du nautile
+    t = np.linspace(0, 1, F_(34, 15)); a = t*2.3*2*pi; k = r*(1-t)**1.2+r*.06; P = [(o[0]+q*k_*cos(b), o[1]-.0010, o[2]+k_*sin(b)) if face else (o[0]+q*k_*cos(b), o[1]+k_*sin(b), o[2]+.0025) for k_, b in zip(k, a)]; lisr(P, [e*.9, e*1.2, e*.8], 'galon', F_(7, 4), 1)
+    if face: [lisr([(o[0]+q*kk*cos(b), o[1]-.0012, o[2]+kk*sin(b)), (o[0]+q*kk*.80*cos(b+.28), o[1]-.0016, o[2]+kk*.80*sin(b+.28)), (o[0]+q*kk*.60*cos(b+.22), o[1]-.0012, o[2]+kk*.60*sin(b+.22))], e*.40, 'galon', 4, 2) for b in np.arange(0, 6.2, .62) for kk in (r*(1-b/(2.3*2*pi))**1.2,)]
 if __name__ == '__main__': fabriquer(globals()[NOM])
