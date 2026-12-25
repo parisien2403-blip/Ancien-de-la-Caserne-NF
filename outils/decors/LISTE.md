@@ -103,7 +103,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : le concert des sœurs (10.473 : bouches sur la vraie voix, vitraux sur le battement, piano, tribune et portes de chêne sculptés par `chorale.py`)
 - [x] Notre-Dame : les roses-papillons, le manège, la montée des tours (escalier et beffroi sculptés), le vélo volant, le ballon et le petit monde des étoiles (10.474)
 - [x] Notre-Dame : la photo d'époque et Paris 1900 (fiacre, cheval, dames et messieurs : epoque.py, gens.py), la balade en bateau-mouche, le bal musette et la valse
-- [ ] Notre-Dame, la suite : la gravure et le livre des bouquinistes, les moineaux, le vœu, le peintre, le rat, le pigeon, la calèche volante
+- [x] Notre-Dame : la gravure (une vraie eau-forte tirée de la cathédrale sculptée, FE.eauforte) et le livre des bouquinistes, ses pages découpées en papillons
+- [ ] Notre-Dame, la suite : les moineaux, le vœu, le peintre, le rat, le pigeon, la calèche volante
 - [ ] Les personnages des laissez-passer 2, 3, 4 et 11 (photos à recevoir)
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)

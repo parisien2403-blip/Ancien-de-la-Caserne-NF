@@ -3,7 +3,7 @@
 import os, sys; ICI = os.path.dirname(os.path.abspath(__file__)); exec(open(ICI+"/fous.py").read().split("SH, W = ")[0]+"\n"+[l for l in open(ICI+"/fous.py") if l.startswith("disque")][0])
 from glaise import Glaise, reduire
 from math import sqrt
-for n, c in (('verni', '#141216'), ('verni2', '#4a1018'), ('filet', '#d9a94a'), ('laiton', '#d2a044'), ('cuirn', '#2a1a14'), ('cuirb', '#6a3e22'), ('rideau', '#d8c8a0'), ('vitre', '#a8c2cc'), ('flamme', '#ffd890'), ('boisr', '#7c2418'), ('ferr', '#3a3836'), ('robe', '#7a4a2a'), ('robef', '#4a2a18'), ('crin', '#1c120e'), ('sabot', '#241a14'), ('blancc', '#efe6d6'), ('oeilc', '#0e0a08'), ('nacre', '#e9e0d4'), ('nacre2', '#b9a79a'), ('acr', '#a8141c'), ('acrf', '#6c0c12'), ('souf', '#8a1a20'), ('souf2', '#e2c27a'), ('touche', '#f6f2e6'), ('ebene', '#15120f'), ('hetre', '#b07a42'), ('hetre2', '#8a5a2c'), ('cannage', '#d8b878'), ('lin', '#f6f1e6')): mat(n, c, rough=.8)
+for n, c in (('verni', '#141216'), ('verni2', '#4a1018'), ('filet', '#d9a94a'), ('laiton', '#d2a044'), ('cuirn', '#2a1a14'), ('cuirb', '#6a3e22'), ('rideau', '#d8c8a0'), ('vitre', '#a8c2cc'), ('flamme', '#ffd890'), ('boisr', '#7c2418'), ('ferr', '#3a3836'), ('robe', '#7a4a2a'), ('robef', '#4a2a18'), ('crin', '#1c120e'), ('sabot', '#241a14'), ('blancc', '#efe6d6'), ('oeilc', '#0e0a08'), ('nacre', '#e9e0d4'), ('nacre2', '#b9a79a'), ('acr', '#a8141c'), ('acrf', '#6c0c12'), ('souf', '#8a1a20'), ('souf2', '#e2c27a'), ('touche', '#f6f2e6'), ('ebene', '#15120f'), ('hetre', '#b07a42'), ('hetre2', '#8a5a2c'), ('cannage', '#d8b878'), ('lin', '#f6f1e6'), ('cuirl', '#7a1c1a'), ('feuilletp', '#efe4c8'), ('tranchel', '#d9c49a'), ('dorure', '#c99a3e')): mat(n, c, rough=.8)
 objet = lambda n: G.objet(n)
 def argile(b0, b1, pas, m, nf, f, quoi=None): g = Glaise(b0, b1, pas); f(g); V, F = g.peau(2); V, F = reduire(V, F, nf); K = None if quoi is None else quoi(V[F].mean(1)); G.add(V, F, m, L=9) if K is None else [G.add(V, F[K == k], m[k], L=9) for k in range(len(m)) if (K == k).any()]
 # ================================================================== le cheval : le corps du parvis, sans ses jambes ; bai, les balzanes blanches, le harnais
@@ -96,6 +96,35 @@ objet('gueridon'); lathe(0, 0, .70, [(0, 0), (.29, 0), (.30, .010), (.295, .024)
 for k in range(3): a_ = k*2*pi/3; lisr([(0, 0, .16), (.10*cos(a_), .10*sin(a_), .13), (.20*cos(a_), .20*sin(a_), .05), (.26*cos(a_), .26*sin(a_), .012)], [.022, .020, .016, .020], 'ferr', 8, 5)
 lathe(.05, .08, .726, [(0, 0), (.036, 0), (.037, .16), (.030, .20), (.013, .24), (.013, .30), (0, .30)], 'v2', 16); lathe(.05, .08, .78, [(.0378, 0), (.0378, .07)], 'nacre', 16)
 for x, y in ((-.12, -.06), (.13, -.09)): lathe(x, y, .726, [(0, 0), (.028, .001), (.006, .008), (.005, .055), (.024, .075), (.031, .105), (.027, .135)], 'vitre', 14); lathe(x, y, .803, [(0, 0), (.024, .002), (.028, .026), (0, .027)], 'acrf', 14)
+# ================================================================== le vieux livre et le cadre des bouquinistes (même atelier) ; le livre regarde +z du jeu (-y ici), la charnière à l'origine
+objet('plat')   # un plat de cuir : la planche aux bords arrondis, les coins et le fermoir de laiton ; x de 0 à .21
+lC, hC = .212, .290
+with G.at(0, 0, 0):
+    B_ = [(0, -hC/2), (lC, -hC/2), (lC, hC/2), (0, hC/2)]; nB = F_(13, 7)
+    for y, v in ((-.0045, -1), (.0045, 1)): nappe([[(lC*u, y*(1-.35*max(0, abs(2*u-1)-.94)/.06)*(1-.35*max(0, abs(2*t-1)-.95)/.05), -hC/2+hC*t) for u in np.linspace(0, 1, 9)] for t in np.linspace(0, 1, 9)], 'cuirl', vers=(0, v, 0))
+    lisr([(0, 0, -hC/2), (lC, 0, -hC/2), (lC, 0, hC/2), (0, 0, hC/2), (0, 0, -hC/2)], .0046, 'cuirl', 8, 1)
+    for sx, sz in ((1, 1), (1, -1)):
+        x, z = lC-.001, sz*(hC/2-.001); nappe([[(x+.004-.050*u*(1-t*.0), -.0062, z+sz*.004-sz*.050*t*(1-u)) for u in np.linspace(0, 1, 7)] for t in np.linspace(0, 1, 7)], 'laiton', vers=(0, -1, 0)); lisr([(x-.046, -.0064, z+sz*.004), (x-.020, -.0070, z-sz*.020), (x+.004, -.0064, z-sz*.046)], .0022, 'laiton', 6, 4); boule(x-.012, -.0065, z-sz*.012, .0042, 'laiton', (1, .6, 1), 10, 6); lisr([(x+.004, 0, z-sz*.046), (x+.004, 0, z+sz*.004), (x-.046, 0, z+sz*.004)], .0060, 'laiton', 7, 1)
+objet('dosl')   # le dos à cinq nerfs
+nappe([[(.0+.017*cos(a_)*0-.004-.013*sin(a_), .020*cos(a_)+.012, z) for a_ in np.linspace(0, pi, 11)] for z in np.linspace(-hC/2, hC/2, F_(31, 13))], 'cuirl', double=True)
+for z in np.linspace(-.105, .105, 5): lisr([(-.004-.0145*sin(a_), .0215*cos(a_)+.012, z) for a_ in np.linspace(0, pi, 11)], .0034, 'cuirl', 6, 2); [lisr([(-.004-.0140*sin(a_), .0210*cos(a_)+.012, z+d) for a_ in np.linspace(0, pi, 11)], .0009, 'laiton', 4, 2) for d in (-.0065, .0065)]
+objet('bloc')   # le bloc des feuilles : la gouttière creusée, les tranches striées, le bombé près de la couture
+nU, nF = F_(19, 9), F_(22, 9); hP = .272; lP = .196; top = lambda u: .0115*(1-exp(-u*9))*(1-.10*u)+.0008 if False else .0125*(1-math.exp(-u*11))
+nappe([[(lP*u, -top(u), -hP/2+hP*t) for u in np.linspace(0, 1, nU)] for t in np.linspace(0, 1, 5)], 'feuilletp', vers=(0, -1, 0))
+for sz in S2: nappe([[(lP*u-.006*sin(pi*v)*(u > .97), .010*(1-v)-top(u)*v, sz*(hP/2-.0010*(k % 2))) for u in np.linspace(0, 1, nU)] for k, v in enumerate(np.linspace(0, 1, nF))], 'tranchel', double=True, L=9)
+nappe([[(lP-.006*sin(pi*v)-.0010*(k % 2), .010*(1-v)-top(1)*v, z) for z in np.linspace(-hP/2, hP/2, 5)] for k, v in enumerate(np.linspace(0, 1, nF))], 'tranchel', vers=(1, 0, 0), L=9)
+objet('cadre')   # le cadre doré : gorge, rang de perles, feuilles d'acanthe aux angles ; le jour fait .64 x .46
+LX, LZ = .32, .23; PR = [(0, .004), (.006, -.010), (.014, -.012), (.018, -.006), (.034, -.012), (.046, -.026), (.058, -.030), (.066, -.022), (.070, -.004), (.070, .012), (0, .012)]
+for (sx, sz, h_) in ((0, 1, 1), (0, -1, 1), (1, 0, 0), (-1, 0, 0)):
+    R0 = []
+    for e, y in PR: R0.append([((LX+e)*(2*u-1), y, sz*(LZ+e)) if h_ else (sx*(LX+e), y, (LZ+e)*(2*u-1)) for u in np.linspace(0, 1, F_(15, 6))])
+    nappe(R0, 'dorure', vers=(0, -1, 0), double=True)
+    n = F_(44, 20) if h_ else F_(32, 14)
+    for i in range(n): t = (2*(i+.5)/n-1); boule(*((LX*t, -.0105, sz*(LZ+.012)) if h_ else (sx*(LX+.012), -.0105, LZ*t)), .0046, 'dorure', nu=F_(7, 5), nv=F_(5, 4))
+for sx in S2:
+    for sz in S2:
+        for k in range(5): a_ = pi/4+(k-2)*.36; l = .062-.006*abs(k-2); c = np.array([sx*(LX+.030), -.026, sz*(LZ+.030)]); d = np.array([sx*cos(a_), 0, sz*sin(a_)]); lisr([tuple(c-d*.030), tuple(c+d*l*.4+np.array([0, -.012, 0])), tuple(c+d*l+np.array([0, -.004, 0]))], [.005, .010, .002], 'dorure', 8, 5)
+        boule(sx*(LX+.026), -.034, sz*(LZ+.026), .011, 'dorure', (1, .7, 1), 12, 8)
 if __name__ == '__main__':
     NOMS = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NOMS}; print({n: len(d['T']) for n, d in D0.items()}, round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
