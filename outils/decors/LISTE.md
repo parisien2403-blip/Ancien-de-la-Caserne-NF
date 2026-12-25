@@ -120,7 +120,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Le métro (10.489) ; le voyage en ballon de Jules Verne : le ballon, Verne, la mer de nuages, les tours, les dirigeables, le trois-mâts de lumière, les constellations (10.490)
 - [x] La Libération de 1944 (10.494), la tour Eiffel de 1912 (10.495)
 - [ ] L'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
-- [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
-- [ ] Nautilus (5), avec Atlantide et Titanic
+- [x] Montmartre (10.496) : le manège, le vieux monsieur aux moineaux, le portrait au fusain, le lâcher de lanternes, le vélo magique, le funiculaire ; la place des Vosges (10.491)
+- [ ] Champs-Élysées (1) ; à Notre-Dame, le banc volant (vieux et jeanne sculptés) et la dame aux lanternes
+- [x] Nautilus (5), avec Atlantide et Titanic
 - [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)
 - [x] Le métro (10.489) : la station voûtée et ses six affiches, le couloir de sortie, le tunnel, la rame MF 67 dedans et dehors (première classe jaune au milieu), le croisement, sept plans
