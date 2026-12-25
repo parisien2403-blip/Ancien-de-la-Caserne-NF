@@ -75,6 +75,9 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 ## Les autres mondes
 - [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
 - [ ] **Nautilus, Atlantide, Titanic : deux scénarios « hyper importants », à refaire au même niveau** (sans toucher à l'histoire ni à la musique ; l'épave est une tombe)
+  - [x] L'extérieur, Nemo, la sortie de la Seine (10.479, `nautile.py`)
+  - [x] Le salon, le poste de pilotage, la mer derrière la baie, les poissons et les méduses (10.480, `salon_nautilus.py`, `cabine_nautilus.py`, `faune.py`)
+  - [ ] La route sous la mer, l'Atlantide, le Kraken ; la promenade ; l'épave ; le retour sur la Seine
 
 
 ## Montmartre, suite (10.443)

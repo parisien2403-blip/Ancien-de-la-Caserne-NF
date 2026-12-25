@@ -272,8 +272,8 @@ def joueur():   # le joueur n° 1, d'après lui-même : le crâne rasé, les yeu
     v = visage(dict(sc=1.07, zc=1.576, crane=1.03, ecart=.0325, m=.95, menton=.88, joue=.80, nez=.98, nezl=1.12, levre=.66, bouche=1.10, sourire=.62, oeil=1.0, ouv=.40, sourcil=1.0, arc=.45, sch=-.0070, arcade=0, cils=False, age=0, homme=True, clos=.42, ouverte=.02, barbe=True, rase=True)); M_('levre', '#cb8577', .5, 0, 0, 1); ep = .186; cou(v); b = buste_(ep, 'gris', False, 1.12); pantalon('ton2', .086, 1.0); souliers('soulier', .086)
     for q in S2: manche(q, ep, 'ton', z1=.800, fin=.033); main_(q, ep)
     # la chemise de jean, une vraie épaisseur découpée autour du buste
-    G.objet('buste'); h = Glaise((-.27, -.22, .84), (.27, .21, 1.50), .0044 if not FOU else .006); gros = 1.12; h.ell((0, .004, 1.235), (.148*gros, .102*gros, .165), .01); h.ell((0, -.002, 1.00), (.139*gros, .108*gros, .175), .06); h.cone((-ep*.80, .008, 1.352), (ep*.80, .008, 1.352), .046, .046, .05); h.cone((0, .012, 1.36), (0, .010, 1.44), .058, .052, .03); [h.ell((q*(ep-.010), .002, 1.346), (.0500, .0500, .0480), .035) for q in S2]
-    X = h.ax[0][:, None, None]; Y = h.ax[1][None, :, None]; Z = h.ax[2][None, None]; D0 = (h.D+.0030*np.sin(X*60+5*np.sin(Z*11))*np.exp(-((Z-1.00)/.09)**2)+.0016*np.sin(Z*55+X*30)*sm((1.2-Z)/.1)); ou = lambda z: .030+.030*sm((z-.95)/.42)+.010*sm((z-1.36)/.05)
+    G.objet('buste'); h = Glaise((-.27, -.22, .84), (.27, .21, 1.50), .0044 if not FOU else .006); gros = 1.12; h.ell((0, .004, 1.235), (.148*gros, .102*gros, .165), .01); h.ell((0, -.002, 1.00), (.139*gros, .108*gros, .175), .06); h.ell((0, .010, .915), (.158, .123, .150), .06); h.cone((-ep*.80, .008, 1.352), (ep*.80, .008, 1.352), .046, .046, .05); h.cone((0, .012, 1.36), (0, .010, 1.44), .058, .052, .03); [h.ell((q*(ep-.010), .002, 1.346), (.0500, .0500, .0480), .035) for q in S2]
+    X = h.ax[0][:, None, None]; Y = h.ax[1][None, :, None]; Z = h.ax[2][None, None]; dv_ = np.where(Y < .02, 1., 0.); D0 = (h.D+dv_*(.0030*np.sin(X*60+5*np.sin(Z*11))*np.exp(-((Z-1.00)/.09)**2)+.0016*np.sin(Z*55+X*30)*sm((1.2-Z)/.1))+(Y > .02)*(.0016*np.cos(X*46)*sm((1.16-Z)/.16)*sm((.16-np.abs(X))/.05))); ou = lambda z: .030+.030*sm((z-.95)/.42)+.010*sm((z-1.36)/.05)
     h.D = np.maximum(np.maximum(np.maximum(D0-.0135, .0040-D0), np.where(Y < .01, (ou(Z)-np.abs(X))*.9, -1.)), np.maximum(.872+.012*np.cos(X*18)-Z, (Z-1.425)-.25*np.maximum(0, Y))).astype('f4')
     pr = lambda V: (np.where(V[:, 2] < 1.12, IO['bassin'], np.where(V[:, 0] > 0, IO['bras1'], IO['bras0'])), np.where(V[:, 2] < 1.12, sm((1.02-V[:, 2])/.12), .92*sm((np.abs(V[:, 0])-.120)/.075)*sm((V[:, 2]-1.20)/.08))); S_ = lambda x, z, e=.0145: tuple(surf(b, x, z, 0)) if False else (x, _yc(D0, h, x, z)-e, z)
     with os_('buste', pr):
@@ -284,6 +284,10 @@ def joueur():   # le joueur n° 1, d'après lui-même : le crâne rasé, les yeu
             K = [(q*x, z) for x, z in ((.062, 1.262), (.100, 1.246), (.140, 1.262))]; bas = [S_(x, z, .0185) for x, z in K]; hau = [S_(q*x, 1.300, .0165) for x in (.062, .100, .140)]; nappe([[tuple(A_(a)*(1-t)+A_(c)*t) for a, c in zip(hau, bas)] for t in np.linspace(0, 1, 4)], 'ton', double=True, vers=(0, -1, 0))   # le rabat de la poche en pointe
             lisr([hau[0], bas[0], bas[1], bas[2], hau[2]], .0011, 'couture', 4, 1); lisr([S_(q*x, 1.180-.012*(1-abs(x-.10)/.04), .0165) for x in (.062, .08, .100, .12, .140)], .0010, 'couture', 4, 1); [lisr([S_(q*x, z, .0165) for z in np.linspace(1.18, 1.30, 5)], .0010, 'couture', 4, 1) for x in (.062, .140)]; boule(*S_(q*.100, 1.256, .0205), .0058, 'nacre', (1, .5, 1), F_(12, 7), F_(7, 4))
             for d in (0, .006): lisr([S_(q*x, 1.330-d-.010*sin((x-.06)*22), .0145) for x in np.linspace(.062, .165, 9)], .0010, 'couture', 4, 1)   # l'empiècement
+        B_y = lambda x, z, e=.0160: (x, _yd(D0, h, x, z)+e, z)   # le dos : l'empiècement, le pli creux, l'ourlet piqué
+        for d in (0, .006): lisr([B_y(x, 1.318-d-.018*(1-(x/.165)**2)) for x in np.linspace(-.150, .150, F_(23, 11))], .0011, 'couture', 4, 1)
+        for x0 in (-.013, .013): lisr([B_y(x0*(1+.6*t), 1.294-.385*t) for t in np.linspace(0, 1, F_(17, 8))], .0010, 'couture', 4, 1)
+        for d in (.011, .016): lisr([B_y(x, .872+d+.012*cos(x*18)) for x in np.linspace(-.158, .158, F_(27, 13))], .0010, 'couture', 4, 1)
         nc = F_(40, 20); f_c = lambda a, t: ((.064+.030*t)*cos(a), .010+(.058+.026*t)*sin(a), 1.462-.004*t-.046*t*t+.012*(1-t)*max(0, sin(a))-.022*t*max(0, -sin(a)))   # le col, ses deux pointes
         As = np.linspace(-pi/2+.62, 3*pi/2-.62, nc); nappe([[f_c(a, t) for a in As] for t in np.linspace(0, 1, 5)], 'ton', double=True, vers='dehors')
         for q in S2:
@@ -295,6 +299,10 @@ def joueur():   # le joueur n° 1, d'après lui-même : le crâne rasé, les yeu
         V9 = [surf(b, x*.046, 1.355+.072*abs(x), .0040) for x in np.linspace(-1, 1, 15)]; nappe([[tuple(p) for p in V9], [tuple(surf(b, p[0]*.92, 1.430, .0034)) for p in V9]], 'peau', double=True, vers=(0, -1, 0)); lisr([tuple(p) for p in V9], .0032, 'gris', 6, 2)
         C = courbe([(-.062, -.010, 1.440), (-.048, -.066, 1.410), tuple(surf(b, -.024, 1.392, .0095)), tuple(surf(b, 0, 1.384, .0095)), tuple(surf(b, .024, 1.392, .0095)), (.046, -.066, 1.410), (.060, -.010, 1.440)], 9); tresse(C, .0010, 'maille') if not FOU else lisr(C[::4], .0018, 'maille', 4, 1)
     return os_de(v, ep)
+def _yd(D, h, x, z):   # le dos de la chemise en (x, z)
+    i = (A_([x, z])-h.mn[[0, 2]])/h.pas; a, c = [int(np.clip(round(q), 0, n-1)) for q, n in zip(i, (D.shape[0], D.shape[2]))]; L = D[a, :, c]; w = np.where(L < 0)[0]
+    if not len(w) or w[-1]+1 >= len(L): return .1
+    j = int(w[-1]); return h.mn[1]+h.pas*(j+L[j]/(L[j]-L[j+1]))
 def _yc(D, h, x, z):   # le devant de la chemise en (x, z)
     i = (A_([x, z])-h.mn[[0, 2]])/h.pas; a, c = int(round(i[0])), int(round(i[1])); L = D[a, :, c]; j = int(np.argmax(L < 0)); return h.mn[1]+h.pas*(j-1+L[j-1]/(L[j-1]-L[j])) if j else 0.
 # ——— les Parisiens de 1990 : manteau ou veste (teinte 3), pantalon et écharpe (teinte 4)
