@@ -1591,7 +1591,7 @@ function construireNotreDame(A, L, scene) {
     CH.forEach((C, j) => { let lg = 0; const seg = []; for (let i = 1; i < C.P.length; i++) { const d = Math.hypot(C.P[i][0] - C.P[i - 1][0], C.P[i][1] - C.P[i - 1][1]); seg.push([lg, d, C.P[i - 1], C.P[i]]); lg += d; }
       const sAt = ([x, z]) => { for (const [l0, d, a, b] of seg) { const u = ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (d * d); if (u >= -.01 && u <= 1.01 && Math.hypot(a[0] + (b[0] - a[0]) * u - x, a[1] + (b[1] - a[1]) * u - z) < .5) return l0 + u * d; } return -1; };
       const stops = C.stops.map(st => [sAt(st), st[2]]), n = PEU ? 3 : (j > 1 ? 4 : 5); for (let k = 0; k < n; k++) { const bus = (j === 2 || j === 3) && k === 1;   if (SANS_AUTO && !bus) continue;   /* (10.261 : les bus ne roulent plus que sur le quai, en travers ; la rue du Petit-Pont, en face du parvis, n'a plus que des voitures) */   /* (10.160 : le bus parisien dans la circulation, sa girouette) */
-        let g; if (bus) { g = new THREE.Group(); scene.add(g); GIROU = j === 2 ? ["47", "Notre-Dame"] : ["21", "Saint-Michel"]; const b = busCaserne(scene, "ratp", 0, 0, -Math.PI / 2); b.position.set(0, -.15, 0); g.add(b); } else g = voiture(TYPES[(k + j * 3) % TYPES.length], k + j * 5);
+        let g; if (bus) { g = new THREE.Group(); scene.add(g); GIROU = j === 2 ? ["47", "Notre-Dame"] : ["21", "Saint-Michel"]; const b = busCaserne(scene, "ratp", 0, 0, -Math.PI / 2); b.position.set(0, b.userData.bus ? 0 : -.15, 0); g.add(b); } else g = voiture(TYPES[(k + j * 3) % TYPES.length], k + j * 5);
         VOIT.push({ g, seg, lg, stops, s: k * lg / n + j * 11, v: 0, vmax: bus ? 6.5 : 8 + (k % 3), ch: j, long: bus ? 7 : 0 }); } }); }
   /* ---------- les feux tricolores (à la parisienne : le mât vert sombre, le boîtier noir et sa visière) et les feux des piétons ; les passages cloutés ---------- */
   { const mt = mat({ color: 0x24302a, metalness: .5, roughness: .5 }), noirF = mat({ color: 0x141414, roughness: .6 });
@@ -2892,7 +2892,7 @@ function construireNotreDame(A, L, scene) {
   L.dbgMarch = MARCH; L.depart = [MX + 3.8, MZ]; L.taille = 1.8; L.suivi = { d: 6.5, h: 3.6, av: 3, vy: 2 }; L.fov = [60, 74];
   L.zone = [-XS, XS, -248, 140]; L.cam = { pos: [MX + 6, 7, 40], vise: [FAC.x, 25, FAC.z] }; L.sansMusique = true;
   // l'abribus du quai de l'île, devant le parvis : on y arrive en bus, on y repart
-  try { busLigne(L, scene, { ax: 30, az: -31.8, affiche: "orangina", voie: -29.0, sens: 1, x0: -148, x1: 148, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] }); } catch (e) { console.warn(e); }
+  try { busLigne(L, scene, { ax: 30, az: -31.8, affiche: "orangina", voie: -29.0, sens: -1, x0: 148, x1: -148, dest: [{ vers: "rue", nom: "Rue du Faubourg-Poissonnière (la caserne)", arrivee: [10, -4.7], yawA: 0 }, { vers: "grande", nom: "Rue d'Hauteville", arrivee: [-6, -154.6], yawA: Math.PI }, { vers: "rex", nom: "Bonne-Nouvelle (le Grand Rex)", arrivee: [-26, -10.2], yawA: 0 }, { vers: "champs", nom: "Champs-Élysées (George V)", arrivee: [15, 0], yawA: 0 }] }); } catch (e) { console.warn(e); }
 
   /* ---------- l'animation : l'eau, les bateaux, les voitures, les promeneurs, la nuit ---------- */
   let nV = null, tp = 0;

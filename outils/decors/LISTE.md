@@ -71,6 +71,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 ## Place des Vosges, tour Eiffel et Champ-de-Mars
 - [x] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
 - [ ] Tour Eiffel, Champ-de-Mars, carrousel, fontaines
+- [x] Autobus parisien 1990 (Renault SC10 : extérieur, intérieur, portes, voyageurs, machiniste) — bus.py, bus.js (10.493)
 
 ## Les autres mondes
 - [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
