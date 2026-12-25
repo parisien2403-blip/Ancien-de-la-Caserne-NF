@@ -4864,8 +4864,9 @@ function circulation(L, scene) { circulationRue(L, scene, { x0: 75, x1: -72, z: 
    Il marche, nous court ; il nous retrouve toujours. Un coup de couteau, et c'est fini : on se relève là où l'on est tombé, dans la caserne de tous les jours. ---------- */
 const HW = { masque: [3.5, -63] };
 let hwModeles = null;
+const hwMonde = () => chargerMonde("halloween").then(H => H.pret()).catch(e => console.warn("halloween.js", e));   /* (10.499 : les citrouilles, la brume, les cinématiques : public/halloween.js) */
 function hwCharger() { return hwModeles = hwModeles || (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const Ld = new gltfMod.GLTFLoader();
-  const [mi, ci, BGU] = await Promise.all([...["michael", "citrouille"].map(n => Ld.loadAsync(`halloween/${n}.glb?v=1`)), import("./vendor/BufferGeometryUtils.js?v=1")]); return { michael: mi.scene, citrouille: ci.scene, BGU }; })().catch(e => { hwModeles = null; throw e; }); }
+  const [mi, BGU] = await Promise.all([Ld.loadAsync("halloween/michael.glb?v=1"), import("./vendor/BufferGeometryUtils.js?v=1"), hwMonde()]); return { michael: mi.scene, BGU }; })().catch(e => { hwModeles = null; throw e; }); }
 function masqueHalloween(L, scene) {   // le masque, posé au sol dans la cour (seulement dans la vraie caserne)
   const g = new THREE.Group(), [x, z] = HW.masque; g.position.set(x, 0, z); scene.add(g); L.masqueHW = g;
   (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const m = (await new gltfMod.GLTFLoader().loadAsync("halloween/masque.glb?v=1")).scene;
@@ -4890,10 +4891,10 @@ async function hwDemarrer() {
   setTimeout(() => { const im = noir.querySelector("img"); if (im) im.style.opacity = 1; }, 300);
   M.halloween = { t0: performance.now(), voiles: [noir] }; const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
   let mod = null; try { mod = await hwCharger(); } catch (e) { console.warn("halloween", e); }
-  await new Promise(r => setTimeout(r, 4300)); if (!M || !M.halloween) { noir.remove(); return; }
+  const [acteur] = await Promise.all([mod ? hwActeur(mod.michael).catch(() => null) : null, new Promise(r => setTimeout(r, 4300))]); if (!M || !M.halloween) { noir.remove(); return; }
   hwDecor(mod); majAmbiance();
   noir.style.opacity = 0; setTimeout(() => noir.remove(), 1300);
-  if (mod) setTimeout(() => { if (M && M.halloween && !M.halloween.mi) hwCinematique(mod.michael); }, 1500); }
+  if (mod) setTimeout(() => { if (M && M.halloween && !M.halloween.mi) hwCinematique(mod.michael, acteur); }, 700); }
 /* le décor du cauchemar : citrouilles (une petite flamme dedans), flaques et traînées de sang, papiers et cartons au sol, nappes de brume */
 function hwToile(f, w = 128, h = 128) { const t = tex(toile(w, h, f)); return t; }
 function hwFondre(grp, BGU) { if (!BGU) return grp; grp.updateMatrixWorld(true); const paquets = new Map();
@@ -4906,7 +4907,7 @@ function hwDecor(mod) {
   const L = M.L, sc = M.scene, g = new THREE.Group(); sc.add(g); M.halloween.decor = g; M.halloween.fog0 = sc.fog; sc.fog = M.halloween.fog = new THREE.Fog(0x55585c, 1.5, 21); M.halloween.bg0 = sc.background; sc.background = M.halloween.bg = new THREE.Color(0x55585c);   /* (comme à Silent Hill : un brouillard gris, épais ; tout s'efface à vingt mètres) */
   { const N = 1400, pos = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) pos[i] = (Math.random() - .5) * 30;   // des cendres qui tombent, lentement
     const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const pt = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xd8d8d4, size: .06, transparent: true, opacity: .85, depthWrite: false })); pt.frustumCulled = false; g.add(pt); M.halloween.cendres = pt; }
+    const pt = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xd8d8d4, size: .075, transparent: true, opacity: .8, depthWrite: false, map: hwToile((c) => { const q = c.createRadialGradient(64, 64, 0, 64, 64, 62); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(.45, "rgba(255,255,255,.75)"); q.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = q; c.beginPath(); c.ellipse(64, 64, 60, 38, .6, 0, 7); c.fill(); }) })); pt.frustumCulled = false; g.add(pt); M.halloween.cendres = pt; }
   { const gr = hwVoile("", 5); gr.style.pointerEvents = "none"; const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), id = x.createImageData(160, 160); for (let i = 0; i < id.data.length; i += 4) { const v = Math.random() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 34; } x.putImageData(id, 0, 0);
     gr.style.background = `radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%), url(${c.toDataURL()})`; gr.style.transition = "none"; M.halloween.grain = gr; M.halloween.voiles.push(gr); }   // (le grain de l'image, et les bords assombris)
   let gr = 9871; const r = () => (gr = (gr * 16807) % 2147483647) / 2147483647, h = (x, z) => L.hauteur ? L.hauteur(x, z, {}) : 0;
@@ -4924,13 +4925,8 @@ function hwDecor(mod) {
   const papier = hwToile((c, w, hh) => { c.fillStyle = "#d8d4c8"; c.fillRect(0, 0, w, hh); c.fillStyle = "rgba(60,60,70,.55)"; for (let y = 14; y < hh - 8; y += 9) c.fillRect(10, y, w - 20 - r() * 40, 3); c.fillStyle = "rgba(90,70,40,.25)"; c.fillRect(0, 0, w, hh); });
   semer(new THREE.PlaneGeometry(.21, .3).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: papier, side: THREE.DoubleSide, roughness: 1 }), 140, (p) => { v3.set(p[0], h(p[0], p[1]) + .02, p[1]); q.setFromEuler(e.set((r() - .5) * .3, r() * 6.28, 0)); un.set(1, 1, 1); });
   semer(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8e6a3e, roughness: 1 }), 26, (p, k) => { const plat = k % 2, hy = plat ? .02 : .3 + r() * .2; v3.set(p[0], h(p[0], p[1]) + hy / 2, p[1]); q.setFromEuler(e.set(0, r() * 6.28, 0)); un.set(.4 + r() * .4, hy, .3 + r() * .4); }).castShadow = true;
-  // les citrouilles : une flamme dedans (sans vraies lumières : elles ralentissaient tout)
-  if (mod && mod.citrouille) { const base = mod.citrouille, b = new THREE.Box3().setFromObject(base), s = .42 / (b.max.y - b.min.y), fl = [];
-    let me = null; base.updateMatrixWorld(true); base.traverse(o => { if (o.isMesh && !me) me = o; });
-    const ic = me && new THREE.InstancedMesh(me.geometry, me.material, 30); let n = 0;   /* (les trente citrouilles d'un seul coup) */
-    for (let k = 0; k < 30 && ic; k++) { const p = pris(); if (!p) break; const c = new THREE.Object3D(); c.scale.setScalar(s * (.8 + r() * .5)); c.rotation.y = r() * 6.28; c.position.set(p[0], h(p[0], p[1]), p[1]); c.updateMatrix(); ic.setMatrixAt(n++, c.matrix.clone().multiply(me.matrixWorld)); fl.push(p); }
-    if (ic) { ic.count = n; ic.instanceMatrix.needsUpdate = true; g.add(ic); }
-    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffa12a }), fl.length); fl.forEach((p, k) => im.setMatrixAt(k, mm.makeTranslation(p[0], h(p[0], p[1]) + .17, p[1]))); g.add(im); }
+  // les citrouilles sculptées, chacune son visage et sa flamme (sans vraies lumières : elles ralentissaient tout)
+  if (MD.halloween && MD.sculpte && MD.sculpte.a("halloween/citrouilles")) { const CL = []; for (let k = 0; k < (PETIT ? 26 : 44); k++) { const p = pris(); if (!p) break; CL.push({ x: p[0], y: h(p[0], p[1]), z: p[1], ry: r() * 6.28, s: .8 + r() * .55, k: k % 5 === 4 ? 3 : k % 3 }); } M.halloween.citr = MD.halloween.citrouilles(g, CL, MD.feerie.leger()); }
   // des corps, allongés dans leur sang
   const habits = [["#2f5fae", "#2a3040"], ["#c8404a", "#3a3a40"], ["#e8e2d6", "#2a2a30"], ["#3a7a4a", "#3d5a80"], ["#7a4a6a", "#2a2a30"], ["#e8d24a", "#26324e"], ["#5a5a5a", "#1a1a1a"], ["#a5532a", "#3a3028"]];
   const flaqueM = new THREE.MeshStandardMaterial({ map: sangs[0], transparent: true, depthWrite: false, roughness: .15, polygonOffset: true, polygonOffsetFactor: -3 });
@@ -4959,11 +4955,8 @@ function hwDecor(mod) {
     // ce sont des fantômes : les victimes de Michael, revenues — pâles, un peu transparents, une lueur bleutée
     sangM.color.setHex(0xa00810); sangM.emissive = new THREE.Color(0x500006); sangM.emissiveIntensity = .7; m.traverse(o => { if (o.isMesh) o.castShadow = false; });   /* (des enfants comme les autres — mais couverts de sang : les victimes de Michael, revenues) */
     m.rotation.y = r() * 6.28; m.position.set(p[0], y, p[1]); g.add(m); M.halloween.enfants.push({ m, P, x: p[0], z: p[1], y, ...bulleK(), parleT: 0, finT: 0 }); }
-  // la brume, en nappes au ras du sol, qui glissent lentement
-  const brume = hwToile((c, w, hh) => { const gd = c.createRadialGradient(w / 2, hh / 2, 0, w / 2, hh / 2, w / 2); gd.addColorStop(0, "rgba(190,200,215,.55)"); gd.addColorStop(1, "rgba(190,200,215,0)"); c.fillStyle = gd; c.fillRect(0, 0, w, hh); });
-  const brM = new THREE.MeshBasicMaterial({ map: brume, transparent: true, depthWrite: false, opacity: .5, fog: false });
-  M.halloween.brumes = []; for (let k = 0; k < 10; k++) { const p = pris(); if (!p) break; const m = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), brM);
-    m.rotation.x = -Math.PI / 2; m.position.set(p[0], h(p[0], p[1]) + .35 + r() * .5, p[1]); m.renderOrder = 3; g.add(m); M.halloween.brumes.push({ m, x: p[0], z: p[1], ph: r() * 6 }); } }
+  // la brume : de grands lambeaux au ras du sol, autour de nous
+  if (MD.halloween && MD.feerie) M.halloween.brume = MD.halloween.brume(g, { col: 0x8b929c, op: .42 }); }
 const PHRASES_ENF_HW = ["Courir ne sert à rien…", "Michael te rattrapera.", "Il est juste derrière toi…", "Tu cours… lui, il marche. Et il gagne toujours.", "Des bonbons ou un sort ? Trop tard.", "Ne te retourne pas…", "Ici, on ne fait pas de vieux os.", "Il a toujours un coup de couteau d'avance.", "Tu as une peur bleue ? Lui, il voit rouge.", "Ça va trancher entre vous deux…", "On t'attendait… pour jouer avec lui.", "Tu es mort de peur ? Bientôt mort tout court."];
 function animerEnfantsHW(t) { const H = M.halloween, moi = M.gens.get(M.moiNum); if (!H || !H.enfants || !moi) return; const p = moi.g.position;
   for (const E of H.enfants) { const d = Math.hypot(p.x - E.x, p.z - E.z), pres = d < 5;
@@ -5006,13 +4999,14 @@ function hwPointPres(px, pz, dmin, dmax, devant) {   // un endroit libre, pas lo
   for (let k = 0; k < 60; k++) { const a = a0 + (Math.random() - .5) * (devant ? .7 : 1.6) * (1 + k / 30), d = dmin + Math.random() * (dmax - dmin), x = px + Math.sin(a) * d, z = pz + Math.cos(a) * d; if (M.L.limites(x, z)) return [x, z]; }
   return null; }
 /* la cinématique : on voit par les yeux de Michael, à travers les trous de son masque ; il remonte la rue, lentement, en respirant fort, jusque dans notre dos — et là, ça commence */
-function hwCinematique(src) {
+function hwCinematique(src, acteur) {
   const moi = M.gens.get(M.moiNum); if (!moi || !M.halloween) return; const L = M.L, p = moi.g.position, h = (x, z) => L.hauteur ? L.hauteur(x, z, {}) : 0;
   const cp = M.camera.position, a0 = Math.atan2(cp.x - p.x, cp.z - p.z); let dep = null;   // (il arrive de derrière nous, du côté de la caméra)
   for (const d of [15, 12, 9, 7]) { for (let k = 0; k < 13 && !dep; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .22, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (L.limites(x, z) && ligneLibre(L, x, z, p.x, p.z)) dep = [x, z]; } if (dep) break; }
-  if (!dep) { hwMichael(src); return; }
+  if (!dep) { hwMichael(src, null, acteur); return; }
   const dx = p.x - dep[0], dz = p.z - dep[1], D = Math.hypot(dx, dz), fin = [p.x - dx / D * 2.4, p.z - dz / D * 2.4], L0 = D - 2.4, V = 1.25;
   moi.cible = null; moi.chemin = []; const dos = Math.atan2(dx, dz); if (moi.av3 && moi.av3.sc) moi.av3.sc.rotation.y = dos; M.yaw = dos;   /* (on lui tourne le dos, sans le savoir) */
+  if (MD.halloween && MD.feerie) { MD.halloween.arrivee({ H: M.halloween, moi, dep, fin, src, acteur, suite: A => { if (M.halloween) hwMichael(src, fin, A); } }); return; }
   // le masque : tout est noir, sauf deux trous pour les yeux
   const cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;transition:opacity 1.2s"; M.ctx.conteneur.appendChild(cv); M.halloween.voiles.push(cv);
   const dessine = () => { const w = cv.width = M.ctx.conteneur.clientWidth || 800, hh = cv.height = M.ctx.conteneur.clientHeight || 600, x = cv.getContext("2d"); x.fillStyle = "#020202"; x.fillRect(0, 0, w, hh); x.globalCompositeOperation = "destination-out";
@@ -5030,14 +5024,15 @@ function hwCinematique(src) {
       M.camera.position.set(x + Math.cos(t * 2.6) * .04 * pas, h(x, z) + 1.74 + Math.abs(Math.sin(t * 2.6)) * .05 * pas, z);
       M.camera.lookAt(p.x + Math.sin(t * .7) * .3 * pas, p.y + 1.35, p.z); if (now - t0 > tFin) finir(); } };
 }
-async function hwMichael(src, ou) {
-  const moi = M.gens.get(M.moiNum); if (!moi) return; const R = riggerMichael(src); M.scene.add(R.root);
-  const [AN, AH] = await Promise.all([chargerAnimsMX("anims/re-nemesis.json?v=3"), chargerAnimsMX("anims/re-heros.json?v=4")]); if (!M || !M.halloween) { R.root.parent && R.root.parent.remove(R.root); return; }
+async function hwActeur(src) {   /* (10.499 : le squelette et ses mouvements, préparés pendant le titre : il est prêt pour la cinématique) */
+  const R = riggerMichael(src), [AN, AH] = await Promise.all([chargerAnimsMX("anims/re-nemesis.json?v=3"), chargerAnimsMX("anims/re-heros.json?v=4")]);
   const mix = new THREE.AnimationMixer(R.root), act = {};
-  for (const [n, A, c] of [["walk", AH, "h-marche"], ["idle", AN, "n-idle"], ["coup", AN, "n-coup"]]) { const k = clipMXcible(A, c, R.root); if (k) { k.name = n; act[n] = mix.clipAction(k); } }   /* (la marche d'un héros, l'attente et le coup du Tyran) */
-  for (const n of ["walk", "idle"]) if (act[n]) { const c = act[n].getClip(); c.tracks = c.tracks.filter(tr => !/(Shoulder|Arm|Hand)/.test(tr.name)); }   /* (la marche d'un héros : ses bras tenaient une arme — on les laisse pendre et se balancer) */
+  for (const [n, A, c] of [["walk", AH, "h-marche"], ["idle", AN, "n-idle"], ["coup", AN, "n-coup"], ["droit", AH, "h-idle"]]) { const k = clipMXcible(A, c, R.root); if (k) { k.name = n; act[n] = mix.clipAction(k); } }   /* (la marche d'un héros, l'attente et le coup du Tyran) */
+  for (const n of ["walk", "idle", "droit"]) if (act[n]) { const c = act[n].getClip(); c.tracks = c.tracks.filter(tr => !/(Shoulder|Arm|Hand)/.test(tr.name)); }   /* (la marche d'un héros : ses bras tenaient une arme — on les laisse pendre et se balancer) */
   R.root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.map) { o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .38; } } });   /* (dans la nuit, on le voit : un peu éclairé de lui-même) */
-  if (act.coup) { act.coup.setLoop(THREE.LoopOnce, 1); act.coup.clampWhenFinished = true; act.coup.timeScale = 1.7; } if (act.walk) act.walk.timeScale = .75;
+  if (act.coup) { act.coup.setLoop(THREE.LoopOnce, 1); act.coup.clampWhenFinished = true; act.coup.timeScale = 1.7; } if (act.walk) act.walk.timeScale = .75; return { R, mix, act, cur: null }; }
+async function hwMichael(src, ou, acteur) {
+  const moi = M.gens.get(M.moiNum); if (!moi) return; const A9 = acteur || await hwActeur(src), { R, mix, act } = A9; if (!M || !M.halloween) { R.root.removeFromParent(); return; } M.scene.add(R.root); R.root.visible = true; mix.stopAllAction(); if (act.walk) act.walk.timeScale = .75; if (act.idle) act.idle.timeScale = 1;
   const p = moi.g.position, q = ou || hwPointPres(p.x, p.z, 8, 11, true) || hwPointPres(p.x, p.z, 6, 12, false) || [p.x + 8, p.z];
   M.halloween.mi = { ...R, mix, act, cur: null, x: q[0], z: q[1], etat: "guette", t: performance.now() - (ou ? 900 : 0), chemin: [], cheminT: 0, teleT: performance.now(), vu: !!ou, coup: 0 };   /* (après la cinématique : il est déjà dans notre dos, il frappe vite) */
   R.root.position.set(q[0], M.L.hauteur ? M.L.hauteur(q[0], q[1], {}) : 0, q[1]); hwJouer(M.halloween.mi, "idle"); }
@@ -5052,7 +5047,8 @@ function animerHalloween(t) {
   if (H.cendres) { const c = H.cendres, a = c.geometry.attributes.position, cam = M.camera.position; c.position.set(cam.x, cam.y, cam.z);
     for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (.5 + (i % 7) * .08); if (y < -15) y += 30; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t / 2000 + i) * dt * .15); } a.needsUpdate = true; }
   if (H.grain && t > (H.grainT || 0)) H.grainT = t + 90, H.grain.style.backgroundPosition = `0 0, ${(Math.random() * 160) | 0}px ${(Math.random() * 160) | 0}px`;
-  for (const b of H.brumes || []) { b.m.position.x = b.x + Math.sin(t / 7000 + b.ph) * 3; b.m.position.z = b.z + Math.cos(t / 9000 + b.ph) * 2; }
+  if (H.bg && H.fog) H.bg.copy(H.fog.color);   /* (10.499 : le ciel prend la couleur de la brume : plus de plaque grise au-dessus des toits) */
+  if (H.brume) { const g9 = M.gens.get(M.moiNum); MD.feerie.tic(); if (g9 && !M.cine) H.brume.suivre(g9.g.position.x, g9.g.position.y, g9.g.position.z); }
   const mi = H.mi, moi = M.gens.get(M.moiNum); if (!mi || !moi || H.mort) return;
   const p = moi.g.position, dx = p.x - mi.x, dz = p.z - mi.z, d = Math.hypot(dx, dz);
   // il nous a perdus de vue : il réapparaît, pas loin, dans notre dos
@@ -5080,7 +5076,7 @@ function hwMort() {   // touché : l'écran rougit, « Tu es mort » — et l'on
   const v = hwVoile(`<img src="halloween/titre.webp" alt="" style="width:min(60%,520px);opacity:.85"><div style="color:#e8e8e8;font:900 34px Georgia,serif;letter-spacing:2px;text-shadow:0 0 18px #900">Tu es mort…</div>`); v.style.background = "radial-gradient(rgba(60,0,0,.75), rgba(0,0,0,.95))"; v.style.opacity = 0;
   H.voiles.push(v); requestAnimationFrame(() => { v.style.opacity = 1; }); setTimeout(() => { v.style.opacity = 0; setTimeout(() => { v.remove(); hwFin(); }, 1200); }, 3200); }
 function hwFin() {
-  const H = M && M.halloween; if (!H) return; M.halloween = null;
+  const H = M && M.halloween; if (!H) return; M.halloween = null; for (const o of [H.citr, H.brume, ...(H.jeter || [])]) if (o) o.fin();
   if (H.decor && H.decor.parent) H.decor.parent.remove(H.decor); if (H.mi && H.mi.root.parent) H.mi.root.parent.remove(H.mi.root);
   if (M.scene && M.scene.fog === H.fog) { M.scene.fog = H.fog0 || null; if (H.bg0) M.scene.background = H.bg0; } for (const v of H.voiles || []) v.remove();
   if (HW.son) HW.son.pause(); majAmbiance(); if (M.L && M.L.masqueHW) M.L.masqueHW.visible = true; }
@@ -5235,12 +5231,13 @@ function animerServeurs() {
    où l'on danse, déguisé, pour Halloween. Il faut tuer les danseurs, un à un. Puis le docteur Loomis arrive, et lui parle… on avance ; il tire. Fin. ---------- */
 const LOOMIS = -130, HW_SORTIE = [0, 13.6];
 const PHRASES_LOOMIS = ["Michael…", "C'est moi. Le docteur Loomis.", "J'ai passé huit ans à essayer de t'atteindre… et sept de plus à te garder enfermé.", "Parce que j'ai compris ce qui vivait derrière les yeux de ce garçon : le mal, purement et simplement.", "Tu ne feras plus de mal à personne, Michael.", "N'avance pas !"];
-function hwMasqueVue() {   // l'écran noir, percé de deux trous pour les yeux
-  const cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;transition:opacity 1.2s";
-  const dessine = () => { const w = cv.width = M.ctx.conteneur.clientWidth || 800, hh = cv.height = M.ctx.conteneur.clientHeight || 600, x = cv.getContext("2d"); x.fillStyle = "#030202"; x.fillRect(0, 0, w, hh); x.globalCompositeOperation = "destination-out";
-    for (const sx of [.33, .67]) { const cx = w * sx, cy = hh * .47, rx = w * .2, ry = hh * .3, g = x.createRadialGradient(cx, cy, 0, cx, cy, 1); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(.72, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.save(); x.translate(cx, cy); x.scale(rx, ry); x.translate(-cx, -cy); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 1, 0, 7); x.fill(); x.restore(); }
-    x.globalCompositeOperation = "source-over"; };
-  dessine(); window.addEventListener("resize", dessine); cv.fin = () => window.removeEventListener("resize", dessine); M.ctx.conteneur.appendChild(cv); return cv; }
+function hwMasqueVue() {   // l'intérieur du masque : le caoutchouc sombre, ses plis, le bord des deux trous qui prend la lumière ; et la buée, à chaque souffle
+  const bo = document.createElement("div"); bo.style.cssText = "position:absolute;inset:0;z-index:6;pointer-events:none;transition:opacity 1.2s"; const cv = document.createElement("canvas"), bu = document.createElement("div"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%"; bu.style.cssText = "position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 34% 40% at 50% 92%,rgba(214,226,236,.62),rgba(200,214,226,.20) 55%,rgba(200,214,226,0) 100%)"; bo.append(bu, cv);
+  const oeil = (x, cx, cy, rx, ry, k, s2) => { x.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.2832, d = 1 + .035 * Math.sin(a * 3 + s2) + .018 * Math.sin(a * 7 + s2 * 2), y = Math.sin(a) * (Math.sin(a) < 0 ? .82 : 1); x.lineTo(cx + Math.cos(a) * rx * k * d, cy + y * ry * k * d - Math.cos(a) * s2 * ry * .10); } x.closePath(); };
+  const dessine = () => { const w = cv.width = M.ctx.conteneur.clientWidth || 800, hh = cv.height = M.ctx.conteneur.clientHeight || 600, x = cv.getContext("2d"), petit = w < hh, Y = hh * .47, RX = w * (petit ? .215 : .20), RY = Math.min(hh * .30, RX * (petit ? 1.5 : 1.02)); x.clearRect(0, 0, w, hh);
+    x.fillStyle = "#050404"; x.fillRect(0, 0, w, hh); let g = 7; const al = () => (g = (g * 16807) % 2147483647) / 2147483647; x.lineCap = "round"; for (let i = 0; i < 90; i++) { const px = al() * w, py = al() * hh, a = Math.atan2(py - Y, px - w / 2) + 1.57; x.strokeStyle = `rgba(${al() < .5 ? "120,112,104" : "0,0,0"},${.02 + al() * .05})`; x.lineWidth = 1 + al() * 7; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * 60, py + Math.sin(a) * 60 + 14, px + Math.cos(a + .5) * 130, py + Math.sin(a + .5) * 130); x.stroke(); }   // (les plis du caoutchouc)
+    for (const s2 of [-1, 1]) { const cx = w * (.5 + s2 * (petit ? .235 : .185)), F = [[1.20, "rgba(34,30,27,.55)"], [1.12, "rgba(58,51,46,.75)"], [1.06, "rgba(120,108,98,.85)"], [1.025, "rgba(24,20,18,1)"]]; for (const [k, c] of F) { oeil(x, cx, Y, RX, RY, k, s2); x.fillStyle = c; x.filter = "blur(" + (k > 1.1 ? 14 : k > 1.04 ? 5 : 2) + "px)"; x.fill(); } x.filter = "none"; x.globalCompositeOperation = "destination-out"; for (const [k, b] of [[1, 5], [.96, 0]]) { x.filter = b ? `blur(${b}px)` : "none"; oeil(x, cx, Y, RX, RY, k, s2); x.fillStyle = "#000"; x.fill(); } x.filter = "none"; x.globalCompositeOperation = "source-over"; } };
+  dessine(); window.addEventListener("resize", dessine); bo.fin = () => window.removeEventListener("resize", dessine); bo.souffle = t => { const k = (t % 2.6) / 2.6; bu.style.opacity = (.75 * Math.max(0, Math.sin(Math.min(1, k / .62) * Math.PI)) ** 1.4).toFixed(3); }; M.ctx.conteneur.appendChild(bo); return bo; }
 function hwRespire(n = 30) { try { const ac = new (window.AudioContext || window.webkitAudioContext)(), b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 480; f.Q.value = .7; const g = ac.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(ac.destination); s.start();
     const t0 = ac.currentTime; for (let k = 0; k < n; k++) { const t = t0 + k * 2.6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + 1); g.gain.linearRampToValueAtTime(.04, t + 1.4); g.gain.linearRampToValueAtTime(.18, t + 2); g.gain.linearRampToValueAtTime(0, t + 2.5); } return ac; } catch (e) { return null; } }
@@ -5262,7 +5259,7 @@ function hwFeteDebut() {
   majAmbiance(); const noir = hwTexte(`<img src="halloween/titre.webp" alt="Halloween" style="width:min(86%,900px);opacity:0;transition:opacity 2.5s">`); H.voiles.push(noir);
   const son = HW.son || (HW.son = new Audio("halloween/musique.mp3")); son.loop = true; son.currentTime = 0; son.volume = .85; son.play().catch(() => {});
   setTimeout(() => { const im = noir.querySelector("img"); if (im) im.style.opacity = 1; }, 300);
-  setTimeout(() => { if (!M || M.hwFete !== H) return; noir.style.opacity = 0; setTimeout(() => noir.remove(), 1300); hwFeteCine(); }, 4800); }
+  setTimeout(() => { if (!M || M.hwFete !== H) return; (async () => { let A = null; try { const mod = await Promise.race([hwCharger(), new Promise(r => setTimeout(r, 9000))]); if (mod) A = await hwActeur(mod.michael); if (M && M.hwFete === H && MD.halloween && MD.feerie) MD.halloween.decorFete(H); } catch (e) { console.warn("halloween", e); } if (!M || M.hwFete !== H) return; noir.style.opacity = 0; setTimeout(() => noir.remove(), 1300); if (MD.halloween && MD.feerie && H.fete3D) MD.halloween.entree({ H, sortie: HW_SORTIE, acteur: A, suite: hwFeteJeu }); else hwFeteCine(); })(); }, 4800); }
 function hwFeteCine() {   // par ses yeux : il entre dans la salle, la fête bat son plein
   const H = M.hwFete; H.masque = hwMasqueVue(); H.ac = hwRespire(); const t0 = performance.now(), D = 9000, [cx, cz] = M.L.pisteCentre || [0, 6.5];
   M.cine = { gel: true, fov: [66, 80], maj: (now) => { const u = Math.min(1, (now - t0) / D), z = HW_SORTIE[1] + 1.2 - u * 3.6, b = Math.sin(now / 380);
@@ -5298,19 +5295,19 @@ function hwLoomis() {   // le docteur Loomis entre, et parle à Michael
   let k = 0; const parle = () => { if (!M || M.hwFete !== H || H.etat !== "loomis") return; if (k < PHRASES_LOOMIS.length - 1) { dire(LOOMIS, PHRASES_LOOMIS[k++]); setTimeout(parle, 3600); } else { H.etat = "tir"; H.tirT = performance.now() + 9000; } };
   setTimeout(parle, 2500); }
 function animerHwFete() {
-  const H = M && M.hwFete; if (!H) return; if (M.lieu !== "fetes") { hwFeteFin(true); return; }
+  const H = M && M.hwFete; if (!H) return; if (H.fete3D) H.fete3D.tic(); if (M.lieu !== "fetes") { hwFeteFin(true); return; }
   const moi = M.gens.get(M.moiNum), l = H.loomis; if (l && moi) { const a = Math.atan2(moi.g.position.x - l.g.position.x, moi.g.position.z - l.g.position.z); l.g.rotation.y = a; }
   if (H.etat === "tir" && l && moi) { const d = Math.hypot(moi.g.position.x - l.g.position.x, moi.g.position.z - l.g.position.z);
     if (d < 3.6 || performance.now() > H.tirT) { H.etat = "fin"; dire(LOOMIS, PHRASES_LOOMIS[PHRASES_LOOMIS.length - 1]); setTimeout(hwTirs, 700); } } }
 function hwTirs() {   // il tire, six fois ; on tombe
-  const H = M.hwFete; if (!H) return; let n = 0; const tir = () => { if (!M || M.hwFete !== H) return; hwBruit("coup"); const f = hwVoile("", 7); f.style.background = "rgba(255,240,200,.55)"; f.style.pointerEvents = "none"; f.style.transition = "opacity .15s"; requestAnimationFrame(() => { f.style.opacity = 0; }); setTimeout(() => f.remove(), 200);
+  const H = M.hwFete; if (!H) return; if (MD.halloween && H.fete3D && H.loomis) { MD.halloween.tirs({ H, fin: hwChute }); return; } let n = 0; const tir = () => { if (!M || M.hwFete !== H) return; hwBruit("coup"); const f = hwVoile("", 7); f.style.background = "rgba(255,240,200,.55)"; f.style.pointerEvents = "none"; f.style.transition = "opacity .15s"; requestAnimationFrame(() => { f.style.opacity = 0; }); setTimeout(() => f.remove(), 200);
       M.yaw += (Math.random() - .5) * .15; if (++n < 6) setTimeout(tir, 420); else hwChute(); };
   tir(); }
-function hwChute() { const H = M.hwFete, t0 = performance.now(), c0 = M.camera.position.clone(), q0 = M.camera.quaternion.clone();
-  M.cine = { gel: true, maj: (now) => { const u = Math.min(1, (now - t0) / 1600); M.camera.position.set(c0.x, c0.y - u * 1.45, c0.z); M.camera.quaternion.copy(q0); M.camera.rotateZ(u * .9); M.camera.rotateX(u * .5); } };
+function hwChute(deja) { const H = M.hwFete, t0 = performance.now(), c0 = M.camera.position.clone(), q0 = M.camera.quaternion.clone();
+  if (!deja) M.cine = { gel: true, maj: (now) => { const u = Math.min(1, (now - t0) / 1600); M.camera.position.set(c0.x, c0.y - u * 1.45, c0.z); M.camera.quaternion.copy(q0); M.camera.rotateZ(u * .9); M.camera.rotateX(u * .5); } };
   setTimeout(() => { if (!M || M.hwFete !== H) return; const v = hwTexte(`<img src="halloween/titre.webp" alt="Halloween" style="width:min(80%,820px)"><div style="${HW_FIN_CSS};opacity:0;transition:opacity 2s">FIN</div>`); H.voiles.push(v); setTimeout(() => { const f = v.lastElementChild; if (f) f.style.opacity = 1; }, 1600);
-    setTimeout(() => hwFeteFin(false), 8000); }, 1900); }
-function hwFeteFin(sorti) { const H = M && M.hwFete; if (!H) return; M.hwFete = null; if (M.cine) finCine(); M.premiere = false;
+    setTimeout(() => { if (M && M.hwFete === H) hwFeteFin(false); }, 8000); }, deja ? 200 : 1900); }
+function hwFeteFin(sorti) { const H = M && M.hwFete; if (!H) return; M.hwFete = null; if (M.cine) finCine(); if (H.fete3D) H.fete3D.fin(); M.premiere = false;
   for (const v of H.voiles) v.remove(); if (H.masque) { H.masque.fin(); H.masque.remove(); } if (H.couteau) H.couteau.remove(); if (H.ac) H.ac.close().catch(() => {}); if (HW.son) HW.son.pause();
   if (H.loomis) retirerAncien(LOOMIS); if (M.L && M.L.gensFete) for (const E of M.L.gensFete) E.mort = false;
   const moi = M.gens.get(M.moiNum); if (moi) moi.g.visible = true; majAmbiance(); if (!sorti) placerCamera(true); }
