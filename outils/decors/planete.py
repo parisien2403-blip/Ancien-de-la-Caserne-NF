@@ -19,8 +19,8 @@ def haut(d):   # la hauteur du sol dans la direction d
 objet('monde'); nu, nv = F_(200, 110), F_(116, 64); ph = np.linspace(-pi/2, pi/2, nv+1); th = np.linspace(0, 2*pi, nu+1); D = np.stack([np.cos(ph)[:, None]*np.cos(th)[None], np.cos(ph)[:, None]*np.sin(th)[None], np.repeat(np.sin(ph)[:, None], nu+1, 1)], -1); H = haut(D); V = (D*(RA+H)[..., None]).reshape(-1, 3)
 j, i = np.mgrid[0:nv, 0:nu]; j, i = j.ravel(), i.ravel(); F = np.stack([j*(nu+1)+i, j*(nu+1)+i+1, (j+1)*(nu+1)+i+1, (j+1)*(nu+1)+i], 1); C = D[j, i]; bru = np.sin(C[:, 0]*3.7+1.3*np.sin(C[:, 2]*5))+np.sin(C[:, 1]*4.4+1.7*np.sin(C[:, 0]*6))+.7*np.sin(C[:, 2]*8+2*np.sin(C[:, 1]*7)); K = np.digitize(bru, (-1.1, .1, 1.25))
 dv = np.min([ang(C, c)*RA/r for c, _, r in VO], 0); dc = np.min([ang(C, c)/r for c, r, _ in CR], 0); K = np.where(dc < .72, 4, K); K = np.where(dv < .86, np.where((np.sin(C[:, 0]*60+C[:, 1]*50) > .2), 5, 6), K); K = np.where(dv < .19, 7, K)
-for k, m in enumerate(('sol2', 'sol0', 'sol1', 'sol3', 'creux', 'volc', 'volc2', 'lave')):
-    if (K == k).any(): G.add(V, [F[K == k]], m, L=9, ang=80)
+G.add(V, [F], 'sol3', L=9, ang=80)   # (la couleur du sol est peinte dans le jeu, point par point : feerie.js, FE_espace)
+objet('herbes')
 def base(d): d = np.asarray(d, float); d = d/np.linalg.norm(d); u = np.cross((0, 0, 1.), d) if abs(d[2]) < .98 else np.array((1., 0, 0)); u /= np.linalg.norm(u); return d*(RA+haut(d)), u, np.cross(d, u), d
 n = 0
 while n < F_(260, 80):   # les herbes folles, les petites fleurs, les cailloux

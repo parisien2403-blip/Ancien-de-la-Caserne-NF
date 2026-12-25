@@ -101,7 +101,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : les marionnettes de Clopin (10.470 : outils/decors/marionnettes.py ; échos de cloche dans feerie.js)
 - [x] Notre-Dame : les trois lumières de la façade, peintes sur la pierre sculptée (10.471 : FE.facade dans feerie.js)
 - [x] Notre-Dame : le concert des sœurs (10.473 : bouches sur la vraie voix, vitraux sur le battement, piano, tribune et portes de chêne sculptés par `chorale.py`)
-- [ ] Notre-Dame, la suite : le manège, le vélo volant, les tours, le ballon, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
+- [x] Notre-Dame : les roses-papillons, le manège, la montée des tours (escalier et beffroi sculptés), le vélo volant, le ballon et le petit monde des étoiles (10.474)
+- [ ] Notre-Dame, la suite : la photo d'époque, la balade en bateau-mouche, les moineaux, le vœu, le peintre, la valse, le rat, le pigeon, 1900, les lanternes vues du bateau-mouche
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
 - [ ] Nautilus (5), avec Atlantide et Titanic

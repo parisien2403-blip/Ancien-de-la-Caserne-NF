@@ -306,9 +306,10 @@ def pantalon(m, lx=.082, w=1.):
     for q in S2:
         b_ = 0 if q < 0 else 1; j = Glaise((q*lx-.10, -.12, .02), (q*lx+.10, .12, .68), P_(.0050, .0075)); j.cone((q*lx*1.04, 0, .64), (q*lx, -.004, .44), .0680*w, .060*w, .01); j.cone((q*lx, -.004, .44), (q*lx, .012, .06), .060*w, .058, .02); Z = j.ax[2][None, None]; Y = j.ax[1][None, :, None]; j.D = np.maximum(j.D+.0030*np.sin(Z*95+Y*20)*(np.exp(-((Z-.44)/.06)**2)+np.exp(-((Z-.10)/.06)**2)), .055-Z).astype('f4')
         with os_('cuisse%d' % b_, lambda V, b_=b_: (IO['tibia%d' % b_], sm((.480-V[:, 2])/.085))): peau(j, m, N_(2000, 700), 1)
-def _passant(o, ch, femme, long_=False, echarpe=False):
-    M_('ton', '#3d4a63', .82, 0, 1, 3); M_('ton2', '#2a2d38', .85, 0, 1, 4); v = visage(o); ep = .158 if femme else .180; cou(v); b = buste_(ep, 'ton', femme, 1.0 if femme else 1.10); pantalon('ton2', .078 if femme else .084, .84 if long_ else .96); souliers('soulier', .078 if femme else .084)
-    if long_: jupe('ton', 1.06, .50, .142, .215, 5, 'ton', None, amp=.006)
+def _passant(o, ch, femme, long_=False, echarpe=False, enfant=False):
+    M_('ton', '#3d4a63', .82, 0, 1, 3); M_('ton2', '#2a2d38', .85, 0, 1, 4); v = visage(o); ep = .150 if enfant else .158 if femme else .180; cou(v); b = buste_(ep, 'ton', femme, .96 if enfant else 1.0 if femme else 1.10); pantalon('lin' if enfant else 'ton2', .078 if femme else .084, .84 if long_ else .96); souliers('soulier', .078 if femme else .084)
+    if enfant: jupe('ton', 1.06, .60, .138, .205, 7, 'ton2', None, amp=.007)
+    elif long_: jupe('ton', 1.06, .50, .142, .215, 5, 'ton', None, amp=.006)
     else: jupe('ton', 1.06, .80, .146, .176, 4, 'ton', None, amp=.003)
     for q in S2: manche(q, ep, 'ton', z1=.815, fin=.032); main_(q, ep)
     G.objet('buste')
@@ -324,5 +325,5 @@ def passanteg(): return _passant(dict(sc=1.02, m=.95, joue=1.0, nez=1.02, nezl=.
 def passantm(): return _passant(dict(sc=1.06, zc=1.572, m=1.12, menton=1.25, joue=.95, nez=1.12, nezl=1.12, levre=.82, bouche=1.08, homme=True, cils=False, sourcil=1.6, arc=.6, oeil=.95, ouv=.54), 'court', False)
 def passantv(): return _passant(dict(sc=1.05, zc=1.572, m=1.06, menton=1.15, joue=1.08, nez=1.25, nezl=1.2, busque=.6, levre=.74, bouche=1.08, homme=True, cils=False, sourcil=1.8, arc=.5, age=1.0, lunettes=True, oeil=.92, ouv=.46), 'court', False, True, True)
 def voyageur():   # le petit voyageur des étoiles : les cheveux d'or en bataille, le long manteau vert, l'écharpe (le bout qui flotte est fait dans le jeu)
-    return _passant(dict(sc=1.36, zc=1.602, m=.98, joue=1.22, nez=.60, nezl=.88, levre=.92, bouche=.92, sourire=1.4, oeil=1.16, arc=1.0, ouv=.80, menton=.92, crane=1.02, cils=False, sourcil=1.0), 'folle', True, True, True)
+    return _passant(dict(sc=1.36, zc=1.602, m=.98, joue=1.22, nez=.60, nezl=.88, levre=.92, bouche=.92, sourire=1.4, oeil=1.16, arc=1.0, ouv=.80, menton=.92, crane=1.02, cils=False, sourcil=1.0), 'folle', False, False, True, True)
 if __name__ == '__main__': fabriquer(globals()[NOM])
