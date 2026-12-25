@@ -28,6 +28,8 @@ if 'ciel' in Q:   # l'équirectangulaire de la nuit : le dégradé, la clarté d
     C = np.array([.013, .026, .070])*(1-s)+np.array([.004, .009, .030])*s; C = C+np.array([.034, .034, .056])*np.exp(-s*7)+np.array([.030, .020, .018])*np.exp(-s*20); e = P @ (np.array([.80, -.50, .33])/np.linalg.norm([.80, -.50, .33])); b = np.exp(-(e/.17)**2); f = fbm(P*5, 7); g = fbm(P*9+4, 6); so = np.clip((fbm(P*7+11, 6)-.50)*7, 0, 1)*np.exp(-(e/.075)**2)
     v = np.clip(b*(.30+1.5*(f-.32)), 0, 1.4)*(1-.80*so); C += v[..., None]*(np.array([.062, .066, .105])*(1-g[..., None])+np.array([.110, .080, .092])*g[..., None])*.95*np.clip(s*6, 0, 1); b_ = np.clip(-el/.16, 0, 1)[..., None]; C = np.where(el[..., None] < 0, C*(1-b_)+np.array([.010, .014, .030])*b_, C); C += np.random.default_rng(1).normal(0, .0012, C.shape); O = np.where(C < .0031308, C*12.92, 1.055*np.clip(C, 1e-6, 1)**(1/2.4)-.055)
     Image.fromarray((np.clip(O, 0, 1)*255+np.random.default_rng(2).random(O.shape)).clip(0, 255).astype('u1')).save(f'{OUT}/nuit.webp', quality=90, method=6); print('ciel', os.path.getsize(f'{OUT}/nuit.webp')//1024, 'Ko')
+AN = 'ange' in Q
+if AN: Q.add('dame')   # l'ange de la nuit de Noël : la même main, les paumes jointes, une robe de chœur, les cheveux plus courts
 if 'dame' in Q:
     from glaise import Glaise, reduire; LG = 'leger' in Q; fi = lambda a, b: b if LG else a; S2 = (-1, 1); PV, PN, PW, PF, nv = [], [], [], [], [0]; r = np.random.default_rng(6)
     def normales(V, F): T = np.concatenate([F[:, :3], F[:, [0, 2, 3]]]) if F.shape[1] == 4 else F; n = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); N = np.zeros_like(V); [np.add.at(N, T[:, k], n) for k in range(3)]; return N/np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12), T
@@ -46,10 +48,16 @@ if 'dame' in Q:
     b = Glaise((-.66, -.52, .92), (.40, .24, 1.50), fi(.0058, .0095)); B = lambda L, q, k=.02, n=6, plat=None: b.meche(L, q, k, n, False, plat)
     B([(.002, .008, 1.415), (.001, .008, 1.37)], [.024, .046], .045); b.ell((0, .006, 1.335), (.128, .070, .085), .05); b.ell((0, .004, 1.24), (.112, .074, .100), .05); [b.ell((s*.052, -.050, 1.268), (.050, .046, .052), .035) for s in S2]; b.ell((0, 0, 1.12), (.088, .064, .09), .06); b.ell((0, .004, 1.00), (.118, .092, .09), .06)   # le buste, la taille fine, la naissance des hanches (sous la robe)
     [B([(s*.02, -.030, 1.392), (s*.09, -.034, 1.400), (s*.150, -.004, 1.390)], [.007, .008, .006], .02) for s in S2]; [b.ell((s*.150, .006, 1.362), (.044, .042, .044), .035) for s in S2]
-    B([(.155, .002, 1.360), (.205, -.130, 1.290), (.196, -.215, 1.300)], [.038, .032, .030], .03); B([(.196, -.215, 1.300), (.165, -.330, 1.350), (.140, -.425, 1.392)], [.030, .025, .0175], .02); b.ell((.134, -.455, 1.398), (.024, .034, .0125), .015)   # le bras gauche, la main posée
-    B([(-.155, .002, 1.360), (-.290, -.020, 1.330), (-.395, -.060, 1.310)], [.038, .032, .029], .03); B([(-.395, -.060, 1.310), (-.490, -.120, 1.365), (-.560, -.170, 1.415)], [.029, .024, .0165], .02); b.ell((-.580, -.186, 1.430), (.028, .020, .022), .014)   # le bras droit, tendu
-    for i, (dx, l) in enumerate(((-.018, .040), (-.006, .048), (.006, .046), (.017, .038))): B([(.134+dx, -.478, 1.398), (.130+dx*1.3, -.478-l*.6, 1.396), (.128+dx*1.4, -.478-l, 1.384)], [.0068, .0062, .0045], .006, 4); B([(-.596-.004*i, -.196+dx*.6, 1.440-.007*i), (-.622-l*.3, -.206+dx, 1.448-.008*i), (-.630-l*.62, -.212+dx, 1.440-.011*i)], [.0068, .0062, .0045], .006, 4)
-    B([(.112, -.450, 1.392), (.098, -.474, 1.384), (.094, -.494, 1.376)], [.0085, .0072, .0052], .008, 4); B([(-.574, -.206, 1.444), (-.584, -.222, 1.466), (-.592, -.230, 1.484)], [.0085, .0072, .0052], .008, 4)
+    if AN:   # les mains jointes devant le cœur, les coudes un peu ouverts
+        for s in S2:
+            B([(s*.155, .002, 1.360), (s*.215, -.040, 1.235), (s*.200, -.105, 1.140)], [.037, .031, .028], .03); B([(s*.200, -.105, 1.140), (s*.105, -.190, 1.205), (s*.024, -.232, 1.275)], [.028, .023, .0165], .02); b.ell((s*.0125, -.240, 1.318), (.0115, .024, .040), .008)
+            for dy, l in ((-.018, .050), (-.006, .062), (.006, .060), (.017, .046)): B([(s*.0100, -.240+dy, 1.345), (s*.0078, -.243+dy, 1.345+l*.6), (s*.0050, -.246+dy*.8, 1.345+l)], [.0070, .0062, .0046], .005, 4)
+            B([(s*.0130, -.222, 1.300), (s*.0120, -.206, 1.326), (s*.0070, -.200, 1.350)], [.0085, .0070, .0050], .008, 4)
+    else:
+        B([(.155, .002, 1.360), (.205, -.130, 1.290), (.196, -.215, 1.300)], [.038, .032, .030], .03); B([(.196, -.215, 1.300), (.165, -.330, 1.350), (.140, -.425, 1.392)], [.030, .025, .0175], .02); b.ell((.134, -.455, 1.398), (.024, .034, .0125), .015)   # le bras gauche, la main posée
+        B([(-.155, .002, 1.360), (-.290, -.020, 1.330), (-.395, -.060, 1.310)], [.038, .032, .029], .03); B([(-.395, -.060, 1.310), (-.490, -.120, 1.365), (-.560, -.170, 1.415)], [.029, .024, .0165], .02); b.ell((-.580, -.186, 1.430), (.028, .020, .022), .014)   # le bras droit, tendu
+        for i, (dx, l) in enumerate(((-.018, .040), (-.006, .048), (.006, .046), (.017, .038))): B([(.134+dx, -.478, 1.398), (.130+dx*1.3, -.478-l*.6, 1.396), (.128+dx*1.4, -.478-l, 1.384)], [.0068, .0062, .0045], .006, 4); B([(-.596-.004*i, -.196+dx*.6, 1.440-.007*i), (-.622-l*.3, -.206+dx, 1.448-.008*i), (-.630-l*.62, -.212+dx, 1.440-.011*i)], [.0068, .0062, .0045], .006, 4)
+        B([(.112, -.450, 1.392), (.098, -.474, 1.384), (.094, -.494, 1.376)], [.0085, .0072, .0052], .008, 4); B([(-.574, -.206, 1.444), (-.584, -.222, 1.466), (-.592, -.230, 1.484)], [.0085, .0072, .0052], .008, 4)
     V, F = b.peau(2); V, F = reduire(V, F, fi(30000, 8000)); met(V, F, np.tile([0, 0, 0, 0], (len(V), 1)))
     def tissu(P, W, ferme=True): P = np.asarray(P, float); nj, ni = P.shape[:2]; j, i = np.mgrid[0:nj-1, 0:ni-(0 if ferme else 1)]; j, i = j.ravel(), i.ravel(); k = (i+1) % ni; met(P.reshape(-1, 3), np.stack([j*ni+i, j*ni+k, (j+1)*ni+k, (j+1)*ni+i], 1), W)
     # la robe : le bustier cœur et ses drapés, la taille ceinte, la grande jupe à godets, deux voiles par-dessus
@@ -64,7 +72,15 @@ if 'dame' in Q:
         for t in np.linspace(0, 1, nt):
             rr = r0+(r1-r0)*t**e; am = pl*rr*min(1, t*3.2)*(.55+.45*t); f = np.cos(A*n+ph+.55*np.sin(A*3+ph))+.35*np.cos(A*(n*2+1)+ph*2); x = 1+am/rr*f; R_.append(np.stack([ca_*rr*x*1.06, sa_*rr*x*(.80+.20*min(1, t*2)), np.full(na, z0+(z1-z0)*t)-(.022*np.cos(A*n+ph)+.035*np.sin(A*2+ph))*t**3], 1)); W.append(np.stack([np.full(na, t), np.ones(na), np.full(na, ph/7), np.zeros(na)], 1))
         tissu(R_, np.concatenate(W))
-    jupe(1.128, .035, .088, .50, 15, .105, 0.); jupe(1.126, .30, .092, .455, 11, .120, 2.1, 1.25, fi(60, 26)); jupe(1.124, .62, .096, .345, 9, .130, 4.3, 1.1, fi(40, 18))
+    if AN:
+        jupe(1.128, -.16, .088, .40, 13, .085, 0., 1.15); jupe(1.126, .16, .092, .33, 9, .085, 2.1, 1.05, fi(60, 26))
+        C_ = [(1.262, .127, .088, .012), (1.300, .134, .092, .022), (1.345, .172, .084, .014), (1.378, .166, .074, .004), (1.402, .118, .066, -.002), (1.420, .072, .058, -.004), (1.434, .054, .050, -.002), (1.437, .050, .047, -.002)]; tissu([np.stack([ca_*(a+.0022*np.sin(A*16+i)), sa_*(b_+.0022*np.sin(A*16+i))-d*np.exp(-((np.abs(ca_)-.48)/.40)**2)*(sa_ < 0), np.full(na, z)], 1) for i, (z, a, b_, d) in enumerate(C_)], np.tile([0, 1, .9, 0], (len(C_)*na, 1)))
+        for s in S2:   # les longues manches, évasées au poignet
+            P_ = np.array([(s*.085, .002, 1.392), (s*.132, .003, 1.376), (s*.172, -.008, 1.330), (s*.211, -.040, 1.240), (s*.203, -.095, 1.158), (s*.165, -.140, 1.158), (s*.105, -.185, 1.198), (s*.058, -.214, 1.236)]); r_ = [.040, .062, .060, .052, .050, .058, .072, .084]; m_ = fi(40, 20); U_ = np.arange(m_)*2*pi/m_; D_ = np.gradient(P_, axis=0); D_ /= np.linalg.norm(D_, axis=1, keepdims=True); R_ = []
+            for q, d, rr in zip(P_, D_, r_): e1 = np.cross(d, (0, 0, 1.)); e1 /= np.linalg.norm(e1); e2 = np.cross(e1, d); pl = 1+.07*np.cos(U_*7)*(rr > .055); R_.append(q-e2*(rr-.046)*.55+(np.cos(U_)*rr*pl)[:, None]*e1+(np.sin(U_)*rr*pl)[:, None]*e2*1.15)
+            tissu(R_, np.tile([0, 1, .5, 0], (len(R_)*m_, 1)))
+    else:
+        jupe(1.128, .035, .088, .50, 15, .105, 0.); jupe(1.126, .30, .092, .455, 11, .120, 2.1, 1.25, fi(60, 26)); jupe(1.124, .62, .096, .345, 9, .130, 4.3, 1.1, fi(40, 18))
     tissu([np.stack([ca_*(.0975+d), sa_*(.0740+d), np.full(na, z)+.004*np.sin(A)], 1) for z, d in ((1.095, .002), (1.099, .008), (1.110, .011), (1.123, .011), (1.134, .008), (1.138, .002))], np.tile([0, 1, 0, 0], (6*na, 1)))
     # les cheveux : la masse coiffée en arrière, puis de longues mèches de lumière qui flottent derrière elle
     def meche_(P, l, W0, W1, ph, e=.35, nt=fi(20, 11), ns=fi(6, 4)):
@@ -81,7 +97,7 @@ if 'dame' in Q:
         for k_ in range(11): f = k_/10; x = .0145+.0255*f; z = .0022-.0046*math.sin(pi*min(1, f*.8+.1))+.0055*max(0, f-.62)/.38; b0 = peau_(s*x, z, .0002); meche_([b0, b0+[s*.0012*f, -.0030, -.0012], b0+[s*.0030*f, -.0058, -.0010+.0012*f]], .00045, 0, 0, 0, .9, 5, 4); PW[-1][:, 1] = .3
     GU = []   # les longues boucles : une quinzaine de mèches maîtresses, et leurs sœurs qui les suivent
     for i in range(16):
-        s = -1+2*(i+.5)/16; q = np.array([s*.050, .080-abs(s)*.020, r.uniform(-.050, .040)]); L = [q*[1, .78, 1], q+[s*.010, .018, -.030]]; lon = r.uniform(.60, .92); di = np.array([s*.20, .46, -.92]); q = L[-1].copy(); ph = r.uniform(0, 6)
+        s = -1+2*(i+.5)/16; q = np.array([s*.050, .080-abs(s)*.020, r.uniform(-.050, .040)]); L = [q*[1, .78, 1], q+[s*.010, .018, -.030]]; lon = r.uniform(.60, .92)*(.52 if AN else 1); di = np.array([s*.20, .46, -.92]) if not AN else np.array([s*.34, .26, -1.05]); q = L[-1].copy(); ph = r.uniform(0, 6)
         for j in range(5): di = di+np.array([-.03, .13, .15+.05*r.random()]); q = q+di/np.linalg.norm(di)*lon/5; o_ = .010+.012*j; L.append(q+[o_*math.sin(j*1.75+ph), o_*.6*math.cos(j*1.75+ph), o_*.5*math.sin(j*1.75+ph+1)])
         GU.append(L)
     for i in range(fi(300, 100)):
@@ -89,4 +105,15 @@ if 'dame' in Q:
     for i in range(fi(26, 14)): a = pi*1.12+(pi*.76)*i/(fi(26, 14)-1); p = T3((.0770*math.cos(a), .012+.0935*math.sin(a), .0775+.012*math.sin(a)*-1*(1-abs(math.cos(a)))-.012*abs(math.cos(a)))); met(*(lambda V, F: (V, F, np.tile([0, .5, 0, 0], (len(V), 1))))(*(lambda k: (np.array([p+k*np.array(q) for q in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1.7), (0, 0, -1))]), np.array([[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]])))(.0032+.0030*math.exp(-((i-(fi(26, 14)-1)/2)/5)**2))))   # un fil de petites étoiles au front
     V, N, W, T = np.concatenate(PV), np.concatenate(PN), np.concatenate(PW), np.concatenate(PF); V = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); mn, e = V.min(0), np.ptp(V, axis=0); B_ = bytearray(); H = dict(n=len(V), i=int(T.size), p0=mn.tolist(), pe=e.tolist())
     for k, a in (('pos', (np.c_[(V-mn)/e, np.zeros(len(V))]*65535+.5).astype('<u2')), ('nor', np.round(np.c_[N, np.zeros(len(V))]*127).astype('i1')), ('poids', (np.clip(W, 0, 1)*255+.5).astype('u1')), ('idx', T.astype('<u4').ravel())): B_ += b'\0'*(-len(B_) % 4); H[k] = len(B_); B_ += a.tobytes()
-    j = json.dumps(H).encode(); j += b' '*(-len(j) % 4); f = f"{OUT}/dame{'-l' if LG else ''}.bin"; open(f, 'wb').write(gzip.compress(struct.pack('<I', len(j))+j+bytes(B_), 9, mtime=0)); print('dame', len(V), 'sommets', len(T), 'triangles', os.path.getsize(f)//1024, 'Ko', V.min(0).round(2), V.max(0).round(2))
+    j = json.dumps(H).encode(); j += b' '*(-len(j) % 4); f = f"{OUT}/{'ange' if AN else 'dame'}{'-l' if LG else ''}.bin"; open(f, 'wb').write(gzip.compress(struct.pack('<I', len(j))+j+bytes(B_), 9, mtime=0)); print('dame', len(V), 'sommets', len(T), 'triangles', os.path.getsize(f)//1024, 'Ko', V.min(0).round(2), V.max(0).round(2))
+
+if 'colombe' in Q:   # la colombe : le corps rond, la gorge, la petite tête, le bec, l'œil ; ses ailes et sa queue sont faites plume par plume dans le jeu
+    from glaise import Glaise, reduire
+    LG = 'leger' in Q; g = Glaise((-.10, -.13, -.24), (.10, .17, .30), .0036 if LG else .0019); g.ell((0, 0, 0), (.066, .060, .110), .03); g.ell((0, -.012, .070), (.060, .060, .070), .04); g.cone((0, .010, .080), (0, .075, .150), .046, .030, .04); g.ell((0, .092, .166), (.030, .029, .035), .020); g.cone((0, 0, -.08), (0, .008, -.19), .044, .014, .04)
+    [g.ell((s*.022, .096, .180), (.0075, .0075, .0075), .006, True) for s in (1, -1)]; g.cone((0, .089, .196), (0, .083, .222), .0085, .0025, .005); g.ell((0, .092, .203), (.0062, .0042, .0060), .003); [g.cone((s*.022, -.045, -.030), (s*.018, -.066, -.085), .010, .005, .02) for s in (1, -1)]
+    V, F = g.peau(2); V, F = reduire(V, F, 3500 if LG else 14000); K = np.zeros(len(V)); K[(V[:, 2] > .1985) & (V[:, 1] > .07)] = .35; K[V[:, 1] < -.058] = .35
+    n_ = len(V); PV, PF, PK = [V], [F], [K]
+    for s in (1, -1): a = np.arange(14)*2*math.pi/14; T_ = np.linspace(0, math.pi, 10); S_ = np.stack([np.sin(T_)[:, None]*np.cos(a), np.sin(T_)[:, None]*np.sin(a), np.cos(T_)[:, None]*np.ones(14)], -1).reshape(-1, 3)*.0066+(s*.0225, .0965, .1795); q, w = np.mgrid[0:9, 0:14]; q, w = q.ravel(), w.ravel(); f_ = np.concatenate([np.stack([q*14+w, (q+1)*14+w, (q+1)*14+(w+1) % 14], 1), np.stack([q*14+w, (q+1)*14+(w+1) % 14, q*14+(w+1) % 14], 1)]); PF.append(f_+n_); PV.append(S_); PK.append(np.ones(140)); n_ += 140
+    V, T, K = map(np.concatenate, (PV, PF, PK)); n = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); N = np.zeros_like(V); [np.add.at(N, T[:, i], n) for i in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True)+1e-12; mn, e = V.min(0), np.ptp(V, axis=0); B_ = bytearray(); H = dict(n=len(V), i=int(T.size), p0=mn.tolist(), pe=e.tolist())
+    for k, a in (('pos', (np.c_[(V-mn)/e, np.zeros(len(V))]*65535+.5).astype('<u2')), ('nor', np.round(np.c_[N, np.zeros(len(V))]*127).astype('i1')), ('poids', (np.c_[K, K, K, K]*255+.5).astype('u1')), ('idx', T.astype('<u4').ravel())): B_ += b'\0'*(-len(B_) % 4); H[k] = len(B_); B_ += a.tobytes()
+    j = json.dumps(H).encode(); j += b' '*(-len(j) % 4); f = f"{OUT}/colombe{'-l' if LG else ''}.bin"; open(f, 'wb').write(gzip.compress(struct.pack('<I', len(j))+j+bytes(B_), 9, mtime=0)); print('colombe', len(V), 'sommets', len(T), 'triangles', os.path.getsize(f)//1024, 'Ko')

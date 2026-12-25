@@ -90,6 +90,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : le lâcher de lanternes, la danse avec la lune, le ciel de nuit (10.465 : public/feerie.js, outils/decors/feerie.py)
 - [x] Notre-Dame : la pêche à la lune et la lettre au ciel (10.466)
 - [x] Notre-Dame : Bella Notte (10.467 : outils/decors/chiens.py, squelette et fourrure dans feerie.js)
+- [x] Notre-Dame : la nuit de Noël dans la nef, « O Holy Night » (10.468 : anges et colombe sculptés par feerie.py, ailes plume par plume, étoile, gloire, rais dans feerie.js)
 - [ ] Notre-Dame, la suite : les lanternes vues du bateau-mouche (refaites, pas encore regardées), la pêche à la lune, la lettre au ciel, Bella Notte, la fête (grand mât), la mise en lumière de la façade, le rat du quai, les autres (23 scènes dans notredame.js)
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
