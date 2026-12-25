@@ -85,6 +85,10 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] boutiques d'angle ouvertes, 86 devantures contrôlées
 - [x] intérieurs propres (10.444) : pharmacie, tabac-presse, chapelier, fleuriste, fromagerie, chocolatier
 
+## Les personnages : resculptés un à un (`personnages.py`, modèle : Clopin)
+- [x] Clopin, roi des Truands (10.472) : peau unique sur 18 os, yeux, paupières, mâchoire, plume et cape animés ; `MD.sculpte.personnage("perso/clopin")`
+- [ ] les sœurs et le chœur, le pape des Fous et sa troupe, les enfants, la dame aux lanternes, les serveurs, le peintre, puis tous les autres
+
 ## Les cinématiques : TOUTES à repenser (demande du 25 décembre)
 Mise en scène, cadrages, lumières, étincelles, particules, matières ; on garde les voix, les textes et les musiques. Une cinématique se coche quand elle a été regardée du début à la fin, de nuit comme de jour.
 - [x] Notre-Dame : le lâcher de lanternes, la danse avec la lune, le ciel de nuit (10.465 : public/feerie.js, outils/decors/feerie.py)
