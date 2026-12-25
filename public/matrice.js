@@ -3535,7 +3535,7 @@ function rueEnPente(A, L, scene, SOL, zT, DB) {
       const r = SOL(A.ajoute(new THREE.RingGeometry(Rp - .05, Ro, 40, 1, -3 * Math.PI / 4, Math.PI).rotateX(-Math.PI / 2), A.mat({ map: tex(T.trottoir, 1.5, 1.5), roughness: .92 }), cx, yt + .005, cz, false)); (L.solsPlus = L.solsPlus || []).push(r);
       A.ajoute(new THREE.CylinderGeometry(Ro, Ro, .14, 40, 1, true, -Math.PI / 4, Math.PI), A.mat({ map: tex(T.granit, 6, .3), roughness: .8, side: THREE.DoubleSide }), cx, yt - .06, cz, false);
       A.ajoute(new THREE.CylinderGeometry(Ro - .07, Ro - .07, .012, 40, 1, false, -Math.PI / 4, Math.PI), A.mat({ map: tex(T.granit, 6, .3), roughness: .8 }), cx, yt + .002, cz, false);
-      C3.phareT = (x, z) => { const d = Math.hypot(x - cx, z - cz); return d > Rp && d < Ro && (x - cx) + (z - cz) > -1e-3; }; }
+      C3.phareT = quartRond(cx, cz, Rp, Ro); }
     const A0k = A; { const A = L.coursK ? muet(A0k) : A0k;
     const bq = A.mat({ map: tex(tuileBrique("rouge", K_FAC), Math.PI * Rp / 9.2, H / 6.75), roughness: .9 }), pierreB = A.mat({ map: tex(toile(256, 64, (x) => pierre(x, 0, 0, 256, 64, "#e8e2d6", 30, 90)), 4, 1), roughness: .85 });
     A.ajoute(new THREE.CylinderGeometry(Rp, Rp, H, 40, 1, false, -Math.PI / 4, Math.PI), bq, cx, y0 + H / 2, cz);   // (la moitié tournée vers la place)
@@ -9642,7 +9642,7 @@ export async function ouvrir(ctx) {
   // un petit téléphone (peu de mémoire, petite carte graphique : Galaxy A22, A12…) : tout est allégé, sinon le navigateur manque de mémoire et recharge la page
   PETIT = !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
   const choixQ = qualiteChoisie(); if (choixQ === "bas") PETIT = true;   // (la qualité « Bas », choisie dans les réglages : tout est allégé, comme sur un petit téléphone)
-  const rendu = new THREE.WebGLRenderer({ antialias: !PETIT, powerPreference: "high-performance" }); rendu.localClippingEnabled = true;
+  const rendu = new THREE.WebGLRenderer({ antialias: !PETIT, powerPreference: "high-performance" }); rendu.localClippingEnabled = true; rendu.debug.checkShaderErrors = !!window.CASERNE_VERIF;   /* (10.492 : vérifier chaque effet obligeait la carte graphique à tout finir sur-le-champ : l'image se figeait en arrivant) */
   try { const gl = rendu.getContext(), dbg = gl.getExtension("WEBGL_debug_renderer_info"), nom = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : "";
     if (/Mali-(G31|G51|G52|G57|G68|T\d)|Adreno \(TM\) ([3-5]\d\d|60\d|61\d)|PowerVR/i.test(nom)) PETIT = true;
     GPU_MODESTE = PETIT || (/Intel|SwiftShader|llvmpipe|Microsoft Basic/i.test(nom) && !/Arc/i.test(nom)) || /Mali-G7[0-7]|Adreno \(TM\) 6[2-4]\d/i.test(nom);   /* (les téléphones moyens : Mali-G72/G76, Adreno 618…) */ M_GPU = nom; } catch (e) {}
@@ -9763,14 +9763,14 @@ export async function ouvrir(ctx) {
     if (rc && rc.siApo && !M.L.apo) return;   // (la porte fermée : on va jusqu'au cadenas)
     if (rc && rc.marche) { allerVers(rc.marche[0], rc.marche[1], true); return; }
     if (rc && rc.direct) { const moi = M.moiNum && M.gens.get(M.moiNum), w = rc.obj.getWorldPosition(new THREE.Vector3());   /* (10.345) une porte qu'on touche : assez près, on entre tout de suite ; de loin, on s'en approche */
-      if (moi && Math.hypot(moi.g.position.x - w.x, moi.g.position.z - w.z) < 9) { changerLieu(rc.vers, rc.arrivee, rc.yaw); return; } if (moi) { const dx = moi.g.position.x - w.x, dz = moi.g.position.z - w.z, l = Math.hypot(dx, dz) || 1; allerVers(w.x + dx / l * 2, w.z + dz / l * 2, true); } return; }
+      if (moi && Math.hypot(moi.g.position.x - w.x, moi.g.position.z - w.z) < 9) { passerLieu(rc.vers, rc.arrivee, rc.yaw); return; } if (moi) { const dx = moi.g.position.x - w.x, dz = moi.g.position.z - w.z, l = Math.hypot(dx, dz) || 1; allerVers(w.x + dx / l * 2, w.z + dz / l * 2, true); } return; }
     if (rc) {
       // la porte touchée : on marche jusqu'à son cercle lumineux ; on n'entre qu'une fois dessus
       const w = rc.obj.getWorldPosition(new THREE.Vector3());
       const pts = M.L.portails.filter(q => q.vers === rc.vers && !q.continu).map(q => [q, centrePortail(q)]).filter(([, c]) => c)
         .sort((a, b) => Math.hypot(a[1][0] - w.x, a[1][1] - w.z) - Math.hypot(b[1][0] - w.x, b[1][1] - w.z));
       if (pts.length) { allerVers(pts[0][1][0], pts[0][1][1], true); if (modeRE()) M.porteVisee = pts[0][0]; }   /* (Resident Evil, sans cercles : arrivé au bout, on passe) */
-      else if (!M.passage) { M.passage = true; changerLieu(rc.vers, rc.arrivee, rc.yaw, true); }
+      else if (!M.passage) { M.passage = true; passerLieu(rc.vers, rc.arrivee, rc.yaw, true); }
       return; }
     // à l'intérieur (pièces étroites) : on vise ce que le doigt touche vraiment — le sol, ou un mur, un meuble : on va juste devant
     if (M.L.interieur) {
@@ -9877,7 +9877,7 @@ export async function ouvrir(ctx) {
               else if (pt.teleport) {   // (un passage dans le même lieu : on se retrouve de l'autre côté de la porte, sans recharger)
                 p.cible = null; p.chemin = []; if (pt.niveau != null) p.nivMess = pt.niveau; p.g.position.set(pt.arrivee[0], pt.y != null && pt.niveau != null ? (pt.niveau ? pt.yArrivee : 0) : p.g.position.y, pt.arrivee[1]); if (pt.yaw != null) M.yaw = pt.yaw + Math.PI; M.cerclePret = false; M.passage = false;
                 envoyerWS({ t: "aller", x: pt.arrivee[0], z: pt.arrivee[1] }); placerCamera(true); }
-              else if (pt.continu) changerLieuContinu(pt.vers, pt.continu); else changerLieu(pt.vers, pt.arrivee, pt.yaw, true); } } } }
+              else if (pt.continu) changerLieuContinu(pt.vers, pt.continu); else passerLieu(pt.vers, pt.arrivee, pt.yaw, true); } } } }
       if (p.bulle && p.bulleFin && t > p.bulleFin) { p.g.remove(p.bulle); p.bulle = null; }
       // il joue : 🎮 la console, 🕹️ le flipper, 🎯 les fléchettes, au-dessus de sa tête (elle flotte doucement)
       if (!p.moi) { if (p.info.absent) { if (p.g.visible) { p.g.visible = false; p.cacheAbsent = true; } } else if (p.cacheAbsent) { p.cacheAbsent = false; p.g.visible = true; } }   /* (10.184 : parti dans une aventure : on ne voit plus son bonhomme) */
@@ -10972,7 +10972,9 @@ function posesZ(ty) {
 }
 const regZ = i => ((M.ctx.pnjTrio && M.ctx.pnjTrio(ZTYPES[i].id)) || {}).reglage || {};
 const sonsCourts = new Set();
+const quartRond = (cx, cz, Rp, Ro) => (x, z) => { const d = Math.hypot(x - cx, z - cz); return d > Rp && d < Ro && (x - cx) + (z - cz) > -1e-3; };   /* (écrit ici : gardé d'une visite à l'autre, il ne retient pas la cour entière) */
 const quitterLieu = new Set();   // (ce qui doit se taire quand on change de lieu : la télé de l'appartement…)
+quitterLieu.add = f => { const a = M && M.scene && M.scene.userData.attaches; if (a) a.push(() => quitterLieu.delete(f)); return Set.prototype.add.call(quitterLieu, f); };   /* (10.492 : ce qu'une scène ajoute en route s'en va avec son lieu) */
 function sonPos(src, vol) { try { const a = new Audio(src); a.volume = Math.max(0, Math.min(1, vol)); sonsCourts.add(a); a.onended = () => sonsCourts.delete(a); a.play().catch(() => {}); } catch (e) {} }
 function couperSonsApo() { if (M && M.racle) { try { M.racle.src.stop(); } catch (e) {} M.racle = null; } if (M && M.sonPluie) { try { M.sonPluie.src && M.sonPluie.src.stop(); } catch (e) {} M.sonPluie = null; }   /* (la pluie se tait en quittant Resident Evil) */
   if (M) M.musFin = false; for (const a of [sonApo, sonFeu, sonRepos, sonRE, sonG, sonFin, ...sonsCourts]) if (a) { try { a.pause(); a.currentTime = 0; a.volume = 0; } catch (e) {} }
@@ -12151,9 +12153,9 @@ function fusionnerParMatiere(g) {
   g.traverse(o => { if (!o.isMesh || o === g || Array.isArray(o.material) || o.isInstancedMesh || o.isSkinnedMesh) return; const k = o.material; if (!parMat.has(k)) parMat.set(k, []); parMat.get(k).push(o); });
   for (const [mat, liste] of parMat) { if (liste.length < 2) continue;
     const gs = liste.map(o => { let q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); return q; });
-    const uv = gs.every(q => q.attributes.uv), n = gs.reduce((a, q) => a + q.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uvs = uv ? new Float32Array(n * 2) : null; let o2 = 0;
-    for (const q of gs) { if (!q.attributes.normal) q.computeVertexNormals(); pos.set(q.attributes.position.array, o2 * 3); nor.set(q.attributes.normal.array, o2 * 3); if (uv) uvs.set(q.attributes.uv.array, o2 * 2); o2 += q.attributes.position.count; q.dispose(); }
-    const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.BufferAttribute(pos, 3)); r.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); if (uv) r.setAttribute("uv", new THREE.BufferAttribute(uvs, 2)); r.computeBoundingSphere();
+    const uv = gs.every(q => q.attributes.uv), n = gs.reduce((a, q) => a + q.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uvs = uv ? new Float32Array(n * 2) : null, uw = gs.every(q => q.attributes.uv1), uws = uw ? new Float32Array(n * 2) : null; let o2 = 0;   /* (10.492 : la seconde carte d'image aussi — la grille de l'antenne, à Kingston Falls, disparaissait) */
+    for (const q of gs) { if (!q.attributes.normal) q.computeVertexNormals(); pos.set(q.attributes.position.array, o2 * 3); nor.set(q.attributes.normal.array, o2 * 3); if (uv) uvs.set(q.attributes.uv.array, o2 * 2); if (uw) uws.set(q.attributes.uv1.array, o2 * 2); o2 += q.attributes.position.count; q.dispose(); }
+    const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.BufferAttribute(pos, 3)); r.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); if (uv) r.setAttribute("uv", new THREE.BufferAttribute(uvs, 2)); if (uw) r.setAttribute("uv1", new THREE.BufferAttribute(uws, 2)); r.computeBoundingSphere();
     const m = new THREE.Mesh(r, mat); m.castShadow = liste.some(o => o.castShadow); m.receiveShadow = liste.some(o => o.receiveShadow); g.add(m);
     for (const o of liste) { aRetirer.push(o); o.geometry.dispose(); } }
   for (const o of aRetirer) o.parent && o.parent.remove(o);
@@ -12302,7 +12304,8 @@ const echapper = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "
 /* les vidéos (la télé de l'appartement, le grand écran de la salle des fêtes, celles du jeu) : téléchargées EN ENTIER une fois, gardées sur l'appareil
    (le cache du navigateur), puis lues depuis l'appareil — plus jamais de vidéo qui cale parce que le réseau ou le serveur tarde ; la fois d'après, elle part tout de suite.
    cle : un nom stable (sans le jeton de connexion) ; prog(0..1) : l'avancement du téléchargement. Rend l'adresse locale (blob:) de la vidéo. */
-const vivreVideo = v => { try { v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(v); } catch (e) {} return v; };   /* (une vidéo muette hors de la page : le navigateur la met en veille — le son du DJ passe, l'image reste figée ; posée dans la page, minuscule, elle tourne) */
+const ATT = { v: null };   /* (10.492 : la liste de ce que le lieu en construction devra ranger en partant ; une télé oubliée gardait l'appartement en mémoire, et son lecteur vidéo — un téléphone n'en a que quelques-uns) */
+const vivreVideo = v => { try { v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(v); if (ATT.v) ATT.v.push(() => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} v.remove(); }); } catch (e) {} return v; };   /* (une vidéo muette hors de la page : le navigateur la met en veille — le son du DJ passe, l'image reste figée ; posée dans la page, minuscule, elle tourne) */
 const VID_LOC = { urls: new Map(), enCours: new Map(), ordre: [] };
 function videoLocale(url, cle, prog) {
   if (VID_LOC.urls.has(cle)) { const u = VID_LOC.urls.get(cle); VID_LOC.ordre = VID_LOC.ordre.filter(k => k !== cle).concat(cle); return Promise.resolve(u); }
@@ -12625,7 +12628,13 @@ function corbeilleParis(A, scene, x, y, z, rot, poteau = false) {
   return g;
 }
 let sansVoituresGB = false, sansVoituresSH = false, voituresRE = false;   // (Silent Hill : plus de voitures garées dans la cour d'honneur — la Pontiac, seule)
-function construireScene(id) {
+/* (10.492) tout ce qu'un lieu accroche en se construisant (touches, boutons, « en partant… ») est noté, et décroché quand il est libéré : avant, chaque visite laissait un lieu entier en mémoire */
+function construireScene(id) { const att = [], cibles = [window, document, M && M.rendu && M.rendu.domElement].filter(Boolean), q0 = quitterLieu.add, qp = Object.hasOwn(quitterLieu, "add"), av = cibles.map(c => Object.hasOwn(c, "addEventListener") ? c.addEventListener : null), S = MD.sculpte, su = new Set(), sv = S && S.suivre(su), at0 = ATT.v; ATT.v = att;
+  for (const c of cibles) { const p = c.addEventListener; c.addEventListener = function (t, f, o) { att.push(() => c.removeEventListener(t, f, o)); return p.call(c, t, f, o); }; }
+  const si = window.setInterval; window.setInterval = (...a) => { const n = si(...a); att.push(() => clearInterval(n)); return n; };
+  quitterLieu.add = f => { att.push(() => quitterLieu.delete(f)); return Set.prototype.add.call(quitterLieu, f); };
+  try { const q = construireScene0(id); q.scene.userData.attaches = att; q.L.sculptes = su; return q; } finally { cibles.forEach((c, i) => { if (av[i]) c.addEventListener = av[i]; else delete c.addEventListener; }); if (qp) quitterLieu.add = q0; else delete quitterLieu.add; if (S) S.suivre(sv); ATT.v = at0; window.setInterval = si; } }
+function construireScene0(id) {
   const scene = new THREE.Scene(), T = textures();
   scene.background = tex(T.ciel); scene.fog = new THREE.Fog(0xcfe6f7, 70, 160);
   scene.add(new THREE.HemisphereLight(0xdcefff, 0x8a7a66, 1.1));
@@ -12693,6 +12702,23 @@ function construireScene(id) {
 
 // (un objet qui fait partie d'un personnage ou d'un monstre — un bonhomme, sa tenue en 3D, un zombie… — ni un toit ni un mur, pour la caméra)
 function dansPerso(o) { for (let q = o; q; q = q.parent) if (q.userData.perso) return true; return false; }
+/* (10.492) un rayon court (la caméra derrière un mur, le toit au-dessus de la tête) contre des décors de centaines de milliers de triangles : chaque forme est rangée une fois en petites cases, et l'on ne regarde que les cases traversées.
+   Avant, tout était relu dix fois par seconde : c'est ce qui faisait saccader la marche */
+const CASES_RAYON = new WeakMap(); let RO_R = null; const outilsRayon = () => RO_R || (RO_R = { I: new THREE.Matrix4(), M: new THREE.Matrix4(), r: new THREE.Ray(), a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), p: new THREE.Vector3(), e: new THREE.Vector3(), s: new THREE.Sphere() });   /* (THREE n'est chargé qu'à l'ouverture) */
+function casesDe(g) { let C = CASES_RAYON.get(g); const P = g.attributes.position, ix = g.index, n = (ix ? ix.count : P.count) / 3 | 0; if (C && (C.non || C.P === P && C.v === P.version && C.n === n)) return C; const refait = C ? (C.refait || 0) + 1 : 0; if (refait > 3) { C.non = true; C.d = C.l = null; return C; }   /* (une forme qui bouge sans arrêt, l'eau, un drapeau : on ne s'y cogne pas) */ if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, T = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z], pas = Math.max(1e-3, Math.cbrt(Math.max(T[0], .05) * Math.max(T[1], .05) * Math.max(T[2], .05) / Math.max(1, Math.min(n / 6, 30000)))), N = T.map(t => Math.max(1, Math.min(64, Math.ceil(t / pas)))), k = T.map((t, i) => N[i] / Math.max(t, 1e-6));
+  C = { P, v: P.version, n, N, k, b, d: null, l: null, refait }; const nb = N[0] * N[1] * N[2], cpt = new Uint32Array(nb + 1), X = i => ix ? ix.getX(i) : i, B = new Uint8Array(n * 6), o = [b.min.x, b.min.y, b.min.z];
+  for (let t = 0; t < n; t++) { const a = X(t * 3), c = X(t * 3 + 1), e = X(t * 3 + 2); for (let q = 0; q < 3; q++) { const u = P.getComponent(a, q), v = P.getComponent(c, q), w = P.getComponent(e, q); B[t * 6 + q] = Math.max(0, Math.min(N[q] - 1, (Math.min(u, v, w) - o[q]) * k[q] | 0)); B[t * 6 + 3 + q] = Math.max(0, Math.min(N[q] - 1, (Math.max(u, v, w) - o[q]) * k[q] | 0)); } }
+  const tour = f => { for (let t = 0; t < n; t++) for (let z = B[t * 6 + 2]; z <= B[t * 6 + 5]; z++) for (let y = B[t * 6 + 1]; y <= B[t * 6 + 4]; y++) for (let x = B[t * 6]; x <= B[t * 6 + 3]; x++) f((z * N[1] + y) * N[0] + x, t); };
+  tour(c => cpt[c + 1]++); for (let i = 0; i < nb; i++) cpt[i + 1] += cpt[i]; const l = new Uint32Array(cpt[nb]), pos = cpt.slice(); tour((c, t) => { l[pos[c]++] = t; }); C.d = cpt; C.l = l; CASES_RAYON.set(g, C); return C; }
+const obstacles = (sc, inst) => { const l = []; const va = o => { if (!o.visible || o.userData.perso || o.isSprite || o.isLight) return; if (o.isMesh && !o.isSkinnedMesh && o.geometry && o.geometry.attributes.position && (inst || !o.isInstancedMesh)) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.visible !== false) l.push(o); } for (const c of o.children) va(c); }; va(sc); return l; };
+function premierObstacle(ray, loin, liste, ok) { let best = loin, bo = null; const R2 = outilsRayon(); for (const o of liste) { if (!o.visible || (ok && !ok(o))) continue; const g = o.geometry; if (!g.attributes.position || g.attributes.position.isInterleavedBufferAttribute) continue; if (!g.boundingSphere) g.computeBoundingSphere(); const ni = o.isInstancedMesh ? o.count : 1, mat = Array.isArray(o.material) ? o.material[0] : o.material;
+    for (let i = 0; i < ni; i++) { if (o.isInstancedMesh) { R2.M.fromArray(o.instanceMatrix.array, i * 16).premultiply(o.matrixWorld); } else R2.M.copy(o.matrixWorld); R2.s.copy(g.boundingSphere).applyMatrix4(R2.M); if (!(R2.s.center.distanceToSquared(ray.origin) < (R2.s.radius + best) ** 2) || ray.distanceSqToPoint(R2.s.center) > R2.s.radius ** 2) continue;
+      if (Math.abs(R2.M.determinant()) < 1e-9) continue; R2.I.copy(R2.M).invert(); R2.r.copy(ray).applyMatrix4(R2.I); ray.at(best, R2.e).applyMatrix4(R2.I); const C = casesDe(g); if (C.non) break; const A = R2.r.origin, E = R2.e, mn = [C.b.min.x, C.b.min.y, C.b.min.z], mx = [C.b.max.x, C.b.max.y, C.b.max.z], a = [A.x, A.y, A.z], e = [E.x, E.y, E.z], c0 = [], c1 = []; let dehors = false;
+      for (let q = 0; q < 3; q++) { const u = Math.min(a[q], e[q]), v = Math.max(a[q], e[q]); if (v < mn[q] - 1e-3 || u > mx[q] + 1e-3) { dehors = true; break; } c0[q] = Math.max(0, Math.min(C.N[q] - 1, Math.floor((u - mn[q]) * C.k[q]))); c1[q] = Math.max(0, Math.min(C.N[q] - 1, Math.floor((v - mn[q]) * C.k[q]))); } if (dehors) continue;
+      const P = C.P, ix = g.index, dos = mat.side === THREE.BackSide, cull = mat.side !== THREE.DoubleSide, LX = E.x - A.x, LY = E.y - A.y, LZ = E.z - A.z;
+      for (let z = c0[2]; z <= c1[2]; z++) for (let y = c0[1]; y <= c1[1]; y++) for (let x = c0[0]; x <= c1[0]; x++) {
+        /* (la case est-elle près du trait ?) */ { let t0 = 0, t1 = 1; const D = [LX, LY, LZ], cc = [x, y, z]; let non = false; for (let q = 0; q < 3; q++) { const lo = mn[q] + cc[q] / C.k[q] - 1e-3, hi = mn[q] + (cc[q] + 1) / C.k[q] + 1e-3; if (Math.abs(D[q]) < 1e-9) { if (a[q] < lo || a[q] > hi) { non = true; break; } } else { let u = (lo - a[q]) / D[q], v = (hi - a[q]) / D[q]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { non = true; break; } } } if (non) continue; }
+        const k = (z * C.N[1] + y) * C.N[0] + x; for (let j = C.d[k]; j < C.d[k + 1]; j++) { const t = C.l[j] * 3, i0 = ix ? ix.getX(t) : t, i1 = ix ? ix.getX(t + 1) : t + 1, i2 = ix ? ix.getX(t + 2) : t + 2; R2.a.fromBufferAttribute(P, i0); R2.b.fromBufferAttribute(P, i1); R2.c.fromBufferAttribute(P, i2); const h = dos ? R2.r.intersectTriangle(R2.c, R2.b, R2.a, true, R2.p) : R2.r.intersectTriangle(R2.a, R2.b, R2.c, cull, R2.p); if (!h) continue; R2.p.applyMatrix4(R2.M); const d = R2.p.distanceTo(ray.origin); if (d < best) { best = d; bo = { object: o, distance: d, point: R2.p.clone() }; } } } } } return bo; }
 function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return;   // (dans le casque, c'est la tête qui place la vue)
 
   if (!M || !M.L) return;
@@ -12732,8 +12758,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
   // dehors, sous un toit (un passage couvert, un préau, une voûte) : la caméra reste dessous, même dézoomée (elle passait par-dessus le toit)
   if (moi && !M.L.interieur) { const now = performance.now(); if (!M.toitT || now - M.toitT > 300 || M.toitL !== M.L) { M.toitT = now; M.toitL = M.L; M.toitY = null;
       M.rayToit = M.rayToit || new THREE.Raycaster(); M.rayToit.camera = M.camera; M.rayToit.set(new THREE.Vector3(moi.g.position.x, moi.g.position.y + 1.8, moi.g.position.z), new THREE.Vector3(0, 1, 0)); M.rayToit.far = 6;
-      const h = M.rayToit.intersectObjects(M.scene.children, true).find(q => q.object.isMesh && !q.object.isSprite && q.object.visible && !(q.object.material && q.object.material.transparent) && !dansPerso(q.object));
-      if (h) M.toitY = h.point.y; }
+      const lt = M.toitListe && M.toitListe.sc === M.scene && now - M.toitListe.t < 4000 ? M.toitListe : (M.toitListe = { sc: M.scene, t: now, l: obstacles(M.scene, true) }), h = premierObstacle(M.rayToit.ray, 6, lt.l); if (h) M.toitY = h.point.y; }
     if (M.toitY != null && pos.y > M.toitY - .35) pos.y = Math.max(moi.g.position.y + 1.3, M.toitY - .35); }
   // (au sous-sol, le bar des fêtes : la caméra suit jusqu’au fond)
   else if (M.L.boite) { const [a, b, c2, d] = moi && moi.g.position.y < -.5 && M.L.zone ? M.L.zone : M.L.boite; pos.x = Math.max(a + .3, Math.min(b - .3, pos.x)); pos.z = Math.max(c2 + .3, Math.min(d - .3, pos.z)); }
@@ -12748,7 +12773,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
         M.scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.visible || dansPerso(o) || !o.geometry) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m || m.transparent || m.visible === false) return;
           if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); if (o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 1.2) return; o.userData.hautCam = new THREE.Box3().setFromObject(o).max.y; liste.push(o); });
         M.obstCam = { scene: M.scene, t: now, liste, ray: new THREE.Raycaster(), n: 0, d: null }; }
-      const O = M.obstCam; if (O.n++ % 3 === 0) { O.ray.set(tete, dir); O.ray.far = dist + .3; const h = O.ray.intersectObjects(O.liste, false).find(h => (h.object.userData.hautCam ?? 99) > moi.g.position.y + 2.1); O.d = h ? h.distance : null; }   // (une fois sur trois : léger pour le téléphone ; une voiture, un muret, un banc ne comptent pas : la caméra passe au-dessus — elle se collait dans le dos du bonhomme)
+      const O = M.obstCam; if (O.n++ % 3 === 0) { O.ray.set(tete, dir); O.ray.far = dist + .3; const h = premierObstacle(O.ray.ray, dist + .3, O.liste, o => (o.userData.hautCam ?? 99) > moi.g.position.y + 2.1); O.d = h ? h.distance : null; }   // (une fois sur trois : léger pour le téléphone ; une voiture, un muret, un banc ne comptent pas : la caméra passe au-dessus — elle se collait dans le dos du bonhomme)
       if (O.d != null && O.d < dist + .2) { const d2 = Math.max(.5, O.d - .35); pos.copy(tete).addScaledVector(dir, d2); if (d2 < 1.6) { pos.y += (1.6 - d2) * 1.1; if (M.L.plafond) pos.y = Math.min(pos.y, M.L.plafond); } devantMur = true;   // (le mur tout près : la caméra monte au-dessus de la tête, au lieu de se coller dans le dos du bonhomme)
  } }
     // la caméra a dû se rapprocher (un mur, une ruelle étroite) : plus elle est près, plus elle regarde son bonhomme — il reste toujours dans l'image
@@ -14214,7 +14239,7 @@ function busLigne(L, scene, C) {
     else if (B.phase === "part" || B.phase === "repart") { B.v += (10 - B.v) * Math.min(1, dt * .7); freine(); B.x += C.sens * B.v * dt;
       if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && B.attendMonde) { posG(B.g, B.x); return; }   /* (10.167 : on reste dans le bus, qui roule, tant que le monde d'arrivée se charge — plus de bonhomme seul à l'arrêt pendant 3 s) */
       if (B.phase === "part" && B.avecMoi && tm - B.t > 6000 && !B.mondePret) { const D0 = B.dest || C.dest[0]; if (mondesManquants(D0.vers).length) { B.attendMonde = true; chargerMondes(D0.vers).catch(() => {}).then(() => { B.attendMonde = false; B.mondePret = true; }); posG(B.g, B.x); return; } }
-      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000) { B.mondePret = false; const D = B.dest || C.dest[0]; M.busArrive = { vers: D.vers, train: !!(D.train || C.train) }; debout(false); finCine(); fin(); changerLieu(D.vers, D.arrivee, D.yawA || 0); return; }
+      if (B.phase === "part" && B.avecMoi && tm - B.t > 6000) { if (B.rideau) { posG(B.g, B.x); return; } B.rideau = true; const D = B.dest || C.dest[0]; rideauLieu(D.vers).pret.then(() => { B.rideau = B.mondePret = false; if (!M || M.L !== L || !B.g) { leverRideau(true); return; } M.busArrive = { vers: D.vers, train: !!(D.train || C.train) }; debout(false); finCine(); fin(); changerLieu(D.vers, D.arrivee, D.yawA || 0); }); return; }   /* (10.492 : le bus roule jusqu'à ce que le rideau soit tombé) */
       if ((B.x - C.x1) * C.sens > 0 && !(B.phase === "part" && B.avecMoi)) { fin(); return; } }
     posG(B.g, B.x); obst.x = B.x; if (C.suitSol && L.hauteur) { try { B.g.position.y = L.hauteur(...W2(B.x, C.voie)); } catch (e) {} } for (const m of B.g.userData.pass || []) { const P = m.userData.parts; P.tete.rotation.y = Math.sin(tm / 1500 + m.id) * .3; } };
 }
@@ -14466,7 +14491,10 @@ const fabBallonVapeur = () => MD.ballon.ballon(), fabJulesVerne = () => MD.ballo
 /* le voyage : depuis le sol (la place de Montmartre, avec le ballon et Jules Verne posés là), ou depuis l'échelle (la boussole) */
 let VOYAGE_B = null;
 /* (10.276) toutes les musiques qu'on lance passent par ici : pendant le voyage de Jules Verne, on fait taire celles du lieu */
-const MEDIAS_JOUES = new Set(); try { const _jouer = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { MEDIAS_JOUES.add(this); return _jouer.apply(this, arguments); }; } catch (e) {}
+/* (10.492) écrit ici, hors des lieux : une musique qui continue ne retient plus toute la carte où elle a commencé */
+const enchaineAudio = (au, PL) => { au._PL = PL; au.addEventListener("ended", () => { const P2 = au._PL; au._k = (au._k + 1) % P2.length; au.src = P2[au._k]; au.play().catch(() => {}); }); };
+window.__voixPatch = true; { const p0 = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { try { if (/\/sons\/voix\//.test(this.src || "")) { const a = this, tick = () => { if (!a.paused && !a.ended) { window.__voixJusqua = performance.now() + 600; requestAnimationFrame(tick); } }; window.__voixJusqua = performance.now() + 600; requestAnimationFrame(tick); } } catch (e) {} return p0.apply(this, arguments); }; }   /* (les voix : la musique s'efface derrière) */
+const MEDIAS_JOUES = new Set(); try { const _jouer = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { for (const m of MEDIAS_JOUES) if (m.paused) MEDIAS_JOUES.delete(m); MEDIAS_JOUES.add(this); return _jouer.apply(this, arguments); }; } catch (e) {}
 function faireTaire(coupes) { for (const m of MEDIAS_JOUES) { if (m.paused || /\/(jv|jvt|franz|hen|lib)\/|jules-verne|eiffel-musique|eiffel-secrets|liberation-/.test(m.src || "")) continue;   /* (10.304 : les voix de la tour Eiffel et sa musique ne sont plus coupées) */ try { m.pause(); if (!coupes.includes(m)) coupes.push(m); } catch (e) {} } }
 /* (10.296) un personnage en image (vues découpées : face, profil, dos), qui montre la bonne vue selon d'où on le regarde ; il suit l'orientation de son parent */
 const VUES_IMG = {};
@@ -17430,9 +17458,24 @@ function porteRE(apres) { const P = scenePorteRE(), cam = new THREE.PerspectiveC
     if (u > .3 && !M.porteRE.son) { M.porteRE.son = true; grincementPorte(); }
     if (u > .95 && !passe) { passe = true; apres(); }
     if (u > 3.2 && !fini) { fini = true; M.porteRE = null; const n = voile("background:#000;opacity:1"); setTimeout(() => { if (n) { n.style.transition = "opacity .5s"; n.style.opacity = "0"; setTimeout(() => n.remove(), 550); } }, 30); } } }; }
+/* (10.492) le rideau : d'une carte à l'autre, l'image s'éteint en douceur, le nom du lieu s'écrit, un filet d'or court ; il se lève quand tout est là, bien posé — plus d'image figée, ni de décor qui apparaît par morceaux */
+const NOMS_RIDEAU = { notredame: "Notre-Dame de Paris", tertre: "Montmartre", champs: "Les Champs-Élysées", rex: "Le Grand Rex", rue: "Rue du Faubourg-Poissonnière", poste: "Le poste de garde", mess: "Le mess", cave: "Le sous-sol", appart: "L'appartement", vincent: "Saint-Vincent-de-Paul", corbier: "Le Corbier" };
+function rideauLieu(id) { if (!M) return { pret: Promise.resolve() }; if (M.rid) { M.rid.id = id; return M.rid; } const k = M.ctx.conteneur, blanc = [...k.children].some(e => /^(#fff|white|rgb\(255, 255, 255\))/.test(e.style.background || "") && e.style.opacity !== "0"), d = document.createElement("div"), B = LIEUX[baseLieu(id)], muet = blanc || estSH(id) || estApo(id) || universDe(id), nom = muet ? "" : NOMS_RIDEAU[id] || (B && B.nom ? String(B.nom).replace(/^[^A-Za-zÀ-ÿ]+/, "").replace(/, .*$|\s*\(.*$/, "") : "");
+  d.style.cssText = `position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;transition:opacity .26s;background:${blanc ? "#fff" : estSH(id) ? "#b9b9b6" : "radial-gradient(ellipse at 50% 46%,#1b2030 0%,#0c0f18 55%,#05060a 100%)"}`;
+  d.innerHTML = `<style>@keyframes ridF{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}@keyframes ridN{from{opacity:0;letter-spacing:.24em}to{opacity:1;letter-spacing:.08em}}</style>` + (nom ? `<div style="font:600 clamp(20px,5.4vw,34px)/1.25 Georgia,'Times New Roman',serif;color:#f0d9a0;text-align:center;padding:0 26px;text-shadow:0 0 26px rgba(240,190,90,.35);animation:ridN .9s ease-out both"></div>` : "") + (muet ? "" : `<div style="width:min(210px,52vw);height:2px;overflow:hidden;background:rgba(240,217,160,.16);border-radius:2px"><div style="width:32%;height:100%;background:linear-gradient(90deg,transparent,#ffe2a0,transparent);animation:ridF 1.25s linear infinite"></div></div>`);
+  if (nom) d.children[1].textContent = nom; for (const ev of ["pointerdown", "click", "touchstart", "wheel"]) d.addEventListener(ev, e => e.stopPropagation()); k.appendChild(d); d.getBoundingClientRect(); d.style.opacity = "1";
+  const r = M.rid = { d, id, t: performance.now(), pret: new Promise(ok => setTimeout(() => { if (M && M.rid === r) M.pauseRendu = true; requestAnimationFrame(() => ok()); }, 290)) };   /* (le décor qu'on quitte n'est plus dessiné derrière : tout l'appareil se consacre au chargement) */
+  return r; }
+function leverRideau(vite) { const r = M && M.rid; if (!r) return; M.pauseRendu = false; const n0 = M.dbgRendu || 0, t0 = performance.now(); let calme = 0, der = t0;
+  const f = () => { if (!M || M.rid !== r) { r.d.remove(); return; } const now = performance.now(), dt = now - der; der = now; calme = dt < 120 ? calme + 1 : 0; const la = vite || ((M.dbgRendu || 0) - n0 >= 3 && M.moiNum && M.gens.get(M.moiNum) && !(M.prepJ && now - t0 < 4500) && (calme >= 3 || now - t0 > 1500));   /* (la rue et la cour : on attend aussi l'autre côté du porche, qui se construisait sous nos yeux en figeant l'image) */   /* (trois images dessinées, et l'appareil a repris son souffle) */
+    if (la || now - t0 > 7000) { M.rid = null; r.d.style.transition = "opacity .55s"; r.d.style.opacity = "0"; r.d.style.pointerEvents = "none"; setTimeout(() => r.d.remove(), 600); } else requestAnimationFrame(f); }; requestAnimationFrame(f); }
+/* on passe une porte, on descend du bus : le rideau tombe d'abord, puis le lieu se construit derrière (le lieu déjà prêt, lui, s'ouvre aussitôt) */
+function passerLieu(id, arrivee, yaw = 0, face = false) { if (!M) return; if (M.lieu === id || (M.prets && M.prets[id]) || modeRE() || M.cine) return changerLieu(id, arrivee, yaw, face); if (M.enRoute) return; const V = M.enRoute = { id, porte: true }; M.passage = true; rideauLieu(id).pret.then(() => { if (!M || M.enRoute !== V) return; M.enRoute = null; changerLieu(id, arrivee, yaw, face); if (M && !M.enRoute && M.lieu !== id) { M.passage = false; leverRideau(true); } }); }
 function changerLieu(id, arrivee, yaw = 0, face = false) { if (M && M.retourFilm && (universDe(M.lieu) || estApo(M.lieu)) && !universDe(id) && !estApo(id)) { const R = M.retourFilm; M.retourFilm = null; id = R.lieu; arrivee = R.pos; yaw = R.yaw; face = false; }   // (10.17) le film fini : on revient là où on l'a pris
   else if (M && M.retourFilm && !universDe(M.lieu) && !estApo(M.lieu) && !universDe(id) && !estApo(id)) M.retourFilm = null;   // (on n'est jamais entré dans le film)
-  if (M && M.lieu === "grande" && id !== "grande" && enCage()) { dire(M.moiNum, "Je ne peux pas sortir… je suis enfermée dans une cage !"); M.passage = false; return; } if (mondesManquants(id).length) { chargerMondes(id).then(() => changerLieu(id, arrivee, yaw, face)).catch(e => console.warn("monde", id, e)); return; }   // (le code du monde d'abord)
+  if (M && M.lieu === "grande" && id !== "grande" && enCage()) { dire(M.moiNum, "Je ne peux pas sortir… je suis enfermée dans une cage !"); M.passage = false; return; } if (mondesManquants(id).length) {   /* (le code du monde et ses sculptures d'abord) (10.492 : derrière un rideau ; un seul voyage à la fois ; et si le réseau coupe, on reste là, on le dit, on peut réessayer — avant, on restait coincé) */
+    if (!M || M.enRoute && M.enRoute.id === id) return; const V = M.enRoute = { id }, ri = M.lieu && M.scene ? rideauLieu(id) : { pret: null }; Promise.all([chargerMondes(id), ri.pret]).then(() => { if (!M || M.enRoute !== V) return; M.enRoute = null; M.pauseRendu = false; changerLieu(id, arrivee, yaw, face); }).catch(e => { console.warn("monde", id, e); if (!M || M.enRoute !== V) return; M.enRoute = null; M.passage = false; M.cerclePret = false; M.busArrive = null; leverRideau(true); M.ctx.surInfo && M.ctx.surInfo("📡 Le réseau a coupé en chemin : on reste ici. Réessaie dans un instant."); }); return; }
+  if (M && M.enRoute && M.lieu !== id) M.enRoute = null;
  for (const f of quitterLieu) try { f(id); } catch (e) {} if (M && M.choix) choixObjets(false); if (M && M.amen) amenager(false); if (M && M.place) finPlacement(false);
   if (!M) return; const lieuAvant = M.lieu;
   if (M.lieu !== id) remettreTetes();   /* (le modèle de l'équipier retrouve sa tête ; celle qui avait roulé disparaît) */
@@ -17458,7 +17501,7 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (M && M.retourFilm
   M.hvInit = false; M.hvDoubles = false; M.hvPompiste = false; M.chasse = false;
   trace("construire " + id + (pret ? " (prêt)" : ""));
   const { scene, L, repere } = pret || construireScene(id);
-  trace("construit " + id); M.trace1 = true;
+  trace("construit " + id); M.trace1 = true; M.tArrivee = performance.now(); M.toitListe = M.obstCam = M.toitL = M.LPrecP = null; if (M.manMenu && M.manMenu.d && !M.manMenu.d.isConnected) M.manMenu = null; if (!estSH(id)) M.shPopL = null; if (!estApo(id)) M.zombL = M.lickL = null; if (id !== "kingston") BAR_KF_MESHES.length = 0;   /* (rien ne retient plus le lieu quitté) */ if (!M.rid || M.rid.id !== id) { if (M.rid) M.rid.id = id; } M.pauseRendu = false;
   /* le lieu qu'on quitte : dans la vraie caserne, on le garde tout prêt (on y revient souvent, et on arrive près de sa porte : le reconstruire tout de suite figeait l'image
      quelques secondes en entrant) ; ailleurs, il est libéré un peu plus tard */
   { const ancienne = M.scene, ancL = M.L, ancRep = M.repere, garder = ancienne && ancL && lieuAvant !== id && !(PETIT && baseLieu(lieuAvant) === "grande" && ["fetes", "appart", "cave"].includes(baseLieu(id))) &&   /* (vers la salle des fêtes, la cave ou l'appartement — là où passent des vidéos : la cour et ses rues ne restent pas en mémoire, sinon la carte graphique est pleine et les vidéos n'ont plus d'image) */ ["rue", "grande", "fetes", "etage", "mess", "cave"].includes(baseLieu(lieuAvant)) && !ancL.gb && (ancL.sh ? estSH(id) : ancL.apo ? estApo(id) : true);   // (à Resident Evil aussi, d'un lieu à l'autre : la grande cour se reconstruisait à chaque retour, de longues secondes)   // (à Silent Hill aussi, d'un lieu à l'autre : la cour se reconstruisait à chaque passage — plusieurs secondes figées sur un petit téléphone)
@@ -17493,6 +17536,11 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (M && M.retourFilm
   M.camera.far = Math.min((M.L && M.L.loin) || 300, PETIT ? 140 : 1e9);   /* (petit téléphone : on ne dessine pas au-delà de 140 m) */ M.camera.updateProjectionMatrix();
   if (id === "hv1955" && M.arriveeHV) { M.arriveeHV = false; MD.bttf.cineHV(); }
   if (id === "kingston" && M.kfIntro) { M.kfIntro = false; MD.kingston.cineKingston(); }
+  leverRideau(); if (!/^(vosges|notredame)$/.test(id)) window.__calecheVH = null; for (const k of ["__titDbg", "__titBat", "__titRoute", "__titFl", "__promDbg", "__titAmes"]) window[k] = null;   /* (rien d'un voyage passé ne reste accroché) */
+  /* (10.492) les sculptures des cartes quittées s'en vont de la mémoire : il ne reste que le lieu présent, et ceux tenus prêts */
+  setTimeout(() => { if (!M || M.lieu !== id || !MD.sculpte || M.cine || M.preparation || M.enRoute) return; const Q = Object.values(M.prets || {}).filter(q => q && q.L), noms = [id, ...Object.keys(M.prets || {})].flatMap(k => [k, baseLieu(k)]);
+    if (!noms.includes("grande")) C3.trotFG = null;
+    for (const l of MD.sculpte.menage(noms, M.tArrivee - 4000, [L, ...Q.map(q => q.L)].flatMap(l => [...(l.sculptes || [])]))) { delete MD["sc-" + l]; delete MD_P["sc-" + l]; } }, 3200);
   if (id === "kingston") musiqueLB("kf"); else if (M.lbMus && M.lbMus.cle === "kf") musiqueLB(null);   /* (le thème des Gremlins — à partir de 7,5 s : le fichier commence là —, en boucle) */
   jumelerPorche();
 }
@@ -18967,8 +19015,8 @@ export const _essaiSH = () => { const S = MD.silenthill || {}; return { poserPer
 const compilations = new Set();   // (les préparations en cours, toutes scènes confondues : une matière partagée détruite pendant l'une d'elles la faisait planter)
 const compiler = (sc) => { const c = Promise.race([M.rendu.compileAsync(sc, M.camera).catch(() => {}), new Promise(r => setTimeout(r, 8000))]).then(() => { sc.userData.compil = null; compilations.delete(c); }); compilations.add(c); sc.userData.compil = c; return c; };
 function libererScene(sc) { if (!sc) return; if (sc.userData.compil || compilations.size) { Promise.all([...compilations, sc.userData.compil]).then(() => libererScene(sc)); return; }   // (pas pendant que la carte graphique la prépare : sa préparation plantait, et plus rien n'était préparé ensuite)
-  const vues = new Set();
-  sc.traverse(o => { o.geometry && o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (!m || vues.has(m)) continue; vues.add(m); for (const k in m) { const t = m[k]; if (t && t.isTexture && !vues.has(t) && !t.isRenderTargetTexture && !t.garder) { vues.add(t); t.dispose(); } } m.dispose(); } }); }   // (jamais les reflets préparés une fois pour toutes)
+  const vues = new Set(); for (const f of sc.userData.attaches || []) try { f(); } catch (e) {} sc.userData.attaches = null; sc.userData.libre = true; for (let i = FIGURANTS.length; i--;) { let r = FIGURANTS[i]; while (r.parent) r = r.parent; if (r === sc) FIGURANTS.splice(i, 1); }
+  sc.traverse(o => { o.geometry && o.geometry.dispose(); if (o.isInstancedMesh && o.dispose) o.dispose(); for (const m of [].concat(o.material || [])) { if (!m || vues.has(m)) continue; vues.add(m); for (const k in m) { const t = m[k]; if (t && t.isTexture && !vues.has(t) && !t.isRenderTargetTexture && !t.garder) { vues.add(t); t.dispose(); } } m.dispose(); } }); sc.background = sc.environment = null; sc.clear(); }   // (jamais les reflets préparés une fois pour toutes)
 // préparer un lieu avant d'y aller (pendant une cinématique) : on le construit, puis la carte graphique prépare ses « shaders » en tâche de fond
 // (sur PC, sous Windows, cette préparation peut prendre de longues secondes : faite au dernier moment, elle figeait l'image) ; renvoie une promesse
 function preparerLieu(id) { return new Promise(ok => { if (mondesManquants(id).length) { chargerMondes(id).then(() => preparerLieu(id)).then(ok, ok); return; } if (!M || !M.L || M.lieu === id) return ok(); M.prets = M.prets || {}; if (M.prets[id] && M.prets[id].compile) return M.prets[id].compile.then(ok, ok); const lieu = M.lieu;
@@ -18977,14 +19025,15 @@ function preparerLieu(id) { return new Promise(ok => { if (mondesManquants(id).l
 function preparerVoisin() {
   const now = performance.now(); if (!M || !M.L || M.preparation || M.cine || M.L.cineNaut || now < (M.prepT || 0)) return;   /* (10.402 : jamais pendant le voyage du Nautilus) */ M.prepT = now + 700;   // (jamais pendant une cinématique)
   const moi = M.moiNum && M.gens.get(M.moiNum); if (!moi) return; M.prets = M.prets || {};
-  let best = null, bd = 14;
+  let best = null, bd = 14, bc = false;
   for (const q of [...(M.L.portails || []), ...(M.L.raccourcis || [])]) { if (!q.vers || q.vers === M.lieu || M.prets[q.vers] || !LIEUX[baseLieu(q.vers)]) continue; if (q.admin) continue;   /* (10.228 : les cercles violets de l'administrateur — Notre-Dame, Abbesses — jamais préparés d'avance : sinon, à l'arrivée dans la cour, tout Montmartre se construisait en coulisse, et l'image restait figée) */
     if (modeRE() && !q.continu) continue;   /* (Resident Evil : le lieu suivant se prépare derrière la porte qui s'ouvre — plus pendant qu'on joue, où l'image se figeait d'un coup ; seuls les passages sans porte sont préparés à l'avance) */
     const c = q.seuil || q.centre || (q.dans ? centrePortail(q) : null) || q.marche; if (!c) continue;
-    const d = Math.hypot(c[0] - moi.g.position.x, c[1] - moi.g.position.z); if (d < bd) { bd = d; best = q.vers; } }
+    const d = Math.hypot(c[0] - moi.g.position.x, c[1] - moi.g.position.z); if (d < bd) { bd = d; best = q.vers; bc = !!q.continu; } }
   if (PETIT && best && baseLieu(best) === "grande" && ["fetes", "appart", "cave"].includes(baseLieu(M.lieu)) && (bd > 3.5 || M.lieu === "appart")) return;   /* (la cour et ses rues, préparées seulement tout près de la porte : sinon la carte graphique est pleine, et les vidéos n'ont plus d'image) */
   if (!best || Object.keys(M.prets).length >= (PETIT ? 0 : 2)) return;   /* (petit téléphone : rien de préparé à l'avance — la mémoire ; le passage prend une seconde de plus, mais il ne plante plus) */
-  if (mondesManquants(best).length) { chargerMondes(best).catch(() => {}); return; }   // (son code d'abord ; on le préparera au tour suivant)   // (petit téléphone : un seul lieu préparé à l'avance — la mémoire)
+  if (mondesManquants(best).length) { chargerMondes(best).catch(() => {}); return; }
+  if (!bc && !modeRE()) return;   /* (10.492 : derrière une porte, le lieu se construit sous le rideau, plus pendant qu'on marche — l'image se figeait d'un coup à l'approche de chaque porte ; ses fichiers, eux, sont déjà là) */   // (son code d'abord ; on le préparera au tour suivant)   // (petit téléphone : un seul lieu préparé à l'avance — la mémoire)
   M.preparation = true; const lieu = M.lieu;
   setTimeout(() => { try { if (!M || M.lieu !== lieu) return;
       const q = construireScene(best); if (q.L.setNuit) q.L.setNuit(estNuit()); M.prets[best] = q;
@@ -18997,7 +19046,7 @@ function preparerVoisin() {
       if (M.rendu.compileAsync) { const c = compiler(q.scene); c.then(fin, fin); } else fin();
     } catch (e) { if (M) M.preparation = false; } finally { if (M && !M.prets[best]) M.preparation = false; } }, 30);
 }
-export function allerAuLieu(id) { if (M && M.lieu !== id) changerLieu(id); }
+export function allerAuLieu(id) { if (M && M.lieu !== id) passerLieu(id); }
 
 /* --- la connexion en direct --- */
 /* ===================== la voix : le micro =====================

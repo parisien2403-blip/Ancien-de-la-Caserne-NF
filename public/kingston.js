@@ -432,7 +432,7 @@ function gremlinsHV(scene, L) {
   (async () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const r = await fetch("sons/kf-chorale.mp3?v=2"), b = await actx.decodeAudioData(await r.arrayBuffer());
     const sn = actx.createBufferSource(), g = actx.createGain(); sn.buffer = b; sn.loop = true; g.gain.value = 0; let sortie = g; const pn = actx.createStereoPanner ? actx.createStereoPanner() : null; if (pn) { g.connect(pn); sortie = pn; }
     sn.connect(g); sortie.connect(bus()); sn.start(); chant = { g, pn };
-    const garde = setInterval(() => { if (!M || M.lieu !== "kingston") { g.gain.value = 0; if (!M) { try { sn.stop(); } catch (e) {} clearInterval(garde); } } }, 400); } catch (e) { console.warn("la chorale", e); } })();
+    const garde = setInterval(() => { if (!M || M.lieu !== "kingston") { g.gain.value = 0; if (!M || scene.userData.libre) { try { sn.stop(); } catch (e) {} clearInterval(garde); } } }, 400); } catch (e) { console.warn("la chorale", e); } })();
   // touché par une flèche enflammée : deux fois, et il prend feu, se tord, disparaît… et revient plus loin sur la carte
   // les flammes : des langues de feu (un cœur jaune-blanc dans une flamme orange), qui dansent et vacillent ; une lueur orange autour ; une fumée noire qui monte
   const flammes = [], lueurs = [], fumees = []; { const goutte = (x, w, h, cx, base, c0, c1, c2) => { const g = x.createRadialGradient(cx, base - h * .25, 1, cx, base - h * .35, h * .7); g.addColorStop(0, c0); g.addColorStop(.45, c1); g.addColorStop(1, c2); x.fillStyle = g; x.beginPath(); x.moveTo(cx, base - h); x.bezierCurveTo(cx + w * .55, base - h * .55, cx + w * .5, base - h * .1, cx, base); x.bezierCurveTo(cx - w * .5, base - h * .1, cx - w * .55, base - h * .55, cx, base - h); x.fill(); };
@@ -749,9 +749,9 @@ function hiverHV(A, L, scene, obst, y0, feuilles) {
       // (les pièces répétées — les segments d'un mât… — sont des instances : une copie par instance)
       const n = o.isInstancedMesh ? o.count : 1, mi = new THREE.Matrix4(), mw = new THREE.Matrix4();
       for (let i = 0; i < n; i++) { let ge = o.geometry.clone(); if (o.isInstancedMesh) { o.getMatrixAt(i, mi); mw.multiplyMatrices(o.matrixWorld, mi); } else mw.copy(o.matrixWorld);
-        ge.applyMatrix4(mw); if (ge.index) ge = ge.toNonIndexed(); for (const k of Object.keys(ge.attributes)) if (!["position", "normal", "uv"].includes(k)) ge.deleteAttribute(k); parMat.get(m).push(ge); } });
-    const parts = [...parMat].map(([m, l]) => { const n = l.reduce((a, q) => a + q.attributes.position.count, 0), r = new THREE.BufferGeometry();
-      for (const [k, d] of [["position", 3], ["normal", 3], ["uv", 2]]) { const a = new Float32Array(n * d); let o = 0; for (const q of l) { if (q.attributes[k]) a.set(q.attributes[k].array, o * d); o += q.attributes.position.count; } r.setAttribute(k, new THREE.BufferAttribute(a, d)); }
+        ge.applyMatrix4(mw); if (ge.index) ge = ge.toNonIndexed(); for (const k of Object.keys(ge.attributes)) if (!["position", "normal", "uv", "uv1"].includes(k)) ge.deleteAttribute(k); parMat.get(m).push(ge); } });
+    const parts = [...parMat].map(([m, l]) => { const n = l.reduce((a, q) => a + q.attributes.position.count, 0), r = new THREE.BufferGeometry(), deux = l.every(q => q.attributes.uv1); if (!deux) for (const k in m) if (m[k] && m[k].isTexture && m[k].channel) { m[k] = m[k].clone(); m[k].channel = 0; }   /* (10.492 : le grillage de l'antenne ne s'affichait pas) */
+      for (const [k, d] of [["position", 3], ["normal", 3], ["uv", 2], ...(deux ? [["uv1", 2]] : [])]) { const a = new Float32Array(n * d); let o = 0; for (const q of l) { if (q.attributes[k]) a.set(q.attributes[k].array, o * d); o += q.attributes.position.count; } r.setAttribute(k, new THREE.BufferAttribute(a, d)); }
       if (m.transparent && m.opacity > .9) { m.transparent = false; m.alphaTest = .5; } return [r, m]; });
     const bb = new THREE.Box3(); for (const [q] of parts) { q.computeBoundingBox(); bb.union(q.boundingBox); }
     const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2; for (const [q] of parts) { q.translate(-cx, -bb.min.y, -cz); q.computeBoundingBox(); q.computeBoundingSphere(); }

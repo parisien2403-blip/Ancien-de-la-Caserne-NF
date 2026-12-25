@@ -1133,7 +1133,7 @@ function construireChamps(A0, L, scene) { const THREE = __T3V();
 
   /* ---------- (10.374) la musique de Noël : les chansons de Notre-Dame en mode neige (Michael Bublé), en boucle ; coupée quand on quitte l'avenue ---------- */
   { const a11 = L.anim; L.anim = (tm) => { try { a11 && a11(tm); } catch (e) {} if (!M || M.L !== L) return; const A2 = (window.__noelCE = window.__noelCE || (() => { const PL = [1, 2, 3, 4].map(i => `sons/notredame-noel-${i}.mp3?v=1`), au = Object.assign(new Audio(PL[0]), { loop: false, preload: "auto" }); au._k = 0;
-        au.addEventListener("ended", () => { au._k = (au._k + 1) % PL.length; au.src = PL[au._k]; au.play().catch(() => {}); }); return au; })());
+        enchaineAudio(au, PL); return au; })());
       if (window.mxArcadeOn) { if (!A2.paused) A2.pause(); return; }
       if (!M.hiver) { if (!A2.paused) { A2.volume = Math.max(0, A2.volume - .02); if (A2.volume < .02) A2.pause(); } return; }   /* (10.377) hors de l'hiver, pas de chansons de Noël : le bruit de la ville */
       if (A2.paused && !A2._essai && !A2._attente) { A2._essai = true; A2.volume = 0; A2.play().then(() => { A2._essai = false; }).catch(() => { A2._essai = false; A2._attente = true; }); }

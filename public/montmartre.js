@@ -13,7 +13,7 @@ function construireTertre(A, L, scene) {
     const r = { pg, x: pg.x, y: pg.y }; pg.x += w + PAD; pg.hl = Math.max(pg.hl, h); return r; };
   /* (10.233) les images de Montmartre (façades, devantures, enseignes, vitrines) ne se dessinent plus toutes d'un coup à la construction — ce qui bloquait le métro
      une vingtaine de secondes sur téléphone : chacune est réservée tout de suite, puis peinte un peu à chaque instant, en tâche de fond, pendant le trajet */
-  const JOBS = []; let pompe = false; const pomper = () => { const t0 = performance.now(), B = (MOBILE || GPU_MODESTE) ? 9 : 14; while (JOBS.length && performance.now() - t0 < B) { try { JOBS.shift()(); } catch (e) {} }
+  const JOBS = []; let pompe = false; const pomper = () => { if (scene.userData.libre) { JOBS.length = 0; pompe = false; return; }   /* (10.492 : la butte quittée ne continue pas à se construire en coulisse) */ const t0 = performance.now(), B = (MOBILE || GPU_MODESTE) ? 9 : 14; while (JOBS.length && performance.now() - t0 < B) { try { JOBS.shift()(); } catch (e) {} }
     if (JOBS.length) setTimeout(pomper, 6); else pompe = false; };
   const differer = (j) => { JOBS.push(j); if (!pompe) { pompe = true; setTimeout(pomper, 0); } };
   L.__peintureFinie = () => JOBS.length === 0;
@@ -738,7 +738,7 @@ function construireTertre(A, L, scene) {
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .22, 5), mat({ color: 0x6a4020 })); pin.position.set(0, -.32, .05); pin.rotation.x = 1.2; P.bras[1].c.add(pin);   // le pinceau
       PEINT.push({ m, k: kP }); JOUR.push(m);
       if (kP < 3 || force) { let mx = x + Math.sin(ry) * 1.7, mz = z + Math.cos(ry) * 1.7; for (const [d2, lt] of [[1.7, 0], [2.1, 0], [1.7, .7], [1.7, -.7], [2.2, .9], [2.2, -.9], [1.4, 1.1], [1.4, -1.1]]) { const cx = x + Math.sin(ry) * d2 + Math.cos(ry) * lt, cz = z + Math.cos(ry) * d2 - Math.sin(ry) * lt; if (LEDC.every(([tx, tz]) => (tx - cx) ** 2 + (tz - cz) ** 2 > 1.3)) { mx = cx; mz = cz; break; } }   /* (10.92) le modèle jamais dans un arbre */ const rM = Math.atan2(pl.position.x - mx, pl.position.z - mz);
-        const f = kP !== 1, mo = gens(kP * 7 + 4, { robe: f, pantalon: !f, coif: f ? "long" : "court", haut: ["#c83a5a", "#2a4a3a", "#e8c040"][kP], parle: false });   // le modèle, assis sur un tabouret, qui pose
+        const f = kP !== 1, mo = gens(kP * 7 + 4, { robe: f, pantalon: !f, coif: f ? "long" : "court", haut: ["#c83a5a", "#2a4a3a", "#e8c040"][kP % 3], parle: false });   // le modèle, assis sur un tabouret, qui pose
         chaise(mx, mz, rM).position.y = y0; mo.position.set(mx, y0 + .5 - mo.userData.hipY, mz); mo.rotation.y = rM; mo.userData.poser("assis", 0); scene.add(mo); MODELES.push({ m: mo, k: kP }); JOUR.push(mo); OB.push([mx, mz, .45]); }
       kP++; }
     OB.push([x, z, .55], [pl.position.x, pl.position.z, .45]); };
@@ -1784,9 +1784,8 @@ function construireTertre(A, L, scene) {
   L.jour = JOUR; L.sansMusique = true;
   /* la musique : l'accordéon, en boucle, tant qu'on est à Montmartre ; elle monte doucement, s'arrête quand on repart */
   L.sansMusique = true;
-  if (!window.__voixPatch) { window.__voixPatch = true; const p0 = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { try { if (/\/sons\/voix\//.test(this.src || "")) { const a = this; const tick = () => { if (!a.paused && !a.ended) { window.__voixJusqua = performance.now() + 600; requestAnimationFrame(tick); } }; window.__voixJusqua = performance.now() + 600; requestAnimationFrame(tick); } } catch (e) {} return p0.apply(this, arguments); }; }   /* (les voix : la musique s'efface derrière) */
   { const a0 = L.anim; L.anim = (tm) => { try { a0 && a0(tm); } catch (e) { try { M && M.signalerErreur && M.signalerErreur(e); } catch (x) {} } if (!M || M.L !== L) return; const A2 = (window.__accordeon = window.__accordeon || (() => { const PL = ["sons/montmartre-accordeon.mp3", "sons/notredame-valse.mp3?v=3", "sons/notredame-2.mp3?v=1", "sons/notredame-3.mp3?v=1", "sons/notredame-4.mp3?v=1", "sons/notredame-5.mp3?v=1", "sons/notredame-6.mp3?v=1"], au = Object.assign(new Audio(PL[0]), { loop: false, preload: "auto" }); au._k = 0;   /* (10.228 : après l'accordéon de Montmartre, la liste des musiques de Notre-Dame, puis on recommence) */
-        au.addEventListener("ended", () => { au._k = (au._k + 1) % PL.length; au.src = PL[au._k]; au.play().catch(() => {}); }); return au; })());
+        enchaineAudio(au, PL); return au; })());
       if (A2.paused && !A2._essai && !A2._attente) { A2._essai = true; A2.volume = 0; A2.play().then(() => { A2._essai = false; }).catch(() => { A2._essai = false; A2._attente = true; }); }
       if (A2._attente && !A2._ecoute) { A2._ecoute = true; const go = () => { A2._attente = false; A2._ecoute = false; if (M && M.L === L) A2.play().catch(() => {}); removeEventListener("pointerdown", go); removeEventListener("keydown", go); }; addEventListener("pointerdown", go); addEventListener("keydown", go); }
       if (!A2.paused) try { const vx = performance.now() < (window.__voixJusqua || 0), cible = L.duckJV ? 0 : vx ? .07 : .5;   /* (10.273 : pendant le voyage de Jules Verne, l'accordéon se tait) */ A2.volume = Math.max(0, Math.min(.5, A2.volume + Math.sign(cible - A2.volume) * Math.min(Math.abs(cible - A2.volume), vx ? .04 : .006))); } catch (e) {} };   /* (10.230 : quand quelqu'un parle, la musique se fait toute petite) */

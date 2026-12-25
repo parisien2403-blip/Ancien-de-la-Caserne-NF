@@ -2397,4 +2397,5 @@ function retourNautilus(L, o, X) {
       const [P, e] = plan(PLN, t), v = typeof P.v === "function" ? P.v() : P.v, vv = Array.isArray(v) ? v : [v.x, v.y, v.z]; c.position.set(P.a[0] + (P.b[0] - P.a[0]) * e, P.a[1] + (P.b[1] - P.a[1]) * e, P.z ? P.z(e) : P.a[2] + (P.b[2] - P.a[2]) * e); c.lookAt(vv[0], vv[1], vv[2]); M.cine.fov = P.fov; } };
 }
 
+MD.sculpte && MD.sculpte.oubli.add(() => { nPRE = nPRT = nPR12 = nPRA = null; });   /* (10.492 : les sculptures rendues à la mémoire : on les redemandera) */
 ({ sortieNautilus, choixNautilus, fondsNautilus, fondsTitanic, retourNautilus, nautilus3D, fabNemo, preparer, preparerTitanic, preparer1912, preparerAmes })
