@@ -1202,40 +1202,20 @@ function murMitoyen(A, L, H = 20) {
    la tête et picorent. Quelqu'un vient vers eux : ils s'envolent tous et vont se poser sur un appui de fenêtre ou une corniche,
    puis redescendent un peu plus tard. La nuit, plus de pigeons.
    ===================================================================================== */
+/* (10.477) les pigeons resculptés (outils/decors/pigeons.py) : corps, tête, ailes repliées, ailes ouvertes. Les formes arrivent un peu après ; G.bat(P, b) règle les ailes : 0 = repliées */
+let PIGEON = null;
 function geoPigeon() {
-  const coul = (g, c) => { g = g.index ? g.toNonIndexed() : g; const n = g.attributes.position.count, col = new Float32Array(n * 3), cc = new THREE.Color(c);
-    for (let i = 0; i < n; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } g.setAttribute("color", new THREE.BufferAttribute(col, 3)); return g; };
-  const fusion = (morceaux) => { let n = 0; const gs = morceaux.map(([g, c, m]) => { g.applyMatrix4(m); const h = coul(g, c); n += h.attributes.position.count; return h; });
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
-    for (const g of gs) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; }
-    const r = new THREE.BufferGeometry(); r.setAttribute("position", new THREE.BufferAttribute(pos, 3)); r.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); r.setAttribute("color", new THREE.BufferAttribute(col, 3)); return r; };
-  const M4 = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
-  const sph = (r, a = 12, b = 9) => new THREE.SphereGeometry(r, a, b), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  const corps = fusion([
-    [sph(.09), 0x9aa0ab, M4(0, .15, -.01, 1, .9, 1.55, -.18)],          // le corps, gris clair
-    [sph(.085), 0x7d8494, M4(0, .135, .04, .95, .8, 1.1, -.1)],          // le jabot, plus foncé (gris bleuté)
-    [sph(.07), 0x5c6270, M4(0, .12, -.12, .9, .75, 1.3, -.3)],           // le croupion
-    [box(.085, .018, .15), 0x5a606c, M4(0, .135, -.25, 1, 1, 1, .32)],  // la queue
-    [box(.09, .02, .035), 0x1e1f24, M4(0, .108, -.315, 1, 1, 1, .32)],  // son bout noir
-    [new THREE.CylinderGeometry(.007, .007, .07, 5), 0xd86a78, M4(-.024, .035, .015)], [new THREE.CylinderGeometry(.007, .007, .07, 5), 0xd86a78, M4(.024, .035, .015)],   // les pattes roses
-    [box(.03, .006, .05), 0xd86a78, M4(-.024, .003, .03)], [box(.03, .006, .05), 0xd86a78, M4(.024, .003, .03)]]);
-  const tete = fusion([   // (à l'origine : le bas du cou)
-    [sph(.058), 0x2f7a5e, M4(0, .03, .0, 1, 1.05, .95)],                // le cou, vert irisé
-    [sph(.05), 0x6e4a7e, M4(0, .0, .025, 1.05, .8, .9)],                 // et ses reflets violets, plus bas
-    [sph(.045), 0x6d7484, M4(0, .085, .035)],                            // la tête
-    [new THREE.ConeGeometry(.011, .045, 6), 0x2a2a2e, M4(0, .08, .095, 1, 1, 1, Math.PI / 2)],   // le bec
-    [sph(.012, 6, 5), 0xf2f0ea, M4(0, .088, .073, 1, .8, 1.3)],         // la cire blanche
-    [sph(.009, 6, 5), 0xe8721e, M4(-.034, .093, .05)], [sph(.009, 6, 5), 0xe8721e, M4(.034, .093, .05)],   // les yeux orange
-    [sph(.004, 4, 3), 0x111111, M4(-.041, .093, .053)], [sph(.004, 4, 3), 0x111111, M4(.041, .093, .053)]]);
-  const aile = sg => fusion([   // (à l'origine : l'épaule ; l'envergure vers sg·x, la longueur vers l'arrière)
-    [box(.16, .012, .2), 0xa9afb9, M4(sg * .08, 0, -.07)],
-    [box(.13, .014, .022), 0x24252a, M4(sg * .075, .001, -.09)], [box(.13, .014, .022), 0x24252a, M4(sg * .075, .001, -.135)],   // les deux barres noires
-    [box(.06, .012, .17), 0x4a4f5a, M4(sg * .17, 0, -.1)],                // les rémiges, plus sombres
-    [box(.16, .01, .06), 0x3a3e48, M4(sg * .09, -.001, -.19)]]);         // le bout de l'aile
-  return { corps, tete, aileG: aile(-1), aileD: aile(1) };
+  if (PIGEON) return PIGEON; const N = ["corps", "tete", "aileG", "aileD", "volG", "volD"], G = PIGEON = {}; for (const n of N) { G[n] = new THREE.BufferGeometry(); G[n].setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)); G[n].setAttribute("normal", new THREE.BufferAttribute(new Float32Array(9), 3)); G[n].setAttribute("color", new THREE.BufferAttribute(new Float32Array(9), 3)); G[n].boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .1, 0), .4); }
+  fetch("decors/paris/pigeon.bin?v=1").then(r => { if (!r.ok) throw new Error("pigeon " + r.status); return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let o = 4 + n;
+    for (const [k, [v, f]] of Object.entries(H)) { const P = new Int16Array(b.slice(o, o + v * 6)); o += v * 6; const Q = new Int8Array(b.slice(o, o + v * 3)); o += v * 3; const C = new Uint8Array(b.slice(o, o + v * 3)); o += v * 3; o += o % 2 ^ n % 2 ? 1 : 0; const F = new Uint16Array(b.slice(o, o + f * 6)); o += f * 6; const g = G[k]; g.dispose();
+      const cl = new Float32Array(v * 3); for (let i = 0; i < v; i++) { for (let a = 0; a < 3; a++) cl[i * 3 + a] = 1.12 * (C[i * 3 + a] / 255) ** 1.35; }
+      g.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(P, x => x / 60000), 3)); g.setAttribute("normal", new THREE.BufferAttribute(Float32Array.from(Q, x => x / 127), 3)); g.setAttribute("color", new THREE.BufferAttribute(cl, 3)); g.setIndex(new THREE.BufferAttribute(F, 1)); } }).catch(e => console.warn("les pigeons", e));
+  /* les bisets, les écaillés plus sombres, les roux, et de temps en temps un blanc */ const T = [0xffffff, 0xffffff, 0xd0d2da, 0xffffff, 0xb4b4be, 0xf0c8b0, 0xffffff, 0xb8bac4, 0xffffff, 0xa6a6b0], MM = {};
+  G.mat = k => { const c = T[k % T.length]; return MM[c] = MM[c] || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: THREE.DoubleSide, color: c }); }; G.irise = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, metalness: .2 });
+  G.bat = (P, b) => { P.aG.rotation.z = b; P.aD.rotation.z = -b; P.aG.geometry = b ? G.volG : G.aileG; P.aD.geometry = b ? G.volD : G.aileD; }; return G;
 }
 function pigeons(L, scene) {
-  const G = geoPigeon(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), irise = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .25 });
+  const G = geoPigeon();
   // les endroits où se poser : les appuis des fenêtres (cour d'honneur), les corniches et le haut des murs
   const perchoirs = [];
   for (const [x, y, z, w, h, r] of (L.fenetres || [])) if (y < 26) perchoirs.push({ x, y: y - h / 2 - .02, z: z + Math.cos(r) * .14, yaw: r, zone: 0, w: w * .6 });
@@ -1251,8 +1231,8 @@ function pigeons(L, scene) {
     [-3, -37, 6, 2.2, 1], [6, -33.5, 1, 3, 1], [-8, -62, 5, 2, 2], [9, -64, 1, 3, 2], [19, -108, 6, 2, 3], [18.5, -124, 1, 2.5, 3]].map(([x, z, n, r, zone]) => ({ x, z, r, zone, membres: [] }));
   const tous = [], hauteur = (x, z) => (L.hauteur ? L.hauteur(x, z, {}) : 0);
   bandes.forEach((b, i) => { const n = [6, 5, 5, 1, 1, 1, 6, 1, 5, 1, 6, 1][i];
-    for (let k = 0; k < n; k++) { const g = new THREE.Group(), corps = new THREE.Mesh(G.corps, mat), tete = new THREE.Mesh(G.tete, irise), aG = new THREE.Mesh(G.aileG, mat), aD = new THREE.Mesh(G.aileD, mat);
-      corps.castShadow = true; tete.position.set(0, .2, .1); aG.position.set(-.06, .19, .04); aD.position.set(.06, .19, .04); g.add(corps, tete, aG, aD);
+    for (let k = 0; k < n; k++) { const g = new THREE.Group(), mat = G.mat(tous.length), corps = new THREE.Mesh(G.corps, mat), tete = new THREE.Mesh(G.tete, G.irise), aG = new THREE.Mesh(G.aileG, mat), aD = new THREE.Mesh(G.aileD, mat);
+      corps.castShadow = true; tete.position.set(0, .2, .05); aG.position.set(-.06, .19, .04); aD.position.set(.06, .19, .04); g.add(corps, tete, aG, aD);
       const t = .9 + alea() * .2; g.scale.setScalar(t);
       const a = alea() * 6.28, r = Math.sqrt(alea()) * b.r, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; g.position.set(x, hauteur(x, z), z); g.rotation.y = alea() * 6.28; scene.add(g);
       const p = { g, tete, aG, aD, bande: b, etat: "pause", fin: alea() * 3, phase: alea() * 10, vx: 0, vz: 0 }; b.membres.push(p); tous.push(p); } });
@@ -1283,10 +1263,10 @@ function pigeons(L, scene) {
         const pos = new THREE.Vector3().copy(v.P0).multiplyScalar(a * a).addScaledVector(v.C, 2 * a * u).addScaledVector(v.P1, u * u), der = new THREE.Vector3().subVectors(v.C, v.P0).multiplyScalar(2 * a).addScaledVector(new THREE.Vector3().subVectors(v.P1, v.C), 2 * u);
         g.position.copy(pos); if (u < .97) { g.rotation.y = Math.atan2(der.x, der.z); g.rotation.x = -Math.atan2(der.y, Math.hypot(der.x, der.z)) * .6; }
         const plane = u > .55 && u < .85, bat = plane ? .25 : Math.sin(t / 1000 * (u > .85 ? 34 : 26) + p.phase) * 1.0;   // (des battements rapides, un temps de plané, puis on freine)
-        p.aG.rotation.set(0, 0, -bat); p.aD.rotation.set(0, 0, bat); p.aG.scale.x = p.aD.scale.x = 1; p.aG.position.x = -.05; p.aD.position.x = .05; p.tete.position.set(0, .2, .12);
+        G.bat(p, -bat || .01); p.tete.position.set(0, .2, .07);
         if (u >= 1) { g.rotation.x = 0; g.rotation.y = v.yaw; p.etat = p.versSol ? "pause" : "perche"; p.fin = ph + 1 + alea() * 2; } continue; }
       // posé : les ailes repliées le long du corps
-      p.aG.rotation.set(-.1, -.12, 1.25); p.aD.rotation.set(-.1, .12, -1.25); p.aG.scale.x = p.aD.scale.x = .55; p.aG.position.x = -.072; p.aD.position.x = .072;   // (repliées contre les flancs)
+      G.bat(p, 0);   // (repliées contre les flancs)
       if (p.etat === "perche") { p.tete.position.set(0, .2 + Math.sin(ph * .7) * .004, .1); p.tete.rotation.y = Math.sin(ph * .4) * .6; continue; }
       if (p.etat === "pause") { // picorer, regarder autour
         const pk = (ph * 1.7) % 1 < .18; p.tete.rotation.x = pk ? .9 : 0; p.tete.position.set(0, pk ? .14 : .2, pk ? .15 : .1); g.rotation.x = pk ? .18 : 0;

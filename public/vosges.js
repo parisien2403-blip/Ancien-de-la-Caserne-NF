@@ -726,18 +726,18 @@ function construireVosges(A, L, scene) { const THREE = __T3V();
         F.H.G.position.y = Math.abs(Math.sin(t)) * .05; F.H.enc.rotation.x = .62 + Math.sin(t * 2) * .05; F.H.qg.rotation.x = Math.sin(t * .7) * .15; for (const [w, r] of F.roues) w.rotation.z -= F.v * dt / r; } }); }
   /* (10.202) les pigeons de Paris, comme à Montmartre et à la caserne : gris bleuté, cou vert et violet irisé ; en petites bandes qui picorent dans les allées et sur les pavés,
      on s'approche, ils s'envolent sur les toits, et reviennent un peu plus tard */
-  { const G = geoPigeon(), pm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), pi = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .25 }), PG = [];
+  { const G = geoPigeon(), pi = G.irise, PG = [];
     const BANDES = [[0, 14.5, 5], [10.5, -10.5, 4], [-11, 9.5, 4], [-14, -6, 3], [20, 50, 4], [-50, -18, 3], [48, 24, 3]];
-    for (const [bx, bz, n] of BANDES) for (let k = 0; k < (PEU ? Math.min(n, 2) : n); k++) { const g = new THREE.Group(), c = new THREE.Mesh(G.corps, pm), t = new THREE.Mesh(G.tete, pi), aG = new THREE.Mesh(G.aileG, pm), aD = new THREE.Mesh(G.aileD, pm);
-      t.position.set(0, .2, .1); aG.position.set(-.06, .19, .04); aD.position.set(.06, .19, .04); g.add(c, t, aG, aD); g.scale.setScalar(.9 + al() * .2); g.userData.anime = true;
+    for (const [bx, bz, n] of BANDES) for (let k = 0; k < (PEU ? Math.min(n, 2) : n); k++) { const g = new THREE.Group(), pm = G.mat(PG.length), c = new THREE.Mesh(G.corps, pm), t = new THREE.Mesh(G.tete, pi), aG = new THREE.Mesh(G.aileG, pm), aD = new THREE.Mesh(G.aileD, pm);
+      t.position.set(0, .2, .05); aG.position.set(-.06, .19, .04); aD.position.set(.06, .19, .04); g.add(c, t, aG, aD); g.scale.setScalar(.9 + al() * .2); g.userData.anime = true;
       const hx = bx + (al() - .5) * 3, hz = bz + (al() - .5) * 3, y0 = Math.abs(hx) > GR + 1 || Math.abs(hz) > GR + 1 ? TROT * 0 : .02; g.position.set(hx, y0, hz); g.rotation.y = al() * 6.28; scene.add(g);
       PG.push({ g, t, aG, aD, hx, hz, y0, etat: "sol", fin: 0, ph: al() * 10 }); }
     AMB.push((tm, dt) => { dt = Math.min(.1, dt || 0); const moi = M && M.moiNum && M.gens.get(M.moiNum), q = moi && moi.g.position, c = M && M.camera && M.camera.position;
       for (const P of PG) { const g = P.g; const loin = c && (g.position.x - c.x) ** 2 + (g.position.z - c.z) ** 2 > 1600; g.visible = !loin || P.etat !== "sol"; if (loin && P.etat === "sol") continue;
         if (P.etat === "sol") { if (q && Math.hypot(q.x - g.position.x, q.z - g.position.z) < 2.6) { const a = Math.atan2(g.position.z - q.z, g.position.x - q.x) + (al() - .5); P.etat = "vol"; P.u = 0; P.P0 = g.position.clone(); P.P1 = new THREE.Vector3(g.position.x + Math.cos(a) * 12, 14 + al() * 4, g.position.z + Math.sin(a) * 12); P.fin = tm + 12000 + al() * 12000; continue; }
-          const s = Math.sin(tm / 260 + P.ph); P.t.rotation.x = s > .6 ? .7 : 0; if (al() < dt * .5) g.rotation.y += (al() - .5) * 2; if (s < -.5) { g.position.x += Math.sin(g.rotation.y) * dt * .25; g.position.z += Math.cos(g.rotation.y) * dt * .25; if (Math.hypot(g.position.x - P.hx, g.position.z - P.hz) > 2.5) g.rotation.y += Math.PI; } P.aG.rotation.z = P.aD.rotation.z = 0; }
+          const s = Math.sin(tm / 260 + P.ph); P.t.rotation.x = s > .6 ? .7 : 0; if (al() < dt * .5) g.rotation.y += (al() - .5) * 2; if (s < -.5) { g.position.x += Math.sin(g.rotation.y) * dt * .25; g.position.z += Math.cos(g.rotation.y) * dt * .25; if (Math.hypot(g.position.x - P.hx, g.position.z - P.hz) > 2.5) g.rotation.y += Math.PI; } G.bat(P, 0); }
         else if (P.etat === "vol" || P.etat === "retour") { P.u += dt / 2.2; const u = Math.min(1, P.u), A = P.P0, B = P.P1; g.position.set(A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u + Math.sin(u * Math.PI) * 1.5, A.z + (B.z - A.z) * u); g.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
-          const b = Math.sin(tm / 45) * .9; P.aG.rotation.z = b; P.aD.rotation.z = -b; if (u >= 1) { P.etat = P.etat === "vol" ? "toit" : "sol"; P.aG.rotation.z = P.aD.rotation.z = 0; } }
+          const b = Math.sin(tm / 45) * .9; G.bat(P, b); if (u >= 1) { P.etat = P.etat === "vol" ? "toit" : "sol"; G.bat(P, 0); } }
         else if (P.etat === "toit" && tm > P.fin && (!q || Math.hypot(q.x - P.hx, q.z - P.hz) > 6)) { P.etat = "retour"; P.u = 0; P.P0 = g.position.clone(); const x = P.hx + (al() - .5) * 2, z = P.hz + (al() - .5) * 2; P.P1 = new THREE.Vector3(x, P.y0, z); } } }); }
 
   /* ---------- les limites : la place (la chaussée et le square), pas dans les maisons, ni dans les fontaines, la statue, les bancs ---------- */
