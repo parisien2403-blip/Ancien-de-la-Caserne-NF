@@ -830,4 +830,36 @@ def femme44a():   # la coiffure en rouleaux au-dessus du front, le ruban
         lisr([(q*.088, .010, .060) if q else (0, .000, .150) for q in (-1, 0, 1)], .0065, 'rougev', 6, 7)
     _teteobj(v, roul); return os_de(v, ep)
 def femme44b(): _tons44('#f2ecdc', '#33508a', '#c08a48'); v, ep = _femme44(dict(sc=1.02, m=.96, joue=1.04, nez=.94, nezl=.94, levre=1.08, sourire=1.35, oeil=1.05, arc=1.25, ouv=.58), 'carre', True); return os_de(v, ep)
+def franz():   # le tailleur-inventeur de 1912 (visage imaginé) : le vêtement-parachute de grosse toile, sa voilure pliée en bourrelets sur les épaules et le dos, la ceinture, les bottes lacées, la casquette, la moustache en guidon
+    M_('ton', '#5b4a3a', .92, 0, 1, 3); M_('ton2', '#4a3b30', .92, 0, 1, 4); M_('voile', '#8a7355', .80, 0, 1); M_('voile2', '#775f45', .82, 0, 1); M_('cuir', '#5a3018', .40, 0, 1); M_('cuir2', '#3a2014', .35, 0, 0); M_('laiton', '#d0a044', .3, .85, 0); M_('soulier', '#2e1b12', .28, 0, 0); M_('cheveu', '#4a2e1c', .5, 0, 0, 2); M_('sourcil', '#3a2416', .7, 0, 0, 0); M_('argent', '#5a3a24', .5, 0, 0, 2); M_('sangle', '#c9b68c', .85, 0, 0); M_('verni', '#121216', .12, 0, 0); M_('casq', '#40464e', .85, 0, 1); M_('casq2', '#2c3036', .85, 0, 1)
+    v = visage(dict(sc=1.06, zc=1.574, m=1.03, menton=1.04, joue=1.06, nez=1.10, nezl=.98, levre=.86, bouche=1.0, sourire=1.0, oeil=1.06, ouv=.62, sourcil=1.35, arc=1.1, cils=False, homme=True, age=.25)); ep = .186; cou(v, 'lin'); b = buste_(ep, 'ton', False, 1.18); pantalon('ton2', .088, 1.16); jupe('ton', 1.05, .84, .160, .188, 6, None, None, amp=.004); cheveux(v, 'court')
+    for q in S2:
+        manche(q, ep, 'ton', z1=.815, fin=.036); main_(q, ep); b_ = 0 if q < 0 else 1; sx = q*ep; lx = q*.088
+        with os_('avant%d' % b_): lisr([(sx+.045*cos(a), .001+.046*sin(a), .850) for a in np.linspace(0, 2*pi, F_(25, 13))], .0085, 'cuir', 6, 1); boule(sx+q*.047, -.012, .850, .0065, 'laiton', nu=8, nv=5)
+    G.objet('jambes')
+    for q in S2:   # la culotte bouffante serrée sous le genou, les bottes lacées
+        b_ = 0 if q < 0 else 1; lx = q*.088; f = Glaise((lx-.09, -.21, -.004), (lx+.09, .12, .47), P_(.0045, .007)); f.cone((lx, .002, .43), (lx, .012, .28), .072, .070, .02); f.cone((lx, .012, .28), (lx, .012, .07), .069, .063, .03); f.ell((lx, .032, .042), (.038, .048, .044), .02); f.cone((lx, .010, .058), (q*(.098), -.098, .036), .037, .034, .03); f.ell((q*.099, -.112, .032), (.040, .056, .031), .02); f.D = np.maximum(f.D, .004-f.ax[2][None, None]).astype('f4')
+        with os_('tibia%d' % b_):
+            peau(f, 'soulier', N_(2200, 700), 1); lisr([(lx+.076*cos(a), .003+.077*sin(a), .432) for a in np.linspace(0, 2*pi, F_(25, 13))], .0120, 'cuir', 6, 1)
+            if not FOU: [lisr([(lx-.018*w, -.0585+.004*(z < .2), z), (lx+.018*w, -.0585+.004*(z < .2), z+.018)], .0022, 'sangle', 4, 1) for z in np.linspace(.12, .37, 11) for w in S2]
+    G.objet('buste')
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.12))):
+        nappe([[surf(b, x, z, .0065) for x in (-.020, 0, .020)] for z in np.linspace(1.06, 1.38, F_(12, 6))], 'ton2', double=True, vers=(0, -1, 0)); [boule(*surf(b, 0, z, .010), .0075, 'laiton', (1, .5, 1), F_(10, 6), F_(6, 4)) for z in (1.12, 1.18, 1.24, 1.30)]
+        for q in S2: _poche(b, q*.092, 1.165, 'ton', 'laiton', .040, .070); lisr([surf(b, q*(.112-.050*t), 1.36-.30*t, .0125) for t in np.linspace(0, 1, F_(9, 5))], .0085, 'sangle', 5, 3); p = A_(surf(b, q*.088, 1.225, .0165)); tube([tuple(p+A_((.015*cos(a), -.002, .013*sin(a)))) for a in np.linspace(0, 2*pi, 13)], .0030, 'laiton', 5)
+        _ceint(b, 1.045, .056, 'cuir', .014, 'laiton')
+    with os_('buste'):   # la voilure : des bourrelets de toile pliée, en collerette, qui retombent dans le dos comme un capuchon
+        e = Glaise((-.32, -.22, 1.12), (.32, .34, 1.60), P_(.0060, .0085))
+        for k, (r0, z0, ep_, ry, dy) in enumerate(((.205, 1.392, .044, .74, .030), (.170, 1.438, .040, .80, .034), (.132, 1.474, .034, .90, .034))): e.meche([(r0*cos(a)*(1+.03*sin(a*7+k)), dy+r0*ry*sin(a), z0+.030*max(0, sin(a))-.030*max(0, -sin(a))**2+.006*sin(a*9+k*2)) for a in np.linspace(-pi/2, 3*pi/2, 33)], ep_, .018, 3)
+        for k, x in enumerate((-.13, -.045, .045, .13)): e.meche([(x*.95, .150, 1.44), (x*1.1, .215, 1.36), (x*1.12, .222, 1.26), (x*1.0, .180, 1.17+.02*(k % 2))], [.050, .062, .060, .036], .020, 5)
+        X, Y, Z = np.meshgrid(*e.ax, indexing='ij', sparse=True); A_g = np.arctan2(Y-.03, X); e.D = (e.D+.0072*np.abs(np.sin(A_g*8.5+2.2*np.sin(Z*19)+1.3*np.sin(A_g*3)))+.0026*np.sin(A_g*23+Z*34+2*np.sin(A_g*5))).astype('f4'); peau(e, 'voile', N_(15000, 3600), 1)
+        for q in S2: lisr([(q*.030, -.140, 1.392), (q*.036, -.152, 1.340), (q*.030, -.150, 1.285)], [.0045, .0040, .0050], 'sangle', 5, 3); boule(q*.030, -.150, 1.278, .0075, 'laiton', nu=7, nv=5)
+    def tete_():   # la casquette de drap à visière, la moustache cirée
+        with G.at(0, .006, .056, rx=-.10):
+            Q = np.linspace(0, 2*pi, F_(49, 25)); H = lambda a, r, z: (r*.98*cos(a), .004+r*1.11*sin(a), z+.0035*sin(a*7)*(r > .1)); nappe([[H(a, r, z) for a in Q] for r, z in ((.0955, -.010), (.0975, .018), (.0975, .022))], 'casq2', double=True, vers='dehors'); nappe([[H(a, r, z-.014*max(0, -sin(a))*(r > .108)) for a in Q] for r, z in ((.0985, .022), (.120, .042), (.130, .060), (.120, .077), (.076, .088), (.001, .091))], 'casq', double=True, vers=(0, 0, 1)); boule(0, .004, .092, .009, 'casq2', (1, 1, .5), 9, 5); lisr([H(a, .0985, .020) for a in Q], .0022, 'casq2', 5, 1)
+            vi = lambda a, t: ((.0945+.002*t)*cos(a), .004+(.1055+.044*t*max(0, -sin(a))**.8)*sin(a), -.006-.026*t*max(0, -sin(a))**1.1); AV = np.linspace(-pi+.33, -.33, F_(23, 11)); nappe([[vi(a, t) for a in AV] for t in np.linspace(0, 1, F_(6, 4))], 'verni', double=True, vers=(0, 0, 1)); [boule(q*.094, -.030, .002, .0050, 'laiton', nu=7, nv=5) for q in S2]
+        for q in S2:
+            m = Glaise((-.095, -.140, -.090), (.095, -.040, -.002), P_(.0016, .0026))
+            for k in range(8): t = k/7; m.meche([(q*.0010, -.1080+.001*t, -.0420-.0050*t), (q*.016, -.1090+.001*t, -.0475-.0070*t), (q*(.036+.002*t), -.1000, -.0525-.0045*t), (q*(.056+.001*t), -.0890, -.0440-.0030*t), (q*(.0650+.001*t), -.0830, -.0280-.0010*t), (q*(.0625+.001*t), -.0860, -.0160)], [.0030, .0050, .0046, .0030, .0014, .0005], .0018, 7)
+            peau(m, 'argent', N_(2800, 700), 1)
+    _teteobj(v, tete_); return os_de(v, ep)
 if __name__ == '__main__': fabriquer(globals()[NOM])
