@@ -119,3 +119,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
 - [ ] Nautilus (5), avec Atlantide et Titanic
 - [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)
+- [x] Le métro (10.489) : la station voûtée et ses six affiches, le couloir de sortie, le tunnel, la rame MF 67 dedans et dehors (première classe jaune au milieu), le croisement, sept plans
