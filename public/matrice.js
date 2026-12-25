@@ -13026,6 +13026,7 @@ const hiverTenue = t => M && M.hiver && (t === "garde" || !t) ? "manteauG" : t; 
 /* --- jour ou nuit : d'après l'heure réelle à Paris, sauf si l'administrateur l'a imposé --- */
 const SOLEIL_PARIS = [[8.7, 17.3], [8.1, 18.1], [7.3, 18.8], [7.2, 20.5], [6.4, 21.2], [5.8, 21.9], [6.1, 21.8], [6.8, 21.1], [7.6, 20.1], [8.3, 19.0], [8.2, 17.3], [8.7, 16.9]];
 function estNuit() {
+  if (M && M.L && M.L.nuitFilm) return true;   // (10.488, le Nautilus : il ne vient que la nuit)
   if (M && M.hwFete) return true;   // (Halloween, à la fête : la nuit)
   if (M && M.halloween && M.halloween.decor) return true;   // (Halloween : la nuit)
   if (M && estApo(M.lieu)) return true;   // (l'apocalypse : toujours la nuit)

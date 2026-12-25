@@ -83,7 +83,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
   - [x] L’épave du Titanic, dehors et dedans, son robot, sa nuit (10.484)
   - [x] Les souvenirs de 1912 : la salle à manger, le grand escalier et son dôme, la promenade, le pont des embarcations, la plage avant (epoque12.py, 10.485)
   - [x] Les âmes : le commandant, les dîneurs, le couple, la fillette, le passager, les violonistes (gens.py, 10.486)
-  - [ ] Le retour sur la Seine
+  - [x] Le retour sur la Seine, la nuit : l'eau, la passerelle, les adieux, le Nautilus d'étoiles (10.488)
 
 
 ## Montmartre, suite (10.443)
