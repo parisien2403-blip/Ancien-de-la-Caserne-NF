@@ -69,7 +69,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [ ] Voitures, passants, bus
 
 ## Place des Vosges, tour Eiffel et Champ-de-Mars
-- [ ] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
+- [x] 36 pavillons, arcades, boutiques, square, Louis XIII, fontaines
 - [ ] Tour Eiffel, Champ-de-Mars, carrousel, fontaines
 
 ## Les autres mondes

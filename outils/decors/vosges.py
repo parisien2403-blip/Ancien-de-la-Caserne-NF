@@ -267,18 +267,19 @@ def nuee(P, D, e, ms, seed, larg=.55, plie=.30):   # une nuée de feuilles d'un 
     R = np.random.default_rng(seed); n = len(P); D = D+R.normal(0, .42, (n, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; u = np.cross(D, R.normal(0, 1, (n, 3))); u /= np.linalg.norm(u, axis=1)[:, None]; v = np.cross(D, u); k = (e*R.uniform(.7, 1.3, n))[:, None]; c = R.integers(0, len(ms), n)
     for j, m in enumerate(ms):
         q = c == j; p, uu, vv, dd, kk = P[q], u[q]*larg, v[q], D[q], k[q]; i = np.arange(q.sum())*4; q.any() and G.add(np.stack([p-vv*kk, p+uu*kk+dd*kk*plie, p+vv*kk*1.1, p-uu*kk+dd*kk*plie], 1).reshape(-1, 3), [np.stack([i, i+1, i+2, i+3], 1)], m, L=9, ang=10)
-def surf_boite(R, n, x, y, z0, z1):   # des points sur la peau d'une boîte
-    f = np.array([4*x*(z1-z0), 4*x*(z1-z0), 4*y*(z1-z0)*0, 4*x*y*1.3, 4*x*y*.6]); q = R.choice(5, n, p=f/f.sum()); a, b = R.uniform(-1, 1, n), R.uniform(0, 1, n); P = np.empty((n, 3)); D = np.empty((n, 3)); B = R.normal(0, .06, n)
+def surf_boite(R, n, x, y, z0, z1, bouts=0):   # des points sur la peau d'une boîte
+    f = np.array([4*x*(z1-z0), 4*x*(z1-z0), 4*y*(z1-z0)*bouts*2, 4*x*y*1.3, 4*x*y*.6]); q = R.choice(5, n, p=f/f.sum()); a, b = R.uniform(-1, 1, n), R.uniform(0, 1, n); P = np.empty((n, 3)); D = np.empty((n, 3)); B = R.normal(0, .06, n)
     for k, (p, d) in enumerate(((lambda a, b: np.c_[a*x, 0*a-y, z0+b*(z1-z0)], (0, -1, .25)), (lambda a, b: np.c_[a*x, 0*a+y, z0+b*(z1-z0)], (0, 1, .25)), (lambda a, b: np.c_[0*a+x, a*y, z0+b*(z1-z0)], (1, 0, .2)), (lambda a, b: np.c_[a*x, (b*2-1)*y, 0*a+z1], (0, 0, 1)), (lambda a, b: np.c_[a*x, (b*2-1)*y, 0*a+z0], (0, 0, -1)))): w = q == k; P[w] = p(a[w], b[w]); D[w] = d
+    if bouts: w = np.flatnonzero(q == 2)[::2]; P[w, 0] *= -1; D[w, 0] *= -1
     bo = .16*np.sin(P[:, 0]*pi*1.5)*np.sin(P[:, 2]*2.1+P[:, 1]); return P+D*(B+bo)[:, None], D
 def tronc(x, y, h, r, seed, m='ec'):
     R = np.random.default_rng(seed); n = F3(12, 8, 5); Z = np.linspace(0, h, F3(9, 6, 3)); nappe([[(x+(r*(1+.7*math.exp(-z*5)-.18*z/h)*(1+.07*math.sin(5*a+z*2)+.05*math.sin(9*a-z*3)))*math.cos(a)+.05*math.sin(z*1.3+seed), y+(r*(1+.7*math.exp(-z*5)-.18*z/h)*(1+.07*math.sin(5*a+z*2)))*math.sin(a), z) for a in np.arange(n)*2*pi/n] for z in Z], m, ferme=True, vers='d', L=9)
     LOIN or [lisr([(x+.05*math.sin(h*1.3+seed), y, h-.1), (x+math.cos(a)*.45, y+math.sin(a)*.4, h+.55), (x+math.cos(a)*.95, y+math.sin(a)*.8, h+1.3)], [r*.6, r*.4, r*.2], m, 7, 3) for a in np.arange(5)*1.257+R.random()*2]
 def tilleul():   # quatre mètres du rideau de tilleuls taillés : deux troncs, le mur de feuilles ; le dessus et les flancs feuille à feuille
-    for v in range(2):
+    for v in range(3):   # (le troisième : les deux bouts habillés de feuilles, pour les allées)
         pc(f'm_til{v}'); R = np.random.default_rng(40+v); tronc(-1+.1*v, -.62, 3.1, .15, 1+v*3); tronc(1-.12*v, .66, 3.1, .16, 2+v*3, 'ec2'); bx(-2.02, 2.02, -1.35, 1.35, 3.10, 6.95, 'tf', .12, 1.2 if not LOIN else 9)
-        if LOIN: P, D = surf_boite(R, 420, 2, 1.55, 2.98, 7.15); nuee(P, D, .30, ('t1', 't2', 't3', 't4'), 3+v, .75)
-        else: P, D = surf_boite(R, F3(3600, 1500, 0), 2, 1.55, 2.98, 7.15); nuee(P, D, .115 if not MOB else .17, ('t1', 't2', 't3', 't4', 't5', 't2'), 3+v, .62)
+        if LOIN: P, D = surf_boite(R, 420+140*(v == 2), 2, 1.55, 2.98, 7.15, v == 2); nuee(P, D, .30, ('t1', 't2', 't3', 't4'), 3+v, .75)
+        else: P, D = surf_boite(R, F3(3600, 1500, 0)*(4 if v == 2 else 3)//3, 2, 1.55, 2.98, 7.15, v == 2); nuee(P, D, .115 if not MOB else .17, ('t1', 't2', 't3', 't4', 't5', 't2'), 3+v, .62)
 def ifs():
     pc('m_if'); H, r = 3.1, .82; R = np.random.default_rng(8); lathe(0, 0, 0, [(r*.75, .05), (r*.8, .3), (r*.42, H*.55), (.05, H*.93), (0, H*.95)], 'i3', F3(18, 11, 7), L=9); n = F3(2400, 1000, 260); t = 1-np.sqrt(R.random(n)); a = R.uniform(0, 2*pi, n); q = r*(1-t)*(1+.05*np.sin(a*3+t*9)); P = np.c_[q*np.cos(a), q*np.sin(a), .12+t*(H-.1)]; nuee(P, np.c_[np.cos(a), np.sin(a), .35+0*a], .055 if not LOIN and not MOB else .085 if not LOIN else .15, ('i1', 'i2', 'i1', 'i3'), 5, .38)
     lathe(0, 0, 0, [(.14, 0), (.10, .3)], 'ec', 8, L=9)
