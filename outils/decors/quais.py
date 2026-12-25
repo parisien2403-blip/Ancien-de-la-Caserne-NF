@@ -94,7 +94,7 @@ def murs():
                 X_ = [-2.0]+([-1.0, 0.0, 1.0] if j % 2 else [-1.5, -.5, .5, 1.5])+[2.0]
                 for i, (x0, x1) in enumerate(zip(X_, X_[1:])): bloc_(x0+.008, x1-.008, z0+.008, z1-.008, 'vase' if j == 0 and q.random() < .6 else ('m0', 'm1', 'm2', 'm3', 'm0')[q.integers(0, 5)], .05 if j else .09, .035, dy)
         bande(-2, 2, [(.02, 4.70), (.14, 4.74), (.22, 4.84), (.24, 4.95), (.21, 5.06), (.10, 5.13), (.10, 5.18), (.16, 5.20), (.16, 5.40), (-1.0, 5.41)] if not LOIN else [(.02, 4.7), (.24, 4.95), (.10, 5.15), (.16, 5.40), (-1.0, 5.41)], 'm2', bouts=False)
-        if LOIN: v == 2 and [boule(e, -.10, 4.2-.5*abs(e), .5, 'lierre', (1.1, .25, 1.4), 6, 4) for e in (-.4, .3)]; continue
+        if LOIN: v == 2 and (lierre(-.3, 5.15, 2.6, .55, 34, q), lierre(.7, 5.2, 1.4, .30, 14, q)); continue   # (de vraies feuilles, même de loin : deux boules faisaient deux losanges verts)
         if v == 1:   # la gargouille d'évacuation, sa coulure, l'anneau
             bxl(-.24, .24, -.50, -.05, 1.90, 2.22, 'granit', .03); bx(-.13, .13, -.52, -.45, 2.06, 2.20, 'joint'); nappe([[(x*(1+.5*(1.9-z)/1.9), -.20-.02*(x == 0), z) for x in (-.13, 0, .13)] for z in np.linspace(.05, 1.88, 5)], 'vase2', vers=(0, -1, 0), L=9)
             boule(1.2, -.20, 1.42, .075, 'fer', (1, .8, 1), 8, 5); tb([(1.2+.17*math.cos(t), -.25, 1.26+.17*math.sin(t)) for t in np.linspace(0, 2*pi, 15)], .026, 'rouil', 6)
