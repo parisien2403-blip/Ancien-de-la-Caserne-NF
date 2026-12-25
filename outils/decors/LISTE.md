@@ -122,7 +122,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [ ] L'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [x] Montmartre (10.496) : le manège, le vieux monsieur aux moineaux, le portrait au fusain, le lâcher de lanternes, le vélo magique, le funiculaire ; la place des Vosges (10.491)
 - [x] À Notre-Dame, le banc volant du vieux monsieur et de Jeanne, et la dame aux lanternes (10.497)
-- [ ] Champs-Élysées (1)
+- [x] Champs-Élysées (1)
 - [x] Nautilus (5), avec Atlantide et Titanic
 - [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)
 - [x] Le métro (10.489) : la station voûtée et ses six affiches, le couloir de sortie, le tunnel, la rame MF 67 dedans et dehors (première classe jaune au milieu), le croisement, sept plans

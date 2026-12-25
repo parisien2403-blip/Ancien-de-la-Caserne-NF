@@ -933,4 +933,43 @@ def peintre():   # le peintre : le béret grenat, la blouse bleue tachée de cou
 def lanterniere():   # la jeune femme à la lanterne : le long manteau crème, la grosse écharpe rouille, la masse de boucles auburn
     M_('peau', '#f0c8a8', .60, 0, 0, 1); M_('ton', '#d9cbb0', .85, 0, 1, 3); M_('ton2', '#a4512c', .88, 0, 1, 4); M_('cheveu', '#7a3d20', .5, 0, 0, 2); M_('sourcil', '#5c3018', .7, 0, 0, 0); M_('soulier', '#4a2a1a', .35, 0, 0, 0); M_('iris1', '#4f7048', .2, 0, 0, 5); M_('iris2', '#8fb074', .2, 0, 0, 5)
     return _passant(dict(sc=1.03, m=.96, joue=1.12, nez=.84, nezl=.92, levre=1.12, sourire=1.25, oeil=1.10, arc=1.25, ouv=.62, sourcil=1.0), 'boucles', True, True, True)
+def noel():   # le Père Noël : le manteau rouge bordé de fourrure, la ceinture à boucle d'or, les bottes, le bonnet qui retombe, la grande barbe (visage inventé)
+    M_('peau', '#f0b898', .60, 0, 0, 1); M_('ton', '#b01420', .90, 0, 1, 3); M_('ton2', '#8a0f1a', .90, 0, 1, 4); M_('fourr', '#f6f2ea', .95, 0, 1, 0); M_('cheveu', '#f6f3ee', .6, 0, 0, 2); M_('argent', '#ffffff', .6, 0, 0, 0); M_('sourcil', '#f2eee6', .7, 0, 0, 0); M_('poil', '#f6f3ee', .6, 0, 0, 0); M_('poil2', '#ffffff', .6, 0, 0, 0); M_('soulier', '#17120f', .30, 0, 0, 0); M_('ceint', '#17120f', .35, 0, 0, 0); M_('boucle', '#e0ac40', .3, .9, 0, 0); M_('corne', '#3a2416', .4, 0, 0, 0)
+    v = visage(dict(sc=1.10, zc=1.578, m=1.12, menton=1.08, joue=1.62, nez=1.06, nezl=1.36, levre=.92, bouche=1.05, sourire=1.8, oeil=1.10, ouv=.50, sourcil=2.1, arc=1.45, cils=False, age=.8, homme=True, ouverte=.03, barbe=True)); ep = .200; cou(v); b = buste_(ep, 'ton', False, 1.46); pantalon('ton2', .092, 1.12); souliers('soulier', .092, 'soulier'); Rk = np.random.default_rng(12)
+    def fourrure(P, r, n, os_n, w=None):   # un bourrelet de fourrure, touffe après touffe
+        P = A_(P); mn, mx = P.min(0)-r*2.2, P.max(0)+r*2.2; c = Glaise(tuple(mn), tuple(mx), P_(.0052, .0078)); c.meche([tuple(p) for p in P], r, .006, 3)
+        for k in range(F_(n, n//3)): p = P[int(Rk.integers(len(P)))]; d = Rk.normal(size=3); d /= np.linalg.norm(d); e = p+d*r*.80; c.meche([tuple(e), tuple(e+d*r*.34+A_((0, 0, -r*.20))), tuple(e+d*r*.36+A_((0, 0, -r*.62)))], [r*.34, r*.26, r*.05], r*.14, 4)
+        with os_(os_n, w): peau(c, 'fourr', N_(2400, 700), 1)
+    for q in S2:
+        manche(q, ep, 'ton', z1=.830, fin=.042); main_(q, ep); b_ = 0 if q < 0 else 1; sx = q*ep; fourrure([(sx+.046*cos(a), .001+.048*sin(a), .846) for a in np.linspace(0, 2*pi, 13)], .021, 90, 'avant%d' % b_)
+        lisr_ = [(q*.092+.060*cos(a), .012+.062*sin(a), .368) for a in np.linspace(0, 2*pi, 13)]; fourrure(lisr_, .020, 80, 'tibia%d' % b_)
+        with os_('tibia%d' % b_): nappe([[(q*.092+rr*cos(a)+.002*sin(a*3+zz*40), .012+(rr+.003)*sin(a), zz) for a in np.linspace(0, 2*pi, F_(29, 15))] for zz, rr in ((.075, .050), (.13, .060), (.20, .066), (.28, .070), (.36, .070))], 'soulier', vers='dehors')
+    # les pans du manteau, leur bord de fourrure
+    def bas(a, t, d=0.): r = .222+.050*t**.9+d; w = .007*(.2+1.1*t)*(sin(a*6+.6)+.4*sin(a*13)); return ((r+w)*cos(a), (r*(.93+.05*t)+w)*sin(a)+.004*t, 1.050-.350*t+.004*sin(a*5)*t)
+    poids = lambda V: (np.where(V[:, 0] >= 0, IO['cuisse1'], IO['cuisse0']), sm((.86-V[:, 2])/.45)*sm(np.abs(V[:, 0])/.12)*.62); o_ = lambda t: .05+.34*t; A9 = lambda t: np.linspace(-pi/2+o_(t), 3*pi/2-o_(t), F_(84, 40)); T9 = np.linspace(0, 1, F_(16, 8)); G.objet('buste')
+    with os_('bassin', poids): nappe([[bas(a, t) for a in A9(t)] for t in T9], 'ton', vers='dehors'); nappe([[bas(a, t, -.005) for a in A9(t)] for t in T9], 'ton2', double=True)
+    fourrure([bas(a, 1, .002) for a in A9(1)[::F_(4, 2)]], .024, 260, 'bassin', poids); [fourrure([bas(A9(t)[k], t, .004) for t in np.linspace(.06, 1, 8)], .017, 70, 'bassin', poids) for k in (0, -1)]
+    fourrure([surf(b, .004*sin(z*30), z, .010) for z in np.linspace(1.10, 1.40, 10)], .019, 100, 'buste'); fourrure([(.074*cos(a), .010+.072*sin(a), 1.438-.012*max(0, -sin(a))) for a in np.linspace(0, 2*pi, 15)], .026, 160, 'buste')
+    CE = lambda a, z, e=0.: ((.222+e)*cos(a), (.212+e)*sin(a)-.002, z)
+    with os_('bassin'):   # la ceinture de cuir, la grande boucle
+        nappe([[CE(a, z, e) for a in np.linspace(0, 2*pi, F_(61, 31))] for z, e in ((1.030, 0), (1.028, .009), (1.052, .011), (1.076, .009), (1.074, 0))], 'ceint', vers='dehors'); yb = -.228; lisr([(-.040, yb, 1.018), (.040, yb, 1.018), (.040, yb, 1.086), (-.040, yb, 1.086), (-.040, yb, 1.018)], .0070, 'boucle', 8, 1); lisr([(-.040, yb-.004, 1.052), (.010, yb-.008, 1.053)], .0045, 'boucle', 7, 2)
+    barbe_(v)
+    with dans_tete(v):   # la grande barbe : des boucles longues sur la poitrine ; les cheveux blancs sur la nuque
+        c = Glaise((-.120, -.170, -.300), (.120, .070, -.060), P_(.0036, .0056)); wj = lambda V: (IO['machoire'], .55*np.ones(len(V)))
+        for k in range(F_(120, 54)): u = -1+2*((k*.618034) % 1); h = Rk.uniform(0, 1); z0 = -.078-.055*h; y0 = -.088+.062*u*u+.012*h; L9 = (.150-.075*u*u)*(1-.35*h); c.meche([(u*.074, y0, z0), (u*.080+.006*sin(k*2.1), y0-.022, z0-L9*.35), (u*.066+.009*sin(k*2.1+1.5), y0-.020, z0-L9*.72), (u*.044+.008*sin(k*2.1+3), y0-.004, z0-L9)], [.0085, .0125, .0095, .0015], .0040, 6)
+        with os_('tete', wj): peau(c, 'cheveu', N_(11000, 2800), 1)
+        c = Glaise((-.125, -.09, -.130), (.125, .150, .090), P_(.0030, .0048))
+        for k in range(F_(150, 64)): a = -.20+(pi+.40)*((k*.618034) % 1); z = .050-.060*Rk.random(); r = 1.0+.02*Rk.random(); c.meche([(.086*cos(a)*r, .019+.100*sin(a)*r, z), (.094*cos(a)*r, .022+.110*sin(a)*r, z-.045), (.092*cos(a+.1)*r, .024+.108*sin(a+.1)*r, z-.090), (.080*cos(a)*r, .020+.094*sin(a)*r, z-.112)], [.0060, .0100, .0080, .0014], .0034, 5)
+        for q in S2:   # les favoris qui fondent dans la barbe
+            for k in range(F_(26, 12)): u = Rk.random(); a = -.20-.62*u; c.meche([(q*.086*cos(a), .012+.100*sin(a), .036-.040*u), (q*.091*cos(a), .006+.106*sin(a), -.010-.030*u), (q*.088*cos(a), .002+.106*sin(a), -.060-.020*u), (q*.078*cos(a), .000+.100*sin(a), -.105-.010*u)], [.0040, .0080, .0085, .0014], .0040, 5)
+        with os_('tete'): peau(c, 'cheveu', N_(9000, 2200), 1)
+    def tete_():
+        moustache_()
+        for q in S2:   # la grosse moustache par-dessus
+            m = Glaise((-.090, -.145, -.100), (.090, -.050, -.015), P_(.0020, .0032)); [m.meche([(q*.0015, -.1090+.0012*t, -.0420-.0060*t), (q*.018, -.1130+.0012*t, -.0490-.0085*t), (q*(.038+.003*t), -.1010, -.0600-.0070*t), (q*(.056+.003*t), -.0860, -.0620-.0030*t), (q*(.066+.002*t), -.0800, -.0500)], [.0036, .0064, .0060, .0040, .0008], .0024, 7) for t in np.linspace(0, 1, 8)]; peau(m, 'argent', N_(3000, 800), 1)
+        with G.at(0, .008, .052, rx=-.16):   # le bonnet, sa bande de fourrure, son pompon
+            c = Glaise((-.16, -.16, -.04), (.23, .20, .24), P_(.0040, .0062)); c.ell((0, .010, .040), (.098, .112, .070), .01); c.meche([(0, .012, .060), (.012, .020, .120), (.050, .030, .160), (.105, .036, .150), (.145, .036, .095), (.156, .034, .040)], [.088, .070, .052, .038, .028, .018], .022, 7); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = np.maximum(c.D, .004-Z).astype('f4') if False else (c.D+.0030*np.sin(X*62+Z*48)*np.exp(-((Z-.11)/.06)**2)).astype('f4'); peau(c, 'ton', N_(5000, 1300), 1)
+    with dans_tete(v): pass
+    _teteobj(v, tete_); T_ = lambda p: tuple(A_(p)@v['TM'].T+v['TT']); W = lambda p: (lambda x, y, z: (x, .008+y*cos(-.16)-z*sin(-.16), .052+y*sin(-.16)+z*cos(-.16)))(*p)
+    fourrure([T_(W((.099*cos(a), .010+.113*sin(a), .010))) for a in np.linspace(0, 2*pi, 17)], .024, 200, 'tete'); fourrure([T_(W((.158+.004*cos(a), .034+.004*sin(a), .022))) for a in np.linspace(0, 6, 5)], .032, 60, 'tete'); return os_de(v, ep)
 if __name__ == '__main__': fabriquer(globals()[NOM])
