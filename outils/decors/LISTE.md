@@ -80,7 +80,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
   - [x] La route sous la mer : le sable, le grand récif, les algues, la baleine, les mantas, les requins, le dauphin, la baudroie, les abysses (geants.py, recif.py)
   - [x] L'Atlantide (la porte, la gardienne, l'acropole, les temples, la tour) et le Kraken
   - [x] La promenade : scaphandres de cuivre, jardin de coraux qui s'illumine, vrais poissons, fresque aux dauphins, anneaux d'or, dallage
-  - [ ] L'épave du Titanic ; le retour sur la Seine
+  - [x] L’épave du Titanic, dehors et dedans, son robot, sa nuit (10.484)
+  - [ ] Les souvenirs de 1912 ; les âmes ; le retour sur la Seine
 
 
 ## Montmartre, suite (10.443)
