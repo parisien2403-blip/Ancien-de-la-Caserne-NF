@@ -2828,7 +2828,7 @@ const SANS_PNJ = true, FIGURANTS = [];
 const SANS_AUTO = true;
 const figurant = (...l) => { if (SANS_PNJ) for (const o of l) { FIGURANTS.push(o); o.traverse(q => q.layers.disableAll()); } return l[0]; }, figurant3D = o => figurant(personne3D(o));
 let figT = 0; const balayerFigurants = (t) => { if (t !== undefined) { if (t - figT < 700) return; figT = t; }   /* (chapeaux et accessoires ajoutés après coup ; on oublie ceux d'un lieu quitté) */
-  for (let i = FIGURANTS.length; i--;) { const o = FIGURANTS[i]; let r = o; while (r.parent) r = r.parent; if (t !== undefined && M && r !== M.scene) { if ((o.userData.figP = (o.userData.figP || 0) + 1) > 90) FIGURANTS.splice(i, 1); continue; } o.userData.figP = 0; o.traverse(q => { if (q.layers.mask) q.layers.disableAll(); }); } };
+  for (let i = FIGURANTS.length; i--;) { const o = FIGURANTS[i]; let r = o; while (r.parent) r = r.parent; if (t !== undefined && M && r !== M.scene) { if ((o.userData.figP = (o.userData.figP || 0) + 1) > 90) FIGURANTS.splice(i, 1); continue; } o.userData.figP = 0; if (o.userData.montre) continue; /* (le temps d'un spectacle, on le voit) */ o.traverse(q => { if (q.layers.mask) q.layers.disableAll(); }); } };
 const PHRASES_MAMANS = ["Il a fait ses nuits, enfin !", "Doucement avec le ballon, les enfants !", "Tu as vu le prix du pain ?", "Elle est mignonne, ta petite !", "Kevin, ne tire pas les cheveux de ta sœur !", "On rentre bientôt, il va pleuvoir."];
 /* une personne en volume (corps, bras et jambes articulés, tête, yeux, cheveux) ; l'avant vers +z ; poses : debout, assis, marche, lance */
 function personne3D(o) {
