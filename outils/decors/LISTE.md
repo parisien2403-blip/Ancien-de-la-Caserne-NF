@@ -79,7 +79,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
   - [x] Le salon, le poste de pilotage, la mer derrière la baie, les poissons et les méduses (10.480, `salon_nautilus.py`, `cabine_nautilus.py`, `faune.py`)
   - [x] La route sous la mer : le sable, le grand récif, les algues, la baleine, les mantas, les requins, le dauphin, la baudroie, les abysses (geants.py, recif.py)
   - [x] L'Atlantide (la porte, la gardienne, l'acropole, les temples, la tour) et le Kraken
-  - [ ] La promenade (scaphandres, coraux, poissons, fresque) ; l'épave ; le retour sur la Seine
+  - [x] La promenade : scaphandres de cuivre, jardin de coraux qui s'illumine, vrais poissons, fresque aux dauphins, anneaux d'or, dallage
+  - [ ] L'épave du Titanic ; le retour sur la Seine
 
 
 ## Montmartre, suite (10.443)
