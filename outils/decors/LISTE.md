@@ -88,6 +88,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 ## Les cinématiques : TOUTES à repenser (demande du 25 décembre)
 Mise en scène, cadrages, lumières, étincelles, particules, matières ; on garde les voix, les textes et les musiques. Une cinématique se coche quand elle a été regardée du début à la fin, de nuit comme de jour.
 - [x] Notre-Dame : le lâcher de lanternes, la danse avec la lune, le ciel de nuit (10.465 : public/feerie.js, outils/decors/feerie.py)
+- [x] Notre-Dame : la pêche à la lune et la lettre au ciel (10.466)
 - [ ] Notre-Dame, la suite : les lanternes vues du bateau-mouche (refaites, pas encore regardées), la pêche à la lune, la lettre au ciel, Bella Notte, la fête (grand mât), la mise en lumière de la façade, le rat du quai, les autres (23 scènes dans notredame.js)
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
