@@ -28,7 +28,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Bar du sous-sol, vestibule « BAR » de la cour, borne, baby-foot, console (10.460 ; `cave.py`, vues : `cour_porte_bar.py`)
 - [x] Grand Rex et son carrefour (10.461 : `rex.py`, `lointain_rex.js` ; restent le kiosque à journaux, le Hard Rock et la porte du passage)
 - [x] Saint-Vincent-de-Paul, refaite d'après les photos de la place Franz-Liszt : façade ET intérieur
-- [ ] Passage Jouffroy
+- [x] Passage Jouffroy
 - [x] Appartement : salon de la télé
 - [ ] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes
 

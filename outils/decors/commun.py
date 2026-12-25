@@ -40,7 +40,7 @@ def palmette(x, y, z, h, m, rz=0):
         if LOIN: G.add([(-h*.36, 0, 0), (h*.36, 0, 0), (h*.40, 0, h*.55), (0, -.02, h), (-h*.40, 0, h*.55)], [np.arange(5)[None]], m, L=9); return
         for a in np.linspace(-1.25, 1.25, F_(7, 5)): l = h*(1-.30*abs(a)); lisr([(0, 0, h*.10), (l*.45*math.sin(a*.8), -.03*h, h*.12+l*.52*math.cos(a*.8)), (l*.80*math.sin(a), .02*h, h*.12+l*.86*math.cos(a))], [h*.05, h*.075, h*.035], m, 4, 2)
         boule(0, -h*.04, h*.14, h*.13, m, nu=7, nv=5); [volute(s*h*.24, -h*.02, h*.10, h*.12, s, m, .06, 'xz') for s in S2]
-def finition(nom, sols={}, vu=(), voisins={}, r_l=.10, rebond=1, sol0=-.005, cible=None, clair=0):   # peser, cuire l'ombre du ciel, écrire
+def finition(nom, sols={}, vu=(), voisins={}, r_l=.10, rebond=1, sol0=-.005, cible=None, clair=0, doux=0):   # peser, cuire l'ombre du ciel, écrire
     NOMS = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NOMS}; print({n: len(d['T']) for n, d in D0.items()}, round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: return
     if 'apercu' in sys.argv: q = [n for n in os.environ['SEUL'].split(',')]; w, z, r0 = eval(os.environ['VUE']); heros.planche(os.environ['IMG'], q, w, 0, eval(os.environ.get('PAS', '0')), res=r0, decal=z, ncol=99, spp=12, col=None); return
@@ -52,8 +52,8 @@ def finition(nom, sols={}, vu=(), voisins={}, r_l=.10, rebond=1, sol0=-.005, cib
             if n in vu or n.replace('_l', '') in vu: plein(D0[n]); continue
             if n.endswith('_l'): copier(D0[n], D0[n[:-2]]); continue
             if seul and n in VX and n not in seul: D0[n] = VX[n]; continue
-            bou = n.startswith('b_'); scene(); fond((1, 1, 1), .25 if bou else 1.); o, D = poser(n); [lampe(q, 60, (1, 1, 1), .16) for q in LAMPES.get(n, [(0, 1.5, 2.5)])] if bou else 0; c_ = bpy.context.scene.cycles; c_.max_bounces = 4 if bou else rebond+1; c_.diffuse_bounces = 3 if bou else rebond; z = sols.get(n, sol0); k = 200 if D['V'][:, :2].max() > 9 else 19
+            bou = n.startswith('b_'); scene(); fond((1, 1, 1), .25 if bou else 1.); o, D = poser(n); [lampe(q[:3], 60*(q[3] if len(q) > 3 else 1), (1, 1, 1), .16 if len(q) < 5 else q[4]) for q in LAMPES.get(n, [(0, 1.5, 2.5)])] if bou else 0; c_ = bpy.context.scene.cycles; c_.max_bounces = 4 if bou else rebond+1; c_.diffuse_bounces = 3 if bou else rebond; z = sols.get(n, sol0); k = 200 if D['V'][:, :2].max() > 9 else 19
             for V, F in ([([(-k, -k, z), (k, -k, z), (k, k, z), (-k, k, z)], [(0, 1, 2, 3)])] if z is not None else [])+voisins.get(n, [])+([([(-1.1, 3.3, 0), (1.1, 3.3, 0), (1.1, 3.3, 3.6), (-1.1, 3.3, 3.6)], [(0, 1, 2, 3)])] if bou and n[:4] not in ('b_ss', 'b_po', 'b_me', 'b_in') else []): me = bpy.data.meshes.new('v'); me.from_pydata(V, [], F); bpy.context.scene.collection.objects.link(bpy.data.objects.new('v', me))
-            c = remplir(D, cuire(o, SPP)); J = lisse(D, c, r=r_l).mean(1, keepdims=True); J = np.clip(J*dict(b_parfum=.24, b_mode=.24, b_auto=.24, b_auto2=.24).get(n, .40)/np.median(J), 0, .9) if bou else clair+(1-clair)*J; D['J'] = np.repeat(np.clip(J, 0, 1.2), 3, 1); D['L'] = D['J']*0; D0[n] = D; print(n, np.percentile(J, [2, 50, 98]).round(3), round(time.time()-t0), 's', flush=True)
+            c = remplir(D, cuire(o, SPP)); J = lisse(D, c, r=r_l).mean(1, keepdims=True); J = (lambda q: np.clip(q, 0, .9) if not doux else doux*(1-np.exp(-q/doux)))(J*dict(b_parfum=.24, b_mode=.24, b_auto=.24, b_auto2=.24).get(n, .40)/np.median(J)) if bou else clair+(1-clair)*J; D['J'] = np.repeat(np.clip(J, 0, 1.2), 3, 1); D['L'] = D['J']*0; D0[n] = D; print(n, np.percentile(J, [2, 50, 98]).round(3), round(time.time()-t0), 's', flush=True)
         pickle.dump(D0, open(TMP, 'wb'))
     os.makedirs(OUT, exist_ok=True); f = f"{OUT}/{nom}{'-l' if MOB else ''}.bin"; ecrire(f, D0, {}); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t0), 's')
