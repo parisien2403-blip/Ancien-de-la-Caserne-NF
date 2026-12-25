@@ -18776,7 +18776,7 @@ function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-vincent": 1, "sc-jouffroy": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1, "sc-vosges": 1 };
+const MD_SANS = new Set(), MD_PLUS = { decor: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-vincent": 1, "sc-jouffroy": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)

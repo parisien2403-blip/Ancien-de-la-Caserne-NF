@@ -636,4 +636,65 @@ def verne():
             for k in range(8): t = k/7; m.meche([(q*.0010, -.1080+.001*t, -.0420-.0055*t), (q*.016, -.1090+.001*t, -.0480-.0075*t), (q*(.036+.002*t), -.1000, -.0560-.0050*t), (q*(.054+.001*t), -.0885, -.0500-.0030*t), (q*(.0625+.001*t), -.0830, -.0370-.0010*t)], [.0032, .0050, .0046, .0028, .0007], .0018, 7)
             peau(m, 'argent', N_(2600, 700), 1)
     _teteobj(v, tete_); return os_de(v, ep)
+# ---------------------------------------------------------------- la place des Vosges : Victor Hugo, Léopoldine, Adèle, la marchande de livres, la fleuriste
+def hugo():   # le vieux poète : la barbe et les cheveux blancs taillés court, le front haut, la redingote noire, le gilet, la chaîne de montre
+    M_('peau', '#eab896', .60, 0, 0, 1); M_('ton', '#1b1c22', .84, 0, 1, 3); M_('ton2', '#3b3a40', .75, 0, 1, 4); M_('soie', '#101116', .30, 0, 1); M_('pant', '#4a4a50', .8, 0, 1); M_('cheveu', '#ece8e0', .6, 0, 0, 2); M_('argent', '#ffffff', .6, 0, 0, 0); M_('sourcil', '#b9b3a8', .7, 0, 0, 0); M_('poil', '#ece8e0', .6, 0, 0, 0); M_('poil2', '#ffffff', .6, 0, 0, 0); M_('galon', '#d8a63e', .30, .9, 0, 0); M_('soulier', '#141216', .16, 0, 0, 0)
+    v = visage(dict(sc=1.09, zc=1.582, crane=1.05, m=1.08, menton=1.12, joue=1.12, nez=1.06, nezl=1.16, levre=.78, bouche=.98, sourire=.75, oeil=.98, ouv=.40, sourcil=1.9, arc=.7, arcade=1.25, cils=False, age=1.0, homme=True, ouverte=.02, barbe=True)); ep = .186; cou(v, 'lin'); b = buste_(ep, 'ton', False, 1.13); pantalon('pant', .086, 1.0); souliers('soulier', .086); jupe('ton', 1.07, .53, .150, .215, 6, 'soie', None, amp=.005)
+    for q in S2:
+        manche(q, ep, 'ton', z1=.815, fin=.034); main_(q, ep); b_ = 0 if q < 0 else 1; sx = q*ep; G.objet('bras%d' % b_)
+        with os_('avant%d' % b_): nappe([[(sx+(.0378+.001*t)*cos(a), .001+(.0378+.001*t)*sin(a), .824-.020*t) for a in np.linspace(0, 2*pi, F_(29, 15))] for t in (0, 1)], 'lin', double=True); lisr([(sx+.0440*cos(a), .001+.0455*sin(a), .880) for a in np.linspace(0, 2*pi, F_(33, 17))], .0024, 'soie', 5, 2); [boule(sx+q*.0425, .022, z, .0048, 'soie', nu=7, nv=5) for z in (.840, .858)]
+    G.objet('buste')
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.12))):
+        _devant(b, 'ton2', 'soie', 1.055); [boule(*surf(b, 0, z, .0060), .0055, 'soie', (1, .55, 1), 9, 6) for z in (1.255, 1.215, 1.175, 1.135, 1.095)]; lisr([surf(b, x, 1.165-.030*(1-(x/.050)**2), .0072) for x in np.linspace(-.050, .050, 9)], .0019, 'galon', 5, 3)
+    with os_('buste'): _col(True, 'soie')
+    barbe_(v)
+    with dans_tete(v):   # les cheveux blancs, épais, rejetés en arrière
+        c = Glaise((-.17, -.16, -.20), (.17, .19, .20), P_(.0026, .0042)); c.ell((0, .022, .032), (.0850, .1010, .1000), .01); c.ell((0, .044, .030), (.0865, .0930, .0940), .02); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = np.maximum(c.D, (.074-(Y+.075)*.92-Z)*.74).astype('f4'); Rk = np.random.default_rng(4)
+        for k in range(F_(84, 50)):
+            u = -1+2*((k*.618034) % 1); h = Rk.uniform(-.006, .010); w = .010*sin(k*3.1); c.meche([(u*.066+w*.3, -.066+.030*u*u, .086-.022*u*u), (u*.079+w, -.052+.030*u*u, .113-.040*u*u+h), (u*.088+w, .006, .128-.060*u*u+h), (u*.090, .076, .104-.060*u*u+h*.6), (u*.080+w, .126, .044-.03*abs(u)), (u*.066, .124+.008*Rk.random(), -.022-.03*Rk.random())], [.0050, .0088, .0098, .0098, .0088, .0020], .0034, 9)
+        for q in S2:
+            for k in range(F_(19, 11)): z = .078-.0058*k*19/F_(19, 11); c.meche([(q*.0765, -.040+.004*k, z), (q*(.0885+.003*sin(k*2)), -.014+.004*k, z+.004), (q*(.0905+.003*sin(k*3)), .040+.003*k, z-.004), (q*.076, .096, z-.020)], [.0040, .0078, .0084, .0040], .0034, 6)
+        def th(V): p = loc(V, v['TM'], v['TT']); a = np.arctan2(p[:, 1]-.02, p[:, 0]); return (.98+.10*np.sin(a*31+p[:, 2]*90)*np.sin(a*13+p[:, 2]*55+1))[:, None]*np.ones(3)
+        with os_('tete', None, th): peau(c, 'cheveu', N_(26000, 5000), 1)
+    _teteobj(v, moustache_); return os_de(v, ep)
+def _romantique(o, T, T2, ch, chx, volants=3, fleurs=None, chale=None, tablier=None, bonnet=None, canotier=False, anglaises=True, gros=.95):   # la robe à crinoline et ses volants, la berthe de dentelle, le chignon et les anglaises
+    M_('ton', T, .72, 0, 1, 3); M_('ton2', T2, .7, 0, 1, 4); M_('cheveu', ch, .5, 0, 0, 2); M_('sourcil', ch, .7, 0, 0, 2); M_('fleurr', '#d8405a', .7, 0, 1); M_('fleurb', '#fbe6e4', .7, 0, 1); M_('feuille', '#3f7a48', .8, 0, 1); M_('soulier', '#2a2024', .3, 0, 0, 0)
+    if chale: M_('chale', chale, .85, 0, 1, 4); M_('chale2', '#e8d6b0', .8, 0, 1)
+    if tablier: M_('tabl', tablier, .85, 0, 1, 4)
+    v = visage(o); ep = .150; cou(v); b = buste_(ep, 'ton', True, gros); r1 = .40 if volants else .29; jupe('ton', 1.05, .025, .108, r1, 15, 'ton2', 'ton2', amp=.016); souliers()
+    pj = lambda V: (np.where(V[:, 0] >= 0, IO['cuisse1'], IO['cuisse0']), sm((.86-V[:, 2])/.45)*sm(np.abs(V[:, 0])/.12)*.62); As = np.linspace(0, 2*pi, F_(97, 49)); fj = lambda a, t, d: ((.108+(r1-.108)*t**.85+d)*cos(a), (.108+(r1-.108)*t**.85+d)*(.80+.14*t)*sin(a)+.010*t, 1.05-1.025*t)
+    with os_('bassin', pj):
+        for k in range(volants):   # les volants froncés, leur liseré
+            t0 = (.40, .62, .82)[k]; t1 = t0+.17; g_ = lambda a, u: fj(a, t0+(t1-t0)*u, .012+.026*u+.007*u*sin(a*34+k)); nappe([[g_(a, u) for a in np.linspace(0, 2*pi, F_(205, 69))] for u in np.linspace(0, 1, F_(6, 4))], 'ton' if k % 2 else 'ton2', vers='dehors'); lisr([g_(a, 1) for a in np.linspace(0, 2*pi, F_(103, 35))], .0030, 'ton2', 4, 1); lisr([g_(a, 0) for a in As[::2]], .0048, 'ton2', 5, 1)
+            if fleurs and not FOU:
+                for i in range(9): p = A_(g_(i*2*pi/9+k*.3, .02)); p[:2] *= 1.02; boule(*p, .013, fleurs, nu=8, nv=6); [boule(p[0]+.012*cos(j*1.26)*-sin(i*.7), p[1]+.012*cos(j*1.26)*cos(i*.7), p[2]+.012*sin(j*1.26), .009, fleurs, nu=6, nv=4) for j in range(5)]
+        if tablier: nappe([[(lambda p: (p[0], p[1]-.008, p[2]))(fj(-pi/2+u*.62, .03+.80*t, .012+.006*sin(u*9)*t)) for u in np.linspace(-1, 1, F_(25, 13))] for t in np.linspace(0, 1, F_(14, 8))], 'tabl', double=True, vers=(0, -1, 0))
+    for q in S2:
+        manche(q, ep, 'ton', fin=.024); main_(q, ep); b_ = 0 if q < 0 else 1; G.objet('bras%d' % b_)
+        with os_('bras%d' % b_): nappe([[(q*ep+q*.006+(.052+.026*sin(pi*t)+.003*sin(a*11))*cos(a), (.052+.026*sin(pi*t)+.003*sin(a*11))*sin(a), 1.385-.145*t) for a in np.linspace(0, 2*pi, F_(60, 26))] for t in np.linspace(0, 1, F_(9, 5))], 'ton2' if not chale else 'ton', vers='dehors')
+        with os_('avant%d' % b_): nappe([[((.027+.030*t)*cos(a_)+q*ep, (.027+.030*t+.004*sin(a_*9))*sin(a_), .845-.050*t) for a_ in np.linspace(0, 2*pi, F_(30, 16))] for t in np.linspace(0, 1, 4)], 'lin', double=True)
+    G.objet('buste')
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.10))): nappe([[(.118*cos(a), .098*sin(a)-.003, 1.030+.034*t) for a in np.linspace(0, 2*pi, F_(40, 20))] for t in np.linspace(0, 1, 3)], 'ton2', vers='dehors')
+    with os_('buste'):
+        if chale:   # le châle croisé sur la poitrine, sa frange
+            f = lambda a, t: ((.066+.150*t**.8+.004*sin(a*13)*t)*1.12*cos(a), .004+(.060+.088*t**.8+.004*sin(a*13)*t)*sin(a)-.018*t*(sin(a) < 0)*abs(sin(a)), 1.440-.030*t-(.150+.09*abs(sin(a))**2)*t**2); nappe([[f(a, t) for a in As] for t in np.linspace(0, 1, F_(12, 6))], 'chale', double=True, vers='dehors'); lisr([f(a, .93) for a in As], .0026, 'chale2', 4, 1); FOU or [lisr([f(a, 1), A_(f(a, 1))+A_((.004*cos(a), .004*sin(a), -.028))], [.0018, .0008], 'chale2', 3, 2) for a in np.linspace(0, 2*pi, 110)]
+            boule(0, -.128, 1.345, .012, 'or', (1, .5, 1), 12, 8)
+        else:   # la berthe de dentelle, le camée, les fleurs au corsage
+            f = lambda a, t: ((.060+.112*t+.006*t*abs(sin(a*10)))*1.12*cos(a), .004+(.058+.080*t+.006*t*abs(sin(a*10)))*sin(a)-.014*t*(sin(a) < 0), 1.440-.024*t-.105*t**2.0+.010*t*cos(a*2)-.018*t**4*sin(a)**2); nappe([[f(a, t) for a in As] for t in np.linspace(0, 1, F_(9, 5))], 'lin', double=True, vers=(0, 0, 1)); lisr([f(a, 1) for a in As], .0026, 'ton2', 5, 1); lisr([f(a, .6) for a in As[::2]], .0016, 'ton2', 4, 1)
+            for i in range(5): p = A_(f(-pi/2+(i-2)*.16, .98))+A_((0, -.010, 0)); boule(*p, .0120, 'fleurr' if i % 2 == 0 else 'fleurb', nu=9, nv=6); boule(p[0]+.012, p[1]+.003, p[2]-.012, .010, 'feuille', (1.2, .5, .7), 7, 5)
+    cheveux(v, chx)
+    def tete_():
+        if anglaises:   # les anglaises, de chaque côté du visage
+            for q in S2:
+                for k in range(4): x, y = q*(.074+.006*(k % 2)), -.034+.020*k; L_ = .115-.012*k; lisr([(x+q*.006*t+.0095*cos(t*15+k), y+.0095*sin(t*15+k), .012-L_*t) for t in np.linspace(0, 1, F_(26, 13))], [.0045, .0075, .0075, .0066, .0030], 'cheveu', 6, 1)
+        if fleurs:
+            for i in range(F_(11, 6)): a = -pi+pi*i/10; p = (.088*cos(a), .010+.078*sin(a)*.35, .080+.036*abs(sin(a))); m = (fleurs, 'fleurb')[i % 2]; boule(*p, .0095, m, nu=8, nv=5); [boule(p[0]+.0100*cos(j*1.26), p[1]-.003, p[2]+.0100*sin(j*1.26), .0072, m, (1, .6, 1), 6, 4) for j in range(5)]
+        if bonnet: h = lambda a, t: ((.092+.012*sin(pi*t))*cos(a)*(1-t**4*.6), .020+(.104+.012*sin(pi*t))*sin(a)*(1-t**4*.6)+.02*t, .030+.118*t+.030*(1-t)*max(0, -sin(a))); nappe([[h(a, t) for a in np.linspace(0, 2*pi, F_(50, 26))] for t in np.linspace(0, 1, F_(9, 5))], 'lin', double=True, vers='dehors'); nappe([[(p_[0]*(1+.13*t), .02+(p_[1]-.02)*(1+.13*t), p_[2]-.004*t+.004*sin(i_*1.5)*t) for i_, p_ in enumerate([h(a, 0) for a in np.linspace(0, 2*pi, F_(75, 35))])] for t in (0, .5, 1)], 'lin2', double=True)
+        if canotier:
+            with G.at(0, .020, .098, rx=.12): lathe(0, 0, 0, [(.084, 0), (.128, .003), (.130, .006), (.084, .010), (.082, .058), (0, .060)], 'paille', F_(40, 20)); lathe(0, 0, .010, [(.0845, 0), (.0850, .024)], 'fleurr', F_(40, 20), ferme=False)
+    canotier and M_('paille', '#e2cfa2', .85, 0, 1); _teteobj(v, tete_); return os_de(v, ep)
+def leopoldine(): return _romantique(dict(sc=1.05, joue=1.12, nez=.80, nezl=.90, levre=1.05, sourire=1.2, oeil=1.12, arc=1.25, ouv=.62), '#f4efe6', '#dfe6f2', '#5a3a24', 'chignon', 2, 'fleurb')
+def adele(): return _romantique(dict(sc=1.04, m=1.02, joue=1.06, nez=.94, nezl=.94, levre=1.12, sourire=1.15, oeil=1.10, arc=1.3, ouv=.58), '#e9c9a0', '#f8ead0', '#1f1512', 'chignon', 3, 'fleurr')
+def marchande(): return _romantique(dict(sc=1.02, m=1.06, joue=1.18, nez=1.08, nezl=1.08, levre=.82, bouche=1.04, sourire=1.4, age=.95, ouv=.48, sourcil=1.1), '#3a2c40', '#57435c', '#a8a29a', 'chignon', 0, None, '#8a4a5e', '#5b5348', None, False, False, 1.06)
+def fleuriste(): return _romantique(dict(sc=1.04, joue=1.22, nez=.84, nezl=1.0, levre=1.1, sourire=1.5, oeil=1.06, arc=1.2, ouv=.56), '#4c5f8a', '#e9e0ce', '#8a4a26', 'chignon', 0, None, None, '#f4efe4', None, True, False, 1.0)
 if __name__ == '__main__': fabriquer(globals()[NOM])
