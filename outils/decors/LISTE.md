@@ -104,7 +104,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : les roses-papillons, le manège, la montée des tours (escalier et beffroi sculptés), le vélo volant, le ballon et le petit monde des étoiles (10.474)
 - [x] Notre-Dame : la photo d'époque et Paris 1900 (fiacre, cheval, dames et messieurs : epoque.py, gens.py), la balade en bateau-mouche, le bal musette et la valse
 - [x] Notre-Dame : la gravure (une vraie eau-forte tirée de la cathédrale sculptée, FE.eauforte) et le livre des bouquinistes, ses pages découpées en papillons
-- [ ] Notre-Dame, la suite : les moineaux, le vœu, le peintre, la calèche volante (le rat Hugo, Victor, les chats, la gargouille, la boîte à musique et les pigeons : faits en 10.477)
+- [x] Notre-Dame, la suite (10.478) : les moineaux, les mouettes, le vœu, le peintre et son chevalet (peintre.py), la calèche volante et les fiacres de la place des Vosges, les pétales, les lucioles (le rat Hugo, Victor, les chats, la gargouille, la boîte à musique et les pigeons : 10.477)
 - [ ] Les personnages des laissez-passer 2, 3, 4 et 11 (photos à recevoir)
 - [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
