@@ -115,7 +115,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : la gravure (une vraie eau-forte tirée de la cathédrale sculptée, FE.eauforte) et le livre des bouquinistes, ses pages découpées en papillons
 - [x] Notre-Dame, la suite (10.478) : les moineaux, les mouettes, le vœu, le peintre et son chevalet (peintre.py), la calèche volante et les fiacres de la place des Vosges, les pétales, les lucioles (le rat Hugo, Victor, les chats, la gargouille, la boîte à musique et les pigeons : 10.477)
 - [ ] Les personnages des laissez-passer 2, 3, 4 et 11 (photos à recevoir)
-- [ ] Le voyage en ballon, le métro, l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
+- [x] Le métro (10.489) ; le voyage en ballon de Jules Verne : le ballon, Verne, la mer de nuages, les tours, les dirigeables, le trois-mâts de lumière, les constellations (10.490)
+- [ ] La tour Eiffel de 1912 et la Libération de 1944 (décor, foule, caméra), l'arrivée (la main de lumière), Halloween et sa fête, les autres scènes de matrice.js (environ 30)
 - [ ] Montmartre (6), place des Vosges (9), Champs-Élysées (1), Libération (1 : Jules Verne)
 - [ ] Nautilus (5), avec Atlantide et Titanic
 - [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)

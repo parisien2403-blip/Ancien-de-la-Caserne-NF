@@ -581,4 +581,59 @@ def fillette12():
         for q in S2: nappe([[(q*(.006+.082*u), .112+.020*sin(pi*u)+.006*cos(w*2), 1.040+w*(.010+.034*sin(pi*(.10+.72*u)))+.010*u) for w in np.linspace(-1, 1, 7)] for u in np.linspace(0, 1, F_(9, 6))], 'ton2', double=True); nappe([[(q*(.010+.036*t)+w*.018, .118+.030*t+.006*sin(w*3+t*5), 1.030-.260*t) for w in (-1, -.3, .3, 1)] for t in np.linspace(0, 1, 7)], 'ton2', double=True)
         boule(0, .120, 1.040, .015, 'ton2', (1, .7, 1.1), 10, 7)
     cheveux(v, 'carre'); return os_de(v, ep)
+# ---------------------------------------------------------------- Jules Verne, d'après le bonhomme dessiné pour le jeu : les boucles blanches, la moustache en guidon, la grande redingote noire, le gilet bordeaux, la ceinture d'explorateur
+def verne():
+    M_('peau', '#f0c2a2', .60, 0, 0, 1); M_('ton', '#1c1f2a', .82, 0, 1, 3); M_('ton2', '#6e1a2c', .62, 0, 1, 4); M_('soie', '#14151d', .30, 0, 1); M_('pant', '#5a5c66', .8, 0, 1); M_('cheveu', '#f1eee8', .6, 0, 0, 2); M_('argent', '#ffffff', .6, 0, 0, 0); M_('sourcil', '#eeeae2', .7, 0, 0, 0); M_('poil', '#f1eee8', .6, 0, 0, 0); M_('poil2', '#ffffff', .6, 0, 0, 0); M_('galon', '#d8a63e', .30, .9, 0, 0); M_('soulier', '#17141a', .16, 0, 0, 0); M_('cuir', '#7a4526', .5, 0, 0, 0); M_('cuir2', '#5a3018', .5, 0, 0, 0); M_('papier', '#efe3c6', .85, 0, 0, 0); M_('cadran', '#fbf8ee', .3, 0, 0, 0); M_('rosette', '#c81e24', .6, 0, 0, 0); M_('encre', '#2f4678', .5, 0, 0, 0)
+    v = visage(dict(sc=1.10, zc=1.586, crane=1.03, m=1.06, menton=1.10, joue=1.22, nez=1.0, nezl=1.28, levre=.80, bouche=1.0, sourire=1.35, oeil=1.08, ouv=.50, sourcil=2.1, arc=1.25, cils=False, age=.80, homme=True, ouverte=.03, barbe=True)); ep = .184; cou(v, 'lin'); b = buste_(ep, 'ton', False, 1.13); pantalon('pant', .086, 1.0); souliers('soulier', .086)
+    for q in S2:
+        manche(q, ep, 'ton', z1=.815, fin=.034); main_(q, ep); b_ = 0 if q < 0 else 1; sx = q*ep; G.objet('bras%d' % b_)
+        with os_('avant%d' % b_):   # la manchette, son bouton d'or, le parement
+            nappe([[(sx+(.0378+.001*t)*cos(a), .001+(.0378+.001*t)*sin(a), .824-.020*t) for a in np.linspace(0, 2*pi, F_(29, 15))] for t in (0, 1)], 'lin', double=True); boule(sx+q*.0385, -.008, .812, .0050, 'galon', nu=8, nv=5)
+            lisr([(sx+.0440*cos(a), .001+.0455*sin(a), .880) for a in np.linspace(0, 2*pi, F_(33, 17))], .0024, 'soie', 5, 2); [boule(sx+q*.0425, .022+.0*z, z, .0048, 'galon', nu=7, nv=5) for z in (.840, .858)]
+    # la redingote : les longues basques, ouvertes devant, jusqu'aux genoux
+    ph = 1.3; ouv = .46
+    def bas(a, t, d=0.): r = .162+.046*t**.9+d; w = .006*(.2+1.1*t)*(sin(a*6+ph)+.4*sin(a*13)); f = max(0, 1-abs(a+pi/2)/1.3) if a < pi/2 else 0; return ((r+w)*cos(a), (r*(.82+.12*t)+w)*sin(a)+.012*t, 1.055-.500*t+.004*sin(a*5)*t)
+    poids = lambda V: (np.where(V[:, 0] >= 0, IO['cuisse1'], IO['cuisse0']), sm((.86-V[:, 2])/.45)*sm(np.abs(V[:, 0])/.12)*.55); G.objet('buste')
+    with os_('bassin', poids):
+        o_ = lambda t: ouv*(.55+.75*t); A9 = lambda t: np.linspace(-pi/2+o_(t), 3*pi/2-o_(t), F_(84, 40)); T9 = np.linspace(0, 1, F_(18, 9)); nappe([[bas(a, t) for a in A9(t)] for t in T9], 'ton', vers='dehors'); nappe([[bas(a, t, -.005) for a in A9(t)] for t in T9], 'soie', double=True)
+        for k in (0, -1): lisr([bas(A9(t)[k], t, -.002) for t in T9], .0042, 'ton', 6, 2)
+        lisr([bas(a, 1, -.002) for a in A9(1)[::2]], .0038, 'ton', 6, 2)
+        for q in S2: lisr([bas(pi/2+q*.16, t, .0035) for t in np.linspace(0, .98, 8)], .0016, 'soie', 5, 2); boule(*bas(pi/2+q*.30, .015, .006), .0085, 'galon', (1, .6, 1), 9, 6)   # la fente du dos, ses deux boutons
+    with os_('bassin'): nappe([[(.138*cos(a), .112*sin(a)-.002, 1.00-.13*t) for a in np.linspace(-pi/2-.75, -pi/2+.75, 13)] for t in (0, .5, 1)], 'pant', double=True)
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.12))):
+        _devant(b, 'ton2', 'soie', 1.055); [boule(*surf(b, 0, z, .0060), .0058, 'galon', (1, .55, 1), 9, 6) for z in (1.255, 1.215, 1.175, 1.135, 1.095)]
+        lisr([surf(b, x, 1.165-.030*(1-(x/.050)**2), .0072) for x in np.linspace(-.050, .050, 9)], .0019, 'galon', 5, 3)
+        p = A_(surf(b, -.098, 1.330, .0145)); boule(*p, .0080, 'rosette', (1, .6, 1), 10, 7); p = surf(b, .098, 1.300, .010); [nappe([[(p[0]+(u-.5)*.040+k*.006, p[1]-.004-.002*k, p[2]+t*(.018+.010*sin(pi*u)+.006*k)) for u in np.linspace(0, 1, 6)] for t in (0, .5, 1)], 'lin', double=True) for k in (0, 1)]
+    with os_('buste'): _col(True, 'soie')
+    with os_('bassin'):   # la ceinture d'explorateur : la boucle, la boussole, la sacoche aux cartes roulées, la longue-vue, la trousse aux crayons
+        C_ = lambda t, h, e=0.: ((.163+e)*cos(t), .002+(.132+e)*sin(t), 1.030+h+.004*sin(t)); R9 = np.linspace(0, 2*pi, F_(61, 31)); nappe([[C_(t, h, e) for t in R9] for h, e in ((-.019, -.006), (-.019, .004), (.019, .004), (.019, -.006))], 'cuir', vers='dehors'); [lisr([C_(t, h, .0045) for t in R9], .0014, 'papier', 4, 1) for h in (-.014, .014)]
+        o = C_(-pi/2+.10, 0, .006); bx(o[0]-.024, o[0]+.024, o[1]-.006, o[1]+.002, 1.004, 1.052, 'galon', .003); bx(o[0]-.015, o[0]+.015, o[1]-.009, o[1]-.004, 1.014, 1.042, 'cuir2', .002); bx(o[0]-.002, o[0]+.018, o[1]-.012, o[1]-.007, 1.025, 1.031, 'galon', .001)
+        o = A_(C_(-pi/2-.40, -.030, .012)); boule(*o, .030, 'galon', (1, .34, 1), 20, 10); boule(o[0], o[1]-.005, o[2], .0245, 'cadran', (1, .32, 1), 18, 8); tube([tuple(o+A_((.029*cos(a), -.004, .029*sin(a)))) for a in np.linspace(0, 2*pi, F_(29, 15))], .0030, 'galon', 6); lisr([tuple(o+A_((0, -.0135, -.017))), tuple(o+A_((0, -.0140, .017)))], [.0004, .0024, .0004], 'encre', 5, 3); tube([tuple(o+A_((.008*cos(a), 0, .036+.008*sin(a)))) for a in np.linspace(0, 2*pi, 13)], .0020, 'galon', 5)
+        for a0, l, h, k_ in ((pi+.42, .060, .080, 1), (-.62, .036, .066, 0)):
+            x, y, _ = C_(a0, 0, .026)
+            with G.at(x, y, 0, rz=a0+pi/2):
+                bx(-l, l, -.022, .024, .945, .945+h+.02, 'cuir', .008); bx(-l-.003, l+.003, -.027, .026, .945+h*.55, .945+h+.026, 'cuir2', .007); bx(-.009, .009, -.033, -.024, .945+h*.46, .945+h*.70, 'galon', .002); lisr([(-l-.001, -.028, .945+h*.56), (l+.001, -.028, .945+h*.56)], .0014, 'papier', 4, 2)
+                if k_:
+                    for i, (u, w, z) in enumerate(((-.034, .06, .150), (-.008, -.05, .185), (.022, .10, .135), (.040, -.02, .165))): tube([(u+w*t*.4, .002+.006*(i % 2), .99+z*t) for t in (0, .5, 1)], .0095, 'papier', 10); tube([(u+w*.4*.98, .002+.006*(i % 2), .99+z*t) for t in (.97, 1.003)], .0060, 'cuir2', 8); i % 2 or tube([(u+w*t*.4, .002+.006*(i % 2), .99+z*t) for t in (.62, .68)], .0106, 'rosette', 10)
+                else: [tube([(u, 0, 1.0), (u+.004*i, 0, 1.065+.012*i)], .0052, m, 7) for i, (u, m) in enumerate(((-.018, 'encre'), (-.004, 'rosette'), (.010, 'galon')))]
+        x, y, _ = C_(-.98, 0, .024)
+        with G.at(x, y, 1.0, ry=.16, rx=.10): [tube([(0, 0, z0), (0, 0, (z0+z1)/2), (0, 0, z1)], r, m, 16) for z0, z1, r, m in ((-.150, -.060, .0215, 'galon'), (-.062, .030, .0185, 'cuir2'), (.028, .092, .0150, 'galon'), (-.156, -.146, .0245, 'galon'), (-.064, -.054, .0232, 'galon'), (.088, .098, .0178, 'galon'))]
+    barbe_(v)
+    # les boucles blanches : le front haut, une couronne qui mousse, de grosses mèches roulées sur les tempes et la nuque
+    with dans_tete(v):
+        c = Glaise((-.17, -.17, -.20), (.17, .19, .21), P_(.0028, .0042)); c.ell((0, .024, .034), (.0855, .1000, .0990), .01); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = np.maximum(c.D, (.078-(Y+.070)*.95-Z)*.72).astype('f4'); Rk = np.random.default_rng(8)
+        for k in range(F_(150, 96)):
+            u = (k*.618034) % 1; n_ = F_(150, 96); z = 1-1.45*(k+.5)/n_; a = u*2*pi; s = math.sqrt(1-z*z); d = A_((s*cos(a), s*sin(a), z))
+            if d[1] < -.30 and d[2] < .62-.35*abs(d[0]) or d[1] < -.05 and d[2] < -.12: continue
+            p = A_((0, .026, .036))+d*A_((.084, .098, .096)); L_ = Rk.uniform(.026, .040)*(1.15 if abs(d[2]) < .45 else .95); e1 = np.cross(d, (0, 0, 1.))+1e-6; e1 /= np.linalg.norm(e1); e2 = np.cross(d, e1); t0_ = Rk.random()*6; s_ = 1 if Rk.random() > .5 else -1; r_ = Rk.uniform(.011, .016)
+            c.meche([p+d*L_*(.25+.75*sin(t*1.9))+(e1*cos(t*4.6*s_+t0_)+e2*sin(t*4.6*s_+t0_))*r_*(1-.35*t)+A_((0, .006*t, .004*t)) for t in np.linspace(0, 1, 8)], [.0100, .0112, .0100, .0060, .0020], .0030, 5)
+        for q in S2: c.meche([(q*.079, -.030, .040), (q*.083, -.020, .016), (q*.080, -.022, -.006)], [.010, .010, .004], .006)
+        def th(V): p = loc(V, v['TM'], v['TT']); a = np.arctan2(p[:, 1]-.02, p[:, 0]); return (.97+.10*np.sin(a*31+p[:, 2]*90)*np.sin(a*13+p[:, 2]*55+1))[:, None]*np.ones(3)
+        with os_('tete', None, th): peau(c, 'cheveu', N_(30000, 6500), 1)
+    def tete_():   # la moustache en guidon, ses pointes relevées
+        for q in S2:
+            m = Glaise((-.090, -.140, -.090), (.090, -.040, -.010), P_(.0016, .0026))
+            for k in range(8): t = k/7; m.meche([(q*.0010, -.1080+.001*t, -.0420-.0055*t), (q*.016, -.1090+.001*t, -.0480-.0075*t), (q*(.036+.002*t), -.1000, -.0560-.0050*t), (q*(.054+.001*t), -.0885, -.0500-.0030*t), (q*(.0625+.001*t), -.0830, -.0370-.0010*t)], [.0032, .0050, .0046, .0028, .0007], .0018, 7)
+            peau(m, 'argent', N_(2600, 700), 1)
+    _teteobj(v, tete_); return os_de(v, ep)
 if __name__ == '__main__': fabriquer(globals()[NOM])
