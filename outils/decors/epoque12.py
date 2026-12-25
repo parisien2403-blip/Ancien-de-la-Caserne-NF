@@ -2,7 +2,7 @@
 #   python epoque12.py <dossier du décor> <échantillons> <dossier des matières> [leger|compte|peau12] [=pièce …] [joindre]     Repère du jeu, comme epave.py (qui prête ses outils et ses pièces, remises à neuf)
 #   k (lu par la lumière du jeu) : 0 mat, 1 bois ciré, 2 velours et linge, 3 or et laiton, 4 fer et bronze, 5 laque, peinture et cuir, 6 ce qui éclaire, 7 porcelaine et verre, 8 sol ciré, 9 pont mouillé de soleil
 import os, sys; ICI = os.path.dirname(os.path.abspath(__file__)); exec(open(ICI+'/epave.py').read().split("# ------------------------------------------------------------------ peser l'ombre")[0]); from contextlib import contextmanager
-for n, c, k, t, e in (('bla', '#ece6d8', 5, None, 1), ('blm', '#f1ecdf', 0, None, 1), ('blo', '#d8cfbc', 0, None, 1), ('che', '#a86a34', 1, 'veine', .8), ('chf', '#7a4520', 1, 'veine', .8), ('acj', '#6a2c18', 1, 'veine', .7), ('tkb', '#a87040', 1, 'veine', .6), ('teck', '#ffffff', 9, 'teck', 4.), ('lin', '#ffffff', 8, 'lino12', 2.), ('nr', '#14130f', 5, None, 1), ('fnr', '#1c1a18', 4, None, 1), ('gri', '#6c6a64', 5, None, 1), ('cha2', '#cf9250', 5, None, 1), ('or2', '#c8942e', 3, None, 1), ('lai2', '#d0a24c', 3, None, 1), ('ver5', '#1d4a34', 5, None, 1), ('nap', '#f6f1e6', 2, None, 1), ('por2', '#f8f4ea', 7, None, 1), ('cri', '#e6f0ee', 7, None, 1), ('arg', '#d8d6cc', 3, None, 1), ('lum', '#ffd79a', 6, None, 1), ('lur', '#ff9c78', 6, None, 1), ('lub', '#fff0d0', 6, None, 1), ('luf', '#ffc070', 6, None, 1), ('vit', '#141c20', 7, None, 1), ('ros1', '#c8506a', 2, None, 1), ('ros2', '#f0c8c0', 2, None, 1), ('feu', '#3c5c2c', 2, None, 1), ('bac', '#e8dfca', 2, None, 1), ('pla1', '#7a2a26', 2, None, 1), ('pla2', '#2c4434', 2, None, 1), ('rgv', '#a8402c', 5, None, 1), ('cor2', '#b89868', 0, None, 1), ('coq12', '#12100f', 5, None, 1), ('cui2', '#6e3a20', 5, None, 1), ('brz2', '#8a6028', 4, None, 1), ('cie', '#ffffff', 6, None, 1),
+for n, c, k, t, e in (('bla', '#ece6d8', 5, None, 1), ('blm', '#f1ecdf', 0, None, 1), ('blo', '#d8cfbc', 0, None, 1), ('che', '#a86a34', 1, 'veine', .8), ('chf', '#7a4520', 1, 'veine', .8), ('acj', '#6a2c18', 1, 'veine', .7), ('tkb', '#a87040', 1, 'veine', .6), ('teck', '#ffffff', 9, 'teck', 4.), ('lin', '#ffffff', 8, 'lino12', 2.), ('nr', '#14130f', 5, None, 1), ('fnr', '#1c1a18', 4, None, 1), ('gri', '#6c6a64', 5, None, 1), ('cha2', '#cf9250', 5, None, 1), ('or2', '#c8942e', 3, None, 1), ('lai2', '#d0a24c', 3, None, 1), ('ver5', '#1d4a34', 5, None, 1), ('nap', '#f6f1e6', 2, None, 1), ('por2', '#f8f4ea', 7, None, 1), ('cri', '#e6f0ee', 7, None, 1), ('arg', '#d8d6cc', 3, None, 1), ('lum', '#ffd79a', 6, None, 1), ('lur', '#ff9c78', 6, None, 1), ('lub', '#fff0d0', 6, None, 1), ('luf', '#ffc070', 6, None, 1), ('vit', '#141c20', 7, None, 1), ('ros1', '#c8506a', 2, None, 1), ('ros2', '#f0c8c0', 2, None, 1), ('feu', '#3c5c2c', 2, None, 1), ('bac', '#e8dfca', 2, None, 1), ('pla1', '#7a2a26', 2, None, 1), ('pla2', '#2c4434', 2, None, 1), ('rgv', '#a8402c', 5, None, 1), ('cor2', '#b89868', 0, None, 1), ('coq12', '#12100f', 5, None, 1), ('cui2', '#6e3a20', 5, None, 1), ('brz2', '#8a6028', 4, None, 1), ('cie', '#ffffff', 6, None, 1), ('viol', '#b5602a', 5, None, 1), ('viol2', '#7c3818', 5, None, 1), ('teckc', '#d8b078', 5, None, 1),
     ('w0', '#ffe2a8', 6, None, 1), ('w1', '#ffcf80', 6, None, 1), ('w2', '#8fb4c8', 6, None, 1), ('w3', '#d8704c', 6, None, 1), ('w4', '#fff0cc', 6, None, 1), ('w5', '#9cb878', 6, None, 1), ('d0', '#f4ead4', 6, None, 1), ('d1', '#dcd6c4', 6, None, 1)): m_(n, c, k, t, e)
 PE = {}; _a1 = G.add; G.add = lambda V, F, m, uv=None, L=None, ang=42, dehors=False: _a1(V, F, PE.get(m, m), uv, L, ang, dehors)
 @contextmanager
@@ -179,6 +179,23 @@ def cristal():   # le grand lustre : trois couronnes, des guirlandes de pampille
         for R, y in ((.62, -.68), (.40, -.98)): p = r_(a, R, y); boule(p[0], -p[2], p[1], .016, 'cri', (1, 1, 2.6), 6, 4)
     for t in np.linspace(0, 1, 7): boule(0, 0, -1.0-.26*t, .045*(1-t*.6), 'cri', (1, 1, 1), 8, 6)
     for k in range(16): a = k/16*TAU; p = r_(a, .62, -.60); TO(p[0], p[1], p[2], [(.03, 0), (.035, .02), (.012, .03), (.012, .10)], 'nap', 8); boule(p[0], -p[2], p[1]+.135, .017, 'luf', (1, 1, 1.9), 7, 5)
+def violon():   # la touche vers +z, la table vers +y, le bouton à l'origine ; 59 cm
+    W = lambda z: np.interp(z, [0, .012, .05, .10, .145, .18, .215, .26, .31, .345, .356], [.012, .052, .098, .103, .078, .056, .058, .078, .083, .052, .014])
+    Z = np.r_[np.linspace(0, .03, 7), np.linspace(.045, .315, 19), np.linspace(.328, .356, 6)]; vo = lambda u, h: h*(1-u*u)**.7
+    for h, y, e, m in ((.013, .016, 1, 'viol'), (-.012, -.016, 1, 'viol2')): NA([[(u*W(z), y+vo(u, h)*min(1, 9*min(z, .356-z)+.15), z) for u in np.linspace(-1, 1, N_(13, 7))] for z in Z], m, double=True)
+    for s in S2: NA([[(s*(W(z)-.003), y, z) for z in Z] for y in (-.016, .016)], 'viol2', double=True); TU([(s*W(z), .0165, z) for z in Z], .0028, 'viol2', 5); TU([(s*W(z), -.0165, z) for z in Z], .0028, 'viol2', 5); LI([(s*.040, .0285, .150), (s*.034, .0290, .165), (s*.039, .0282, .188), (s*.044, .0270, .212), (s*.038, .0275, .226)], [.0022, .0012, .0012, .0012, .0022], 'nr', 5)
+    B('nr', -.0115, .0115, .027, .034, .225, .500, .003); B('viol2', -.012, .012, .008, .028, .345, .505, .005); B('nr', -.017, .017, .026, .035, .02, .125, .004); B('teckc', -.020, .020, .028, .052, .184, .188, .001); volute((0, .012, .565), (0, 0, 1), (0, 1, 0), .020, 1.6, .007, 'viol2', 1, 20); B('viol2', -.010, .010, -.002, .022, .50, .552, .004); boule(-.045, -.05, .034, .026, 'nr', (1.2, 1.3, .35), 12, 7)
+    for i in range(4): x = -.0066+.0044*i; TU([(x*1.1, .036, .12), (x*1.7, .0535, .186), (x, .036, .50)], .0007, 'arg', 3)
+    for i in range(4): s = S2[i % 2]; TU([(-s*.006, .010, .512+.011*i), (s*.034, .012, .512+.011*i)], [.003, .0035], 'nr', 6); boule(s*.040, -(.512+.011*i), .012, .0075, 'nr', (1, .5, 1), 8, 5)
+def archet():   # la hausse à l'origine, la pointe vers +x ; le crin vers -y
+    LI([(-.02, .010, 0), (.15, .008, 0), (.36, .002, 0), (.60, .008, 0), (.70, .012, 0)], [.0042, .0042, .0036, .0030, .0028], 'viol2', 6); B('nr', .02, .065, -.012, .008, -.006, .006, .002); B('nr', .694, .716, -.012, .014, -.004, .004, .002); NA([[(x, -.012, z) for z in (-.0045, .0045)] for x in np.linspace(.05, .705, 5)], 'nap', double=True); boule(-.024, 0, .010, .005, 'arg', nu=7, nv=5)
+def pupitre():   # le pupitre de laiton et sa partition, face à +z
+    cyl((0, .16, 0), (0, 1.06, 0), .011, 'lai2', 8); anneau((0, .62, 0), (1, 0, 0), (0, 0, 1), .017, .006, 'lai2', 12, 5); [LI([(0, .34, 0), (.16*cos(a), .16, .16*sin(a)), (.27*cos(a), .008, .27*sin(a))], .008, 'lai2', 6) for a in np.arange(3)/3*TAU+.5]
+    with AT(0, 1.12, 0, rx=-.42):
+        [LI(P, .006, 'lai2', 5) for P in ([(-.25, -.13, 0), (0, -.15, 0), (.25, -.13, 0)], [(-.25, -.13, 0), (-.22, .15, 0), (0, .20, 0), (.22, .15, 0), (.25, -.13, 0)])]; [volute((s*.10, .02, .0), (s, 0, 0), (0, 1, 0), .07, 1.4, .005, 'lai2', 1, 16) for s in S2]; B('lai2', -.25, .25, -.15, -.142, -.004, .035, .002)
+        for s in S2:
+            NA([[(s*.205*u, y, .012+.012*sin(pi*u)) for u in np.linspace(0, 1, 6)] for y in (-.138, .15)], 'nap', double=True)
+            for k in range(6): B('nr', min(s*.02, s*.185), max(s*.02, s*.185), .118-.042*k, .1195-.042*k, .0235, .0245, .0003); [boule(s*(.03+.024*i), -.0255, .112-.042*k+.012*((i*7+k*3) % 4-1), .0045, 'nr', (1.2, .5, .9), 6, 4) for i in range(N_(7, 4))]
 # ================================================================== la promenade du pont A, au soleil bas (côté z > 0)
 def prom():
     X0, X1, ZI, ZO, Y = 60.4, 132.2, 9.62, 12.97, 17.; plan(X0, X1, ZI, ZO, Y+.012, 'teck', pas=.4); plan(X0, X1, ZI, ZO, 19.98, 'blm', -1, pas=.5); T2 = []
@@ -291,13 +308,13 @@ def pontb():
             for e in (-4.55, 4.55):
                 with AT(cx+e, Y12-.02, s*12.55, ry=0 if s > 0 else pi), peint(fer='bla', fen='cor2', bro='lai2', noi='gri'): bossoir()
                 LI([(cx+e, Y12+2.2, s*13.85), (cx+e*.95, Y12+2.35, s*12.6), (cx+e*.9, Y12+2.05, s*11.6)], .02, 'cor2', 5); TO(cx+e*.9, Y12+2.0, s*11.55, [(0, 0), (.08, .05), (.09, .16), (0, .22)], 'tkb', 8)
-        for x in (80.2, 96, 99.5, 105, 114.5, 118, 134.5, 140, 158):
+        for x in (80.2, 97.9, 100.5, 105, 114.5, 118, 134.5, 140, 158):
             with AT(x, Y12, s*(4.6+.62), ry=0 if s > 0 else pi): banc12()
         for x, z, r in ((80.7, 6.4, -1.4), (91.3, 7.6, -1.2), (98.2, 7.2, -1.7), (126, 6.1, -1.5), (141, 7., -1.5), (128.8, 3.4, -1.6), (60.8, 4.2, -1.57)): ventil(x, s*z, r, 1.1)
         with AT(77.2, Y12, 0):   # la barrière des officiers
             B('tkb', -.05, .05, 1.0, 1.08, min(s*5.8, s*13.1), max(s*5.8, s*13.1), .015); [TO(0, 0, s*z, [(.05, 0), (.05, .04), (.03, .06), (.03, 1.0)], 'bla', 8) for z in (6, 9.5, 13)]; cyl((0, .5, s*5.8), (0, .5, s*13.1), .02, 'bla', 5)
             with AT(.06, .72, s*8.2, ry=pi/2): B('tkb', -.42, .42, -.26, .26, -.02, .02, .01); B('bac', -.37, .37, -.21, .21, -.03, .03, .004); [B('nr', -w, w, y-.012, y+.012, -.035, .035, .001) for y, w in ((.13, .20), (.03, .30), (-.05, .26), (-.13, .29))]
-        for x, z in ((94, 8.7), (107, 8.4), (122.6, 9.)):   # les verrières des salons
+        for x, z in ((101, 8.7), (108, 8.4), (122.6, 9.)):   # les verrières des salons
             B('tkb', x-.9, x+.9, Y12, Y12+.45, s*z-.6, s*z+.6, .02); [NA([[(x-.9, Y12+.45, s*z+q*.62), (x+.9, Y12+.45, s*z+q*.62)], [(x-.9, Y12+.85, s*z), (x+.9, Y12+.85, s*z)]], 'luf', double=True) for q in S2]; [TU([(x+d, Y12+.45, s*z+q*.62), (x+d, Y12+.86, s*z)], .022, 'tkb', 5) for d in np.linspace(-.88, .88, 6) for q in S2]; cyl((x-.95, Y12+.87, s*z), (x+.95, Y12+.87, s*z), .03, 'lai2', 6)
         for x in (100, 114, 130):
             with AT(x, Y12, s*12.1, sc=.8), peint(fer='nr'): bitte()
@@ -380,7 +397,7 @@ def peau12():
         for t in np.arange(0, N, 64): [d.polygon(P2(*(p if q else p[::-1]), 22, 4, 0), fill=c) for p, c in (((t+32, 0), '#c99a4a'), ((t+32, N), '#c99a4a'))]
     C = (np.asarray(im.resize((n, n), 3), float)/255)**2.2; C *= (.90+.2*tu(64))[..., None]; b = np.minimum(np.minimum(x % 512, 512-x % 512), np.minimum(y % 512, 512-y % 512)); jo = np.clip(1.5-b/1.2, 0, 1); C = mx(C, hx('#120a08'), jo*.6); sortir('lino12', C, -jo*1.5+tu(256)*.15, .12)
 if 'peau12' in sys.argv: peau12(); sys.exit()
-OBJ = [('sal', sal, 'epoque'), ('esc', esc, 'epoque'), ('dome', dome, 'epoque'), ('cristal', cristal, 'epoque'), ('fenetre', fenetre, 'epoque'), ('table', nappe12, 'epoque'), ('chaise', chaise, 'epoque'), ('prom', prom, 'ponts'), ('pont', pontb, 'ponts'), ('proue', proue, 'ponts')]
+OBJ = [('sal', sal, 'epoque'), ('esc', esc, 'epoque'), ('dome', dome, 'epoque'), ('cristal', cristal, 'epoque'), ('fenetre', fenetre, 'epoque'), ('table', nappe12, 'epoque'), ('chaise', chaise, 'epoque'), ('violon', violon, 'epoque'), ('archet', archet, 'epoque'), ('pupitre', pupitre, 'epoque'), ('prom', prom, 'ponts'), ('pont', pontb, 'ponts'), ('proue', proue, 'ponts')]
 if __name__ == '__main__':
     PA = [a[1:] for a in sys.argv if a.startswith('=')]; os.makedirs(OUT, exist_ok=True); TMP = lambda n: f"{OUT}/e12-{n}{'-l' if LEG else ''}.pkl"
     if 'joindre' in sys.argv:
@@ -405,4 +422,4 @@ if __name__ == '__main__':
         elif n == 'esc': fond((1., .86, .68), .10); [li(x, y, z, E*1.5, .3) for x, y, z, E in LAMPES12]; surface((89.5, 0, 21.4), (89.5, 0, 10), 4, 5.5, 330, (1., .95, .84)); [li(92.7, 10.35, z, 9, .06, (1., .66, .34)) for z in (-1.62, 1.62)]; li(97, 10, 0, 40, .5)
         elif n in ('prom', 'pont', 'proue'): fond((.62, .66, .92), .62); soleil(4.2); n == 'prom' and [li(*q, .1) for q in LAMPES_P]
         else: fond((1., .82, .62), .55 if n != 'dome' else .8); surface((-.6, -1.4, 2.6), (0, 0, .4), 1.6, 1.6, 40, CH_) if n != 'dome' else 0; n == 'table' and li(0, .94, 0, .5, .05, (1., .55, .38)); n == 'fenetre' and surface((0, -2.4, .8), (0, 0, 0), 1.6, 1.6, 60, CH_)
-        c = cuire(o, SPP); L = remplir(D, lisse(D, c, r=.06 if n in ('table', 'chaise', 'cristal', 'fenetre') else .16)); k = np.isin(D['M'], list(LUMI_)); L[k] = 1.; D['L'] = L; D['J'] = L*0; print(n, np.percentile(L[~k].mean(1), [2, 25, 50, 75, 98]).round(2), round(time.time()-t0), 's', flush=True); pickle.dump(D, open(TMP(n), 'wb'))
+        c = cuire(o, SPP); L = remplir(D, lisse(D, c, r=.06 if n in ('violon', 'archet', 'pupitre', 'table', 'chaise', 'cristal', 'fenetre') else .16)); k = np.isin(D['M'], list(LUMI_)); L[k] = 1.; D['L'] = L; D['J'] = L*0; print(n, np.percentile(L[~k].mean(1), [2, 25, 50, 75, 98]).round(2), round(time.time()-t0), 's', flush=True); pickle.dump(D, open(TMP(n), 'wb'))

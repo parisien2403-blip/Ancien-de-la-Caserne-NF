@@ -1606,7 +1606,7 @@ function nPromenade(L, o, X) {
    Repère : la proue en x = 0, la cassure en x = 140, le sédiment vers y = 0 ; bâbord du côté des z positifs. */
 /* ---------- (10.484) L'ÉPAVE DU TITANIC sculptée : outils/decors/epave.py. Les mesures de la coque, des salles et du chemin du robot n'ont pas bougé d'un pas */
 const nTIT = ["nautilus/epave", "nautilus/epavein", "nautilus/epaveob", "nautilus/robot"]; let nPRT = null;
-const preparerTitanic = () => nPRT = nPRT || (async () => { await preparer(); const S = MD.sculpte; await Promise.all(["bordage", "rouille", "pontepave", "rusticle"].map(t => S.matiere(t))); await Promise.all(nTIT.map(f => S.a(f) ? null : S.charger(f))); preparer1912(); })().catch(e => { nPRT = null; throw e; });
+const preparerTitanic = () => nPRT = nPRT || (async () => { await preparer(); const S = MD.sculpte; await Promise.all(["bordage", "rouille", "pontepave", "rusticle"].map(t => S.matiere(t))); await Promise.all(nTIT.map(f => S.a(f) ? null : S.charger(f))); preparerAmes(); })().catch(e => { nPRT = null; throw e; });
 /* les matières de l'épave : la tôle, le pont mangé, la peinture qui s'écaille, le bronze verdi, le bois noirci, le vitrail, la rusticle ; et partout la neige marine déposée sur ce qui regarde le ciel */
 const nMEP = {}, nMatEpave = t => nMEP[t || "n"] || (nMEP[t || "n"] = (() => { const T = t ? MD.sculpte.tex(t) || [] : [], ru = t === "rusticle", va = t === "sable";
   const m = nMatMer({ map: T[0] || null, normalMap: T[1] || null, normalScale: new THREE.Vector2(1.5, 1.5), roughness: .9, aoMin: .05, cle: "ep" + (t || "n"),
@@ -1896,43 +1896,93 @@ function nEpave(PEU) {
 }
 /* (10.407) LES ÂMES DU TITANIC, d'après les fiches de personnages : des figurines rondes, en tenues de 1912, translucides, bordées de lumière bleue,
    qui vivent encore leur traversée, paisibles, pour l'éternité : le commandant, les dîneurs, un couple, une fillette, un steward, l'orchestre. */
-function nAmes(G, PEU) {
-  /* (10.409) les âmes d'après tes fiches de personnages : des images découpées (de face, de profil), translucides et bleutées comme Jeanne, avec un halo et des paillettes */
-  const L = [], V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-  const vs = `varying vec3 vN; varying vec3 vV; varying float vY; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vY = position.y; gl_Position = projectionMatrix * mv; }`;
-  const fs = `uniform float uA; uniform float uT; uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying float vY; void main() { float r = 1. - abs(dot(normalize(vN), normalize(vV))), f = pow(r, 2.); float w = .8 + .2 * sin(vY * 30. - uT * 2.5); gl_FragColor = vec4(uC * (.3 + f * 1.7) * w * uA, 1.); }`;
-  const hT = new THREE.CanvasTexture(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(220,240,255,.9)"); g.addColorStop(1, "rgba(160,210,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
-  const VU = { titcmd: [["face", .4033, .496], ["profil", .2816, .621]], titvio: [["face", .5756, .548], ["profil", .301, .477]], tithom: [["face", .3983, .504], ["profil", .3983, .504]],
-    titdma: [["face", .3665, .529], ["profil", .3665, .529]], titdmb: [["face", .3327, .481], ["profil", .3327, .481]], titfil: [["face", .3661, .497], ["profil", .2945, .577]] };
-  const GAU = { titdmb: true };
-  const ame = (nom, HT, x, y, z, ry) => { const N = new THREE.Group(); N.position.set(x, y, z); N.rotation.y = ry || 0; G.add(N); N.visible = false;
-    const sp = vuesImage(nom, VU[nom], HT, !!GAU[nom], { fantome: true, alpha: .02, fog: false }); sp.renderOrder = 7; N.add(sp);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: hT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.position.y = HT * .52; halo.scale.set(HT * .95, HT * 1.35, 1); halo.renderOrder = 6; N.add(halo);
+/* ---------- (10.486) LES ÂMES du Titanic, sculptées (outils/decors/gens.py : commandant, violoniste, jeune homme, dames, fillette) : une seule matière pour deux états.
+   uV = 0 : l'âme, une lueur d'eau et de nacre qui laisse lire le visage, bordée de lumière, parcourue de voiles qui montent ; uV = 1 : la personne vivante, en couleurs, dans le souvenir de 1912.
+   uD : elle s'en va, dissoute en étincelles, des pieds à la tête. Aucune lampe de la scène n'entre dans le calcul : rien à recompiler */
+const nVS_AME = `uniform float uT, uV; varying vec3 vC, vN, vW, vO, vM; varying float vY;
+#include <common>
+#include <skinning_pars_vertex>
+#ifdef PEAU
+attribute vec4 aM;
+#endif
+void main(){ vC = color.rgb*color.rgb; vec3 objectNormal = normal;
+#ifdef PEAU
+ vM = aM.xyz;
+#else
+ vM = vec3(.5, 0., 0.);
+#endif
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+ vec3 transformed = position;
+#include <skinning_vertex>
+#ifdef LIBRE
+ vY = .9;
+#else
+ vY = position.y;
+#endif
+ transformed.x += (1.-uV)*.006*sin(vY*9.+uT*1.6); vO = position; vec4 mv = modelViewMatrix*vec4(transformed, 1.); vW = mv.xyz; vN = normalMatrix*objectNormal; gl_Position = projectionMatrix*mv; }`;
+const nFS_AME = `uniform float uA, uT, uV, uD; uniform vec3 uLd, uLa, uLb; varying vec3 vC, vN, vW, vO, vM; varying float vY; ${nBRUIT}
+void main(){ float g = nn2(vO.xy*24.+vO.z*vec2(31., 17.)), h = vY/1.75, bo = 1.; if (uD > .001) { float q = (uD*1.5-.25)-(h*.85+g*.35); if (q > 0.) discard; bo = smoothstep(-.12, 0., q); } else bo = 0.;
+#ifdef FOND
+  if (uA < .12) discard; gl_FragColor = vec4(0.);
+#else
+  vec3 N = normalize(vN), V = normalize(-vW); if (dot(N, V) < 0.) N = -N; float nv = max(dot(N, V), 0.), r = 1.-nv, lu = dot(vC, vec3(.3, .55, .15)); vec3 L = normalize((viewMatrix*vec4(uLd, 0.)).xyz); float w = dot(N, L);
+  /* l'âme */
+  float on = .5+.5*sin(vY*13.-uT*1.5+2.2*nn2(vO.xz*7.+uT*.15)), so = .55+.45*w; vec3 bl = mix(vec3(.10, .34, .52), vec3(.62, .93, 1.), clamp(pow(lu, .42)*1.05, 0., 1.)); vec3 c0 = bl*(.085+.66*pow(lu, .62))*so*(.80+.28*on)+vec3(.30, .78, 1.)*(pow(r, 2.6)*.95+.05)+vec3(.85, .72, .42)*vM.y*pow(nv, 3.)*.35; c0 *= smoothstep(-.02, .28, h)*.75+.25; c0 *= .92; float a0 = .66+.22*pow(lu, .5)+.12*r;
+  /* la personne */
+  vec3 am = mix(uLb*.55, uLb*1.15, N.y*.5+.5), c1 = vC*(1.-.25*smoothstep(.5, .95, lu))*(am+uLa*max(0., w*.8+.2)); c1 += uLa*pow(max(dot(reflect(-L, N), V), 0.), mix(60., 8., vM.x))*(1.-vM.x)*mix(vec3(.35), vC*2.2, vM.y); c1 += vC*uLa*pow(r, 3.)*(.35+vM.z*.8);
+  vec3 c = mix(c0, c1, uV)*uA; float a = mix(a0, 1., uV)*uA; c += vec3(.7, .95, 1.)*bo*2.2*step(.35, g)*max(uA, .35);
+  gl_FragColor = vec4(c, a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#endif
+}`;
+const nMatAme = (U, peau, fond, libre) => new THREE.ShaderMaterial({ defines: { ...(peau && { PEAU: 1 }), ...(fond && { FOND: 1 }), ...(libre && { LIBRE: 1 }) }, uniforms: U, vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: true, colorWrite: !fond, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: nVS_AME, fragmentShader: nFS_AME });
+const nAMEP = ["commandant", "violoniste", "jeunehomme", "dame12a", "dame12b", "dame12c", "fillette12", "monsieur1900"].map(n => "perso/" + n); let nPRA = null;
+const preparerAmes = () => nPRA = nPRA || (async () => { const S = MD.sculpte; await Promise.all([preparer1912(), ...nAMEP.map(f => S.a(f) ? null : S.charger(f))]); return true; })().catch(() => { nPRA = null; return false; });
+function nAmes(G, PEU) { const L = [], V3 = (x, y, z) => new THREE.Vector3(x, y, z), hT = new THREE.CanvasTexture(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(200,235,255,.75)"); g.addColorStop(.35, "rgba(150,210,255,.28)"); g.addColorStop(1, "rgba(120,190,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
+  const mkU = () => ({ uA: { value: 0 }, uT: { value: 0 }, uV: { value: 0 }, uD: { value: 0 }, uLd: { value: V3(-.4, .8, .45).normalize() }, uLa: { value: V3(1.25, .92, .62) }, uLb: { value: V3(.62, .46, .32) } }), w1 = V3(0, 0, 0), w2 = V3(0, 0, 0);
+  /* un objet de 1912 (table, chaise, violon, pupitre) devenu lueur */
+  const objet = (n, U, libre) => { const P = MD.sculpte.morceaux("nautilus/epoque")[n], g = new THREE.Group(); for (const f of [true, false]) { const o = new THREE.Mesh(P.g, P.tex.map(() => nMatAme(U, false, f, libre))); o.renderOrder = f ? 6 : 7; o.frustumCulled = false; g.add(o); } return g; };
+  const ame = (nom, HT, x, y, z, ry, jeu) => { const N = new THREE.Group(); N.position.set(x, y, z); N.rotation.y = ry || 0; G.add(N); N.visible = false; const U = mkU();
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: hT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); halo.position.y = HT * .52; halo.scale.set(HT * .95, HT * 1.35, 1); halo.renderOrder = 5; N.add(halo);
     const NP = 26, pp = new Float32Array(NP * 3), pv = Array.from({ length: NP }, () => [Math.random() * 6.3, .15 + Math.random() * .3, Math.random(), .2 + Math.random() * .3]), pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
     const PS = new THREE.Points(pg, new THREE.PointsMaterial({ size: .06, map: hT, color: 0xbff0ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); PS.frustumCulled = false; G.add(PS);
-    const A = { N, sp, halo, U: { uA: { value: 0 }, uT: { value: 0 } }, PS, pp, pv, pg, a: 0, T: HT, ph: Math.random() * 6 }; L.push(A); return A; };
-  // 0. le commandant, sur la passerelle, face à la mer
-  const CMD = ame("titcmd", 1.8, 62.1, 20.4, -1.1, -Math.PI / 2);
-  // 1-3. les dîneurs, debout autour de leur table : le jeune homme, les deux dames aux grands chapeaux
-  const TAB = V3(96.6, 8.2, -6.2), NAP = new THREE.Group(); NAP.position.copy(TAB); G.add(NAP);
-  const DIN = [["tithom", 1.76], ["titdma", 1.72], ["titdmb", 1.74]].map(([n, h], i) => { const a = i / 3 * Math.PI * 2 + .4; return ame(n, h, TAB.x + Math.sin(a) * 1.05, 8.2, TAB.z + Math.cos(a) * 1.05, a + Math.PI); });
-  { const U = DIN[0].U, mT = new THREE.ShaderMaterial({ uniforms: { ...U, uC: { value: new THREE.Color(0xe8fbff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
-    const T2 = (g, x, y, z, par = NAP) => { const m = new THREE.Mesh(g, mT); m.position.set(x, y, z); m.renderOrder = 7; par.add(m); return m; }; T2(new THREE.CylinderGeometry(.62, .66, .04, 32), 0, .78, 0); T2(new THREE.CylinderGeometry(.66, .7, .22, 32, 1, true), 0, .67, 0);
-    for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + .4; T2(new THREE.CylinderGeometry(.1, .08, .015, 16), Math.sin(a) * .42, .81, Math.cos(a) * .42); T2(new THREE.CylinderGeometry(.03, .02, .12, 10), Math.sin(a + .4) * .36, .87, Math.cos(a + .4) * .36); }
-    T2(new THREE.CylinderGeometry(.015, .04, .35, 8), 0, .97, 0); for (const s2 of [-1, 1]) T2(new THREE.SphereGeometry(.03, 8, 6), s2 * .08, 1.16, 0);
-    NAP.visible = false; DIN[0].lie = NAP; }
-  // 4-5. un couple qui se promène dans la galerie de bâbord
-  const CO = [ame("titdma", 1.72, 66, 17, 11.6), ame("tithom", 1.76, 66, 17, 11.0)];
-  CO.forEach((A) => { A.prom = { x0: 66, x1: 84, z: A.N.position.z, y: 17, v: .45 }; });
-  // 6. la fillette, sur les marches du grand escalier : elle attend sa maman
-  const FI = ame("titfil", 1.15, 91.4, 8.2 + (92.7 - 91.4) / 4.25 * 2.82 + .02, .3, Math.PI / 2 + .3);
+    const A = { N, halo, U, PS, pp, pv, pg, a: 0, T: HT, ph: Math.random() * 6, nom, jeu, P: null, ty: 0, tx: 0 }; L.push(A);
+    A.pret = () => { const P = A.P = MD.sculpte.personnage("perso/" + nom), k = HT / 1.74, S = []; P.scale.setScalar(k); N.add(P); P.traverse(o => { if (o.isSkinnedMesh) S.push(o); }); for (const o of S) { o.material = nMatAme(U, true, false); o.renderOrder = 7; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; const f = new THREE.SkinnedMesh(o.geometry, nMatAme(U, true, true)); f.bind(o.skeleton, o.bindMatrix); f.renderOrder = 6; f.frustumCulled = false; o.parent.add(f); }
+      if (jeu === "assis") { P.position.y = .50 - P.userData.hipY * k + .075; P.position.z = -.06; }
+      if (jeu === "violon") { const B = P.userData.parts.buste, v = A.vio = objet("violon", U, true), ar = A.arc = objet("archet", U, true); P.updateMatrixWorld(true); P.add(v); P.add(ar); } };
+    /* leur vie, image par image ; vif : le souvenir en couleurs ; nous : c'est leur moment, ils nous regardent (oeil : la caméra) */
+    A.maj = (t, a, cle, nous, parle, oeil) => { U.uA.value = cle ? Math.min(1, a * 1.15) : a; U.uT.value = t; U.uV.value = cle ? 1 : 0; U.uD.value = Math.min(1, (A.parti || 0) / 2.6); const de = cle === "prom" || cle === "pont" || cle === "proue"; U.uLd.value.set(-1, de ? .30 : 1.1, .45).normalize(); if (de) { U.uLa.value.set(1.75, .92, .42); U.uLb.value.set(.42, .36, .50); } else { U.uLa.value.set(1.15, .84, .55); U.uLb.value.set(.66, .49, .34); }
+      halo.material.opacity = cle ? 0 : Math.min(.55, a * (.34 + .08 * Math.sin(t * 1.7 + A.ph)) * (nous ? 1.3 : 1)); halo.material.color.setHSL(.56, .9, .60); halo.position.y = HT * (jeu === "assis" ? .40 : .52);
+      const P = A.P; if (!P) return; const u = P.userData, q = u.parts, tm = t * 1000 + A.ph * 1000; u.parle = parle ? 1 : 0;
+      u.poser(jeu === "assis" ? "assis" : jeu === "marche" ? "marche" : "debout", jeu === "marche" ? tm * (A.prom ? A.prom.v / .45 : 1) : tm); const re = Math.sin(t * 1.35 + A.ph); q.buste.rotation.set(re * .010, 0, Math.sin(t * .5 + A.ph) * .012);
+      if (jeu === "marche") { for (const J of q.jambes) { J.h.rotation.x *= .38; J.gen.rotation.x *= .55; } for (const B of q.bras) { B.e.rotation.x *= .30; } }
+      let ry = jeu === "violon" ? 0 : Math.sin(t * .37 + A.ph) * .16 + (A.vers || 0), rx = 0; if (nous && oeil) { w1.copy(oeil); P.worldToLocal(w1); ry = Math.max(-.85, Math.min(.85, Math.atan2(w1.x, w1.z))); rx = -Math.max(-.3, Math.min(.35, Math.atan2(w1.y - 1.56, Math.hypot(w1.x, w1.z)))); } A.ty += (ry - A.ty) * .06; A.tx += (rx - A.tx) * .06; q.tete.rotation.set(A.tx, A.ty * .85, 0); q.buste.rotation.y = A.ty * .15;
+      P.updateMatrixWorld(true); const main = (i, x, y, z, e) => nFE().main(P, i, P.localToWorld(w2.set(x, y, z)).clone(), e);
+      if (jeu === "assis") { const v = A.verre ? .5 + .5 * Math.sin(t * .8) : 0; main(0, -.17, .98 + .30 * v, .36 - .06 * v, .45); main(1, .17, .975, .40, .45); }
+      else if (jeu === "attend") { main(0, -.035, .93 + re * .004, .185, .7); main(1, .035, .95 + re * .004, .195, .7); }
+      else if (jeu === "commande") { A.cm = (A.cm || 0) + ((nous ? 1 : 0) - (A.cm || 0)) * .05; if (A.cm > .02) { const k = A.cm; main(0, -.24 + .30 * k, .82 + .45 * k, .06 + .13 * k, .55); } }   /* (la main sur le cœur) */
+      else if (A.bras != null) { main(A.bras, A.bras ? .10 : -.10, 1.05, .24, .35); if (A.tient) main(1 - A.bras, A.bras ? -.30 : .30, 1.06, .16, .5); }
+      else if (jeu === "violon") { q.tete.rotation.set(.16 + A.tx * .5, .34 + (nous ? A.ty * .3 : 0), .20); const s = .5 + .5 * Math.sin(t * 1.9 + A.ph * .2) , de0 = w1.set(.52, -.02, .855).normalize(), vx = A.vio, ou = Math.sin(t * .6) * .02; q.buste.rotation.z = ou + (s - .5) * .03; P.updateMatrixWorld(true); vx.position.set(.052, 1.445 + ou * .3, .085); vx.lookAt(P.localToWorld(w2.copy(vx.position).add(de0))); vx.rotateZ(.32); vx.updateMatrix(); const pt = (x, y, z) => V3(x, y, z).applyMatrix4(vx.matrix), ch = pt(0, .066, .155), ax = pt(-1, .066 + .10, .155).sub(ch).normalize(), fr = ch.clone().addScaledVector(ax, .10 + .54 * s);   /* le crin glisse sur la corde, la main au talon */
+        A.arc.position.copy(fr); { const X = ax.clone().negate(), Y = pt(0, 1.066, .155).sub(ch).normalize(), Z = V3(0, 0, 0).crossVectors(X, Y).normalize(); Y.crossVectors(Z, X); A.arc.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); } main(0, fr.x - .01, fr.y + .035, fr.z - .01, .95); const m = pt(-.004, -.045, .47 + .012 * Math.sin(t * 5.3)); main(1, m.x, m.y - .015, m.z, .55); } };
+    return A; };
+  // 0. le commandant, sur la passerelle, face à la mer, les mains dans le dos
+  const CMD = ame("commandant", 1.8, 62.1, 20.4, -1.1, -Math.PI / 2, "commande");
+  // 1-3. les dîneurs, assis autour de leur table : le jeune homme, les deux dames aux grands chapeaux
+  const TAB = V3(96.6, 8.2, -6.2), NAP = new THREE.Group(); NAP.position.copy(TAB); G.add(NAP); NAP.visible = false;
+  const DIN = [["jeunehomme", 1.76], ["dame12c", 1.72], ["dame12b", 1.74]].map(([n, h], i) => { const a = i / 3 * Math.PI * 2 + .4, A = ame(n, h, TAB.x + Math.sin(a) * 1.05, 8.2, TAB.z + Math.cos(a) * 1.05, a + Math.PI, "assis"); A.verre = i === 0; A.vers = [0, -.35, .35][i]; return A; }); DIN[0].lie = NAP;
+  // 4-5. un couple qui se promène bras dessus, bras dessous, dans la galerie de bâbord
+  const CO = [ame("dame12a", 1.72, 66, 17, 11.56, 0, "marche"), ame("jeunehomme", 1.76, 66, 17, 11.08, 0, "marche")]; CO.forEach((A) => { A.prom = { x0: 66, x1: 84, z: A.N.position.z, y: 17, v: .45 }; A.duo = true; });
+  // 6. la fillette, sur les marches du grand escalier : elle attend sa maman, les mains jointes
+  const FI = ame("fillette12", 1.15, 91.4, 8.2 + (92.7 - 91.4) / 4.25 * 2.82 + .02, .3, Math.PI / 2 + .3, "attend");
   // 7. un passager qui arpente le grand couloir, sans fin
-  const ST = ame("tithom", 1.76, 44, 5.2, 5.75); ST.prom = { x0: 44, x1: 104, z: 5.75, y: 5.2, v: .55, bout: true };
-  // 8-10. l'orchestre, sur le pont A : trois violonistes devant leurs pupitres
-  const ORC = new THREE.Group(); G.add(ORC); const mO = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uT: { value: 0 }, uC: { value: new THREE.Color(0xd8f6ff) } }, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.AdditiveBlending, fog: false });
-  const pupitre = (x, z, ry) => { const p = new THREE.Group(); p.position.set(x, 20.4, z); p.rotation.y = ry; ORC.add(p); const D2 = (g, X, Y, Z, rx = 0) => { const m = new THREE.Mesh(g, mO); m.position.set(X, Y, Z); m.rotation.x = rx; m.renderOrder = 7; p.add(m); }; D2(new THREE.CylinderGeometry(.012, .012, 1.05, 5), 0, .52, 0); D2(new THREE.BoxGeometry(.48, .34, .01), 0, 1.12, -.02, -.5); for (const k of [-1, 1]) D2(new THREE.CylinderGeometry(.008, .008, .3, 4), k * .12, .06, 0, k * .6); };
-  [[95.2, 3.6], [95.5, 6.2], [95.2, 8.8]].forEach(([x, z], i) => { const A = ame("titvio", 1.72, x, 20.4, z, -Math.PI / 2 + (z - 6.2) * .08); if (i === 0) A.lie = ORC; pupitre(x - .8, z, Math.PI / 2 + (z - 6.2) * .08); });
-  L.mO = mO;
+  const ST = ame("monsieur1900", 1.76, 44, 5.2, 5.75, 0, "marche"); ST.prom = { x0: 44, x1: 104, z: 5.75, y: 5.2, v: .55, bout: true };
+  // 8-10. l'orchestre, sur le pont : trois violonistes devant leurs pupitres
+  const ORC = new THREE.Group(); G.add(ORC); ORC.visible = false; const VIO = [[95.2, 5.75], [95.6, 7.25], [95.2, 8.75]].map(([x, z], i) => { const A = ame("violoniste", 1.72, x, 20.4, z, -Math.PI / 2 + (z - 7.25) * .12, "violon"); if (i === 0) A.lie = ORC; A.ph = i * .35; return A; });
+  L.mO = { uniforms: VIO[0].U };
+  preparerAmes().then(ok => { if (!ok) return; for (const A of L) A.pret(); { const tb = objet("table", DIN[0].U); tb.scale.y = 1.045; NAP.add(tb); } for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2 + .4, c = objet("chaise", DIN[0].U); c.position.set(Math.sin(a) * 1.05, 0, Math.cos(a) * 1.05); c.rotation.y = a + Math.PI; NAP.add(c); }
+    for (const A of VIO) { const p = objet("pupitre", VIO[0].U), ry = A.N.rotation.y; p.position.set(A.N.position.x + Math.sin(ry) * .85, 20.4, A.N.position.z + Math.cos(ry) * .85); p.rotation.y = ry + Math.PI; ORC.add(p); } try { M.rendu.compile(G, M.camera, M.scene); } catch (e) {} });
   return L; }
 /* (10.407) LE TITANIC — la descente dans la nuit de l'Atlantique, la proue qui sort de l'ombre sous le phare du Nautilus, la trappe ; puis le robot, qu'on pilote dans l'épave */
 /* (10.418) le nombre de lumières visibles, par sorte : quand il ne change pas d'un chapitre à l'autre, la carte graphique réutilise ce qu'elle a déjà compilé */
@@ -1999,16 +2049,10 @@ function fondsTitanic(L, o) {
       if (A.partA && now > A.partA) { cible = 0; A.parti = (A.parti || 0) + dt; } A.a += (cible - A.a) * Math.min(1, dt * (A.parti ? .55 : cible > A.a ? .8 : 2.2)); const a = A.a * (.78 + .22 * Math.sin(t * 1.3 + N.position.x));
       A.U.uA.value = a; A.U.uT.value = t; N.visible = a > .01; if (A.lie) A.lie.visible = N.visible && !A.lie.userData.cache1912; if (A.lie && A.lie !== NAP_ && AMES.mO) { AMES.mO.uniforms.uA.value = a; AMES.mO.uniforms.uT.value = t; }
       if (N.visible) { if (!A.prom) N.position.y = (A.y0 ??= N.position.y) + Math.sin(t * .8 + N.position.x) * .03 + Math.pow(A.parti || 0, 1.6) * .25; else N.position.y = A.prom.y + Math.abs(Math.sin(t * 3.6 + A.ph)) * .025;
-        if (A.sp) { const h = .55 + Math.sin(t * .35 + A.ph) * .06; if (flashOn) { A.sp.material.opacity = Math.min(1, a * 1.1); A.sp.material.color.setRGB(1, 1, 1); A.halo.material.opacity = 0; } else { const mo = MOM && MOM.A === A ? 1.35 : 1; A.sp.material.opacity = Math.min(.72, a * .8) * (.88 + .12 * Math.sin(t * 1.3 + A.ph)); A.sp.material.color.setHSL(.57 + Math.sin(t * .35 + A.ph) * .03, 1, .6 + Math.sin(t * 2.1 + A.ph) * .04); A.halo.material.opacity = Math.min(1, a * (.55 + Math.sin(t * 1.7 + A.ph) * .12) * mo); A.halo.material.color.setHSL(.58, .95, .62); } }
-        const Pa = A.Pa; if (Pa) { if (A.salut && d < 9) { Pa.bras[1].e.rotation.set(-2.7, 0, .5); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.9; }
-        if (A.berce) { Pa.bras[0].e.rotation.set(-1.1, 0, .5); Pa.bras[1].e.rotation.set(-1.1, 0, -.5); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -.9; if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.9; Pa.buste.rotation.z = Math.sin(t * .9) * .06; }
-        if (A.joue === "violon") { const ph = t * 2.2 + (A.ph || 0); Pa.bras[0].e.rotation.set(-1.6, 0, .9); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.4; Pa.bras[1].e.rotation.set(-1.2 + Math.sin(ph) * .35, 0, -.6); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -1.2; Pa.tete.rotation.z = .25; Pa.buste.rotation.z = Math.sin(ph * .5) * .04; }
-        if (A.joue === "violoncelle") { Pa.bras[0].e.rotation.set(-1.0, 0, .35); if (Pa.bras[0].c) Pa.bras[0].c.rotation.x = -1.2; Pa.bras[1].e.rotation.set(-.6, 0, -.5 + Math.sin(t * 1.6) * .3); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.6; Pa.tete.rotation.y = .3; }
-        if (A.joue === "chef") { Pa.bras[1].e.rotation.set(-1.5 + Math.sin(t * 2.6) * .4, 0, -.3 + Math.cos(t * 2.6) * .25); if (Pa.bras[1].c) Pa.bras[1].c.rotation.x = -.8; Pa.bras[0].e.rotation.set(-.9, 0, .2); }
-        if (A.lie === NAP_) Pa.bras[0].e.rotation.x = -.9 - .2 * Math.sin(t * .7);
-        if (A.braq) { Pa.bras[1].e.rotation.set(-.35, 0, .55); Pa.bras[1].c.rotation.x = -1.1; } if (A.prom && A.prom.z < 11.3 && A.prom.y === 17) { Pa.bras[0].e.rotation.set(-.2, 0, -.15); }
-        if (A.plateau) { Pa.bras[1].e.rotation.set(-.3, 0, -.15); Pa.bras[1].c.rotation.x = -1.35; }
-        if (A.pose === "assis" && !A.joue) { for (const B of Pa.bras) { B.e.rotation.x = -.55; B.c.rotation.x = -.9; } } }
+        /* le couple marche côte à côte, elle au bras du monsieur, quel que soit le sens de la promenade */
+        if (A.duo) { const s2 = Math.sin(N.rotation.y) > 0 ? 1 : -1, h = A === AMES[5]; A.bras = h ? (s2 > 0 ? 0 : 1) : null; if (!h) { A.bras = s2 > 0 ? 1 : 0; A.tient = false; } A.vers = (A.bras ? 1 : -1) * .30 * Math.max(0, Math.sin(t * .4 + (h ? 1.5 : 0))); }
+        const nous = !!MOM && (MOM.A === A || GRP.some(g => g.m.includes(A) && g.m.includes(MOM.A))); A.maj(t, a, flashOn, nous, nous && !MOM.muet && now < MOM.t1 - 1200, c.position); }
+        if (N.visible) {
         for (let i = 0; i < 26; i++) { const q = A.pv[i]; q[2] = (q[2] + dt * q[3] * .35) % 1; A.pp[i * 3] = N.position.x + Math.cos(q[0] + t * .3) * (.25 + q[1]); A.pp[i * 3 + 1] = N.position.y + q[2] * A.T * 1.15; A.pp[i * 3 + 2] = N.position.z + Math.sin(q[0] + t * .3) * (.25 + q[1]); } A.pg.attributes.position.needsUpdate = true; }
       A.PS.material.opacity = a * .8; A.PS.visible = N.visible; if (a > .05 && d < bd) { bd = d; best = A; } }
     if (best) { lumA.position.copy(best.N.position); lumA.position.y += 1.2; lumA.intensity = 2.5 * best.a; } else lumA.intensity = 0; if (best && best.a > .6 && !vuAme) { vuAme = true; dire(78, "Ils sont toujours là… Ils veillent sur leur navire. N'ayez pas peur.", 5400); }
@@ -2147,18 +2191,18 @@ function fondsTitanic(L, o) {
     else if (S(133.5, 139)) { const u = sm(133.5, 139, tv); vu(133.5 + u * 1.5, 25.6 - u * .6, 7.2 - u * 1.2, 141, 21.5, 0); M.cine.fov = [52, 64]; }   /* (la cassure, vue de l'arrière du pont des embarcations) */
     else if (S(114, 123)) { const a = Math.PI * .95 + (tv - 114) * .32; vu(ORCH.x + Math.cos(a) * 6.2, 23.4 + Math.sin(tv * .4) * .4, ORCH.z + Math.sin(a) * 6.2, ORCH.x - .6, 21.2, ORCH.z); M.cine.fov = [52, 64]; }
     else if (S(84, 99.5)) { const z = P.z < 0 ? 3.6 : -3.6; vu(P.x + 1.2, P.y + .9, P.z + z, P.x - .8, P.y + .2, P.z); M.cine.fov = [56, 68]; }
-    else if (S(186.5, 192.5) && AMES[0]) { const q = AMES[0].N.position, u = sm(186.5, 192.5, tv); vu(q.x - 1.5 - u * .4, q.y + 1.5, q.z - 1.5 - u * .3, q.x, q.y + 1.15, q.z); M.cine.fov = [46, 58]; }
+    else if (S(186.5, 192.5) && AMES[0]) { const q = AMES[0].N.position, u = sm(186.5, 192.5, tv); vu(q.x - 1.5 - u * .4, 21.9, q.z - 1.5 - u * .3, q.x, 21.55, q.z); M.cine.fov = [46, 58]; }
     else if (S(192.5, 240)) { const a = -2.3 + (tv - 192.5) * .05, k = sm(192.5, 205, tv); cam.copy(P).add(Rv2.set(Math.cos(a) * (3 + 7 * k), 1 + 4 * k, Math.sin(a) * (3 + 7 * k))); vue.copy(P).lerp(Rv2.set(4, 15, 0), .35 * k); M.cine.fov = [52, 64]; } };
   /* (10.411) les moments poignants : quand le commandant ou la fillette parlent, tout s'arrête — la musique s'efface presque, la caméra s'approche
      doucement de leur visage, leur halo s'avive ; à la fin de leur phrase, ils s'élèvent et se dissolvent dans la lumière, et la caméra les regarde partir */
   const Mq = V3(0, 0, 0), Md = V3(0, 0, 0);
-  const camMom = (now) => { if (!MOM) return; const vg = Math.min(1, M.volumeGeneral ?? 1); if (now > MOM.t1) { MOM = null; rbVis(true); VIG.style.transition = "opacity 2.5s"; return; } const A = MOM.A, q = A.N.position, u = Math.min(1, (now - MOM.t0) / (MOM.t1 - MOM.t0)), e = u * u * (3 - 2 * u), T = A.T || 1.7;
+  const camMom = (now) => { if (!MOM) return; const vg = Math.min(1, M.volumeGeneral ?? 1); if (now > MOM.t1) { MOM = null; rbVis(true); VIG.style.transition = "opacity 2.5s"; return; } const A = MOM.A, y0 = A.y0 ?? A.N.position.y, q = { x: A.N.position.x, y: y0 + Math.min(.30, Math.max(0, A.N.position.y - y0) * .4), z: A.N.position.z }, u = Math.min(1, (now - MOM.t0) / (MOM.t1 - MOM.t0)), e = u * u * (3 - 2 * u), T = A.T || 1.7;
     // (des places de caméra choisies à la main, libres de tout mur : de trois quarts face, à hauteur de leur regard)
-    const up = (A.parti || 0), f = 1 - e * .25; let L, C;
+    const up = Math.min(2, A.parti || 0), f = 1 - e * .25; let L, C;
     if (A === AMES[6]) { L = [q.x, q.y + .7 + up * .15, q.z]; C = [q.x + 2.1, q.y + .95, q.z + .35]; }
     else if (A === AMES[0]) { L = [q.x, q.y + 1.15 + up * .15, q.z]; C = [q.x - 1.5, q.y + 1.5, q.z - 1.5]; }
     else if (A === AMES[1]) { L = [96.6, 9.25 + up * .2, -6.2]; C = [99.1, 10.05, -6.0]; }
-    else if (A === AMES[4]) { const m = AMES[5] ? AMES[5].N.position : q; L = [(q.x + m.x) / 2, q.y + 1.1 + up * .2, (q.z + m.z) / 2]; C = [L[0] - 3.2, q.y + 1.6, L[2] - .9]; }
+    else if (A === AMES[4]) { const m = AMES[5] ? AMES[5].N.position : q; L = [(q.x + m.x) / 2, q.y + 1.1 + up * .2, (q.z + m.z) / 2]; C = [L[0] + (Math.sin(A.N.rotation.y) > 0 ? 3.3 : -3.3), q.y + 1.55, L[2] - .75]; }
     else if (A === AMES[7]) { L = [q.x, q.y + 1.05 + up * .2, q.z]; C = [q.x + 2.8, q.y + 1.3, q.z - .6]; }
     else { L = [95.3, 21.4 + up * .2, 6.2]; C = [96.8, 23.4, .1]; }
     const kIn = Math.min(1, (now - MOM.t0) / 1600, (MOM.t1 - now) / 1300), kk = kIn * kIn * (3 - 2 * kIn); Mq.set(L[0] + (C[0] - L[0]) * f, L[1] + (C[1] - L[1]) * f, L[2] + (C[2] - L[2]) * f);
@@ -2348,4 +2392,4 @@ function retourNautilus(L, o, X) {
       const [P, e] = plan(PLN, t), v = typeof P.v === "function" ? P.v() : P.v, vv = Array.isArray(v) ? v : [v.x, v.y, v.z]; c.position.set(P.a[0] + (P.b[0] - P.a[0]) * e, P.a[1] + (P.b[1] - P.a[1]) * e, P.a[2] + (P.b[2] - P.a[2]) * e); c.lookAt(vv[0], vv[1], vv[2]); M.cine.fov = P.fov; } };
 }
 
-({ sortieNautilus, choixNautilus, fondsNautilus, fondsTitanic, retourNautilus, nautilus3D, fabNemo, preparer, preparerTitanic, preparer1912 })
+({ sortieNautilus, choixNautilus, fondsNautilus, fondsTitanic, retourNautilus, nautilus3D, fabNemo, preparer, preparerTitanic, preparer1912, preparerAmes })
