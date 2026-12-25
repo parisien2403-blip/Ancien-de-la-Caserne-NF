@@ -10178,12 +10178,14 @@ function chargerMainPince() { return mainPince = mainPince || (async () => { glt
   const bout = pT.getWorldPosition(new THREE.Vector3()).lerp(pI.getWorldPosition(new THREE.Vector3()), .5); mm.position.sub(bout);   // (la pince au centre du groupe)
   mm.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const grp = new THREE.Group(); grp.add(mm); return { grp, mix, doigts, ouverte, fermee }; })().catch(e => { console.warn("main", e); mainPince = null; return null; }); }
-export function prechargerMain() { if (THREE) chargerMainPince(); }
+export function prechargerMain() { if (THREE) { chargerMainPince(); chargerMonde("arrivee").then(A => A.pret()).catch(() => {}); } }
 async function cineMain() { const moi = M.gens.get(M.moiNum); if (!moi || M.cine) return;
   const lieu = M.lieu; M.cine = { maj: () => {} };   // (en attendant la main : on ne bouge pas)
   // un écran noir tant que la main n'est pas prête (chargée, ses matériaux préparés) : on ne voit plus la cour vide d'abord, puis la main qui surgit
   const noir = M.voileArrivee || voile("background:#000;opacity:1;transition:opacity .7s;z-index:9"), ouvrir = () => { if (!noir) return; noir.style.opacity = "0"; setTimeout(() => noir.remove(), 800); };
-  const H = await chargerMainPince(); if (!M || M.lieu !== lieu || !H) { if (M) M.voileArrivee = null; ouvrir(); if (M) finCine(); return; }
+  const film = Promise.race([chargerMonde("arrivee").then(A => A.pret()).then(() => true).catch(e => { console.warn("arrivee.js", e); return false; }), new Promise(r => setTimeout(r, 12000, false))]), H = await chargerMainPince(), beau = await film; if (!M || M.lieu !== lieu || !H) { if (M) M.voileArrivee = null; ouvrir(); if (M) finCine(); return; }
+  for (const t9 = performance.now(); M && M.lieu === lieu && moi.corps && !moi.corps.visible && !moi.av3 && performance.now() - t9 < 14000;) await new Promise(r => setTimeout(r, 80));   /* (10.500 : on attend notre personnage, sinon la main ne tenait personne) */
+  if (!M || M.lieu !== lieu) { if (M) { M.voileArrivee = null; finCine(); } ouvrir(); return; }
   if (enCage()) { moi.cible = null; moi.chemin = []; moi.g.position.set(CAGE.x, 0, CAGE.z); envoyerWS({ t: "aller", x: CAGE.x, z: CAGE.z }); }   /* (le laissez-passer 003 : la main la dépose dans la cage) */
   const P = moi.g.position.clone(), yw = moi.g.rotation.y, av = moi.av3;
   let col = 1.42; if (av) { moi.g.updateMatrixWorld(true); let cou = null; av.sc.traverse(o => { if (!cou && o.isBone && /neck/i.test(o.name)) cou = o; }); if (cou) col = cou.getWorldPosition(new THREE.Vector3()).y - moi.g.position.y + .04; }
@@ -10195,6 +10197,7 @@ async function cineMain() { const moi = M.gens.get(M.moiNum); if (!moi || M.cine
   if (M.rendu && M.rendu.compileAsync) await Promise.race([M.rendu.compileAsync(M.scene, M.camera).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
   if (!M || M.lieu !== lieu) { ouvrir(); M.scene.remove(main); if (M) finCine(); return; }
   const vO = new THREE.Vector3(), basOs = () => { main.updateMatrixWorld(true); let b = Infinity; for (const o of H.os) b = Math.min(b, o.getWorldPosition(vO).y); return b; }, dF = main.position.y - basOs();   // (dF : de combien la main fermée descend sous sa pince)
+  if (beau) { M.voileArrivee = null; ouvrir(); MD.arrivee.film({ H, moi, P, yw, col, dF, basOs, lieu, fin: () => { if (!M) return; moi.leve = 0; moi.g.rotation.z = moi.g.rotation.x = 0; M.scene.remove(main); main.visible = true; H.doigts.forEach((j, i) => j.quaternion.copy(H.fermee[i])); finCine(); placerCamera(true); } }); return; }   /* (10.500 : la descente refilmée, à travers les nuages : public/arrivee.js) */
   const T0 = performance.now(); M.voileArrivee = null; ouvrir();
   const lisse = u => u * u * (3 - 2 * u), seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
   const cam = M.camera, vise = new THREE.Vector3(), c0 = new THREE.Vector3(), c1 = new THREE.Vector3();
