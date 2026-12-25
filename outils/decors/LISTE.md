@@ -81,7 +81,8 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
   - [x] L'Atlantide (la porte, la gardienne, l'acropole, les temples, la tour) et le Kraken
   - [x] La promenade : scaphandres de cuivre, jardin de coraux qui s'illumine, vrais poissons, fresque aux dauphins, anneaux d'or, dallage
   - [x] L’épave du Titanic, dehors et dedans, son robot, sa nuit (10.484)
-  - [ ] Les souvenirs de 1912 ; les âmes ; le retour sur la Seine
+  - [x] Les souvenirs de 1912 : la salle à manger, le grand escalier et son dôme, la promenade, le pont des embarcations, la plage avant (epoque12.py, 10.485)
+  - [ ] Les âmes ; le retour sur la Seine
 
 
 ## Montmartre, suite (10.443)
