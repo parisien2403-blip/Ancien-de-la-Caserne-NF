@@ -153,4 +153,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [x] 4. la galerie — fait (10.514)
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)
 
-> Consigne (Le Corbier) : le sol de la galerie reste celui d'origine ; la passerelle garde son dessin d'origine, on affine seulement la matière (10.515).
+> Consigne (Le Corbier) : toute la galerie garde son ancienne version (boutiques, fresque, portes, meubles) ; on affine seulement la matière des sols, des plafonds et des murs (10.516). La passerelle garde son dessin d'origine (10.515). D'une manière générale au Corbier : améliorer, pas changer.

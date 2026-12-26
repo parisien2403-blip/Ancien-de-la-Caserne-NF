@@ -12756,7 +12756,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
 let SAPIN = [10.5, -10];   // (le grand sapin de Noël : dans la cour d'honneur, à droite en regardant l'horloge)
 const NEIGE = { u: { value: 0 }, boites: { value: null }, hauts: { value: [1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4] }, pts: null, lieux: new Set(["grande", "rue", "appart", "rex", "corbier", "notredame", "champs"]), dehors: null };   // (les boîtes : créées au premier hiver — THREE n'est pas encore chargé ici)
 function neigerMateriau(m) {   // le blanc de la neige sur les faces tournées vers le ciel (un seul calcul par matière ; ensuite, un simple réglage)
-  if (!m || m.userData.neige || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial)) return; m.userData.neige = true;
+  if (!m || m.userData.neige || m.userData.sansNeige || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial)) return; m.userData.neige = true;
   const avant = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { avant && avant.call(m, sh, r); sh.uniforms.uNeige = NEIGE.u; sh.uniforms.uNeigeB = NEIGE.boites; sh.uniforms.uNeigeH = NEIGE.hauts;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vNeigeW;").replace("#include <begin_vertex>", "#include <begin_vertex>\n{ vec4 nw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nnw = instanceMatrix * nw;\n#endif\nvNeigeW = (modelMatrix * nw).xyz; }");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vNeigeW; uniform float uNeige; uniform vec4 uNeigeB[8]; uniform float uNeigeH[8];")
