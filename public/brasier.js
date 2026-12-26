@@ -119,4 +119,30 @@ function BR_faisceau(c = 0xfff2d8, op = .35, inv = 0) { const m = BR_mat({ blend
       }` });
   Object.defineProperty(m, "opacity", { get: () => m.uniforms.uOp.value, set: v => { m.uniforms.uOp.value = v; } }); m.uniforms.uOp.value = op; return m; }   /* (.opacity : comme une matière ordinaire) */
 
-({ tic: BR_tic, U: BR_U, foyers: BR_foyers, explosions: BR_explosions, volutes: BR_volutes, faisceau: BR_faisceau, leger: BR_LEGER });
+/* ——— (10.522) la lueur des feux : la clarté orange qui danse sur le sol, et le halo dans l'air ; un seul dessin pour tous ——— */
+function BR_lueurs(scene, N, o = {}) { const Q = BR_quads(N * 2, [["iP", 4], ["iR", 4]]); for (let i = 0; i < N * 2; i++) Q.A.iR.setXYZW(i, Math.random(), i % 2, 0, 0);
+  const m = BR_mat({ blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(o.c ?? 0xff8f34) }, uF: { value: o.force ?? 1 } }, vertexShader: BR_ECRAN + `attribute vec4 iP, iR; varying vec2 vU; varying float vS, vR; uniform float uT;
+      void main(){ float k = iP.w; if (k < .002) { gl_Position = vec4(2., 2., 2., 1.); return; } vU = position.xy*2.; vS = iR.y; vR = iR.x; vec3 c = iP.xyz, w;
+        if (iR.y > .5) { vec3 d = br_d(c), v = normalize(cameraPosition-c); w = c+vec3(0., .75*k, 0.)+(d*position.x+cross(v, d)*position.y)*3.6*k+v*.25*k; } else { w = vec3(c.x+position.x*7.*k, iR.z+.012, c.z-position.y*7.*k); w += (cameraPosition-w)*.004; }
+        gl_Position = projectionMatrix*viewMatrix*vec4(w, 1.); }`,
+    fragmentShader: BR_BRUIT + `uniform float uT, uF; uniform vec3 uC; varying vec2 vU; varying float vS, vR; void main(){ float t = uT*7.+vR*50., f = .72+.40*bruit(vec2(t, vR*9.))+.16*bruit(vec2(t*2.7, 3.)); vec2 q = vU; if (vS < .5) q += (vec2(bruit(vU*2.+t*.35), bruit(vU*2.-t*.31))-.5)*.28;
+        float d = length(q), a = vS > .5 ? pow(max(0., 1.-d), 2.2)*.26 : pow(max(0., 1.-d), 1.7)*.40; gl_FragColor = vec4(uC*a*f*uF, 1.); }` });
+  const ob = BR_poser(scene, Q.g, m, 3); return { o: ob, m, poser: (i, x, y, z, k, sol = y) => { for (const j of [i * 2, i * 2 + 1]) { Q.A.iP.setXYZW(j, x, y, z, k); Q.A.iR.array[j * 4 + 2] = sol; } Q.A.iP.needsUpdate = Q.A.iR.needsUpdate = true; } }; }
+
+/* ——— (10.522) la neige qui tombe : un pavé d'air autour de l'œil, qui se répète ; les flocons tournoient dans les rafales, les plus proches passent flous ; rien sous les toits (sauf : [x0, x1, z0, z1]) ——— */
+function BR_neige(scene, N, o = {}) { const g = new THREE.BufferGeometry(), a = new Float32Array(N * 3), b = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) { a[i] = Math.random(); b[i] = Math.random(); } g.setAttribute("position", new THREE.BufferAttribute(a, 3)); g.setAttribute("iR", new THREE.BufferAttribute(b, 3));
+  const m = BR_mat({ uniforms: { uC: { value: new THREE.Color(o.c ?? 0xb8c2d8) }, uOp: { value: o.op ?? .85 }, uB: { value: new THREE.Vector3(...(o.pave || [34, 20, 34])) }, uX: { value: new THREE.Vector4(...(o.sauf || [1, -1, 1, -1])) } }, vertexShader: `uniform float uT, uH; uniform vec3 uB; uniform vec4 uX; attribute vec3 iR; varying float vA, vF;
+      void main(){ vec3 p = position*uB; float t = uT, g = .55+.45*sin(t*.23+sin(t*.11)*2.); p.y -= t*(.75+.95*iR.x); p.x += t*.55+sin(t*(.5+iR.y)+iR.z*40.)*(.35+.35*g); p.z += t*.18+cos(t*(.42+iR.z*.8)+iR.x*40.)*(.3+.3*g);
+        vec3 c0 = cameraPosition-vec3(uB.x, uB.y*.45, uB.z)*.5; c0.y = max(-.5, c0.y); vec3 w = mod(p-c0, uB)+c0; vec4 q = viewMatrix*vec4(w, 1.); float d = -q.z; vec3 e = abs(w-c0-uB*.5)/(uB*.5);
+        if (d < .15 || w.y < 0. || (w.x > uX.x && w.x < uX.y && w.z > uX.z && w.z < uX.w && w.y < 6.) || (cameraPosition.x > uX.x && cameraPosition.x < uX.y && cameraPosition.z > uX.z && cameraPosition.z < uX.w && d < 9.)) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
+        gl_Position = projectionMatrix*q; float s = (.022+.040*iR.y*iR.y)*uH*2./d; vF = smoothstep(14., 40., s); gl_PointSize = clamp(s, 1.6, 46.); vA = smoothstep(1., .72, max(e.x, e.z))*mix(1., .20, vF)*min(1., s/1.6)*smoothstep(.15, .6, d); }`,
+    fragmentShader: `uniform vec3 uC; uniform float uOp; varying float vA, vF; void main(){ float r = length(gl_PointCoord-.5)*2., a = mix(exp(-r*r*3.2), smoothstep(1., .55, r), vF)*step(r, 1.)*vA*uOp; if (a < .01) discard; gl_FragColor = vec4(uC, a); #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`.replace("a); #include", "a);\n        #include") });
+  const ob = new THREE.Points(g, m); ob.frustumCulled = false; ob.renderOrder = 7; ob.userData.dyn = true; ob.raycast = () => {}; ob.onBeforeRender = (r, s, cam) => { BR_U.vp.value = r.getDrawingBufferSize(BR_foyers.v || (BR_foyers.v = new THREE.Vector2())).y * cam.projectionMatrix.elements[5] * .5; }; scene.add(ob); return { o: ob, m }; }
+
+/* ——— (10.522) les petites ampoules : le même nuage de points, mais chaque lumière a son cœur blanc, son halo et son propre scintillement ——— */
+const BR_scintiller = (m, vif = .35) => { m.onBeforeCompile = s => { s.uniforms.uTB = BR_U.t; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTB; varying float vSc;").replace("#include <begin_vertex>", `#include <begin_vertex>\n{ float h = fract(sin(dot(position, vec3(12.9898, 78.233, 37.719)))*43758.5453); vSc = 1.-${vif.toFixed(2)}+${vif.toFixed(2)}*sin(uTB*(1.6+3.4*h)+h*40.); }`);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSc;").replace("#include <map_particle_fragment>", "{ vec2 q = gl_PointCoord-.5; float r = length(q)*2.; float h = exp(-r*r*3.4)*.62, c = exp(-r*r*34.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), c*.8)*(h+c*1.4)*vSc*smoothstep(1., .7, r); }"); }; m.customProgramCacheKey = () => "scint" + vif; m.needsUpdate = true; return m; };
+
+({ lueurs: BR_lueurs, neige: BR_neige, scintiller: BR_scintiller, tic: BR_tic, U: BR_U, foyers: BR_foyers, explosions: BR_explosions, volutes: BR_volutes, faisceau: BR_faisceau, leger: BR_LEGER });
