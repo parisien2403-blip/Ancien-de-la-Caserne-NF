@@ -145,6 +145,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Le Corbier : à refaire maintenant, avec des images avant / après.
   - [x] 1. le paysage (10.506) : cimes.js, cimes.c/py, alpage.py
   - [x] 2. la résidence et ses boutiques — fait (10.507)
-  - [ ] 3. les tours, le Yéti, l’office, la piscine, les remontées, la scène, l’accrobranche, le mobilier
+  - [x] 3a. les tours, les bâtiments orange, le mobilier de la promenade, la terrasse des Roches Blanches — fait (10.509)
+  - [ ] 3b. le Yéti, l’office, la piscine, les remontées, la scène, l’accrobranche, le mobilier
   - [ ] 4. la galerie
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)

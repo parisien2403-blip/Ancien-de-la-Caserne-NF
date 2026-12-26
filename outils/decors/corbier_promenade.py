@@ -1,7 +1,7 @@
 # Le Corbier, la promenade : les grandes tours de bois (une travée de loggia), les bâtiments orange à deux étages, et tout le mobilier (lampadaires, bacs, bancs, tables, parasols...)
 #   python corbier_promenade.py <dossier> [échantillons] [leger|compte]     Repère : x à droite, -y devant, z en haut
 import os; exec(open(os.path.dirname(os.path.abspath(__file__))+'/corbier.py').read().split('\n# ------------------------------------------------------------------ les balcons')[0])
-for n, c, k in (('vlam', '#7f9e8d', {}), ('vlamf', '#56705f', {}), ('potr', '#c23a2c', {}), ('potrf', '#8e2519', {}), ('terreau', '#33241a', {}), ('banb', '#8a5a36', dict(tex='bois', ech=1.)), ('banbf', '#5c3820', {}), ('fonte', '#2b2f31', {}), ('ppv', '#24664a', {}), ('bet2', '#a9a69d', dict(tex='taille', ech=1.4)), ('rouge_', '#c81f26', {}), ('blanc_', '#f4f2ea', {}), ('tis', '#b5aea4', {}), ('tisf', '#98918a', {}), ('gbleu', '#2580c8', {}), ('nrm', '#1b1c1f', {}), ('or_', '#dba53a', {}), ('volr_', '#6b655d', {}), ('vitn', '#4a5a66', {}), ('jaunp', '#e6bb22', {}), ('grbac', '#3a4048', {})):
+for n, c, k in (('vlam', '#7f9e8d', {}), ('vlamf', '#56705f', {}), ('potr', '#c23a2c', {}), ('potrf', '#8e2519', {}), ('terreau', '#33241a', {}), ('banb', '#8a5a36', dict(tex='bardage', ech=1.2)), ('banbf', '#5c3820', {}), ('fonte', '#2b2f31', {}), ('ppv', '#24664a', {}), ('bet2', '#a9a69d', dict(tex='taille', ech=1.4)), ('rouge_', '#c81f26', {}), ('blanc_', '#f4f2ea', {}), ('tis', '#b5aea4', {}), ('tisf', '#98918a', {}), ('gbleu', '#2580c8', {}), ('nrm', '#1b1c1f', {}), ('or_', '#dba53a', {}), ('volr_', '#6b655d', {}), ('vitn', '#4a5a66', {}), ('jaunp', '#e6bb22', {}), ('grbac', '#3a4048', {})):
     try: mat(n, c, **k)
     except Exception: mat(n, c)
 pavé = None
