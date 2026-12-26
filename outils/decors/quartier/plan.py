@@ -52,7 +52,7 @@ IN = prep(ZONE.buffer(70)); fac, corps, S_ = [], [], {}; noms = []
 CAS = next(poly(c if isinstance(c[0][0], list) else [c]) for f in json.load(open(DOS+'/zone_d_activite_ou_d_interet.json'))['features'] if 'Caserne' in (f['properties'].get('toponyme') or '') for c in (f['geometry']['coordinates'] if f['geometry']['type'] == 'MultiPolygon' else [f['geometry']['coordinates']])).buffer(1); print('caserne', [round(v) for v in CAS.bounds], round(CAS.area)); TR = STRtree([r[0] for r in RU])
 def rue_de(m): i = TR.nearest(Point(m)); n = RU[i][3]; noms.append(n) if n not in noms else None; return noms.index(n)
 for p, h in B:
-    if CENTRES.distance(p) > 24 or not IN.contains(p.centroid): continue
+    if CENTRES.distance(p) > 33 or not IN.contains(p.centroid): continue
     bl = max((BLOCS[i] for i in TB.query(p)), key=lambda b: b.intersection(p).area, default=None)
     if bl is None or bl.intersection(p).area < 5: continue
     bord = bl.exterior.buffer(.45); q = p.simplify(.55); c = list(q.exterior.coords); c = c[::-1] if q.exterior.is_ccw else c; nE = max(2, min(6, round((h-4.4)/3.15))); br = CAS.contains(p.representative_point()); mien = []
@@ -61,7 +61,7 @@ for p, h in B:
         if W < 1.5: continue
         m = ((a[0]+b[0])/2, (a[1]+b[1])/2); t = ((b[0]-a[0])/W, (b[1]-a[1])/W); n = (t[1], -t[0])
         if p.contains(Point(m[0]+n[0]*.3, m[1]+n[1]*.3)): n = (-n[0], -n[1])
-        if not bord.contains(Point(m)) or CENTRES.distance(Point(m)) > 25 or UP.intersects(LineString([(m[0]+n[0]*.6, m[1]+n[1]*.6), (m[0]+n[0]*6, m[1]+n[1]*6)])): continue
+        if not bord.contains(Point(m)) or CENTRES.distance(Point(m)) > 34 or UP.intersects(LineString([(m[0]+n[0]*.6, m[1]+n[1]*.6), (m[0]+n[0]*2.3, m[1]+n[1]*2.3)])): continue
         mien.append((a, b, m, n, W))
     if not mien: continue
     for a, b, m, n, W in mien:
@@ -175,7 +175,36 @@ for b in BLOCS:
 res = []
 for i, (l, w, s, n, h) in enumerate(RU):
     if ZONE.buffer(60).intersects(l) and h > 1.6: noms.append(n) if n not in noms else None; res.append([[v for x, z in l.simplify(.15).coords for v in (r1(x), r1(z))], {'Sens direct': 1, 'Sens inverse': -1}.get(s, 0), r1(h), noms.index(n)])
-R_ = dict(fac=fac, corps=CO, coins=coins, dalles=dalles, bords=bords, libre=trous(LIBRE.simplify(.06)), zebres=zeb, feux=feux, garees=gar, reverberes=rev, arbres=arb, mobilier=mob, tours=tours, reseau=res, noms=noms, bouts=bouts, eglise=EGLISE)
+# --- le square Montholon : la grille aux angles coupés, les pelouses, les allées de sable, les massifs, les arbres (d'après la photo aérienne)
+def square():
+    X0, X1, Z0, Z1, K = -418.5, -345., -71.5, -16., 5.; TOUR = Polygon([(X0+K, Z0), (X1-K, Z0), (X1, Z0+K), (X1, Z1-K), (X1-K, Z1), (X0+K, Z1), (X0, Z1-K), (X0, Z0+K)]); cx, cz = -382., -44.
+    ent = [((X0+K/2, Z1-K/2), (-.7071, .7071)), ((X1-K/2, Z1-K/2), (.7071, .7071)), ((-372., Z0), (0, -1)), ((X0+K/2, Z0+K/2), (-.7071, -.7071))]   # les quatre entrées, tournées vers la rue
+    anneau = TOUR.buffer(-3.4).difference(TOUR.buffer(-6.6)); rond = Point(cx, cz).buffer(8.5, 24); voies = unary_union([LineString([p, (p[0]-n[0]*5.4, p[1]-n[1]*5.4)]).buffer(1.55, cap_style=2) for p, n in ent]+[LineString([(cx+a*7, cz+b*7), (cx+a*60, cz+b*60)]).buffer(1.5) for a, b in ((-.72, .55), (.72, .55), (.35, -.93), (-.75, -.5))]); kio = Point(-354.8, -60.2).buffer(4.6, 16); jeu = Polygon([(-361.5, -38.5), (-350.2, -38.5), (-350.2, -31), (-361.5, -31)]); ouv = unary_union([anneau, rond, voies, kio, jeu]).intersection(TOUR)
+    herbe = [g for g in TOUR.buffer(-.25).difference(ouv).buffer(-.35).buffer(.35, 4).geoms if g.area > 2]; ceint = TOUR.buffer(-.25).difference(TOUR.buffer(-3.3)); pel = [g for g in herbe if g.distance(TOUR.exterior) > 3]
+    ligne = lambda r: [v for x, z in r.coords[:-1] for v in (r2(x), r2(z))]; r2 = lambda v: round(v, 2); GR = []; C = list(TOUR.exterior.coords)
+    for a, b in zip(C, C[1:]):   # la grille : des panneaux d'environ deux mètres, sauf devant les portillons
+        L = math.dist(a, b); u = ((b[0]-a[0])/L, (b[1]-a[1])/L); ouvs = [t for p, n in ent for t in [(p[0]-a[0])*u[0]+(p[1]-a[1])*u[1]] if abs((p[0]-a[0])*u[1]-(p[1]-a[1])*u[0]) < .05 and 0 < t < L]; bo = [0]+[v for t in ouvs for v in (t-1.72, t+1.72)]+[L]
+        for i in range(0, len(bo), 2):
+            l = bo[i+1]-bo[i]; n = max(1, round(l/2)); e = l/n; [GR.append([r2(a[0]+u[0]*(bo[i]+(k+.5)*e)), r2(a[1]+u[1]*(bo[i]+(k+.5)*e)), round(math.atan2(-u[1], u[0]), 4), r2(e)]) for k in range(n)]
+    MA = [g for g in herbe if g.distance(TOUR.exterior) <= 3]; bu = []; UM = unary_union(MA); q = random.Random(7)
+    for i in range(int((X1-X0)/.95)):
+        for j in range(int((Z1-Z0)/.95)):
+            x, z = X0+(i+.5+q.random()*.5-.25)*.95, Z0+(j+.5+q.random()*.5-.25)*.95
+            if UM.buffer(-.45).contains(Point(x, z)) and TOUR.buffer(-1.05).contains(Point(x, z)): bu.append([r2(x), r2(z), r2(.6+q.random()*.6)])
+    AR, UP = [], unary_union(pel+MA); 
+    for _ in range(4000):
+        x, z = X0+q.random()*(X1-X0), Z0+q.random()*(Z1-Z0); p = Point(x, z)
+        if UP.buffer(-.8).contains(p) and all(math.dist((x, z), a) > 7.2 for a in AR): AR.append((r2(x), r2(z)))
+    arc = [];
+    for g in pel:
+        r = max(getattr(g.buffer(-.12), 'geoms', [g.buffer(-.12)]), key=lambda t: t.area).exterior; n = max(3, round(r.length/.5))
+        for k in range(n): a, b = r.interpolate(k*r.length/n), r.interpolate((k+1)*r.length/n); arc.append([r2((a.x+b.x)/2), r2((a.y+b.y)/2), round(math.atan2(-(b.y-a.y), b.x-a.x), 3)])
+    ban = [[r2(cx+math.cos(a)*7.2), r2(cz+math.sin(a)*7.2), round(math.atan2(-math.cos(a), -math.sin(a)), 3)] for a in (.05, 1.15, 2.0, 3.05, 4.0, 5.3)]+[[-352.6, -29.6, 3.1416], [-358.6, -29.6, 3.1416], [-395, Z0+6.2, 3.1416], [-385, Z0+6.2, 3.1416], [X0+6.2, -48, -1.5708], [X0+6.2, -36, -1.5708], [-392, Z1-6.2, 0], [-372, Z1-6.2, 0]]
+    dans = lambda x, z: TOUR.buffer(.5).contains(Point(x, z)); global rev, arb, mob; rev = [a for a in rev if not dans(a[0], a[1])]; arb = [a for a in arb if not dans(a[0], a[1])]; mob = [a for a in mob if not dans(a[1], a[2])]
+    lam = [[r2(cx+a*9.6), r2(cz+b*9.6)] for a, b in ((-1, -.1), (1, .1), (.1, 1), (-.25, -1))]+[[X0+7.2, Z1-7.2], [X1-7.2, Z1-7.2], [X0+7.2, Z0+7.2], [-368.2, Z0+7.2]]
+    return dict(tour=ligne(TOUR.exterior), herbe=[ligne(g.simplify(.03).exterior) for g in pel+MA], massifs=[ligne(g.simplify(.03).exterior) for g in MA], grille=GR, portes=[[r2(p[0]), r2(p[1]), round(math.atan2(n[0], n[1]), 4)] for p, n in ent], buissons=bu, arbres=AR, arceaux=arc, bancs=ban, lampes=lam, kiosque=[-354.8, -60.2], monument=[cx, cz], jeux=[-356.5, -34.8])
+SQUARE = square()
+R_ = dict(fac=fac, corps=CO, coins=coins, dalles=dalles, bords=bords, libre=trous(LIBRE.simplify(.06)), zebres=zeb, feux=feux, garees=gar, reverberes=rev, arbres=arb, mobilier=mob, tours=tours, reseau=res, noms=noms, bouts=bouts, eglise=EGLISE, square=SQUARE)
 b = gzip.compress(json.dumps(R_, separators=(',', ':'), ensure_ascii=False).encode(), 9); open(SORTIE, 'wb').write(b)
 print({k: len(v) for k, v in R_.items()}, 'travées', sum(max(1, round(f[3]/2.625)) for f in fac), len(b)//1024, 'Ko', 'zone', [round(v) for v in SOL.bounds])
 if len(sys.argv) > 3:
