@@ -159,3 +159,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Consigne (utilisateur) : au Corbier, chaque magasin côté terrasse se traverse : on entre par la galerie et on sort directement dehors, et l'inverse.
 
 - [x] 10.518 : les quinze magasins côté terrasse qui touchent la galerie se traversent (porte sur la galerie, porte sur la terrasse, elles s'ouvrent à l'approche) ; « vitres » (contre la boulangerie) seulement par dehors. Fresque et petit tableau repeints.
+- [x] 10.519 : le petit train (locomotive, trois voitures, conducteur, voyageurs, cloche, phares et guirlandes la nuit), son arrêt, l'abribus sculpté, les vues de l'arrivée, du trajet et du départ.
