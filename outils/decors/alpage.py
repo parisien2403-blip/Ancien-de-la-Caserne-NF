@@ -30,6 +30,26 @@ if veut('sentier'):   # 3 m : la terre damée, les graviers clairs et gris, chac
                 for oy in (-W, 0, W):
                     if -30 < x+ox < W+30 and -30 < y+oy < W+30: Q = lambda s, e=0: [(x+ox+p*s+e, y+oy+q*s+e) for p, q in P]; d[0].polygon(Q(1.12, r*.22), fill=(62, 52, 40)); d[0].polygon(Q(1), fill=(int(g*.86+w), int(g*.82), int(g*.74-w))); d[0].polygon(Q(.62, -r*.16), fill=(int(min(255, g+w)), int(g*.96), int(g*.88-w))); d[1].polygon(Q(1), fill=int(110+r*4)); d[1].polygon(Q(.6), fill=int(min(255, 140+r*5)))
     C, h = traits(N, des); m = np.clip(C.sum(2)/60, 0, 1)[..., None]*np.clip(.35+1.5*(bruit(N, N, 4, 4, 4)-.3), .15, 1)[..., None]; ecrit('sentier', C0*(1-m)+C*m, flou(h/255*m[..., 0], .7)+.25*b, 2.2, 82)
+if veut('sable'):   # 3 m : le sable du terrain de volley, les traces de pas, les grains, quelques petits cailloux
+    N = 1024; b = bruit(N, N, 4, 4, 5); y, x = np.mgrid[0:N, 0:N]; h = .9*b+.25*bruit(N, N, 22, 30, 3)
+    for i in range(46):   # un pas : le creux ovale, le bourrelet autour
+        X, Y = R.uniform(0, N, 2); a = R.uniform(0, 2*math.pi); dx = (x-X+N/2) % N-N/2; dy = (y-Y+N/2) % N-N/2; u = (dx*math.cos(a)+dy*math.sin(a))/52; v = (-dx*math.sin(a)+dy*math.cos(a))/(19+5*np.sin(np.clip(u, -1.4, 1.4)*2.2)); q = np.minimum(u**4, 30)+np.minimum(v*v, 30); h += R.uniform(.25, .6)*(-np.exp(-q**2)*.55+.40*np.exp(-((np.sqrt(q)-1.22)/.22)**2))
+    gr = R.random((N, N)); gf = flou(gr, .7); gf = (gf-gf.mean())/gf.std(); l = np.roll(h, 3, 0)-np.roll(h, -3, 0); C = np.stack([208+14*b, 184+14*b, 142+14*b], 2)*(1+.026*gf-np.clip(l, -.3, .3)*.55+.10*(h-h.mean()))[..., None]; C[gr > .9965] *= .66; C[gr < .003] = C[gr < .003]*.5+118
+    ecrit('sable', C, h*5+gf*.03, .9, 82)
+if veut('sousbois'):   # 3 m : la terre du sentier et l'herbe de l'alpage qui gagne, les aiguilles sèches, les pommes d'épicéa
+    N = 1024; lit = lambda n: np.asarray(Image.open(f'{D}/{n}.webp').convert('RGB'), float); T, G = lit('sentier')*np.array([.80, .74, .66]), lit('alpage'); b = bruit(N, N, 3, 3, 6)+.10*(G.mean(2)/90-1); m = np.clip((b-np.quantile(b, .56))*11+.5, 0, 1)
+    def des(d, W):
+        for i in range(5200):
+            x, y = R.uniform(0, W, 2); a = R.uniform(0, 6.3); l = R.uniform(14, 30); c = R.uniform(.6, 1.1); col = ((150, 98, 46), (118, 74, 36), (172, 124, 66), (96, 92, 48))[R.integers(4)]
+            for ox in (-W, 0, W):
+                for oy in (-W, 0, W):
+                    if -40 < x+ox < W+40 and -40 < y+oy < W+40: d[0].line([(x+ox, y+oy), (x+ox+math.cos(a)*l, y+oy+math.sin(a)*l)], fill=tuple(int(q*c) for q in col), width=3); d[1].line([(x+ox, y+oy), (x+ox+math.cos(a)*l, y+oy+math.sin(a)*l)], fill=200, width=3)
+        for i in range(9):   # la pomme : ses écailles en quinconce
+            x, y = R.uniform(90, W-90, 2); a = R.uniform(0, 6.3); ca, sa = math.cos(a), math.sin(a)
+            for k in range(13):
+                t = k/12*2-1; w = 25*math.sqrt(max(.05, 1-t*t*.92))
+                for j in range(-2, 3): v = (j+(k % 2)*.5)/2.6*w; X, Y = x+ca*t*66-sa*v, y+sa*t*66+ca*v; r = 8.5; f = .62+.5*(1-abs(v)/27); d[0].ellipse([X-r-1, Y-r-1, X+r+3, Y+r+3], fill=(44, 26, 14)); d[0].ellipse([X-r, Y-r, X+r, Y+r], fill=(int(146*f), int(94*f), int(52*f))); d[1].ellipse([X-r, Y-r, X+r, Y+r], fill=int(120+120*f))
+    A, h = traits(N, des); k = np.clip(A.sum(2)/90, 0, 1)*np.clip(1-m*.75, 0, 1); k = np.maximum(k, (h > 232)*.9)[..., None]; C = T*(1-m[..., None])+G*m[..., None]; sh = np.clip(m-np.roll(np.roll(m, 5, 0), 5, 1), 0, 1); C *= (1-.35*sh)[..., None]; C = C*(1-k)+A*k; ecrit('sousbois', C, flou(C.mean(2)/255, .8)+m*.35+h/255*.5, 1.6, 82)
 def planches(N, nb, sens, teintes, joint, noeuds, gris, L=None):   # nb planches dans la largeur : le fil, les nœuds, les vis, la patine
     y, x = np.mgrid[0:N, 0:N]/N; k = np.floor(x*nb).astype(int); f = x*nb-k; r = R.random((nb, 6)); C = np.zeros((N, N, 3)); H = np.zeros((N, N)); g1, g2, g3 = bruit(N, N, 2, 60, 5), bruit(N, N, 5, 220, 3), bruit(N, N, 4, 5, 5)
     bout = np.full((N, N), 9.)

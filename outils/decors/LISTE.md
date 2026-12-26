@@ -161,3 +161,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] 10.518 : les quinze magasins côté terrasse qui touchent la galerie se traversent (porte sur la galerie, porte sur la terrasse, elles s'ouvrent à l'approche) ; « vitres » (contre la boulangerie) seulement par dehors. Fresque et petit tableau repeints.
 - [x] 10.519 : le petit train (locomotive, trois voitures, conducteur, voyageurs, cloche, phares et guirlandes la nuit), son arrêt, l'abribus sculpté, les vues de l'arrivée, du trajet et du départ.
 - [x] 10.520 : le parapente (voile, suspentes, sellette, pilote, décollage et atterrissage vus de dehors), la trottinette de descente, le ski, le télésiège (gare du haut, tour de la poulie, ses mains sur la barre), le bruit du vent.
+- [x] 10.521 : le sable du terrain et le sous-bois peints ; plus aucune photo dans les décors du Corbier (restent les bornes d'arcade).
