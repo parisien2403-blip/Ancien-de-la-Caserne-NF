@@ -154,3 +154,6 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)
 
 > Consigne (Le Corbier) : toute la galerie garde son ancienne version (boutiques, fresque, portes, meubles) ; on affine seulement la matière des sols, des plafonds et des murs (10.516). La passerelle garde son dessin d'origine (10.515). D'une manière générale au Corbier : améliorer, pas changer.
+
+- [x] 10.517 : galerie du Corbier, contenu sculpté de toutes les vitrines (même dessin, mêmes couleurs) et accessoires : présentoirs et cartes postales, ardoises, chevalets, poubelle, chat, placards, R.I.A., porte de service, salon de thé, gâteaux.
+- Consigne (utilisateur) : au Corbier, chaque magasin côté terrasse se traverse : on entre par la galerie et on sort directement dehors, et l'inverse.
