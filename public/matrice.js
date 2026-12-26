@@ -23,6 +23,7 @@ export const LIEUX = {
   corbier: { nom: "Le Corbier, le Front de Neige", icone: "🏔️" },
   vosges: { nom: "La place des Vosges", icone: "🏰" },
   champs: { nom: "Les Champs-Élysées", icone: "🎄" },
+  quartier: { nom: "Le quartier de la caserne", icone: "🏙️" },
 };
 export const TENUES = {
   garde: { nom: "Gendarme" }, gendarme60: { nom: "Gendarme d'été (années 60)" }, civil: { nom: "Jean et blouson" }, tshirt: { nom: "T-shirt et jean" }, polo: { nom: "Polo et jean" }, survet: { nom: "Survêtement 80" },
@@ -2057,6 +2058,7 @@ function construireRue(A, T, L, scene) {
   // le passage sous le porche mène à la cour d'honneur d'un seul tenant : au milieu de la voûte, on passe dans la scène de la cour sans s'en apercevoir
   // (le porche est le même des deux côtés : z de -12 à -25,7 ici, de 29,35 à 15,65 dans la cour — un simple décalage de 41,35 ; pas de cercle jaune)
   L.porche = (x, z) => Math.abs(x) < 2.3 && z < -11.6 && z > -26;   // (sous la voûte : la caméra juste derrière soi)
+  versQuartier(L, [[-50.5, -5], [-50.5, 4.6]], [-177.2, -43.5], -.646); versQuartier(L, [[50.5, -5], [50.5, 4.6]], [-242.7, 63.6], 2.495);   // (10.538 : au bout de la rue, le vrai quartier)
   L.portails.push({ dans: (x, z) => Math.abs(x) < 2.3 && z > -25.9 && (M.jumeauJ ? z < -19.25 : z < -12.4 && sensPorche() < 0) && (!estApo(M.lieu) || !!M.porcheOuvert), vers: "grande", continu: [0, PORCHE_DZ], centre: [0, -19] });
   raccourci(L, scene, [4.6, 4.3, .6], [0, 2.2, -25.75], { marche: [0, -25.2] });
   // la caméra reste sous la voûte quand on est dans le passage
@@ -3365,6 +3367,7 @@ function ruesDehors0(A, L, scene) {
       VOM.push([xv - .9, xv + .9, z - 1.95, z + 1.95]); }
     DH_.voit = (DH_.voit || []).concat(VOM); L.voituresMess = VOM; }
   // au bout, d'un seul tenant, la rue du Faubourg (le même passage que sous le porche, décalé de 41,35 m)
+  versQuartier(L, [[76, -154.6], [76, -146]], [-148, 240], 2.61);
   L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && x > DH_.XE2 && x < XO && z > DH_.ZP, vers: "rue", continu: [0, -41.35, 0], centre: [(XE + XO) / 2, DH_.ZP + .5], messageries: true });
   /* --- les candélabres --- */
   const fonte = A.mat({ color: 0x1c2226, roughness: .5, metalness: .5 });
@@ -8436,6 +8439,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   if (id === "vincent") construireVincent(A, L, scene);
   if (id === "tertre") MD.montmartre.construireTertre(A, L, scene);
   if (id === "corbier") MD.corbier.construireCorbier(A, L, scene);
+  if (id === "quartier") MD.quartier.construireQuartier(A, L, scene);   // (10.538 : le quartier de la caserne, du Grand Rex à la gare du Nord)
   if (id === "vosges") MD.vosges.construireVosges(A, L, scene);
   if (id === "champs") MD.champs.construireChamps(A, L, scene);   // (10.374 : les Champs-Élysées à Noël, vers 1990)   // (10.190 : la place des Vosges)
   if (id === "notredame") MD.notredame.construireNotreDame(A, L, scene);   // (10.145 : Notre-Dame et les quais de Seine)   // (10.99 : Le Corbier, la station de ski de Savoie)   // (Montmartre : son propre fichier, chargé la première fois qu'on y va)
@@ -12474,7 +12478,7 @@ function petitTrain(scene, x, z, rot) { const g = new THREE.Group(), u = g.userD
   return g; }
 /* (10.157) les lignes, comme sur le réseau parisien : le numéro de bus de chaque arrêt, ses couleurs ; les lignes de métro de chaque station */
 const LIGNES_BUS = { champs: ["73", "Champs-Élysées", "#2f7a52"], rue: ["39", "Faubourg-Poissonnière", "#2a8a5a"], grande: ["48", "Hauteville", "#c8202a"], rex: ["20", "Bonne-Nouvelle", "#3a6ab0"], notredame: ["47", "Notre-Dame", "#8a2a7a"], corbier: ["S1", "Le Corbier", "#f08a1a"] };
-const LIGNES_METRO = { rex: [["8", "#e19bdf", "#000"], ["9", "#b6bd00", "#000"]], tertre: [["12", "#007852", "#fff"]], vosges: [["1", "#ffcd00", "#000"], ["5", "#ff7e2e", "#000"], ["8", "#e19bdf", "#000"]], notredame: [["4", "#a0006e", "#fff"], ["B", "#5091cb", "#fff"], ["C", "#f3d311", "#000"]], corbier: [["Car 61", "#f08a1a", "#fff"]], champs: [["1", "#ffcd00", "#000"], ["2", "#003ca6", "#fff"], ["6", "#6eca97", "#000"]] };
+const LIGNES_METRO = { quartier: [["7", "#f3a4ba", "#000"]], rex: [["8", "#e19bdf", "#000"], ["9", "#b6bd00", "#000"]], tertre: [["12", "#007852", "#fff"]], vosges: [["1", "#ffcd00", "#000"], ["5", "#ff7e2e", "#000"], ["8", "#e19bdf", "#000"]], notredame: [["4", "#a0006e", "#fff"], ["B", "#5091cb", "#fff"], ["C", "#f3d311", "#000"]], corbier: [["Car 61", "#f08a1a", "#fff"]], champs: [["1", "#ffcd00", "#000"], ["2", "#003ca6", "#fff"], ["6", "#6eca97", "#000"]] };
 const pastille = (t, fond, txt, rond) => `<span style="display:inline-block;min-width:26px;padding:2px 6px;margin-right:9px;border-radius:${rond ? "50%" : "5px"};background:${fond};color:${txt};font:800 14px Arial,sans-serif;text-align:center;vertical-align:middle">${t}</span>`;
 let GIROU = null;   // (le numéro et la destination à afficher sur le prochain bus fabriqué)
 function busCaserne(scene, modele, x, z, rot) { const giro = GIROU; GIROU = null;
@@ -12648,7 +12652,7 @@ function construireScene0(id) {
     const lune = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(toile(256, 256, (x) => { const g = x.createRadialGradient(128, 128, 40, 128, 128, 126); g.addColorStop(0, "rgba(255,250,225,.8)"); g.addColorStop(.45, "rgba(235,240,255,.25)"); g.addColorStop(1, "rgba(255,250,225,0)");
       x.fillStyle = g; x.fillRect(0, 0, 256, 256); x.fillStyle = "#f6f1dc"; x.beginPath(); x.arc(128, 128, 46, 0, 7); x.fill();
       x.fillStyle = "rgba(170,165,140,.45)"; [[112, 112, 9], [140, 138, 12], [124, 150, 6], [146, 110, 5]].forEach(([a, b, rr]) => { x.beginPath(); x.arc(a, b, rr, 0, 7); x.fill(); }); })), fog: false, depthWrite: false }));
-    lune.position.set(23.5, 29, -22); lune.scale.set(10, 10, 1); lune.visible = false; scene.add(lune);
+    lune.position.set(23.5, 29, -22); if (id === "quartier") { lune.scale.multiplyScalar(9); lune.renderOrder = -1; lune.matrixAutoUpdate = false; lune.onBeforeRender = (r, s2, cam) => { lune.matrixWorld.makeScale(90, 90, 1).setPosition(cam.position.x + 212, cam.position.y + 262, cam.position.z - 199); lune.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, lune.matrixWorld); }; lune.frustumCulled = false; }   // (dans une grande carte, la lune suit la caméra) lune.scale.set(10, 10, 1); lune.visible = false; scene.add(lune);
     const clair = new THREE.AmbientLight(0x9fb4ff, 0); scene.add(clair);
     let dome = null; if (!estApo(id) && !estSH(id)) { dome = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: texNuages(), transparent: true, depthWrite: false, fog: false, side: THREE.BackSide }));
       dome.frustumCulled = false; dome.renderOrder = -1; dome.matrixAutoUpdate = false; dome.onBeforeRender = (r, s2, cam) => { dome.matrixWorld.makeTranslation(cam.position.x, cam.position.y - 2, cam.position.z); }; scene.add(dome); }   // (les nuages suivent la caméra : toujours au loin)
@@ -12779,7 +12783,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
 /* ===================== (9.98) l'hiver : la neige — sur le sol, les toits des voitures, les rebords (tout ce qui est à plat), et qui tombe ; ni camion-benne, ni rollers, ni deli-delo :
    une bataille de boules de neige dans la cour sous les fenêtres de l'appartement Z, et sur la terrasse. L'administrateur l'allume (❄️), en plus du jour et de la nuit ===================== */
 let SAPIN = [10.5, -10];   // (le grand sapin de Noël : dans la cour d'honneur, à droite en regardant l'horloge)
-const NEIGE = { u: { value: 0 }, boites: { value: null }, hauts: { value: [1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4] }, pts: null, lieux: new Set(["grande", "rue", "appart", "rex", "corbier", "notredame", "champs"]), dehors: null };   // (les boîtes : créées au premier hiver — THREE n'est pas encore chargé ici)
+const NEIGE = { u: { value: 0 }, boites: { value: null }, hauts: { value: [1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4, 1e4] }, pts: null, lieux: new Set(["grande", "rue", "appart", "rex", "corbier", "notredame", "champs", "quartier"]), dehors: null };   // (les boîtes : créées au premier hiver — THREE n'est pas encore chargé ici)
 function neigerMateriau(m) {   // le blanc de la neige sur les faces tournées vers le ciel (un seul calcul par matière ; ensuite, un simple réglage)
   if (!m || m.userData.neige || m.userData.sansNeige || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshLambertMaterial)) return; m.userData.neige = true;
   const avant = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { avant && avant.call(m, sh, r); sh.uniforms.uNeige = NEIGE.u; sh.uniforms.uNeigeB = NEIGE.boites; sh.uniforms.uNeigeH = NEIGE.hauts;
@@ -14249,7 +14253,7 @@ function choixBus(B) { if (M.choixBusEl) M.choixBusEl.remove(); const d = docume
   const tx = document.createElement("div"); tx.style.cssText = "margin-top:8px;font-size:12px;opacity:.7"; tx.textContent = "🎮 Croix : choisir · A : valider · B : annuler"; d.appendChild(tx); }
 /* (10.53) le métro parisien : devant une bouche de métro, on choisit sa station ; puis la cinématique, debout dans la rame (une MF 67 de 1990 : la caisse crème,
    les banquettes bleues, les barres inox, les néons), au milieu des voyageurs ; le quai de départ, le tunnel, ses lampes qui défilent, le quai d'arrivée, et l'on ressort là-haut */
-const METRO_STATIONS = { rex: { nom: "Bonne Nouvelle", ligne: "8 · 9", lieu: "rex", arrivee: [-66.6, 9.8], yaw: -Math.PI / 2, libelle: "Bonne Nouvelle — les Grands Boulevards, le Grand Rex" },
+const METRO_STATIONS = { quartier: { nom: "Poissonnière", ligne: "7", lieu: "quartier", arrivee: [-160, -9], yaw: 0, libelle: "Poissonnière — la rue La Fayette, Saint-Vincent-de-Paul, le quartier de la caserne" }, rex: { nom: "Bonne Nouvelle", ligne: "8 · 9", lieu: "rex", arrivee: [-66.6, 9.8], yaw: -Math.PI / 2, libelle: "Bonne Nouvelle — les Grands Boulevards, le Grand Rex" },
   tertre: { nom: "Abbesses", ligne: "12", lieu: "tertre", arrivee: [-83, 35.3], yaw: 0, libelle: "Abbesses — Montmartre, la place du Tertre" },
   notredame: { nom: "Saint-Michel – Notre-Dame", ligne: "4 · RER B C", lieu: "notredame", arrivee: [-66.2, 41.9], yaw: Math.PI / 2, libelle: "Saint-Michel – Notre-Dame — les quais de Seine, Notre-Dame" },
   /* (10.192 : pas de station pour la place des Vosges — on n'y va que par le livre des Misérables ; on en repart en métro) */
@@ -14259,6 +14263,7 @@ function metroProche(x, z) { if (!M || !M.L || M.L.apo || M.L.sh) return false; 
   if (M.lieu === "tertre" && M.L.metroAbbesses) return Math.hypot(x - M.L.metroAbbesses.x, z - M.L.metroAbbesses.z) < 3;
   if (M.lieu === "notredame" && M.L.metroND) return Math.hypot(x - M.L.metroND.x, z - M.L.metroND.z) < 3;
   if (M.lieu === "vosges" && M.L.metroVosges) return Math.hypot(x - M.L.metroVosges.x, z - M.L.metroVosges.z) < 3.4;
+  if (M.lieu === "quartier" && M.L.metroQU) return M.L.metroQU.some(m => Math.hypot(x - m.x, z - m.z) < 2.6);
   if (M.lieu === "champs" && M.L.metroCE) return M.L.metroCE.some(m => Math.hypot(x - m.x, z - m.z) < 3.4);   // (10.375 : quatre bouches)
   return false; }
 /* ===================== (10.273) le ballon de Jules Verne : le ballon à vapeur (bandes vert d'eau et crème, grand soleil doré, nacelle-bateau, chaudière, roues rouges, hélice),
@@ -14641,7 +14646,7 @@ function construireVincent(A, L, scene) {
     return !(a > 1.55 && a < 6.7 && y > 6.4 && y < 38 && !(y > 23.8 && y < 25.2)); };       // les chaises
   L.contraindreCam = (pos, moi) => { const q = moi.g.position, a = Math.abs(q.x), s = Math.sign(q.x) || 1; if (a < 7.4) pos.x = Math.max(-7.1, Math.min(7.1, pos.x)); else pos.x = s * Math.max(9.1, Math.min(16.7, s * pos.x)); if (a >= 7.4 && a < 9.1) pos.x = Math.max(-16.7, Math.min(16.7, pos.x));
     pos.z = Math.max(a < 7.4 ? -44 : -42, Math.min(Math.abs(pos.x) < 2.6 ? -2.2 : -.6, pos.z)); pos.y = Math.min(pos.y, 7.5); return true; };
-  L.portails.push({ dans: (x, z) => Math.abs(x) < 1.2 && z > -2.1, vers: "grande", arrivee: [-149.3, -149], yaw: -Math.PI / 2, indice: [0, -2.0] });
+  L.portails.push({ dans: (x, z) => Math.abs(x) < 1.2 && z > -2.1, vers: "quartier", arrivee: [48.2, -70.2], yaw: 2.61, indice: [0, -2.0] });   // (10.538 : on ressort sur la vraie place Franz-Liszt, en haut du grand escalier)
   L.interieur = true; L.sansPNJ = true; L.zone = [-17.2, 17.2, -57, 0]; L.boite = [-17.2, 17.2, -57, 0]; L.plafond = 20; L.suivi = { d: 5.2, h: 2.9, av: 6, vy: 2.6 };
   L.depart = [0, -4]; L.cam = { pos: [0, 3, -3], vise: [0, 5.5, -46] };
 }
@@ -14681,7 +14686,7 @@ function construireJouffroy(A, L, scene) {
     else if (q.x > XB1 - .1) { pos.x = Math.max(XB0 + .2, Math.min(1.7, pos.x)); pos.z = Math.max(ZC0 + .2, Math.min(ZC1 - .2, pos.z)); pos.y = Math.min(pos.y, 4.8); }
     else { const xm = (XB0 + XB1) / 2; pos.x = xm + (pos.x - xm) * .45; pos.x = Math.max(XB0 + .7, Math.min(XB1 - .7, pos.x)); pos.z = Math.max(ZFIN + .3, Math.min(ZC1 - .2, pos.z));   /* (10.36 : galerie étroite — la caméra reste au milieu, jamais collée au mur) */ pos.y = Math.min(pos.y, pos.z > -116 ? Y2 + 6.6 : Y2 + 4.0); }
     pos.y = Math.max(pos.y, L.hauteur(pos.x) + .6); return true; };
-  L.portails.push({ dans: (x, z) => Math.abs(x) < 1.6 && z > -.2, vers: "rex", arrivee: [-103.5, -12.4], yaw: 0, indice: [0, -.4] });   // (on ressort sur le boulevard Montmartre)
+  L.portails.push({ dans: (x, z) => Math.abs(x) < 1.6 && z > -.2, vers: "quartier", arrivee: [-900.9, 373.7], yaw: 2.52, indice: [0, -.4] });   // (on ressort sur le boulevard Montmartre)
   L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.zone = [XB0 - .5, 2.5, ZFIN - 1, 3]; L.boite = [XB0, 2, ZFIN, 3]; L.plafond = 8.4; L.depart = [0, -2.5]; L.cam = { pos: [0, 2.2, 1.5], vise: [0, 1.6, -12] };
   fusionStatique(scene, L, 0);   // (tout ce qui ne bouge pas, regroupé)
   /* (10.38) du monde dans le passage : des promeneurs qui vont et viennent, flânent devant les vitrines ; à l'entrée, au café, des gens attablés sur les tabourets, qui mangent */
@@ -14763,10 +14768,12 @@ function boulevardSculpte(L, scene, NUIT) { const S = MD.sculpte, F = "rex/boule
   const pose = (noms, x, z, ry) => { const q = new THREE.Group(); q.position.set(x, .12, z); q.rotation.y = ry; q.userData.dyn = true; g.add(q); for (const n of noms) { const lampe = n[0] === "i", ciel = n === "i_cie", salle = n[0] === "b", j = ciel ? .9 : lampe ? .4 : salle ? .62 : .12, nn = ciel ? .1 : lampe ? 1.8 : salle ? .95 : .26;
     const V = ["", "_l"].map(s => { if (!G[n + s]) return null; const o = S.poser(F, n + s); o.material = S.suite(o.material, G[n + s].tex); for (const m of o.material) { if (m.map) m.emissiveMap = m.map; m.emissive.set(ciel ? 0xdfeaf4 : lampe ? 0xffe2a0 : salle ? 0xffeed8 : 0xf2ebdc); m.emissiveIntensity = j; if (salle) m.color.setScalar(.3); NUIT.push([m, j, nn]); }
       o.castShadow = !s && !lampe && !salle && !PETIT; o.receiveShadow = !lampe; o.userData.dyn = true; q.add(o); return o; }); const A = V[0] || V[1]; A.geometry.computeBoundingBox(); V[0] && (V[0].visible = false); PAIRES.push([V[0] || V[1], V[1] || V[0], A.geometry.boundingBox, q, salle ? 20 : 26, salle]); } };
-  pose(["p_ent", "i_ent", "b_inE", "i_cie"], -103.5, -13.7, 0); pose(["p_hrc", "i_hrc", "b_inS"], -90, -13.72, 0); pose(["p_kio", "i_kio", "b_inP"], -35.6, -10.3, PI); pose(["p_pan"], 5.6, 15.5, 0); pose(["p_pan"], -5.6, -16, PI);
+  pose(["p_ent", "i_ent", "b_inE", "i_cie"], -103.5, -13.7, 0); versQuartier(L, [[-4, -113], [4, -113]], [-503.9, 559], -.646); versQuartier(L, [[-113, -9], [-113, 9]], [-763.8, 495.3], .958); versQuartier(L, [[115.3, -9], [115.3, 9]], [-449.9, 738.5], -2.18); versQuartier(L, [[4, 113]], [-579.1, 716.5], 2.72); pose(["p_hrc", "i_hrc", "b_inS"], -90, -13.72, 0); pose(["p_kio", "i_kio", "b_inP"], -35.6, -10.3, PI); pose(["p_pan"], 5.6, 15.5, 0); pose(["p_pan"], -5.6, -16, PI);
   const choisir = () => { const c = M && M.camera; if (!c) return; for (const [a, l, b, q, d, salle] of PAIRES) { c.getWorldPosition(v); q.worldToLocal(v); const e = b.distanceToPoint(v), pr = e < d * (PETIT ? .4 : MOBILE || GPU_MODESTE ? .6 : 1); a.visible = l.visible = false; (pr ? a : l).visible = !(salle && v.z < -1)   /* (derrière la façade, on ne la voit pas) */; } }; const a0 = L.anim; let k = 0; L.anim = tm => { a0 && a0(tm); if (k++ % 8 === 0) choisir(); };
   const l0 = L.limites; L.limites = (x, z) => l0(x, z) && ![-1, 0, 1].some(i => Math.hypot(x + 35.6 + i, z + 12.42) < .55); }
 /* le Grand Rex sculpté (10.461) : l'ancien volume s'en va ; restent les lumières, les deux écrans, les personnages de la file */
+/* (10.538) les cercles au bout des rues : on passe dans le grand quartier, au même endroit du vrai plan */
+function versQuartier(L, P, arrivee, yaw) { if (L.apo) return; for (const [x, z] of P) L.portails.push({ dans: (a, b) => Math.hypot(a - x, b - z) < 1.3, centre: [x, z], zc: [x, z], indice: [x, z], vers: "quartier", arrivee, yaw }); }
 function rexSculpte(L, scene, g, T, { FILE, NUIT, ledM, sang, halo, cones }) { const S = MD.sculpte, F = "rex/rex", garde = new Set([...sang, halo, ...cones]), gens = new Set(FILE), jeter = []; const suit = o => { if (gens.has(o) || garde.has(o)) return; if (o.isMesh) jeter.push(o); for (const e of o.children) suit(e); }; suit(g); for (const o of jeter) o.parent.remove(o);
   const PAIRES = [], G = S.morceaux(F), v = new THREE.Vector3(), PI = Math.PI, pose = (noms, x, z, ry) => { const q = new THREE.Group(); q.position.set(x, .12, z); q.rotation.y = ry; q.userData.dyn = true; g.add(q); for (const n of noms) { const V = ["", "_l"].map(s => { const o = S.poser(F, n + s), lampe = n[0] === "i", hall = n[0] === "b"; o.material = S.suite(o.material, G[n + s].tex);
         for (const m of o.material) { if (m.map) m.emissiveMap = m.map; m.emissive.set(lampe ? 0xffe2a0 : hall ? 0xffe6c0 : 0xf2ebdc); m.emissiveIntensity = lampe ? .35 : hall ? .55 : .17; if (hall) m.color.setScalar(.35); NUIT.push([m, m.emissiveIntensity, lampe ? 1.7 : hall ? .95 : n === "p_rexL" ? .5 : .30]); }
@@ -15950,7 +15957,7 @@ function animerPigeons(t) {
 }
 function animerSonRue() {
   if (!M || !M.L) { if (sonRue) sonRue.pause(); return; } const moi = M.moiNum && M.gens.get(M.moiNum), p = moi && moi.g.position;
-  const dehors = !!p && (!M.cine || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || (M.lieu === "champs" && !M.hiver) || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
+  const dehors = !!p && (!M.cine || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || M.lieu === "quartier" || (M.lieu === "champs" && !M.hiver) || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
   const cible = dehors && !M.halloween ? Math.min(1, (M.rueVol ?? .5) * 1.4) : 0;   // (10.19 : un peu plus fort, quel que soit le réglage de la table de mixage)
   if (!sonRue) { if (!cible) return; sonRue = new Audio("sons/ville-paris.mp3"); sonRue.loop = true; sonRue.volume = 0; }
   if (cible > 0 && sonRue.paused) sonRue.play().catch(() => {});
@@ -16869,7 +16876,7 @@ function chercherAction(t) {
       else if (C3.sousSol && C3.sousSol.tablePP && M.lieu === "grande" && moi.g.position.y < -2 && Math.abs(x - C3.sousSol.tablePP[0]) < 1.5 && Math.abs(z - C3.sousSol.tablePP[1]) < 2.2) a = { type: "pingpong", label: "🏓 Jouer au ping-pong" };
       else if (C3.hifi && M.lieu === "grande" && Math.abs(moi.g.position.y - C3.FL) < .6 && Math.hypot(x - C3.hifi[0], z - C3.hifi[1]) < 1.4) a = { type: "hifi", label: M.hifiOn ? "⏹ Arrêter la musique" : "▶️ Mettre la musique" };
       else if (M.L.flipper && Math.hypot(x - M.L.flipper[0], z - M.L.flipper[1]) < 2) a = { type: "flipper", label: "🎰 Jouer au flipper" };
-      else if (i >= 0) a = { type: "asseoir", i, label: M.lieu === "corbier" || M.lieu === "tertre" || M.lieu === "rue" || M.lieu === "vosges" || M.lieu === "champs" || (M.L && M.L.tabourets && M.L.tabourets[i] && M.L.tabourets[i][3] < .6) ? "🪑 S'asseoir" : "🪑 S'asseoir au bar" };   /* (10.286 : un banc, ce n'est pas un bar) */
+      else if (i >= 0) a = { type: "asseoir", i, label: M.lieu === "corbier" || M.lieu === "tertre" || M.lieu === "rue" || M.lieu === "vosges" || M.lieu === "champs" || M.lieu === "quartier" || (M.L && M.L.tabourets && M.L.tabourets[i] && M.L.tabourets[i][3] < .6) ? "🪑 S'asseoir" : "🪑 S'asseoir au bar" };   /* (10.286 : un banc, ce n'est pas un bar) */
       else if (M.L.appart && moi.installe) a = { type: "leverAppart", label: "🧍 Se lever" };
       else if (M.L.appart && !M.amen && siegeAppart(x, z)) a = siegeAppart(x, z);   /* (l'appartement : s'asseoir, s'allonger) */
       else if (M.L.apo) {}
@@ -17081,7 +17088,7 @@ function porteRE(apres) { const P = scenePorteRE(), cam = new THREE.PerspectiveC
     if (u > .95 && !passe) { passe = true; apres(); }
     if (u > 3.2 && !fini) { fini = true; M.porteRE = null; const n = voile("background:#000;opacity:1"); setTimeout(() => { if (n) { n.style.transition = "opacity .5s"; n.style.opacity = "0"; setTimeout(() => n.remove(), 550); } }, 30); } } }; }
 /* (10.492) le rideau : d'une carte à l'autre, l'image s'éteint en douceur, le nom du lieu s'écrit, un filet d'or court ; il se lève quand tout est là, bien posé — plus d'image figée, ni de décor qui apparaît par morceaux */
-const NOMS_RIDEAU = { notredame: "Notre-Dame de Paris", tertre: "Montmartre", champs: "Les Champs-Élysées", rex: "Le Grand Rex", rue: "Rue du Faubourg-Poissonnière", poste: "Le poste de garde", mess: "Le mess", cave: "Le sous-sol", appart: "L'appartement", vincent: "Saint-Vincent-de-Paul", corbier: "Le Corbier" };
+const NOMS_RIDEAU = { quartier: "Le quartier de la caserne", notredame: "Notre-Dame de Paris", tertre: "Montmartre", champs: "Les Champs-Élysées", rex: "Le Grand Rex", rue: "Rue du Faubourg-Poissonnière", poste: "Le poste de garde", mess: "Le mess", cave: "Le sous-sol", appart: "L'appartement", vincent: "Saint-Vincent-de-Paul", corbier: "Le Corbier" };
 function rideauLieu(id) { if (!M) return { pret: Promise.resolve() }; if (M.rid) { M.rid.id = id; return M.rid; } const k = M.ctx.conteneur, blanc = [...k.children].some(e => /^(#fff|white|rgb\(255, 255, 255\))/.test(e.style.background || "") && e.style.opacity !== "0"), d = document.createElement("div"), B = LIEUX[baseLieu(id)], muet = blanc || estSH(id) || estApo(id) || universDe(id), nom = muet ? "" : NOMS_RIDEAU[id] || (B && B.nom ? String(B.nom).replace(/^[^A-Za-zÀ-ÿ]+/, "").replace(/, .*$|\s*\(.*$/, "") : "");
   d.style.cssText = `position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;transition:opacity .26s;background:${blanc ? "#fff" : estSH(id) ? "#b9b9b6" : "radial-gradient(ellipse at 50% 46%,#1b2030 0%,#0c0f18 55%,#05060a 100%)"}`;
   d.innerHTML = `<style>@keyframes ridF{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}@keyframes ridN{from{opacity:0;letter-spacing:.24em}to{opacity:1;letter-spacing:.08em}}</style>` + (nom ? `<div style="font:600 clamp(20px,5.4vw,34px)/1.25 Georgia,'Times New Roman',serif;color:#f0d9a0;text-align:center;padding:0 26px;text-shadow:0 0 26px rgba(240,190,90,.35);animation:ridN .9s ease-out both"></div>` : "") + (muet ? "" : `<div style="width:min(210px,52vw);height:2px;overflow:hidden;background:rgba(240,217,160,.16);border-radius:2px"><div style="width:32%;height:100%;background:linear-gradient(90deg,transparent,#ffe2a0,transparent);animation:ridF 1.25s linear infinite"></div></div>`);
@@ -17138,7 +17145,7 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (M && M.retourFilm
   M.micro = null; M.projCure = null;
   if (M.garde) { M.prets[M.garde.id] = M.garde.q; M.garde = null; }
   M.enCage = false; coupeCage().constant = 1e6;   // (la vue en coupe de la cage d'escalier ne nous suit pas ailleurs)
-  M.dPortePrec = 0; M.porteVisee = null; { const cap = id === "kingston" ? (MOBILE ? .9 : 1) : (id === "vosges" || id === "champs") && MOBILE ? 1 : MOBILE && estApo(id) && !L.sh ? 1.3 : null; if (cap !== M.capRes) { M.capRes = cap; setTimeout(() => M && M.redim && M.redim(), 0); } }   /* (à l'arrivée, on ne repasse pas aussitôt la porte d'où l'on vient) */
+  M.dPortePrec = 0; M.porteVisee = null; { const cap = id === "kingston" ? (MOBILE ? .9 : 1) : (id === "vosges" || id === "champs" || id === "quartier") && MOBILE ? 1 : MOBILE && estApo(id) && !L.sh ? 1.3 : null; if (cap !== M.capRes) { M.capRes = cap; setTimeout(() => M && M.redim && M.redim(), 0); } }   /* (à l'arrivée, on ne repasse pas aussitôt la porte d'où l'on vient) */
   M.verresBar = new Map(); M.scene = scene; M.L = L; M.repere = repere; M.lieu = id; M.camVise = null; M.passage = false; M.marcheAuto = false; M.yaw = face ? yaw + Math.PI : yaw; M.yawDehors = 0; M.camE = M.camD = null; if (M.premiere) { M.fpYaw = yaw; M.fpPitch = 0; }   /* (à la première personne : on arrive en regardant devant soi) */   // (arrivé par un cercle : la caméra face au bonhomme, pour voir où aller)
   const [x, z] = arrivee || L.depart;
   M.posEntree = [x, z];
@@ -18436,7 +18443,7 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { passants: id => !/^(z|sh|gb)-|^(kingston|santacarla|hv1955)$/.test(id), delorean: id => id === "hv1955" || id === "bttf-cour", kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), ectos: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", ballon: id => id === "tertre", corbier: id => id === "corbier", cimes: id => id === "corbier", notredame: id => id === "notredame", feerie: id => id === "champs" || id === "notredame" || id === "vosges" || id === "tertre" || id === "poste", gendarmes: id => id === "poste", brasier: id => /^(z|sh|gb)-|^(kingston|santacarla|hv1955|bttf-cour)$/.test(id), brume: id => /^(sh|gb)-/.test(id), vosges: id => id === "vosges", champs: id => id === "champs", bus: id => /^(rue|grande|rex|champs|notredame)$/.test(id), autos: id => /^(rue|grande|rex|champs|notredame)$/.test(id), decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-vincent": id => id === "vincent", "sc-jouffroy": id => id === "jouffroy", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre", "sc-vosges": id => id === "vosges", "sc-corbier": id => id === "corbier" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { passants: id => !/^(z|sh|gb)-|^(kingston|santacarla|hv1955)$/.test(id), delorean: id => id === "hv1955" || id === "bttf-cour", kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), ectos: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", ballon: id => id === "tertre", corbier: id => id === "corbier", cimes: id => id === "corbier", notredame: id => id === "notredame", feerie: id => id === "champs" || id === "notredame" || id === "vosges" || id === "tertre" || id === "poste", gendarmes: id => id === "poste", brasier: id => /^(z|sh|gb)-|^(kingston|santacarla|hv1955|bttf-cour)$/.test(id), brume: id => /^(sh|gb)-/.test(id), vosges: id => id === "vosges", champs: id => id === "champs", bus: id => /^(rue|grande|rex|champs|notredame|quartier)$/.test(id), autos: id => /^(rue|grande|rex|champs|notredame|quartier)$/.test(id), decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", quartier: id => id === "quartier", "sc-quartier": id => id === "quartier", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-vincent": id => id === "vincent", "sc-jouffroy": id => id === "jouffroy", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre", "sc-vosges": id => id === "vosges", "sc-corbier": id => id === "corbier" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   if (nom.startsWith("sc-")) return MD_P[nom] = MD_P[nom] || chargerMonde("sculpte").then(s => s.lot(nom.slice(3))).then(() => MD[nom] = true).catch(e => { MD_P[nom] = null; throw e; });   /* (10.422 : les morceaux sculptés, lieu par lieu) */
   if (nom === "liberation" && !MD.ballon) return chargerMonde("ballon").then(() => chargerMonde(nom));
@@ -18445,7 +18452,7 @@ function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
 const chargerKingston = () => chargerMonde("kingston");
 const mondesManquants = id => Object.keys(MONDE_LIEUX).filter(n => !MD[n] && !MD_SANS.has(n) && (MONDE_LIEUX[n](id || "") || MONDE_LIEUX[n](baseLieu(id) || "")));   // (le nom tel quel : sh-grande, gb-cour… sont des copies de la caserne)
 /* le décor en volume et les pièces peintes sont un plus : si leur fichier n'arrive pas (réseau coupé), on entre quand même, avec l'ancien décor ; on réessaiera une minute plus tard */
-const MD_SANS = new Set(), MD_PLUS = { passants: 1, delorean: 1, cimes: 1, "sc-corbier": 1, gendarmes: 1, brasier: 1, brume: 1, decor: 1, bus: 1, autos: 1, cuit: 1, "sc-rue": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-vincent": 1, "sc-jouffroy": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
+const MD_SANS = new Set(), MD_PLUS = { passants: 1, delorean: 1, cimes: 1, "sc-corbier": 1, gendarmes: 1, brasier: 1, brume: 1, decor: 1, bus: 1, autos: 1, cuit: 1, "sc-rue": 1, "sc-quartier": 1, "sc-poste": 1, "sc-cave": 1, "sc-rex": 1, "sc-vincent": 1, "sc-jouffroy": 1, "sc-fetes": 1, "sc-etage": 1, "sc-mess": 1, "sc-grande": 1, "sc-notredame": 1, "sc-tertre": 1, "sc-champs": 1 };
 const chargerMondes = id => Promise.all(mondesManquants(id).map(n => MD_PLUS[n] ? chargerMonde(n).catch(e => { console.warn(n, "absent :", e); MD_SANS.add(n); setTimeout(() => MD_SANS.delete(n), 60000); }) : chargerMonde(n)));
 const BAR_KF_MESHES = []; let rcBarKF = null;   // (le vieux bar de Kingston Falls : ses murs et ses meubles, pour que la caméra ne passe pas au travers)
 let kfConstr = false, KF_ATTENTES = [];   // (on construit Kingston Falls : chez Lou, le vieux bar ; KF_ATTENTES : tout ce qui se charge encore — l'intro attend que tout soit là)

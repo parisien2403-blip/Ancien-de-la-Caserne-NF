@@ -181,3 +181,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `car_gend.py` (lu par autos.py, avec les outils de bus.py) : le car de la gendarmerie des années 80 (`acar`), sous les voûtes de la cour (busCaserne, matrice.js)
 - `benne.py` (lu par autos.py) : le camion-benne vert de la Propreté de Paris (`aben`), devant le local poubelle, le jour (camionPoubelle, matrice.js)
 - `motos.py` (lu par autos.py) : la moto de la gendarmerie (`amot`, cour de la caserne) et la mobylette (`amob`, dans les rues, garerFile)
+- 10.538 — **Le quartier de la caserne**, d'après le vrai plan (IGN) : place Franz-Liszt et Saint-Vincent-de-Paul, La Fayette, métros Poissonnière et Cadet, gare du Nord (`gare_nord.py`), faubourg jusqu'au Grand Rex et au passage Jouffroy. `quartier/plan.py` → `public/decors/quartier/plan.bin`, `public/quartier.js`. Références de rue : Panoramax (photos libres, jamais collées).
