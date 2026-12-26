@@ -101,6 +101,7 @@ def meche_(c, a, fin, tombe, r, on=.006, ou=0., n=9, dec=(0, .02, .030)):   # un
         t = j/(n-1); s = t*(fin+tombe/.09); ph = min(s, fin); d = max(0, s-fin)*.09; p = A_(dec)+R*A_((sin(ph)*cos(a), sin(ph)*sin(a), cos(ph)))+A_((cos(a), sin(a), 0))*ou*d; p[2] -= d; w = on*sin(t*9+a*5)*t; p += A_((-sin(a), cos(a), 0))*w; P.append(p)
     c.meche(P, [r*.7, r, r, r*.85, r*.25], r*.16, 4)
 def cheveux(v, genre):
+    if genre == 'ras': return _ras(v)
     with dans_tete(v):
         c = Glaise((-.17, -.16, -.24), (.17, .19, .20), P_(.0030, .0044)); c.ell((0, .018, .030), (.0855, .1025, .1025), .01); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); hz = .076 if genre not in ('court', 'pretre') else .074
         c.D = np.maximum(c.D, (hz-(Y+.075)*.80-Z)*.78).astype('f4'); f_ = -pi/2; m = N_(1, 1)
@@ -972,4 +973,105 @@ def noel():   # le Père Noël : le manteau rouge bordé de fourrure, la ceintur
     with dans_tete(v): pass
     _teteobj(v, tete_); T_ = lambda p: tuple(A_(p)@v['TM'].T+v['TT']); W = lambda p: (lambda x, y, z: (x, .008+y*cos(-.16)-z*sin(-.16), .052+y*sin(-.16)+z*cos(-.16)))(*p)
     fourrure([T_(W((.099*cos(a), .010+.113*sin(a), .010))) for a in np.linspace(0, 2*pi, 17)], .024, 200, 'tete'); fourrure([T_(W((.158+.004*cos(a), .034+.004*sin(a), .022))) for a in np.linspace(0, 6, 5)], .032, 60, 'tete'); return os_de(v, ep)
+# ======================================================================= S.O.S. Fantômes (10.504) : quatre chasseurs aux visages inventés, la combinaison, le paquetage à protons, la lance (à part, sur l'avant-bras droit)
+TRAITS = dict(A=((0, 0, .5, 1), (.5, 1, 1, 0), (.2, .38, .8, .38)), E=((0, 0, 0, 1), (0, 1, .8, 1), (0, .52, .65, .52), (0, 0, .8, 0)), G=((.9, .85, .4, 1), (.4, 1, 0, .5), (0, .5, .4, 0), (.4, 0, .9, .15), (.9, .15, .9, .48), (.9, .48, .5, .48)), I=((.4, 0, .4, 1),), K=((0, 0, 0, 1), (0, .45, .85, 1), (.25, .6, .9, 0)), M=((0, 0, 0, 1), (0, 1, .5, .4), (.5, .4, 1, 1), (1, 1, 1, 0)), N=((0, 0, 0, 1), (0, 1, .85, 0), (.85, 0, .85, 1)), O=((.45, 1, 0, .5), (0, .5, .45, 0), (.45, 0, .9, .5), (.9, .5, .45, 1)), R=((0, 0, 0, 1), (0, 1, .75, .85), (.75, .85, .7, .55), (.7, .55, 0, .48), (.3, .48, .85, 0)), S=((.8, .9, .1, .85), (.1, .85, .1, .55), (.1, .55, .8, .45), (.8, .45, .75, .08), (.75, .08, 0, .08)), T=((.45, 0, .45, 1), (0, 1, .9, 1)), V=((0, 1, .45, 0), (.45, 0, .9, 1)), W=((0, 1, .25, 0), (.25, 0, .5, .7), (.5, .7, .75, 0), (.75, 0, 1, 1)), Y=((0, 1, .45, .5), (.9, 1, .45, .5), (.45, .5, .45, 0)))
+def _brode(b, mot, x, z, h, m, e):   # un nom brodé, lettre à lettre
+    p = h*1.12; x0 = x+p*len(mot)/2-p*.44   # (lu de face : la première lettre à la droite de l'homme)
+    for i, c in enumerate(mot): [lisr([surf(b, x-p*len(mot)/2+p*(i+.10)+a*h*.74, z+q*h, e) for a, q in ((u, v), (u2, v2))], .0011, m, 4, 1) for u, v, u2, v2 in TRAITS[c]]
+def _tuyau(P, r, m, n=6): lisr(P, r, m, F_(9, 6), F_(n, 3))
+def _axe_y(x, y, z): return G.at(x, y, z, rx=-pi/2)   # un tour dont l'axe sort du dos
+def _sac():   # le paquetage : l'armature, l'accélérateur rond et ses quatre lentilles, la pile, le générateur, le filtre, les câbles
+    G.objet('buste'); R = np.random.default_rng(3); k = F_(40, 18); q9 = F_(12, 7)
+    with os_('buste'):
+        bx(-.150, .150, .128, .142, .800, 1.405, 'pnoir', .006)
+        for q in S2: _tuyau([(q*.155, .122, .800), (q*.158, .120, 1.10), (q*.150, .118, 1.36), (q*.110, .118, 1.43), (0, .118, 1.44)], .0085, 'cadre', 5); _tuyau([(q*.155, .122, .84), (q*.09, .112, .85), (0, .108, .85)], .0075, 'cadre', 3)
+        # l'accélérateur : le grand disque
+        with _axe_y(0, .142, .945):
+            lathe(0, 0, 0, [(.160, 0), (.163, .018), (.163, .058), (.156, .072), (.138, .078), (.134, .070), (.062, .070), (.058, .092), (.044, .098), (.018, .098), (0, .098)], 'pack', k); lathe(0, 0, .030, [(.1650, 0), (.1665, .004), (.1665, .012), (.1650, .016)], 'alu', k)
+            for i in range(4):
+                a = pi/4+i*pi/2; X, Y = .098*cos(a), .098*sin(a); lathe(X, Y, .070, [(.0275, 0), (.0275, .014), (.0235, .018), (.0205, .015)], 'alu', F_(20, 10)); boule(X, Y, .080, .0205, 'lent', (1, 1, .55), F_(14, 8), F_(8, 5)); FOU or [boule(X+.0325*cos(t), Y+.0325*sin(t), .071, .0028, 'alu', (1, 1, .8), 6, 4) for t in np.arange(4)*pi/2]
+            FOU or [boule(.150*cos(t), .150*sin(t), .073, .0036, 'alu', (1, 1, .7), 7, 4) for t in np.arange(12)*pi/6+.12]
+            nappe([[(r*cos(t), r*sin(t), .0935+.0005*0) for t in np.linspace(.4, 1.9, 9)] for r in (.024, .040)], 'jaune', double=True)
+        bx(-.026, .026, .150, .226, 1.095, 1.125, 'pack', .005)
+        # le générateur du haut, ses ailettes, l'embiellage
+        bx(-.128, .040, .142, .235, 1.120, 1.345, 'pack', .012); bx(-.115, .028, .232, .250, 1.215, 1.330, 'pack2', .006)
+        for i in range(F_(7, 4)): z = 1.228+i*(.090/(F_(7, 4)-1)); bx(-.106, .019, .249, .2555, z-.0036, z+.0036, 'alu', .001)
+        with _axe_y(-.045, .235, 1.168): lathe(0, 0, 0, [(.036, 0), (.036, .016), (.030, .022), (.012, .022), (.012, .034), (0, .034)], 'alu', F_(24, 12)); bx(-.005, .040, -.006, .006, .030, .037, 'pnoir', .002); lathe(.034, 0, .034, [(.007, 0), (.007, .020), (0, .021)], 'rouge', q9)
+        # la pile à barres bleues, le voyant
+        bx(-.158, -.132, .150, .222, 1.090, 1.290, 'pnoir', .004); [bx(-.1605, -.157, .172, .200, z-.0045, z+.0045, 'bleul', .0008) for z in np.linspace(1.105, 1.272, F_(15, 8))]
+        # la colonne de droite : le filtre percé, la bobine, le robinet
+        lathe(.092, .188, 1.105, [(.040, 0), (.043, .006), (.043, .100), (.036, .110), (.036, .128), (.043, .136), (.043, .150), (.038, .154)], 'pnoir', F_(28, 14)); [lathe(.092, .188, z, [(.0440, 0), (.0465, .003), (.0465, .007), (.0440, .010)], 'cuivre', F_(24, 12)) for z in np.linspace(1.118, 1.186, F_(5, 3))]
+        lathe(.090, .186, 1.262, [(.047, 0), (.050, .006), (.050, .076), (.044, .088), (.020, .092), (0, .092)], 'alu', F_(30, 14)); FOU or [boule(.090+.0495*cos(t), .186+.0495*sin(t), z, .0080, 'pnoir', (1, 1, 1), 8, 5) for z in (1.288, 1.318) for t in np.linspace(.1, 2.9, 5)]
+        lathe(.090, .186, 1.354, [(.012, 0), (.012, .040), (.018, .044), (.018, .056), (.010, .060), (0, .060)], 'pnoir', q9)
+        # l'antenne, la poignée, les étiquettes
+        _tuyau([(-.110, .190, 1.345), (-.110, .190, 1.445)], .0055, 'alu', 1); boule(-.110, .190, 1.452, .0105, 'rouge', nu=9, nv=6); _tuyau([(-.050, .165, 1.345), (-.046, .165, 1.385), (.010, .165, 1.385), (.014, .165, 1.345)], .0070, 'pnoir', 4)
+        bx(-.118, -.060, .2345, .2375, 1.128, 1.146, 'jaune', .0006); [bx(-.116+i*.010, -.111+i*.010, .2374, .2384, 1.129, 1.145, 'pnoir', .0002) for i in range(6)]; bx(-.012, .034, .2345, .2375, 1.128, 1.141, 'rouge', .0006); bx(-.034, .034, .2175, .2205, .806, .818, 'jaune', .0006) if False else None
+        # les câbles : le ruban de couleurs, les durites
+        for i, c in enumerate(('rouge', 'orange', 'jaune', 'vertf', 'bleul', 'violet')): x = -.098+.0052*i; lisr([(x, .200, 1.345), (x+.004, .196, 1.392), (x-.012, .150, 1.428), (x-.022, .120, 1.40)], .0027, c, 4, F_(6, 3))
+        _tuyau([(.040, .200, 1.300), (.062, .238, 1.275), (.118, .262, 1.200), (.150, .226, 1.080), (.142, .190, 1.010)], .0085, 'rougeh'); _tuyau([(-.030, .245, 1.340), (.018, .280, 1.372), (.066, .246, 1.376), (.090, .214, 1.352)], .0060, 'bleul'); _tuyau([(-.140, .200, 1.090), (-.178, .222, 1.040), (-.176, .206, .960), (-.150, .188, .910)], .0100, 'pnoir'); _tuyau([(.128, .190, 1.140), (.170, .214, 1.120), (.182, .204, 1.040), (.158, .180, .985)], .0062, 'jauneh')
+        # la durite de la lance : du bas du sac, elle passe sous le bras droit
+        _tuyau([(-.110, .186, .835), (-.170, .205, .800), (-.225, .150, .775), (-.238, .060, .800), (-.226, .010, .850)], .0118, 'pnoir', 8); FOU or [lathe(-.112, .186, .822, [(.0165, 0), (.0175, .004), (.0175, .020), (.0150, .024)], 'alu', 12)]
+def _lance(ep):   # la lance à protons, dans la main droite : le corps noir, le réservoir, les tubes, l'embout orange
+    G.objet('canon'); X = -ep+.030; q9 = F_(14, 8)
+    with os_('avant0'):
+        bx(X-.021, X+.021, -.036, .024, .650, .800, 'pnoir', .005); bx(X-.017, X+.017, -.066, -.036, .690, .775, 'pack2', .004); bx(X+.021, X+.026, -.026, .012, .690, .770, 'alu', .001)
+        lathe(X, .004, .468, [(.0125, 0), (.0125, .182)], 'alu', q9); lathe(X, .004, .440, [(.0175, 0), (.0195, .003), (.0195, .030), (.0125, .036)], 'orange', q9); lathe(X, .004, .424, [(.0045, 0), (.0085, .004), (.0085, .016)], 'alu', q9); [lathe(X, .004, z, [(.0125, 0), (.0170, .002), (.0170, .008), (.0125, .010)], 'cuivre', q9) for z in np.linspace(.600, .634, F_(3, 2))]
+        lathe(X, -.030, .545, [(.0070, 0), (.0070, .105)], 'pnoir', 8); lathe(X, -.018, .520, [(.0165, 0), (.0185, .003), (.0185, .012), (.0165, .015)], 'pnoir', q9)
+        with G.at(X, .024, .600, rx=-.42): lathe(0, 0, 0, [(.0145, 0), (.0160, .004), (.0160, .012), (.0140, .016), (.0160, .024), (.0140, .032), (.0160, .040), (.0140, .048), (.0150, .062)], 'pnoir', q9)
+        lisr([(X+.024, -.020, .690), (X+.034, -.034, .640), (X+.018, -.026, .570)], .0032, 'rougeh', 5, 4); lisr([(X, .012, .800), (X-.004, .030, .835), (X-.030, .050, .845)], .0100, 'pnoir', 8, 4)
+        [bx(X+.0258, X+.0275, y-.004, y+.004, .735, .743, c, .0008) for y, c in ((-.018, 'rouge'), (-.006, 'jaune'), (.006, 'vertf'))]; boule(X, -.052, .779, .0055, 'lent', nu=8, nv=5)
+def _houppe(v, haut=1., vers=0.):   # la grande mèche rejetée en arrière : des mèches fines, couchées l'une sur l'autre
+    with dans_tete(v):
+        c = Glaise((-.12, -.15, .02), (.12, .14, .23), P_(.0022, .0036)); n = 21; Rh = np.random.default_rng(4)
+        for r_ in range(4):
+            for i in range(n): u = i/(n-1)*2-1+Rh.normal()*.02; w = max(0, 1-u*u)**.6; y0 = -.066-.012*w+.020*r_; h = haut*(.030*w-.004*r_*w+Rh.uniform(-.004, .004)); c.meche([(u*.060, y0+.006, .080+.022*w+.010*r_), (u*.064+vers*.008, y0-.006*w+.004, .100+.018*w+h*.75), (u*.066+vers*.018, y0+.030, .106+.020*w+h), (u*.064+vers*.024, y0+.070, .098+.028*w+h*.55), (u*.058+vers*.026, y0+.105, .078+.036*w)], [.0045, .0064, .0062, .0052, .0012], .0010, 8)
+        def th(V): p = loc(V, v['TM'], v['TT']); return (1+.24*np.sin(p[:, 0]*330+p[:, 1]*30)*np.sin(p[:, 0]*137+1))[:, None]*np.ones(3)
+        with os_('tete', None, th): peau(c, 'cheveu', N_(15000, 3000), 1)
+def _ras(v):   # les cheveux crépus taillés très court : la ligne nette du front, les tempes dégagées
+    with dans_tete(v):
+        c = Glaise((-.13, -.13, -.12), (.13, .15, .16), P_(.0020, .0034)); c.ell((0, .016, .030), (.0835, .0995, .1010), .01); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); Rn = np.random.default_rng(8); B_ = np.random.default_rng(8).normal(size=tuple((np.array(c.D.shape)+1)//2)); B_ = np.repeat(np.repeat(np.repeat(B_, 2, 0), 2, 1), 2, 2)[:c.D.shape[0], :c.D.shape[1], :c.D.shape[2]]
+        l = np.where(Y < -.028, .070-.10*np.clip(np.abs(X)-.040, 0, 1)*0, np.where(Y < .000, .012, -.052+.0*Y)); f_ = np.maximum(np.maximum(.072-Z, 0-(Y+.028)-.0)*0+np.where(Y < -.030, .070-Z, np.where(Y < -.004, np.minimum(.070-Z, 9), -.055-Z)), -9.); D2 = np.where(Y < -.034, .070-Z, np.where(Y < .002, .070-(Y+.034)*1.6-Z, -.050-Z)); c.D = np.maximum(c.D+.0011*B_, D2*.75).astype('f4')
+        with os_('tete'): peau(c, 'crepu', N_(15000, 3600), 1)
+def _chasseur(o, mot, ch='court', cheveu='#5a3a22', gros=1.06, plus=None, clair='#e9b795'):
+    for n, c, r, m, e, g in (('peau', clair, .55, 0, 0, 1), ('ton', '#b79f72', .86, 0, 1, 3), ('ton2', '#ae966a', .86, 0, 1, 4), ('cheveu', cheveu, .5, 0, 0, 2), ('crepu', cheveu, .95, 0, 1, 2), ('argent', cheveu, .5, 0, 0, 2), ('sourcil', cheveu, .6, 0, 0, 0), ('soulier', '#141317', .30, 0, 0, 0), ('pnoir', '#1b1c21', .55, .1, 0, 0), ('pack', '#474a51', .5, .15, 0, 0), ('pack2', '#2c2e34', .55, .1, 0, 0), ('cadre', '#4a4d55', .4, .5, 0, 0), ('alu', '#c3c7cd', .28, .85, 0, 0), ('cuivre', '#c4813e', .3, .85, 0, 0), ('lent', '#ff2418', .12, 0, 0, 0), ('jaune', '#f2c21c', .5, 0, 0, 0), ('jauneh', '#d9ac22', .5, 0, 0, 0), ('rouge', '#d8231e', .4, 0, 0, 0), ('rougeh', '#a81f1c', .45, 0, 0, 0), ('orange', '#f07a1a', .45, 0, 0, 0), ('vertf', '#3fae4a', .45, 0, 0, 0), ('bleul', '#3f9be8', .3, 0, 0, 0), ('violet', '#7a4fc0', .45, 0, 0, 0), ('sangle', '#2a2b26', .9, 0, 1, 0), ('sangle2', '#3a3b33', .9, 0, 1, 0), ('gant', '#1f1f23', .8, 0, 1, 0), ('verreg', '#6fd0b8', .08, .2, 0, 0)): M_(n, c, r, m, e, g)
+    v, ep, b = _homme44(o, None, ch, gros, pant=1.10); wc = lambda q: (lambda V: (IO['avant%d' % (0 if q < 0 else 1)], sm((1.075-V[:, 2])/.062))); G.objet('buste')
+    with os_('buste', lambda V: (IO['bassin'], sm((1.02-V[:, 2])/.12))):
+        lisr([surf(b, 0, z, .0030) for z in np.linspace(.95, 1.405, F_(16, 8))], .0026, 'alu', 5, 1); [nappe([[surf(b, q*(.004+.011*t), z, .0040+.002*t) for t in (0, .5, 1)] for z in np.linspace(.95, 1.40, F_(12, 6))], 'ton2', double=True, vers=(0, -1, 0)) for q in S2]; bx(-.006, .006, surf(b, 0, 1.392, .010)[1], surf(b, 0, 1.392, 0)[1], 1.370, 1.390, 'alu', .002)
+        _ceint(b, 1.052, .054, 'sangle', .015); p = _tour(b, -pi/2, 1.052, .018); bx(-.030, .030, p[1]-.007, p[1]+.004, 1.022, 1.082, 'alu', .004); bx(-.021, .021, p[1]-.0095, p[1]-.006, 1.032, 1.072, 'pack2', .003)
+        for a, m, c in ((-1.02, 'sangle2', None), (-2.20, 'pack2', 'alu')):   # l'étui, le petit relevé
+            p = _tour(b, a, 1.045, .030); d = degrees_(a)
+            with G.at(p[0], p[1], 1.02, rz=a+pi/2): bx(-.026, .026, -.016, .016, -.046, .036, m, .004); c and [bx(-.018, .018, -.0185, -.015, .006, .026, 'vertf', .001), bx(-.018, .018, -.0185, -.015, -.032, -.004, 'alu', .001)]; c or [bx(-.027, .027, -.0185, -.014, .014, .038, 'sangle', .002), boule(0, -.019, .020, .0045, 'alu', nu=7, nv=5)]
+        p = _tour(b, .10, 1.03, .040)   # le piège à la hanche gauche
+        with G.at(p[0]+.006, p[1], .975, rz=0): bx(-.030, .030, -.070, .070, -.026, .026, 'pnoir', .004); [nappe([[(s*.0308, -.066+.0220*i+w+.012*t, -.022+.044*t) for w in (0, .010)] for t in (0, 1)], 'jaune', double=True) for s in S2 for i in range(6)]; [bx(s*.002, s*.028, -.064, .064, .026, .030, 'alu', .001) for s in S2] if False else bx(-.027, .027, -.064, .064, .026, .031, 'alu', .002); lisr([(0, -.040, .031), (0, -.036, .062), (0, .036, .062), (0, .040, .031)], .0062, 'pnoir', 7, 4)
+    with os_('buste'):
+        for q in S2:   # les bretelles du sac, leurs boucles
+            P_a = [tuple(A_((q*.078, _tour(b, pi/2-q*.55, 1.20, 0)[1]+.022, 1.20)))]+[(q*.082, .108, 1.365), (q*.084, .055, 1.440), (q*.086, -.010, 1.446)]+[tuple(surf(b, q*(.084+.012*t), 1.40-.315*t, .010)) for t in np.linspace(0, 1, F_(9, 5))]; C = np.array(courbe(P_a, F_(4, 2)))
+            nappe([[tuple(c+A_((w*.019, -.0015*(1-abs(w)), 0))) for w in (-1, 0, 1)] for c in C], 'sangle', double=True); [lisr([tuple(c+A_((w*.0185, -.001, 0))) for c in C], .0018, 'sangle2', 4, 1) for w in S2]; p = surf(b, q*.092, 1.215, .015); bx(p[0]-.023, p[0]+.023, p[1]-.005, p[1]+.003, 1.204, 1.232, 'alu', .003)
+        z = 1.300; x = .0; nappe([[surf(b, .030+.074*u*(len(mot)*.013+.012)/.074, z+.019*t-.004, .0068) for u in np.linspace(-.08, 1, F_(8, 5))] for t in (0, .5, 1)], 'noir2', double=True, vers=(0, -1, 0)) if False else None
+        w = len(mot)*.0125/2+.005; xc = .040 if len(mot) < 6 else .036; nappe([[surf(b, xc+w*u, 1.330+.0105*t, .0062) for u in np.linspace(-1, 1, F_(9, 5))] for t in (-1, 0, 1)], 'noir2', double=True, vers=(0, -1, 0)); FOU or _brode(b, mot, xc, 1.3245, .0110, 'rouge', .0076); [_poche(b, q*.052, 1.300, 'ton2', 'alu', .034, .070) for q in S2]
+        nappe([[((.057+.024*t)*cos(a), .008+(.055+.020*t)*sin(a)-.004*t, 1.470-.036*t) for a in np.linspace(-pi/2+.22, 3*pi/2-.22, F_(32, 16))] for t in np.linspace(0, 1, 4)], 'ton', double=True, vers='dehors')
+    for q in S2:
+        b_ = 0 if q < 0 else 1; sx = q*ep; lx = q*.084; G.objet('bras%d' % b_)
+        with os_('bras%d' % b_, wc(q)):   # la coudière, sa sangle
+            c = Glaise((sx-.075, -.085, .97), (sx+.075, .085, 1.12), P_(.0034, .0050)); c.cone((sx, .004, 1.088), (sx, .006, .998), .0570, .0550, .01); c.ell((sx, .044, 1.045), (.036, .022, .042), .012); Z = c.ax[2][None, None]; c.D = np.maximum(c.D, np.abs(Z-1.043)-.046).astype('f4'); peau(c, 'gant', N_(1500, 500), 1); [lisr([(sx+.0580*cos(a), .005+.0580*sin(a), z_) for a in np.linspace(0, 2*pi, F_(17, 9))], .0022, 'sangle2', 4, 1) for z_ in (1.086, 1.002)]
+        with os_('bras%d' % b_):   # l'écusson rond : un fantôme blanc sur fond noir
+            if q > 0: O_ = lambda r, a, e: (sx+.0535+e-.10*(r*sin(a))**2*8, .002+r*cos(a), 1.262+r*sin(a)); nappe([[O_(r, a, 0) for a in np.linspace(0, 2*pi, F_(25, 13))] for r in (.0005, .016, .032)], 'noir2', double=True, vers=(1, 0, 0)); lisr([O_(.032, a, .001) for a in np.linspace(0, 2*pi, F_(25, 13))], .0030, 'rouge', 5, 1); boule(sx+.0545, .002, 1.268, .0145, 'lin', (.22, .85, 1.), 10, 7); FOU or [boule(sx+.0580, .002+s*.0055, 1.272, .0026, 'noir2', (.5, 1, 1.3), 6, 4) for s in S2]; [lisr([(sx+.0550, .002+d*.0085, 1.262), (sx+.0550, .002+d*.0100, 1.245)], [.0052, .0024], 'lin', 6, 2) for d in (-1, 0, 1)]
+        G.objet('jambes')
+        with os_('cuisse%d' % b_): A = np.linspace(-1.9, -.5, 6) if q < 0 else np.linspace(-2.64, -1.24, 6); f = lambda a, z, r: (lx*1.02+r*cos(a), r*1.0*sin(a), z); nappe([[f(a, z, .0885+.005*sin(pi*(a-A[0])/(A[-1]-A[0]))-.10*max(0, .74-z)*.6) for a in A] for z in np.linspace(.745, .625, 5)], 'ton2', double=True, vers='dehors'); nappe([[f(a, z, .0945-.02*(.755-z)) for a in A] for z in (.757, .742, .726)], 'ton2', double=True, vers='dehors'); boule(*f(A.mean(), .736, .0965), .005, 'alu', nu=7, nv=5)
+        with os_('tibia%d' % b_):   # la botte lacée
+            nappe([[(lx+(r+.0012*sin(a*2+z*70))*cos(a), .005+.012*(z < .12)+(r*1.03)*sin(a), z) for a in np.linspace(0, 2*pi, F_(29, 15))] for z, r in ((.352, .0690), (.345, .0725), (.336, .0705), (.25, .0690), (.16, .0670), (.10, .0660), (.06, .0640), (.022, .0600))], 'soulier', double=True, vers='dehors'); FOU or [lisr([(lx+s*.022, -.0615, z), (lx-s*.022, -.0615, z+.022)], .0026, 'sangle2', 4, 1) for i, z in enumerate(np.linspace(.29, .10, 7)) for s in S2]
+    _sac(); _lance(ep); plus and _teteobj(v, plus); return os_de(v, ep)
+def degrees_(a): return a
+def _lunettes_nuit():   # les grosses lunettes relevées sur le front
+    k = F_(30, 14); lisr([(.0925*cos(a), .012+.112*sin(a), .072+.020*max(0, -sin(a))) for a in np.linspace(0, 2*pi, k)], .0062, 'sangle', 5, 1)
+    for q in S2:
+        with G.at(q*.034, -.096, .096, rx=pi/2-.35): lathe(0, 0, -.004, [(.0300, 0), (.0320, .006), (.0320, .024), (.0260, .040), (.0260, .056), (.0225, .058), (.0215, .050)], 'pnoir', F_(22, 11)); boule(0, 0, .049, .0215, 'verreg', (1, 1, .28), F_(14, 8), 6)
+    bx(-.012, .012, -.128, -.098, .092, .108, 'pack2', .003); bx(-.020, .020, -.122, -.100, .110, .132, 'pack', .003); boule(.010, -.124, .122, .0042, 'lent', nu=7, nv=5)
+def chasseur1():   # Egon : grand, maigre, les lunettes rondes, la houppe
+    o = dict(m=1.0, menton=1.40, joue=.86, nez=1.10, nezl=.98, busque=.4, sourire=.75, lunettes=True); global cheveux; C_ = cheveux
+    def cheveux(v, g): C_(v, 'court'); _houppe(v, 1.15, .3); G.objet('buste')
+    globals()['cheveux'] = cheveux; r = _chasseur(o, 'EGON', 'court', '#7a4a22', 1.00); globals()['cheveux'] = C_; return r
+def chasseur2(): return _chasseur(dict(m=1.18, menton=1.45, joue=1.24, nez=.96, nezl=1.12, sourire=1.45), 'RAY', 'court', '#2a1c14', 1.14, _lunettes_nuit)
+def chasseur3(): return _chasseur(dict(m=1.10, menton=1.50, joue=1.02, nez=1.10, nezl=1.10, sourire=1.25), 'VENKMAN', 'folle', '#6b4526', 1.06)
+def chasseur4(): return _chasseur(dict(m=1.14, menton=1.50, joue=1.06, nez=.98, nezl=1.36, sourire=1.10), 'WINSTON', 'ras', '#1d1613', 1.10, moustache_, '#7d5239')
 if __name__ == '__main__': fabriquer(globals()[NOM])

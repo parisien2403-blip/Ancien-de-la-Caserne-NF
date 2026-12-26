@@ -5,28 +5,34 @@
    Sur un car de la Gendarmerie, dans une voûte de la cour d'honneur, la plaque ECTO-1. On la touche : l'Ecto-1 entre dans la cour, gyrophares allumés,
    et s'arrête à côté de nous ; les quatre Ghostbusters en descendent (Egon, Ray, Venkman, Winston), discutent ; le chef de poste arrive — une chose verte
    saccage le mess, et le Président de la République doit venir ; Ray nous demande si l'on a vu leurs films… fumée blanche, le grand titre.
-   Puis le combat au mess contre Bouffe-tout, le piège, et retour dans la cour. Chacun est un panneau découpé, vu de face ou de dos selon où il regarde */
+   Puis le combat au mess contre Bouffe-tout, le piège, et retour dans la cour. (10.504 : tout le monde est sculpté, et les effets sont calculés : voir ectos.js) */
 const GB = [["egon", "Egon"], ["ray", "Ray"], ["venkman", "Venkman"], ["winston", "Winston"]], CHEF_GB = -491;
-const texGB = {};
-function texGBi(n) { if (!texGB[n]) { const t = texGB[n] = new THREE.TextureLoader().load(`images/gb/${n}.webp`, () => { try { M && M.rendu && M.rendu.initTexture(t); } catch (e) {} }); t.colorSpace = THREE.SRGBColorSpace; } return texGB[n]; }   // (envoyée tout de suite à la carte graphique : pas d'à-coup quand elle sert la première fois)
-function creerGB(cle, nom, x, z) { const H = tailleBonhomme() * 1.02, geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, .5, 0);
-  texGBi(cle + "-dos"); const tf = texGBi(cle + "-face");   // (bien éclairés, même la nuit)
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tf, emissive: 0xffffff, emissiveMap: tf, emissiveIntensity: .42, alphaTest: .5, side: THREE.DoubleSide, roughness: .8 }));   /* (opaques : une découpe nette, pas de demi-transparence) */ mesh.scale.set(H * .42, H, 1); mesh.castShadow = true;
-  const g = new THREE.Group(); g.add(mesh);
-  const om = new THREE.Mesh(new THREE.PlaneGeometry(H * .45, H * .3), new THREE.MeshBasicMaterial({ map: tex(textures().ombre), transparent: true, depthWrite: false })); om.rotation.x = -Math.PI / 2; om.position.y = .02; g.add(om);
-  g.position.set(x, 0, z); M.scene.add(g);
-  return { cle, nom, g, mesh, x, z, H, dir: [1, 0], cible: null, vit: 1.5, pas: 0 }; }
-function animerGB(dt) { const S = M.gbScene; if (!S) return; if (S.L !== M.L) { M.gbScene = null; return; } const cam = M.camera.position, moi = M.gens.get(M.moiNum);
+const creerGB = (cle, nom, x, z) => MD.ectos.chasseur(cle, nom, x, z), oterGB = () => { if (M.gbScene) for (const p of M.gbScene.persos) p.fin(); };
+const PV3 = (x, y, z) => new THREE.Vector3(x, y, z);
+/* les effets de la scène, créés une seule fois par lieu : étincelles, gouttes, poussière, bave, guimauve, brûlures, feu, explosions */
+function fxGB() { const sc = M.scene; if (sc.userData.gbFx) return sc.userData.gbFx; const E = MD.ectos, l = E.leger(), B = MD.brasier; E.tic(); B && B.tic(); const cle = new THREE.PointLight(0xffeedd, 0, 7, 1.7); cle.userData.dyn = true; sc.add(cle); return sc.userData.gbFx = { cle, et: E.grains(sc, l ? 400 : 1300, { lumiere: true }), go: E.grains(sc, l ? 500 : 1500), bf: E.bouffees(sc, l ? 60 : 150), bave: E.flaques(sc, 90, 0), gui: E.flaques(sc, l ? 130 : 230, 1), br: E.flaques(sc, l ? 140 : 280, 2), feu: B ? B.foyers(sc, l ? 8 : 16, { fumee: l ? 1 : 3 }) : null, ex: B ? B.explosions(sc, 4, {}) : null, fl: [] }; }
+const chaufferGB = () => { try { M.rendu.compile(M.scene, M.camera); } catch (e) {} };   // (tout ce qui servira est préparé d'avance : pas d'à-coup)
+/* la caméra : des plans posés, qui glissent, respirent et tremblent */
+function camGB(pos, vise, fov) { const p = pos.clone(), v = vise.clone(), tp = pos.clone(), tv = vise.clone(); let f = fov, tf = fov, k = 1.4, kv = 2.4, tps = 0;
+  return { p, v, couper: (a, b, c) => { p.copy(a); tp.copy(a); v.copy(b); tv.copy(b); f = tf = c; return this; }, aller: (a, b, c, vit = 1.4, vv = vit * 1.6) => { tp.copy(a); tv.copy(b); tf = c; k = vit; kv = vv; }, viser: (b, vv = 3) => { tv.copy(b); kv = vv; }, zoom: c => { tf = c; },
+    maj: (dt, sec = 0, main = 1) => { tps += dt; const a = 1 - Math.exp(-dt * k), b = 1 - Math.exp(-dt * kv); p.lerp(tp, a); v.lerp(tv, b); f += (tf - f) * a; const c = M.camera; c.position.copy(p); if (sec > 0) c.position.add(PV3(Math.sin(tps * 53) + Math.sin(tps * 31), Math.sin(tps * 47 + 1) + Math.sin(tps * 37), Math.sin(tps * 41 + 2)).multiplyScalar(.075 * sec)); c.lookAt(v); { const F = M.scene.userData.gbFx; if (F) { F.cle.position.copy(p).add(PV3(p.z - v.z, 0, v.x - p.x).normalize().multiplyScalar(-.55)); F.cle.position.y += .45; F.cle.intensity = M.lieu === 'gb-cour' ? 3.4 : 1.2; } } if (MD.brume && MD.brume.main) MD.brume.main(c, tps, main); if (sec > 0) c.rotateZ(Math.sin(tps * 43) * .012 * sec); if (M.cine) M.cine.fov = [f, Math.min(88, f * 1.38)]; } }; }
+/* un plan rapproché sur celui qui parle (un chasseur, ou un bonhomme : le chef de poste) */
+function planGB(K, q, cote = 1, d = 1.6, f = 33, pousse = .22) { const g = q.g.position, H = q.H || tailleBonhomme(), moi = M.gens.get(M.moiNum); let ux, uz; if (q.dir) [ux, uz] = q.dir; else { const c = M.gbScene && M.gbScene.persos[1] || moi; ux = c.g.position.x - g.x; uz = c.g.position.z - g.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l; }
+  /* (si quelqu'un, ou la voiture, bouche la vue de ce côté, on passe de l'autre) */
+  const bouche = c => { const ax = g.x + ux * d - uz * c * .52, az = g.z + uz * d + ux * c * .52, L = Math.hypot(ax - g.x, az - g.z), nx = (ax - g.x) / L, nz = (az - g.z) / L, E = M.L.ecto1; let n = 0; for (const o of [...(M.gbScene ? M.gbScene.persos : []), moi]) { if (!o || o === q || !o.g) continue; const vx = o.g.position.x - g.x, vz = o.g.position.z - g.z, u = vx * nx + vz * nz; if (u > .05 && u < L + .6 && Math.abs(vx * nz - vz * nx) < .42 + .25 * u / L) n += 1; } if (E && E.visible) { const lx = ax - E.position.x, lz = az - E.position.z, co = Math.cos(E.rotation.y), si = Math.sin(E.rotation.y); if (Math.abs(lx * co - lz * si) < 3.4 && Math.abs(lx * si + lz * co) < 1.25) n += 3; } return n; };
+  if (bouche(cote) > bouche(-cote)) cote = -cote; if (bouche(cote) > 0) { d *= .72; f *= 1.22; }
+  const px = -uz * cote, pz = ux * cote, y = H * .90, v = PV3(g.x - px * .10, y - .04, g.z - pz * .10), a = PV3(g.x + ux * d + px * .52, y + .02, g.z + uz * d + pz * .52); K.couper(a, v, f); K.aller(a.clone().lerp(v, pousse), v, f - 2, .35, .35); }
+function direGB(p, txt, ms) { M.gbDit = { p, fin: performance.now() + (ms || dureeLigne(txt)) }; bulle(`<b style="color:#b5573c">${esc(p.nom)}</b> : ${esc(txt)}`, ms || dureeLigne(txt)); }
+/* nous : si l'on a un bonhomme sculpté, il porte lui aussi la combinaison, le pack et la lance */
+function equiperMoiGB() { const moi = M.gens.get(M.moiNum), A = moi && moi.av3; if (!A || !A.sculpte) return null; if (A.gbEq) return A.gbEq; if (A.teinter) A.teinter("#c9b98f", "#c9b98f"); return A.gbEq = MD.ectos.equiper(A.sculpte); }
+const canonMoiGB = moi => { const e = equiperMoiGB(); return boutCanonGB() || (e ? e.canon() : PV3(moi.g.position.x + .3, tailleBonhomme() * .48, moi.g.position.z - .15)); };
+function animerGB(dt) { if (!MD.ectos) return; MD.ectos.tic(); if (MD.brasier) MD.brasier.tic(); { const F = M.scene.userData.gbFx; if (F && !M.cine) F.cle.intensity = 0; } const S = M.gbScene; if (!S) return; if (S.L !== M.L) { M.gbScene = null; return; } const now = performance.now(), moi = M.gens.get(M.moiNum), D = M.gbDit && M.gbDit.fin > now ? M.gbDit : null; dt = Math.min(.05, dt);
   for (const p of S.persos) {
     if (p.cible) { const dx = p.cible[0] - p.x, dz = p.cible[1] - p.z, d = Math.hypot(dx, dz); if (d < .05) p.cible = p.chemin && p.chemin.length ? p.chemin.shift() : null; else { const k = Math.min(d, p.vit * dt); p.x += dx / d * k; p.z += dz / d * k; p.dir = [dx / d, dz / d]; p.pas += k; } }
     else { const v = p.regard || (moi && [moi.g.position.x, moi.g.position.z]); if (v) { const dx = v[0] - p.x, dz = v[1] - p.z, d = Math.hypot(dx, dz); if (d > .01) p.dir = [dx / d, dz / d]; } }
-    p.g.position.set(p.x, 0, p.z);
-    const cx = cam.x - p.x, cz = cam.z - p.z; p.mesh.rotation.y = Math.atan2(cx, cz);
-    let map = texGBi(p.cle + (p.dir[0] * cx + p.dir[1] * cz >= 0 ? "-face" : "-dos")); if (p.englue > 0) { p.englue -= dt; map = texEnglue(map); }   // (englué : couvert de slime)
-    if (p.mesh.material.map !== map) { p.mesh.material.map = map; p.mesh.material.emissiveMap = map; }   /* (de face s'il regarde vers nous, de dos sinon) */
-    const im = map.image; if (im && im.width) p.mesh.scale.set(p.H * im.width / im.height, p.H, 1);
-    p.mesh.position.y = p.cible ? Math.abs(Math.sin(p.pas * 3.4)) * .05 : 0; p.mesh.rotation.z = p.choc > 0 ? Math.sin(p.choc * 18) * .25 * p.choc : p.cible ? Math.sin(p.pas * 3.4) * .035 : 0; if (p.choc > 0) p.choc -= dt;   // (un rocher l'a frôlé : il vacille)
-    p.g.visible = p.visible !== false; } }
+    if (p.englue > 0) p.englue -= dt;   // (englué : couvert de slime, qui sèche peu à peu)
+    p.g.position.set(p.x, 0, p.z); p.parle = !!D && D.p === p; const q = D && D.p !== p && D.p.g ? D.p.g.position : null; p.voir = S.voir || (q ? PV3(q.x, p.H * .92, q.z) : null); MD.ectos.animer(p, dt, now); p.g.visible = p.visible !== false; }
+  const e = moi && moi.av3 && moi.av3.gbEq; if (e) { e.maj(dt, now, moi.englue > 0 ? Math.min(1, moi.englue / 3) * .85 : 0); } }
 const dureeLigne = t => Math.min(6500, 2400 + t.length * 52);
 // la fumée blanche, et le grand titre
 function titreGB() { if (!M || M.gbTitre) return; M.gbTitre = true; setTimeout(() => { if (M) M.gbTitre = false; }, 7000);
@@ -105,24 +111,15 @@ function buffetGB(scene) { const B = MESS_GB, m = matsGB(), L2 = B.BX1 - B.BX0, 
   const menu = [chauffe, dinde, fromages, baguettes, corbeille, canapes, bouteilles, jambonP, saladeP, chauffe, gateau, canapes, bouteilles, dinde, corbeille, fromages, baguettes, pyramide, jambonP, saladeP, chauffe, corbeille, canapes, bouteilles];
   menu.forEach((f, k) => { const x = B.BX0 + .35 + k * (L2 - .7) / (menu.length - 1); if (f === corbeille) { corbeille(x, zf); corbeille(x + .18, zb); } else f(x); });
   return { g0, mets }; }
-// une flaque de slime (au sol, sur une nappe, ou collée au mur)
-let texSlime = null;
-function slimeGB(S, x, y, z, nx = 0, ny = 1, nz = 0, taille = .9) { if (!texSlime) { texSlime = new THREE.TextureLoader().load("images/gb/slime.webp"); texSlime.colorSpace = THREE.SRGBColorSpace; }
-  const t = taille * (.75 + Math.random() * .5), o = new THREE.Mesh(new THREE.PlaneGeometry(t, t * .72), new THREE.MeshStandardMaterial({ map: texSlime, transparent: true, depthWrite: false, roughness: .08, metalness: .1, emissive: 0x1a5a10, emissiveIntensity: .35, polygonOffset: true, polygonOffsetFactor: -2 }));
-  o.position.set(x + nx * .012, y + ny * .012, z + nz * .012); o.lookAt(x + nx, y + ny, z + nz); o.rotateZ(Math.random() * 6.28); o.scale.setScalar(.2); o.renderOrder = 2; M.scene.add(o); S.slimes.push({ o, t0: performance.now() });
-  if (S.slimes.length > 90) { const v = S.slimes.shift(); M.scene.remove(v.o); }
-  sonBruit(.18, 380, .16); }
-let texSlimer = {};
-function texSlimerI(n) { if (!texSlimer[n]) { texSlimer[n] = new THREE.TextureLoader().load(`images/gb/slimer-${n}.webp`); texSlimer[n].colorSpace = THREE.SRGBColorSpace; } return texSlimer[n]; }
+// une flaque de slime (au sol, sur une nappe, ou collée au mur, où elle coule), et ce qui gicle autour
+function slimeGB(S, x, y, z, nx = 0, ny = 1, nz = 0, taille = .9) { const X = fxGB(); X.bave.poser(x, y, z, nx, ny, nz, taille * 1.25); X.go.jet(x + nx * .1, y + ny * .1, z + nz * .1, { n: 16, c: 0x4fb814, v: 1.5, vx: nx * 1.4, vy: ny * 1.6 + .5, vz: nz * 1.4, vie: 1, taille: .036 }); sonBruit(.18, 380, .16); }
 function messGB() { const L = M.L; if (!L || !L.tablesMess || L.gbMess) return; const B = MESS_GB, scene = M.scene;
   const dec = couvertsGB(scene, L.tablesMess, L.tableMess.TH), buf = buffetGB(scene);
   // le buffet barre le fond de la salle
   const o = L.limitesNiv; L.limitesNiv = (x, z, lv) => o(x, z, lv) && (lv || !(x > B.BX0 - .3 && x < B.BX1 + .3 && z < B.BZ + B.BD / 2 + .3));
-  // Slimer : un panneau qui fait toujours face à la caméra ; on choisit l'image (de face, de profil) selon sa course
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texSlimerI("face"), transparent: true, alphaTest: .3, depthWrite: true })); sp.scale.set(1.25, 1.4, 1); scene.add(sp);
-  const lum = new THREE.PointLight(0x7dff4a, 3.2, 7, 1.6); scene.add(lum);
-  const S = L.gbMess = { dec, buf, sp, lum, slimes: [], vol: [], pos: new THREE.Vector3(-1, 2.2, B.Z0 - 1.2), vit: new THREE.Vector3(), cible: null, attente: 0, tables: new Set(), dernierMur: new THREE.Vector3(99, 0, 99), murT: 0, mange: [], t: 0, vue: "face" };
-  sp.position.copy(S.pos); return S; }
+  const gl = MD.ectos.glouton(scene), lum = new THREE.PointLight(0x7dff4a, 3.2, 7, 1.6), lumP = new THREE.PointLight(0xdfeaff, 0, 9, 1.5); scene.add(lum, lumP);   // (lumP : la lumière du piège, déjà là)
+  const S = L.gbMess = { dec, buf, gl, sp: { position: gl.G.position }, lum, lumP, vol: [], pos: new THREE.Vector3(-1, 2.2, B.Z0 - 1.2), vit: new THREE.Vector3(), cible: null, attente: 0, tables: new Set(), dernierMur: new THREE.Vector3(99, 0, 99), murT: 0, mange: [], t: 0, cri: 0, goutT: 0 };
+  gl.G.position.copy(S.pos); fxGB(); return S; }
 function voleGB(S, it, force = 1) { if (it.v || it.mange) return; const a = Math.random() * 6.28; it.v = new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2.2) * force, (2.4 + Math.random() * 2.2) * force, Math.sin(a) * (1 + Math.random() * 2.2) * force);
   it.w = new THREE.Vector3((Math.random() - .5) * 14, (Math.random() - .5) * 14, (Math.random() - .5) * 14); S.vol.push(it); }
 // Slimer renverse une table : les couverts et le bouquet volent, les chaises valsent, et du slime sur la nappe (ou par terre)
@@ -145,7 +142,6 @@ function animerSlimer(dt, now) { const L = M.L, S = L && L.gbMess; if (!S) retur
   // ce qu'il avale : aspiré vers sa bouche, et plus rien
   for (let k = S.mange.length - 1; k >= 0; k--) { const it = S.mange[k]; it.u += dt * 1.6; it.p.lerp(S.pos.clone().add(new THREE.Vector3(0, -.05, 0)), Math.min(1, dt * 6)); it.s = new THREE.Vector3(1, 1, 1).multiplyScalar(Math.max(.01, 1 - it.u));
     majPiece(it); if (it.u >= 1) { S.mange.splice(k, 1); if (it.o) M.scene.remove(it.o); } }
-  for (const sl of S.slimes) if (sl.o.scale.x < 1) sl.o.scale.setScalar(Math.min(1, sl.o.scale.x + dt * 4));   // (la flaque s'étale)
   // sa course (à bout de forces : il ne bouge plus, retenu par les faisceaux)
   if (S.fige) { S.cible = null; S.vit.set(0, 0, 0); S.pos.lerp(S.fige, Math.min(1, dt * (S.capt ? 8 : 1.5))); }
   else { if (!S.cible || S.attente > 0) { S.attente -= dt;
@@ -166,14 +162,12 @@ function animerSlimer(dt, now) { const L = M.L, S = L && L.gbMess; if (!S) retur
   L.tablesMess.forEach(([x, z], i) => { if (!S.tables.has(i) && S.pos.y < 2.1 && Math.hypot(S.pos.x - x, S.pos.z - z) < .9) saccagerGB(S, i); });
   if (S.pos.z > B.Z0 + .1) { const mur = S.pos.x - B.X0 < 1.0 ? [B.X0 + .075, S.pos.y, S.pos.z, 1, 0, 0] : B.X1 - S.pos.x < 1.0 ? [B.X1 - .09, S.pos.y, S.pos.z, -1, 0, 0] : S.pos.z - B.Z0 < 1.0 ? [S.pos.x, S.pos.y, B.Z0 + .075, 0, 0, 1] : null;
     if (mur && S.t - S.murT > .35 && S.dernierMur.distanceTo(new THREE.Vector3(mur[0], mur[1], mur[2])) > 1.1) { S.murT = S.t; S.dernierMur.set(mur[0], mur[1], mur[2]); slimeGB(S, mur[0], Math.max(.5, mur[1] - .2 - Math.random() * .6), mur[2], mur[3], mur[4], mur[5], 1.1); } }
-  // l'image : de face s'il vient vers nous, de profil sinon ; la bouche grande ouverte (vu d'en dessous) quand il avale
-  const cam = M.camera.position, vx = cam.x - S.pos.x, vz = cam.z - S.pos.z, vl = Math.hypot(vx, vz) || 1, h = Math.hypot(S.vit.x, S.vit.z);
-  S.miam = Math.max(0, (S.miam || 0) - dt); let vue = "face";
-  if (S.miam > 0) vue = "dessous"; else if (h > .6) { const avance = (S.vit.x * vx + S.vit.z * vz) / (h * vl), cote = (S.vit.x * vz - S.vit.z * vx) / (h * vl); vue = avance > .55 ? "face" : cote > 0 ? "gauche" : "droit"; }
-  if (vue !== S.vue) { S.vue = vue; S.sp.material.map = texSlimerI(vue); S.sp.material.needsUpdate = true; }
-  const im = S.sp.material.map.image, H = 1.45; if (im && im.width) S.sp.scale.set(H * im.width / im.height, H, 1).multiplyScalar(1 - (S.capt || 0) * .96);
+  S.miam = Math.max(0, (S.miam || 0) - dt); S.cri = Math.max(0, (S.cri || 0) - dt);
   S.criT = (S.criT == null ? 3 : S.criT) - dt; if (S.criT <= 0 && !S.capFin) { S.criT = 3.5 + Math.random() * 5; criSlimer(.7); }   // (il glousse, de temps en temps)
-  S.sp.position.set(S.pos.x, S.pos.y + Math.sin(now / 260) * .08, S.pos.z); S.lum.position.copy(S.sp.position); S.lum.intensity = S.capFin ? 0 : 2.6 + Math.sin(now / 90) * .5; }
+  S.gl.maj({ x: S.pos.x, y: S.pos.y, z: S.pos.z, vit: S.vit, miam: S.miam, capt: S.capFin ? 1 : S.capt || 0, touche: S.touche, regard: S.regard || M.camera.position, cri: S.cri, face: true }, dt, now);
+  const X = fxGB(), g = S.gl.G.position; S.goutT -= dt; if (S.goutT <= 0 && !S.capFin && !S.capt) { const v = S.vit.length(); S.goutT = .09 + Math.random() * .16 / (.4 + v * .3); X.go.jet(g.x, g.y - .55, g.z, { n: 2, c: 0x58c01a, v: .35, vx: S.vit.x * .3, vy: 0, vz: S.vit.z * .3, vie: 1.1, taille: .03, dis: .35 }); if (Math.random() < .10 && S.pos.z > B.Z0 + .4) X.bave.poser(g.x, 0, g.z, 0, 1, 0, .35 + Math.random() * .3, .4); }   // (il goutte partout où il passe)
+  if (S.miam > 0 && Math.random() < dt * 30) X.go.jet(g.x + S.vit.x * .1, g.y - .1, g.z - .5, { n: 4, c: [0xd59a4a, 0xf2c94c, 0xc8102e, 0x9a4a16][Math.floor(Math.random() * 4)], v: 1.8, vy: 1.4, vie: 1.1, taille: .03 });   // (les miettes)
+  S.lum.position.copy(g); S.lum.intensity = S.capFin ? 0 : 2.6 + Math.sin(now / 90) * .5; }
 /* ----- l'arrivée de l'Ecto-1 : on touche la plaque du car, et la cinématique se joue dans la cour d'honneur « rien qu'à soi » (gb-cour) -----
    la voiture entre par le porche, gyrophares rouges et bleus, sirène, et s'arrête à côté de nous ; les quatre en descendent */
 // la sirène de l'Ecto-1 (le vrai son) : elle hurle pendant que la voiture entre, puis s'éteint en fondu
@@ -188,105 +182,65 @@ function cineArriveeGB() { const moi = M.gens.get(M.moiNum), E = M.L.ecto1; if (
   E.visible = true; E.position.set(0, 0, 30); E.rotation.y = Math.PI / 2; sireneGB(true); sonBruit(2.2, 260, .35); musiqueGB(true, "gb-arrivee");   // (l'instrumental du film, jusqu'à l'entrée au mess)
   // ils se rangeront face à nous, entre la voiture et nous
   const ux = sx - 1.0 - mp.x, uz = sz - mp.z, ud = Math.hypot(ux, uz) || 1, dx = ux / ud, dz = uz / ud, px = -dz, pz = dx, rc = Math.min(2.3, ud * .6), cx = mp.x + dx * rc, cz = mp.z + dz * rc;
-  if (M.gbScene) for (const p of M.gbScene.persos) M.scene.remove(p.g);
-  const S = M.gbScene = { L: M.L, persos: GB.map(([c, n]) => { const p = creerGB(c, n, sx, sz); p.visible = false; p.place = viserLibre(0, 0); return p; }) };
+  oterGB(); const X = fxGB(), K = camGB(PV3(-2.9, .42, 12.2), PV3(0, 1, 26), 40), cen = PV3(cx, 1.2, cz);
+  const S = M.gbScene = { L: M.L, persos: GB.map(([c, n]) => { const p = creerGB(c, n, sx, sz); p.visible = false; p.place = [sx, sz]; return p; }) };
   S.persos.forEach((p, k) => { p.place = viserLibre(cx + px * (k - 1.5) * .95, cz + pz * (k - 1.5) * .95); });
   const [EG, RA, VE, WI] = S.persos; let chef = null;
   const etapes = []; let t = ROUTE * 1000 + 900; const a = (f, apres = 0) => { etapes.push([t, f]); t += apres; };
   // les portières : les deux de devant, puis les deux de derrière (côté cour et côté voûte)
-  const portes = [[1.0, -1.25], [1.0, 1.25], [-.3, -1.25], [-.3, 1.25]];
-  S.persos.forEach((p, k) => a(() => { const w = posEcto(E, portes[k][0], portes[k][1]); p.x = w.x; p.z = w.z; p.visible = true; sonBruit(.1, 1600, .25);
-    if (portes[k][1] > 0) { const c1 = posEcto(E, portes[k][0], 1.9), c2 = posEcto(E, 4.0, 1.9), c3 = posEcto(E, 4.0, -1.7); p.cible = [c1.x, c1.z]; p.chemin = [[c2.x, c2.z], [c3.x, c3.z], p.place]; }   // (côté droit : il fait le tour par l'avant, sans traverser la voiture)
-    else p.cible = p.place; }, 650));
-  t += 2400;
-  const ligne = (p, txt) => a(() => { M.gbParle = p; bulle(`<b style="color:#b5573c">${esc(p.nom)}</b> : ${esc(txt)}`, dureeLigne(txt)); for (const q of S.persos) q.regard = null; }, dureeLigne(txt) + 300);   // (ils restent tous de face)
+  const portes = [[.42, -1.35], [.42, 1.35], [-.75, -1.35], [-.75, 1.35]];
+  S.persos.forEach((p, k) => a(() => { const w = posEcto(E, portes[k][0], portes[k][1]); const w0 = posEcto(E, portes[k][0], Math.sign(portes[k][1]) * .55); p.x = w0.x; p.z = w0.z; p.visible = true; p.vit = 1.7; sonBruit(.1, 1600, .25); if (E.userData.portes) E.userData.portes[k].but = 1; setTimeout(() => { if (E.userData.portes) { E.userData.portes[k].but = 0; sonBruit(.12, 500, .3); } }, 1700);
+    if (portes[k][1] > 0) { const c1 = posEcto(E, portes[k][0], 2.4), c2 = posEcto(E, 4.0, 2.4), c3 = posEcto(E, 4.0, -1.7); p.cible = [w.x, w.z]; p.chemin = [[c1.x, c1.z], [c2.x, c2.z], [c3.x, c3.z], p.place]; }   // (côté droit : il fait le tour par l'avant, sans traverser la voiture)
+    else { p.cible = [w.x, w.z]; p.chemin = [p.place]; } }, 520));
+  a(() => { const q = PV3(mp.x + dx * .55 + px * .5, .42, mp.z + dz * .55 + pz * .5); K.couper(q, PV3(cx, 1.25, cz), 50); K.aller(q.clone().addScaledVector(PV3(dx, 0, dz), -.25), PV3(cx, 1.2, cz), 44, .5, 1); }, 2600);   // (tous les quatre marchent vers nous, vus du ras du pavé)
+  let nPl = 0; const ligne = (p, txt, large) => a(() => { M.gbParle = p; direGB(p, txt); for (const q of S.persos) q.regard = null; nPl++;
+    if (large) { const s = nPl % 2 ? 1 : -1, q = PV3(cx - dx * 2.1 + px * 1.5 * s, 1.45, cz - dz * 2.1 + pz * 1.5 * s); K.couper(q, PV3(cx, 1.3, cz), 42); K.aller(q.clone().lerp(PV3(cx, 1.4, cz), .22), PV3(p.x, 1.4, p.z), 36, .4, .7); } else planGB(K, p, nPl % 2 ? 1 : -1); }, dureeLigne(txt) + 300);
   ligne(VE, "Bon. D'après le standard, il y aurait un gros truc vert qui fait peur à tout le voisinage. Gluant, affamé, et très mal élevé. Mon genre de client, quoi.");
   ligne(RA, "Une apparition de classe 5, mobile, à forte manifestation ectoplasmique ! Ça, les gars, c'est du sérieux !");
-  ligne(EG, "Les relevés du PKE sont hors norme. Et je rappelle une chose : il ne faut jamais croiser les effluves.");
+  ligne(EG, "Les relevés du PKE sont hors norme. Et je rappelle une chose : il ne faut jamais croiser les effluves.", true);
   ligne(WI, "Du moment que c'est payé… Moi, je suis juste là pour le salaire.");
   // le chef de poste arrive, d'un bon pas
   a(() => { const P = (M.ctx.pnj && M.ctx.pnj()) || {}, d0 = viserLibre(mp.x - 7, mp.z + 7);
     chef = ajouterAncien({ numero: CHEF_GB, nom: P.nom || "Le chef de poste", tenue: P.tenue || "garde", couleur: P.couleur || "#1c2541", bas: P.bas, pieds: P.pieds, reglage: P.reglage || null, teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v) : "images/pere-tete.png", pnj: true, x: d0[0], z: d0[1] });
-    if (chef) { chef.rapide = true; const v = viserLibre(mp.x - dx * 1.4 - px * 1.6, mp.z - dz * 1.4 - pz * 1.6); viser(chef, v[0], v[1]); } M.gbParle = chef; }, 3600);   // (à côté de nous, du côté opposé à la voiture)
+    if (chef) { chef.rapide = true; const v = viserLibre(mp.x - dx * 1.4 - px * 1.6, mp.z - dz * 1.4 - pz * 1.6); viser(chef, v[0], v[1]); } M.gbParle = chef; const q = PV3(cx + px * .5, 1.35, cz + pz * .5); K.couper(q, PV3(mp.x - dx * 1.4, 1.2, mp.z - dz * 1.4), 46); K.aller(q.clone().addScaledVector(PV3(dx, 0, dz), -.4), PV3(mp.x - dx * 1.4 - px * 1.3, 1.2, mp.z - dz * 1.4 - pz * 1.3), 38, .5, .9); }, 3600);   // (à côté de nous, du côté opposé à la voiture)
   for (const txt of ["Ah ! Vous voilà enfin arrivés !", "Il faut attraper cette chose, et vite ! Elle est au mess : elle casse tout, et elle mange tout. Le buffet, les réserves… tout y passe !", "Et le Président de la République doit arriver d'une minute à l'autre… Alors faites vite, je vous en prie !"])
-    a(() => { if (chef) { M.gbParle = chef; dire(CHEF_GB, txt); } }, dureeLigne(txt) + 300);
+    a(() => { if (chef) { M.gbParle = chef; dire(CHEF_GB, txt); M.gbDit = { p: chef, fin: performance.now() + dureeLigne(txt) }; nPl++; planGB(K, chef, nPl % 2 ? 1 : -1, 1.75, 36); } }, dureeLigne(txt) + 300);
   ligne(VE, "Le Président ? Pas de panique. On lui gardera une part du buffet… s'il en reste.");
   ligne(RA, `Et toi, ${nom}… tu as déjà vu nos films ?`);
   a(() => { M.gbParle = null; if (M.L.ecto1) brumeSH(M.L.ecto1.position.clone().setY(0), 4000); }, 2600);   // (le titre a déjà été joué, devant l'affiche)
-  let i = 0, fini = false, clk = 0, prec = performance.now(), vise = null;
+  let i = 0, fini = false, clk = 0, prec = performance.now(), plan = 0, fumT = 0; chaufferGB();
   const finir = () => { if (fini) return; fini = true; M.gbParle = null; M.gbGare = true; M.cineSeul = null; sireneGB(false);
     voile("background:#fff;opacity:0;transition:opacity .8s", 2600).getBoundingClientRect(); setTimeout(() => { if (!M || M.L !== L0) return; finCine(); M.gbChef = false; M.gbActe = 1; changerLieu("gb-mess", [0, LIGNE_GB], 0); }, 900); };
   const L0 = M.L; M.passerBtn = boutonPasser(() => { M.cine.maj = () => {}; setTimeout(() => { if (M && M.L === L0) finir(); }, 1200); });   /* (le titre a déjà été joué au Video Futur) */
-  M.cine = { maj: now => { if (fini) return; clk += Math.min(50, Math.max(0, now - prec)) * (M.vite || 1); prec = now; gyroEcto(E, true, now);
+  M.cine = { maj: now => { if (fini) return; const d = Math.min(50, Math.max(0, now - prec)); clk += d * (M.vite || 1); prec = now; gyroEcto(E, true, now);
     while (i < etapes.length && clk >= etapes[i][0]) { etapes[i][1](); i++; } if (i >= etapes.length) { finir(); return; }
     const u = Math.min(1, clk / 1000 / ROUTE), s = 1 - Math.pow(1 - u, 2.2), [ex, ez, tx, tz] = bez(s);   // (elle freine en arrivant)
     if (u < 1) { E.position.set(ex, 0, ez); E.rotation.y = Math.atan2(-tz, tx); } else if (!M.gbSirCoupee) { M.gbSirCoupee = true; obstacleEcto(M.L); setTimeout(() => sireneGB(false), 2500); }
-    // la caméra : d'abord vers le porche, la voiture qui entre ; puis près de nous, sur la voiture qui s'arrête ; ensuite sur celui qui parle
-    const q = M.gbParle, f = q && q.g ? q.g.position : null, cible = f ? new THREE.Vector3(f.x, 1.25, f.z) : u < 1 ? new THREE.Vector3(ex, 1.1, ez) : new THREE.Vector3(cx, 1.2, cz);
-    vise = vise || cible.clone(); vise.lerp(cible, 1 - Math.exp(-Math.min(50, now - (M.gbPrec || now)) / 1000 * 1.6)); M.gbPrec = now;   // (la caméra glisse doucement vers celui qui parle : plus de saut)
-    const camLoin = new THREE.Vector3(-5, 2.3, -4.5), camPres = new THREE.Vector3(mp.x - dx * 1.9 + px * 1.3, mp.y + 1.85, mp.z - dz * 1.9 + pz * 1.3), k = lisse(Math.max(0, Math.min(1, (u - .45) / .5)));
-    M.camera.position.copy(camLoin.lerp(camPres, k)); M.camera.position.y += Math.sin(Math.PI * k) * 3.2;   /* (elle passe par-dessus la voiture) */ M.camera.lookAt(vise); } }; }
+    // la caméra : au ras du pavé, elle entre dans la cour et nous passe devant ; puis elle freine face à nous ; puis la calandre, en gros
+    const dt = d / 1000, ts = clk / 1000; if (E.userData.portes) for (const p of E.userData.portes) { p.o += ((p.but || 0) - p.o) * (1 - Math.exp(-dt * 7)); p.g.rotation.y = p.s * p.o * 1.05; }
+    if (u < 1) { const v = Math.hypot(tx, tz) * Math.pow(1 - u, 1.2) * 2.2 / ROUTE; if (E.userData.roues) for (const w of E.userData.roues) w.rotation.z -= v * dt / .36;
+      if (plan === 0) { K.viser(PV3(ex, .95, ez), 9); if (ts > 2.75) { plan = 1; K.couper(PV3(-4.6, .62, -4.2), PV3(ex, .9, ez), 38); K.aller(PV3(-3.0, .55, -4.4), PV3(ex, .9, ez), 34, .5, 8); } }
+      else if (plan === 1) { K.viser(PV3(ex, .95, ez), 8); if (ts > 6.3) { plan = 2; K.couper(PV3(sx - 2.5, .5, sz - 6.6), PV3(sx, .85, sz - 2.2), 40); K.aller(PV3(sx - 1.0, .62, sz - 6.4), PV3(sx + .1, 1.0, sz - 1.5), 33, .55, .8); } }
+      if ((fumT -= dt) < 0) { fumT = .09; const q = posEcto(E, -3.0, .55); X.bf.jet(q.x, .22, q.z, .5, { c: 0xb8bcc2, v: .25, vy: .35, vie: 1.6 }); if (u > .5 && u < .86) for (const s of [-1, 1]) { const w = posEcto(E, -1.9, s * .8); X.bf.jet(w.x, .12, w.z, .55, { c: 0xd8d6d2, v: .4, vy: .3, vie: 1.8 }); } } }
+    else if (plan < 3) { plan = 3; for (let k = 0; k < 5; k++) { const q = posEcto(E, 3.2, (k - 2) * .35); X.bf.jet(q.x, .15, q.z, .7, { c: 0xcfd4da, v: .3, vy: .5, vie: 2.4 }); } K.couper(PV3(sx - 3.9, 1.05, sz - 4.3), PV3(sx - .7, 1.1, sz - .3), 44); K.aller(PV3(sx - 4.1, 1.25, sz - 3.2), PV3(sx - .7, 1.15, sz + .3), 40, .45, .8); }   // (les portières s'ouvrent)
+    K.maj(dt, u > .1 && u < .4 ? .10 : 0, .8); } }; }
 
 /* ----- le combat, au mess (gb-mess) : les quatre et nous, en ligne, vus de dos ; on vise Bouffe-tout du doigt, la lance crache son faisceau -----
    immobile, il est facile à toucher ; touché, il repart aussitôt ; en mouvement, c'est bien plus dur. Un tir manqué brûle ce qu'il touche.
    Il peut foncer sur nous et nous couvrir de slime : quatre vies. Sa jauge vide : le piège à fantômes */
 const LIGNE_GB = 6.4, PV_GB = 95;
-const brulureTex = () => texBrulure || (texBrulure = tex(toile(256, 256, (x) => {   // (une tache de brûlé irrégulière : le centre charbonneux, l'auréole brune, la suie qui fuse en étoile)
-  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28 + Math.random(), r = 18 + Math.random() * 30, cx = 128 + Math.cos(a) * r * .8, cy = 128 + Math.sin(a) * r * .8, R = 46 + Math.random() * 40, g = x.createRadialGradient(cx, cy, 2, cx, cy, R);
-    g.addColorStop(0, "rgba(10,7,5,.85)"); g.addColorStop(.5, "rgba(42,24,12,.55)"); g.addColorStop(1, "rgba(70,42,20,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); }
-  const g = x.createRadialGradient(128, 128, 4, 128, 128, 60); g.addColorStop(0, "rgba(4,3,2,.98)"); g.addColorStop(1, "rgba(12,8,6,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = "rgba(14,10,8,.5)"; for (let k = 0; k < 26; k++) { const a = Math.random() * 6.28, l = 70 + Math.random() * 50; x.lineWidth = 1 + Math.random() * 3; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(a) * l, 128 + Math.sin(a) * l); x.stroke(); }
-  x.fillStyle = "rgba(255,120,30,.55)"; for (let k = 0; k < 40; k++) { const a = Math.random() * 6.28, r = 40 + Math.random() * 28; x.beginPath(); x.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 1 + Math.random() * 2, 0, 7); x.fill(); } })));   // (quelques braises)
-// un faisceau : plusieurs rubans tordus (le cœur bleu-blanc, des éclairs bleus, orange, roses), toujours tournés vers la caméra
-const BRINS_GB = [[.10, 0xd8ecff, .012, 0, .02], [.05, 0x3f7cff, .07, 3.1, .05], [.055, 0xff8a1a, .13, 2.2, .06], [.045, 0xff3fa0, .11, 2.7, .06], [.035, 0xff5a1e, .18, 1.6, .1], [.03, 0x9ad0ff, .09, 4.2, .08]];
-function creerRayon() { const N = 30, g = new THREE.Group(), brins = BRINS_GB.map(([w, c, amp, fr, jit], k) => { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 6), 3));
-    const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: k ? .85 : 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = 5; g.add(m);
-    return { m, w, amp, fr, jit, ph: k * 1.7 }; });
-  const sp = (s) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueurGB(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); o.scale.setScalar(s); o.renderOrder = 6; g.add(o); return o; };
-  const r = { g, brins, N, bout: sp(.5), impact: sp(1.1) }; M.scene.add(g); return r; }
-function majRayon(r, A, B, now) { r.g.visible = true; const cam = M.camera.position, d = new THREE.Vector3().subVectors(B, A), L2 = d.length(), dir = d.clone().normalize();
-  const e1 = new THREE.Vector3().crossVectors(dir, Math.abs(dir.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize(), e2 = new THREE.Vector3().crossVectors(dir, e1);
-  const p = new THREE.Vector3(), t = new THREE.Vector3(), v = new THREE.Vector3(), s = new THREE.Vector3(), pts = [];
-  for (const b of r.brins) { pts.length = 0;
-    for (let i = 0; i < r.N; i++) { const u = i / (r.N - 1), env = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.15)), .6), ang = u * L2 * b.fr + now / 1000 * (8 + b.fr * 3) + b.ph;
-      const jx = (Math.random() - .5) * b.jit * env, jy = (Math.random() - .5) * b.jit * env, amp = b.amp * env * (1 + .25 * Math.sin(now / 90 + b.ph));
-      pts.push(new THREE.Vector3().copy(A).addScaledVector(d, u).addScaledVector(e1, Math.cos(ang) * amp + jx).addScaledVector(e2, Math.sin(ang) * amp + jy)); }
-    const pos = b.m.geometry.attributes.position.array;
-    for (let i = 0; i < r.N; i++) { p.copy(pts[i]); t.subVectors(pts[Math.min(r.N - 1, i + 1)], pts[Math.max(0, i - 1)]).normalize(); v.subVectors(cam, p); s.crossVectors(t, v).normalize().multiplyScalar(b.w / 2 * (i === 0 ? .4 : 1));
-      pos[i * 6] = p.x + s.x; pos[i * 6 + 1] = p.y + s.y; pos[i * 6 + 2] = p.z + s.z; pos[i * 6 + 3] = p.x - s.x; pos[i * 6 + 4] = p.y - s.y; pos[i * 6 + 5] = p.z - s.z; }
-    b.m.geometry.attributes.position.needsUpdate = true; }
-  r.bout.position.copy(A); r.bout.scale.setScalar(.35 + Math.random() * .2); r.impact.position.copy(B); r.impact.scale.setScalar(.8 + Math.random() * .6); }
-let texFlammeGB = null, imagesFeu = null;   // (texFumeeGB : dans matrice.js, avec fumeeTex)
-const flammeTex = () => texFlammeGB || (texFlammeGB = tex(toile(64, 128, (x) => { const g = x.createRadialGradient(32, 112, 2, 32, 96, 70); g.addColorStop(0, "rgba(255,250,210,1)"); g.addColorStop(.25, "rgba(255,200,60,.95)"); g.addColorStop(.55, "rgba(255,110,20,.7)"); g.addColorStop(1, "rgba(200,30,0,0)");
-  x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(52, 40, 62, 80, 58, 104); x.bezierCurveTo(54, 124, 10, 124, 6, 104); x.bezierCurveTo(2, 80, 12, 40, 32, 2); x.fill(); })));
-// le vrai feu : huit images, faites de dizaines de langues lumineuses qui montent (blanc-jaune au pied, orange, puis rouge sombre au bout) ; elles défilent vite : ça danse
-function feuImages() { if (imagesFeu) return imagesFeu; imagesFeu = [];
-  for (let f = 0; f < 8; f++) imagesFeu.push(tex(toile(96, 192, (x) => { x.globalCompositeOperation = "lighter";
-    for (let k = 0; k < 110; k++) { const t = Math.pow(Math.random(), 1.4), y = 184 - t * 170, larg = (1 - t) * 26 + 4, cx = 48 + (Math.random() - .5) * larg * 1.3 + Math.sin(t * 7 + f * .8) * 9 * t, r = (1 - t) * 20 + 4 + Math.random() * 6;
-      const c = t < .2 ? "255,245,205" : t < .45 ? "255,185,60" : t < .75 ? "245,105,25" : "170,45,12", g = x.createRadialGradient(cx, y, 0, cx, y, r); g.addColorStop(0, `rgba(${c},${.32 * (1 - t * .5)})`); g.addColorStop(1, `rgba(${c},0)`);
-      x.fillStyle = g; x.beginPath(); x.ellipse(cx, y, r * .75, r * 1.25, 0, 0, 7); x.fill(); } }))); return imagesFeu; }
-// une flamme qui reste accrochée là où le faisceau a brûlé (un mur, une table) : elle danse, fume, puis s'éteint
-function flammeGB(C, P, n) { C.flammes = C.flammes || []; if (C.flammes.length > 34) return; const im = feuImages();
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: im[0], blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.center.set(.5, .04);
-  sp.position.copy(P).addScaledVector(n, .08); sp.renderOrder = 6; M.scene.add(sp); C.flammes.push({ sp, t: 0, vie: 7 + Math.random() * 6, s: .55 + Math.random() * .45, ph: Math.random() * 8, fumT: Math.random() }); }
-function animerFlammes(C, dt, now) { if (!C.flammes) return; const im = feuImages(); C.fumees = C.fumees || [];
-  for (let k = C.flammes.length - 1; k >= 0; k--) { const f = C.flammes[k]; f.t += dt;
-    const k2 = Math.max(0, Math.min(1, (f.vie - f.t) / 2)) * Math.min(1, f.t / .5); if (f.t >= f.vie) { M.scene.remove(f.sp); C.flammes.splice(k, 1); continue; }
-    f.sp.material.map = im[Math.floor(now / 65 + f.ph) % im.length]; const fl = 1 + .12 * Math.sin(now / 90 + f.ph * 3);
-    f.sp.scale.set(f.s * .8 * k2, f.s * 1.6 * fl * k2, 1); f.sp.material.opacity = k2;
-    f.fumT -= dt; if (f.fumT <= 0 && C.fumees.length < 50) { f.fumT = .35 + Math.random() * .3;   // (la fumée qui s'en échappe, monte et se dissipe)
-      const fs = new THREE.Sprite(new THREE.SpriteMaterial({ map: fumeeTex(), transparent: true, depthWrite: false })); fs.position.copy(f.sp.position).add(new THREE.Vector3(0, f.s * 1.3, 0)); M.scene.add(fs); C.fumees.push({ sp: fs, t: 0, s: f.s * (.6 + Math.random() * .4) }); } }
-  for (let k = C.fumees.length - 1; k >= 0; k--) { const u = C.fumees[k]; u.t += dt; const a = u.t / 2.4; if (a >= 1) { M.scene.remove(u.sp); C.fumees.splice(k, 1); continue; }
-    u.sp.position.y += dt * .7; u.sp.position.x += dt * .12; u.sp.scale.setScalar(u.s * (.6 + a * 2)); u.sp.material.opacity = (1 - a) * .8; } }
+/* une flamme qui reste accrochée là où le faisceau a brûlé (un mur, une table, la guimauve) : elle danse, fume, puis s'éteint ; suit : ce qui la porte, s'il bouge */
+function flammeGB(P, n, s = .5, vie = 7, suit = null) { const X = fxGB(); if (!X.feu) return; let i = X.fl.findIndex(f => !f); if (i < 0) { if (X.fl.length >= X.feu.N) return; i = X.fl.length; } const p = P.clone().addScaledVector(n, .06); X.fl[i] = { p: suit ? suit.worldToLocal(p) : p, suit, t: 0, vie: vie * (.8 + Math.random() * .6), s: s * (.8 + Math.random() * .5) }; }
+const _pF = { v: null };
+function animerFlammes(C, dt) { const X = fxGB(), v = _pF.v || (_pF.v = PV3(0, 0, 0)); if (X.feu) X.fl.forEach((f, i) => { if (!f) return; f.t += dt; if (f.t >= f.vie) { X.feu.poser(i, 0, -50, 0, 0); X.fl[i] = null; return; } v.copy(f.p); if (f.suit) f.suit.localToWorld(v); X.feu.poser(i, v.x, v.y, v.z, f.s * Math.min(1, f.t / .5) * Math.min(1, (f.vie - f.t) / 1.8)); }); }
+function eteindreGB() { const X = fxGB(); if (X.feu) X.fl.forEach((f, i) => { if (f) X.feu.poser(i, 0, -50, 0, 0); }); X.fl.length = 0; }
 function brulerGB(C, h, dir, cle = "") { if (!h || !h.face) return; const n = h.face.normal.clone();
   if (h.instanceId != null && h.object.getMatrixAt) { const m4 = new THREE.Matrix4(); h.object.getMatrixAt(h.instanceId, m4); n.transformDirection(m4); }
-  n.transformDirection(h.object.matrixWorld); if (n.dot(dir) > 0) n.negate();
-  C.der = C.der || {}; if (C.der[cle] && C.der[cle].distanceTo(h.point) < .13) return; C.der[cle] = h.point.clone();   // (des traînées : les brûlures se suivent le long du faisceau qui balaie)
-  if (Math.random() < .14) flammeGB(C, h.point, n);
-  const t = .28 + Math.random() * .2, o = new THREE.Mesh(new THREE.PlaneGeometry(t * .5, t * .5 * (.7 + Math.random() * .5)), new THREE.MeshStandardMaterial({ map: brulureTex(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 }));
-  o.position.copy(h.point).addScaledVector(n, .01); o.lookAt(h.point.clone().add(n)); o.rotateZ(Math.random() * 6.28); o.renderOrder = 3; M.scene.add(o); C.brulures.push(o);
-  if (C.brulures.length > 420) M.scene.remove(C.brulures.shift()); }
+  n.transformDirection(h.object.matrixWorld); if (n.dot(dir) > 0) n.negate(); const X = fxGB(), P = h.point;
+  X.et.jet(P.x, P.y, P.z, { n: 3, c: 0xffa648, v: 2.2, vx: n.x * 1.6, vy: n.y * 1.6 + .6, vz: n.z * 1.6, vie: .5, taille: .018 });   // (le bois et le plâtre crépitent)
+  C.der = C.der || {}; if (C.der[cle] && C.der[cle].distanceTo(P) < .13) return; C.der[cle] = P.clone();   // (des traînées : les brûlures se suivent le long du faisceau qui balaie)
+  X.br.poser(P.x, P.y, P.z, n.x, n.y, n.z, .34 + Math.random() * .26); if (Math.random() < .35) X.bf.jet(P.x + n.x * .1, P.y + .05, P.z + n.z * .1, .35, { c: 0x4a4642, v: .15, vy: .7, vie: 1.8 }); if (Math.random() < .14) flammeGB(P, n, .42); }
+function rayonGB(C, cle, A, B2, f = 1) { let y = C.rayons.get(cle); if (!y) C.rayons.set(cle, y = MD.ectos.rayon(M.scene)); y.maj(A, B2, f); const X = fxGB(); if (Math.random() < .5) X.et.jet(B2.x, B2.y, B2.z, { n: 4, c: Math.random() < .3 ? 0x9cc4ff : 0xffa040, v: 3.2, vie: .4, taille: C.sp ? .045 : .020 }); }
 function hudGB(C) { if (!C.hud) { const d = document.createElement("div"); d.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:7;width:min(78%,560px);pointer-events:none;font:900 12px 'Lato',sans-serif;color:#eaffd8;text-shadow:0 1px 2px #000;text-align:center";
     d.innerHTML = '<div class="nom">BOUFFE-TOUT</div><div style="margin-top:3px;height:14px;border:2px solid #0d2a06;border-radius:8px;background:rgba(0,0,0,.55);overflow:hidden"><div class="pv" style="height:100%;width:100%;background:linear-gradient(#a6ff5a,#3fa61a);transition:width .2s"></div></div><div class="vies" style="margin-top:5px;font-size:18px;letter-spacing:3px"></div>';
     M.ctx.conteneur.appendChild(d); C.hud = d; }
@@ -299,7 +253,7 @@ function musiqueGB(on, fichier = "gb-theme") { if (!M) return; M.musGBs = M.musG
   for (const [k, a] of Object.entries(M.musGBs)) if (k !== fichier) fondre(a);
   let a = M.musGBs[fichier]; if (!a) { a = M.musGBs[fichier] = new Audio(`sons/${fichier}.mp3`); a.loop = true; } clearInterval(a.fondu); if (a.paused) a.currentTime = 0; a.volume = .8; a.play().catch(() => {}); }
 // les cris des monstres, fabriqués à la volée : Bouffe-tout (un couinement gluant qui glousse, des gargouillis) ; le Bibendum (un rugissement grave et rocailleux)
-function criSlimer(force = 1) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } const t = actx.currentTime, d = .7 + Math.random() * .6;
+function criSlimer(force = 1) { { const S = M && M.L && M.L.gbMess; if (S) S.cri = .9; } try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } const t = actx.currentTime, d = .7 + Math.random() * .6;
   const o = actx.createOscillator(), vib = actx.createOscillator(), vg = actx.createGain(), g = actx.createGain(), f = actx.createBiquadFilter(); o.type = "sawtooth"; vib.frequency.value = 22 + Math.random() * 10; vg.gain.value = 60;
   const f0 = 260 + Math.random() * 120; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (2.4 + Math.random()), t + d * .35); o.frequency.exponentialRampToValueAtTime(f0 * .8, t + d);
   vib.connect(vg); vg.connect(o.frequency); f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = 1.6; o.connect(f); f.connect(g); g.connect(actx.destination);
@@ -321,33 +275,39 @@ function sonEffluves(n, touche) { if (!M) return; if (!n && !M.sonEff) return; t
   const t = actx.currentTime, vol = n > 0 ? Math.min(.24, .08 + n * .03) * (touche ? 1.25 : 1) : 0;
   S.g.gain.setTargetAtTime(vol, t, n > 0 ? .05 : .12);
   if (n > 0) { S.gC.gain.setTargetAtTime((touche ? .9 : .4) + Math.random() * .6, t, .015); S.hp.frequency.setTargetAtTime(1400 + Math.random() * 1600, t, .02); S.o1.frequency.setTargetAtTime(touche ? 78 : 92, t, .1); } }   // (le crépitement change sans arrêt)
-function finCombatGB() { const C = M && M.gbCombat; musiqueGB(false); sonEffluves(0); if (!C) return; if (C.hud) C.hud.remove(); if (C.piegeBtn) C.piegeBtn.remove(); for (const r of C.rayons.values()) M.scene.remove(r.g); M.gbCombat = null; M.gbVisee = null; }
+function finCombatGB() { const C = M && M.gbCombat; musiqueGB(false); sonEffluves(0); if (!C) return; if (C.hud) C.hud.remove(); if (C.piegeBtn) C.piegeBtn.remove(); for (const r of C.rayons.values()) r.fin(); M.gbCombat = null; M.gbVisee = null; }
 function combatGB() { const L = M.L, moi = M.gens.get(M.moiNum); if (!moi || L.gbMess || M.cine) return; const S = messGB(); if (!S) return; const B = MESS_GB;
   if (M.gbCombat) finCombatGB();
-  const C = M.gbCombat = { L, vies: 4, pv: PV_GB, rayons: new Map(), brulures: [], t: 0, attaque: 10, contact: 0, cibles: [], fini: false };
+  const C = M.gbCombat = { L, vies: 4, pv: PV_GB, rayons: new Map(), t: 0, attaque: 10, contact: 0, cibles: [], fini: false };
   S.combat = true;
   // la ligne : Egon, Ray, nous au milieu, Venkman, Winston — tournés vers le fond du mess
   const xs = { egon: -2.4, ray: -1.2, venkman: 1.2, winston: 2.4 };
-  if (M.gbScene) for (const p of M.gbScene.persos) M.scene.remove(p.g);
+  oterGB();
   M.gbScene = { L, persos: GB.map(([c, n]) => { const p = creerGB(c, n, xs[c], LIGNE_GB); p.regard = [xs[c], -20]; p.tirT = 1 + Math.random() * 3; return p; }) };
   moi.g.position.set(0, 0, LIGNE_GB); moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: 0, z: LIGNE_GB });
-  Object.assign(moi.info, { tenue: "ghostbuster", couleur: "#c9b98f", bas: "#c9b98f", pieds: "#2a2522", gbDos: true }); dessinerCorps(moi);   // (nous aussi, en combinaison, le pack sur le dos)
+  Object.assign(moi.info, { tenue: "ghostbuster", couleur: "#c9b98f", bas: "#c9b98f", pieds: "#2a2522", gbDos: true }); dessinerCorps(moi); moi.regardeA = PV3(0, 0, -20); moi.regardeVite = true;   // (nous aussi, en combinaison, le pack sur le dos)
   // ce que les tirs peuvent brûler : la salle, les tables, les chaises, le buffet (pas les gens, ni Bouffe-tout, ni le slime)
-  const exclus = new Set(); for (const p of M.gens.values()) p.g.traverse(o => exclus.add(o)); for (const p of M.gbScene.persos) p.g.traverse(o => exclus.add(o));
+  const exclus = new Set(); for (const p of M.gens.values()) p.g.traverse(o => exclus.add(o)); for (const p of M.gbScene.persos) p.g.traverse(o => exclus.add(o)); S.gl.G.traverse(o => exclus.add(o));
   M.scene.traverse(o => { if ((o.isMesh || o.isInstancedMesh) && !exclus.has(o) && !(o.material && o.material.transparent && o.material.depthWrite === false) && o.visible) C.cibles.push(o); });
   // d'abord, on le regarde tout démolir (la musique part) : le buffet, puis les tables ; ensuite seulement, on tire
   const ti = (x, z) => { const i = L.tablesMess.findIndex(([a, b]) => Math.abs(a - x) < .05 && Math.abs(b - z) < .05); return { x, y: 1.3, z, table: i }; };
   S.pos.set(-1, 2.0, B.Z0 - .8); S.script = [{ x: -1, y: 1.7, z: B.BZ + .7, buffet: true }, ti(-2.6, -7.2), { x: -5, y: 1.6, z: B.BZ + .7, buffet: true }, ti(-7.2, -4.2), ti(3.0, -1.2), { x: B.X1 - .7, y: 2.3, z: -3 }, ti(-2.6, 1.8)];
   C.intro = 14; musiqueGB(true); bulle("<i>Le mess, dressé pour le Président… et Bouffe-tout qui s'en donne à cœur joie.</i>", 4500);
-  const vise = new THREE.Vector3(0, 1.35, -4);
-  M.cine = { gb: false, maj: () => { M.camera.position.set(0, 2.55, LIGNE_GB + 3.3); vise.lerp(C.intro > 0 && S ? S.pos : new THREE.Vector3(0, 1.35, -4), C.intro > 0 ? .04 : .03); M.camera.lookAt(vise); } }; }
+  for (const k of ["moi", ...GB.map(q => q[0])]) { const y = MD.ectos.rayon(M.scene); y.g.visible = false; C.rayons.set(k, y); } chaufferGB();
+  /* la caméra : le buffet au ras des nappes, la course entre les tables, la tête des quatre, puis notre place, derrière la ligne */
+  const K = C.K = camGB(PV3(-4.6, 1.15, -7.6), PV3(-1, 1.5, B.BZ + .6), 40), POS = PV3(0, 2.55, LIGNE_GB + 3.3), VIS = PV3(0, 1.35, -4), VE = M.gbScene.persos[2]; let plan = -1, prec = performance.now(), T = 0; K.aller(PV3(-3.6, 1.25, -7.9), PV3(-1, 1.5, B.BZ + .6), 34, .4, 4);
+  M.cine = { gb: false, maj: now => { const dt = Math.min(.05, Math.max(0, (now - prec) / 1000)); prec = now; const di = 14 - C.intro, SP = S.pos; M.gbScene.voir = C.fini && S.capFin ? null : SP;
+    const n = C.intro > 0 ? di < 3.7 ? 0 : di < 7.6 ? 1 : di < 10.4 ? 2 : 3 : C.ordre > 3.4 ? 4 : C.ordre > 0 ? 5 : 6;
+    if (n !== plan) { plan = n; T = 0; if (n === 1) { K.couper(PV3(.9, .98, -1.4), SP, 50); K.aller(PV3(.2, 1.25, .8), SP, 46, .5, 5); } if (n === 2) { K.couper(PV3(-2.9, 1.25, LIGNE_GB - 3.1), PV3(-1.2, 1.35, LIGNE_GB), 40); K.aller(PV3(2.4, 1.4, LIGNE_GB - 2.7), PV3(.9, 1.38, LIGNE_GB), 36, .55, .55); }
+      if (n === 3) { K.couper(PV3(-.9, 1.95, LIGNE_GB + 2.1), SP, 46); K.aller(POS, SP, 55, .5, 3.4); } if (n === 4) { planGB(K, VE, -1, 1.7, 35); } if (n === 5) { K.couper(PV3(3.4, 1.15, LIGNE_GB - 1.5), PV3(-.6, 1.25, LIGNE_GB), 42); K.aller(PV3(2.9, 1.3, LIGNE_GB - 2.2), PV3(-1.2, 1.2, LIGNE_GB), 38, .5, .5); } if (n === 6) { K.couper(PV3(0, 2.0, LIGNE_GB + 2.2), VIS, 50); K.aller(POS, VIS, 55, 2.2, 2.2); } }
+    T += dt; if (n < 2 || n === 3) K.viser(SP, n === 1 ? 5 : 3.4); if (C.fini) { K.aller(PV3(.4, 2.2, LIGNE_GB + 1.6), S.fige || VIS, 46, .6, .8); }
+    K.maj(dt, C.secousse > 0 ? C.secousse : n === 6 && M.gbVisee ? .10 : 0, n === 6 ? .35 : .9); C.secousse = Math.max(0, (C.secousse || 0) - dt * 2); if (n === 6 && !C.fini && T > 2) M.cine.fov = [55, 70]; } }; }
 // Bouffe-tout touché : il file aussitôt ailleurs, vite
 function fuiteGB(S) { criSlimer(1.2); const B = MESS_GB, x = B.X0 + 1 + Math.random() * (B.X1 - B.X0 - 2), z = -10 + Math.random() * 12;
   S.cible = { x, y: 1.6 + Math.random() * 1.6, z }; S.attente = 0; S.arrive = false; S.rapide = true; S.fuiteT = 1.2; sonBruit(.25, 1200, .2); }
 // il nous fonce dessus : du slime partout, une vie en moins
 function salirGB() { const C = M.gbCombat, S = M.L.gbMess, moi = M.gens.get(M.moiNum); if (!C || C.fini || !S) return; C.vies--; S.rapide = true; S.attaqueEnCours = false;
-  const d = voile("background:url(images/gb/slime.webp) center/120% no-repeat,radial-gradient(circle,rgba(70,170,40,.55),rgba(20,90,10,.75));opacity:1", 3200);   // (l'écran couvert de slime, qui s'égoutte peu à peu)
-  let op = 1; const it = setInterval(() => { op -= .035; if (op <= 0 || !d.isConnected) { clearInterval(it); d.remove(); return; } d.style.opacity = String(Math.min(1, op * 1.4)); }, 80);
+  MD.ectos.ecran(0, 3600); C.secousse = 1.2;   // (l'écran couvert de slime, qui glisse peu à peu)
   if (moi) { slimeGB(S, moi.g.position.x, 0, moi.g.position.z - .2, 0, 1, 0, 1.3); moi.englue = 15; M.gbVisee = null; } sonBruit(.5, 300, .4);   // (englué de la tête aux pieds : 15 secondes sans pouvoir tirer)
   bulle(C.vies > 0 ? `<b style="color:#b5573c">Ray</b> : Beurk ! Il t'a englué, ${esc(prenomSH())} ! Tu ne peux plus bouger… tiens bon, ça va sécher !` : "<b>Bouffe-tout vous a eus…</b> On se relève, et on recommence !", 4200);
   if (C.vies <= 0) setTimeout(() => { if (M && M.gbCombat === C) { C.vies = 4; C.pv = PV_GB; hudGB(C); } }, 3500);
@@ -355,7 +315,7 @@ function salirGB() { const C = M.gbCombat, S = M.L.gbMess, moi = M.gens.get(M.mo
 // il a slimé l'un des quatre : couvert de vert, il s'en plaint
 // il a englué l'un des quatre : couvert de slime de la tête aux pieds, il ne peut plus tirer pendant 15 secondes
 function salirPersoGB(p) { const C = M.gbCombat, S = M.L.gbMess; if (!C || C.fini || !S) return; S.attaqueEnCours = false;
-  p.englue = 15; p.rafale = 0; slimeGB(S, p.x, 0, p.z - .1, 0, 1, 0, 1.3); sonBruit(.5, 300, .4); p.choc = 1;
+  p.englue = 15; p.rafale = 0; p.tire = false; p.viser = null; fxGB().go.jet(p.x, 1.2, p.z - .2, { n: 60, c: 0x4fb814, v: 2.6, vy: 1.2, vie: 1.2, taille: .045, dis: .5 }); slimeGB(S, p.x, 0, p.z - .1, 0, 1, 0, 1.3); sonBruit(.5, 300, .4); p.choc = 1;
   const r = { venkman: "Il m'a slimé ! Je ne peux plus bouger…", ray: "Beurk ! J'en ai partout, je suis collé !", egon: "Fascinant… et répugnant. Je suis englué.", winston: "Hé ! Pas sur la combinaison ! Je ne peux plus lever la lance !" }[p.cle];
   bulle(`<b style="color:#b5573c">${esc(p.nom)}</b> : ${esc(r)}`, 3600); fuiteGB(S); }
 function vaincuGB(C, S) { C.fini = true; S.fige = new THREE.Vector3(-.6, 1.9, -1.5); S.cible = null; M.gbVisee = null;
@@ -365,7 +325,8 @@ function vaincuGB(C, S) { C.fini = true; S.fige = new THREE.Vector3(-.6, 1.9, -1
   for (const ev of ["pointerdown", "pointerup", "touchstart", "mousedown"]) b.addEventListener(ev, e => e.stopPropagation());
   b.onclick = e => { e.stopPropagation(); b.remove(); C.piegeBtn = null; cinePiegeGB(); }; M.ctx.conteneur.appendChild(b); C.piegeBtn = b; }
 function animerCombatGB(dt, now) { const C = M.gbCombat; if (!C) return; if (C.L !== M.L) { finCombatGB(); return; } const S = M.L.gbMess, moi = M.gens.get(M.moiNum); if (!S || !moi) return; C.t += dt;
-  animerFlammes(C, dt, now);
+  animerFlammes(C, dt); { const e = equiperMoiGB(); if (e) { e.tire = false; e.viser = C.fini && S.capFin ? null : (C.intro > 0 || C.ordre > 2.6 || moi.englue > 0) ? null : e.viser || PV3(0, 1.6, -8); } }
+  S.touche = false; for (const p of M.gbScene ? M.gbScene.persos : []) { p.tire = false; p.viser = C.intro > 0 || C.ordre > 2.6 || p.englue > 0 || S.capFin ? null : PV3(p.x * .4 + S.pos.x * .6, S.pos.y, S.pos.z); }   /* (au signal, tous lèvent la lance) */
   if (C.intro > 0 || C.ordre > 0) sonEffluves(0);
   if (C.intro > 0) { C.intro -= dt; if (C.intro <= 0 || (S.script && !S.script.length && C.intro < 8)) { C.intro = 0; S.script = null; C.ordre = 6.5; hudGB(C);
       bulle(`<b style="color:#b5573c">Venkman</b> : Bon, ça suffit. Tout le monde en position… Personne ne tire avant mon signal. Visez quand il s'arrête pour manger. Et on ne croise pas les effluves !`, 6200); } return; }
@@ -375,26 +336,26 @@ function animerCombatGB(dt, now) { const C = M.gbCombat; if (!C) return; if (C.L
   const tir = (cle, A, dir, degats, fuit) => { // un faisceau de A dans la direction dir : il touche Bouffe-tout, ou il brûle ce qu'il rencontre
     ray.set(A, dir); ray.far = 40; const dS = ray.ray.distanceToPoint(cible), devant = cible.clone().sub(A).dot(dir) > 0, R = statique ? .6 : .28;
     let B2;
-    if (devant && dS < R && !S.capFin) { B2 = cible.clone().add(new THREE.Vector3((Math.random() - .5) * .2, (Math.random() - .5) * .2, 0)); C.touche = true; if (!C.fini) C.pv -= degats * dt * (statique ? 1 : .7);
+    if (devant && dS < R && !S.capFin) { B2 = cible.clone().add(new THREE.Vector3((Math.random() - .5) * .2, (Math.random() - .5) * .2, 0)); C.touche = true; if (Math.random() < .35) fxGB().go.jet(B2.x, B2.y, B2.z, { n: 3, c: 0x6fd028, v: 2, vy: .6, vie: .9, taille: .03 }); if (!C.fini) C.pv -= degats * dt * (statique ? 1 : .7);
       if (fuit) { C.contact += dt; if (C.contact > .24 && !S.fuiteT) { C.contact = 0; fuiteGB(S); } } }
     else { const h = ray.intersectObjects(C.cibles, false)[0]; B2 = h ? h.point.clone() : A.clone().addScaledVector(dir, 25);
       if (h && (!C.brT || C.brT[cle] === undefined || now - C.brT[cle] > 28)) { C.brT = C.brT || {}; C.brT[cle] = now; brulerGB(C, h, dir, cle); } if (fuit) C.contact = 0; }
-    let r = C.rayons.get(cle); if (!r) { r = creerRayon(); C.rayons.set(cle, r); } majRayon(r, A, B2, now); vus.add(cle); };
+    rayonGB(C, cle, A, B2); vus.add(cle); return B2; };
   // le nôtre : là où le doigt vise
   if (moi.englue > 0) { moi.englue -= dt; M.gbVisee = null; if (moi.englue <= 0) bulle("Le slime a séché : tu peux tirer de nouveau !", 2400); }
-  if (M.gbVisee && !C.fini) { const H = tailleBonhomme(), A = boutCanonGB() || new THREE.Vector3(moi.g.position.x + .3, H * .48, moi.g.position.z - .15);
+  if (M.gbVisee && !C.fini) { const A = canonMoiGB(moi), e = equiperMoiGB();
     ray.setFromCamera(new THREE.Vector2(M.gbVisee.x, M.gbVisee.y), M.camera); const P = ray.ray.at(30, new THREE.Vector3()), hS = ray.ray.distanceToPoint(cible) < (statique ? .6 : .28) ? cible.clone() : (ray.intersectObjects(C.cibles, false)[0] || { point: P }).point;
-    tir("moi", A, hS.clone().sub(A).normalize(), 11, true); }
+    if (e) { e.viser = hS.clone(); e.tire = true; } tir("moi", A, hS.clone().sub(A).normalize(), 11, true); }
   // les quatre : des rafales sur lui quand il s'arrête (ils le tiennent tous quand il est à bout)
   for (const p of M.gbScene ? M.gbScene.persos : []) { p.tirT -= dt; const tient = C.fini && !S.capFin;
-    const A = new THREE.Vector3(p.x + .22, p.H * .48, p.z - .15);
-    if (tient) { tir(p.cle, A, cible.clone().sub(A).normalize(), 0, false); continue; }
+    const A = p.canon();
+    if (tient) { p.tire = true; p.viser = cible.clone(); tir(p.cle, A, cible.clone().sub(A).normalize(), 0, false); continue; }
     if (C.fini) continue;
     if (p.englue > 0) continue;   // (englué : il ne tire plus)
     if (!(p.rafale > 0) && p.tirT <= 0 && statique) { p.rafale = 1 + Math.random() * 1.2; p.ecart = new THREE.Vector3((Math.random() - .5) * 1.4, (Math.random() - .5) * .8, 0); }
-    if (p.rafale > 0) { tir(p.cle, A, cible.clone().add(p.ecart).sub(A).normalize(), .5, false); p.rafale -= dt; if (p.rafale <= 0) p.tirT = 2 + Math.random() * 4; } }
+    if (p.rafale > 0) { const but = cible.clone().add(p.ecart); p.tire = true; p.viser = but; tir(p.cle, A, but.clone().sub(A).normalize(), .5, false); p.rafale -= dt; if (p.rafale <= 0) p.tirT = 2 + Math.random() * 4; } }
   for (const [k, r] of C.rayons) if (!vus.has(k)) r.g.visible = false;
-  sonEffluves(vus.size, C.touche); C.touche = false;   // (le bruit d'électricité des faisceaux)
+  sonEffluves(vus.size, C.touche); S.touche = !!C.touche; C.touche = false;   // (le bruit d'électricité des faisceaux)
   if (S.fuiteT) { S.fuiteT -= dt; if (S.fuiteT <= 0) { S.fuiteT = 0; S.rapide = false; } }
   hudGB(C);
   if (!C.fini && C.pv <= 0) { C.pv = 0; vaincuGB(C, S); return; }
@@ -405,131 +366,143 @@ function animerCombatGB(dt, now) { const C = M.gbCombat; if (!C) return; if (C.L
   if (S.attaqueEnCours && S.cible && !S.cible.apres) S.attaqueEnCours = false;   // (touché en route : il a filé ailleurs)
 }
 // le piège : lancé sous lui, il s'ouvre, un cône de lumière l'aspire, il se referme dans un nuage blanc ; puis retour dans la cour, à côté de l'Ecto-1
-function creerPiege() { const g = new THREE.Group(), noir = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: .5, metalness: .4 }), alu = new THREE.MeshStandardMaterial({ color: 0xa8adb2, roughness: .3, metalness: .8 });
-  const rayures = tex(toile(128, 32, (x, w, h) => { x.fillStyle = "#f2c81e"; x.fillRect(0, 0, w, h); x.fillStyle = "#111"; for (let k = -2; k < 12; k++) { x.beginPath(); x.moveTo(k * 16, h); x.lineTo(k * 16 + 8, h); x.lineTo(k * 16 + 24, 0); x.lineTo(k * 16 + 16, 0); x.fill(); } }));
-  const corps = new THREE.Mesh(new THREE.BoxGeometry(.44, .12, .3), [new THREE.MeshStandardMaterial({ map: rayures }), new THREE.MeshStandardMaterial({ map: rayures }), noir, noir, new THREE.MeshStandardMaterial({ map: rayures }), new THREE.MeshStandardMaterial({ map: rayures })]);
-  corps.position.y = .06; g.add(corps);
-  for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .04, 10), alu); r.rotation.z = Math.PI / 2; r.position.set(sx * .2, .03, .12); g.add(r); }
-  const voy = new THREE.Mesh(new THREE.SphereGeometry(.025, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff2020, emissive: 0xff0000, emissiveIntensity: .3 })); voy.position.set(.15, .13, -.1); g.add(voy);
-  const volets = [-1, 1].map(s => { const piv = new THREE.Group(); piv.position.set(0, .125, s * .15); g.add(piv); const v = new THREE.Mesh(new THREE.BoxGeometry(.42, .025, .15), alu); v.position.z = -s * .075; piv.add(v); return { piv, s }; });
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-.22, .05, 0), new THREE.Vector3(-.6, .01, .2), new THREE.Vector3(-1.1, .01, .1)]), 16, .012, 6), noir); g.add(cable);
-  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return { g, volets, voy }; }
 function cinePiegeGB() { const C = M.gbCombat, S = M.L.gbMess, moi = M.gens.get(M.moiNum); if (!C || !S || !moi) return;
-  const P = creerPiege(), dep = new THREE.Vector3(moi.g.position.x + .3, .9, moi.g.position.z - .3), arr = new THREE.Vector3(S.fige.x, 0, S.fige.z); M.scene.add(P.g); P.g.position.copy(dep);
-  const hC = S.fige.y + .4, cone = new THREE.Mesh(new THREE.CylinderGeometry(1.0, .2, hC, 40, 1, true), new THREE.MeshBasicMaterial({ map: tex(toile(8, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, "rgba(220,235,255,.45)"); g.addColorStop(1, "rgba(255,255,255,.95)"); x.fillStyle = g; x.fillRect(0, 0, w, h); })), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  cone.position.set(arr.x, hC / 2 + .12, arr.z); cone.visible = false; cone.renderOrder = 9; M.scene.add(cone);   // (dessiné après le slime et les brûlures : la lumière les voile)
-  const filMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: .6 }); let fil = null;
-  const majFil = () => { const a0 = P.g.localToWorld(new THREE.Vector3(-.22, .05, 0)), b = new THREE.Vector3(moi.g.position.x + .28, tailleBonhomme() * .44, moi.g.position.z - .12), pts = [a0];   // (le long fil, du piège jusqu'à notre pédale, qui traîne au sol)
-    for (let k = 1; k < 8; k++) { const u = k / 8; pts.push(new THREE.Vector3(a0.x + (b.x - a0.x) * u + Math.sin(u * 9) * .12, Math.max(.015, a0.y * (1 - u) + b.y * u - Math.sin(Math.PI * u) * 1.6), a0.z + (b.z - a0.z) * u)); }
-    pts.push(b); if (fil) { M.scene.remove(fil); fil.geometry.dispose(); } fil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .013, 6), filMat); M.scene.add(fil); }; const lum = new THREE.PointLight(0xdfeaff, 0, 9, 1.5); lum.position.set(arr.x, .5, arr.z); M.scene.add(lum);
-  const f0 = S.fige.clone(); let clk = 0, prec = performance.now(), dits = 0, fini = false; sonBruit(.3, 900, .2);
+  const X = fxGB(), P = MD.ectos.piege(M.scene), dep = PV3(moi.g.position.x + .3, .9, moi.g.position.z - .3), arr = PV3(S.fige.x, 0, S.fige.z), [EG, RA, VE, WI] = M.gbScene.persos; P.G.position.copy(dep);
+  /* le long fil, du piège jusqu'à notre pédale, qui traîne au sol : un seul tuyau, dont les points suivent */
+  const nF = 40, sF = 6, gF = new THREE.TubeGeometry(new THREE.LineCurve3(PV3(0, 0, 0), PV3(0, 0, 1)), nF, .012, sF), fil = new THREE.Mesh(gF, new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: .55 })); fil.frustumCulled = false; fil.castShadow = true; fil.userData.dyn = true; M.scene.add(fil);
+  const majFil = () => { const a = P.prise(), b = PV3(moi.g.position.x + .28, .05, moi.g.position.z - .25), q = gF.attributes.position, c = PV3(0, 0, 0); for (let i = 0; i <= nF; i++) { const u = i / nF; c.set(a.x + (b.x - a.x) * u + Math.sin(u * 9) * .16 * Math.sin(Math.PI * u), Math.max(.014, a.y * (1 - u) * (1 - u) + .05 * u), a.z + (b.z - a.z) * u); for (let j = 0; j <= sF; j++) { const w = j / sF * Math.PI * 2; q.setXYZ(i * (sF + 1) + j, c.x + Math.cos(w) * .012, c.y + Math.sin(w) * .012, c.z); } } q.needsUpdate = true; };
+  const f0 = S.fige.clone(), lum = S.lumP; lum.position.set(arr.x, .6, arr.z); let clk = 0, prec = performance.now(), dits = 0, fini = false, plan = 0, etT = 0; sonBruit(.3, 900, .2);
+  const K = camGB(PV3(arr.x + .75, .24, arr.z - 1.5), dep, 46); K.aller(PV3(arr.x + .95, .30, arr.z - 1.2), dep, 40, .6, 12); chaufferGB();
   const fin = () => { if (fini) return; fini = true; voile("background:#fff;opacity:0;transition:opacity .9s", 2600).getBoundingClientRect();
     const L0 = M.L; setTimeout(() => { if (!M || M.L !== L0) return; finCine(); finCombatGB(); M.gbCapture = true; M.gbGare = true; M.gbActe = 2; changerLieu("gb-cour", [GARE_GB[0] - 3.4, GARE_GB[1] - .2], -Math.PI / 2); }, 1000); };   // (la suite : retour dans la cour, toujours sans voitures)
-  M.passerBtn = boutonPasser(fin);
-  M.cine = { maj: now => { if (fini) return; clk += Math.min(50, Math.max(0, now - prec)) / 1000 * (M.vite || 1); prec = now; const t = clk;
-    // le lancer : une parabole, en tournoyant, puis il glisse et s'arrête sous lui
-    if (t < 1.1) { const u = t / 1.1; P.g.position.lerpVectors(dep, arr, u); P.g.position.y = dep.y * (1 - u) + 1.6 * Math.sin(Math.PI * u); P.g.rotation.y = u * 9; P.g.rotation.x = u * 4; }
-    else { P.g.position.copy(arr); P.g.rotation.set(0, P.g.rotation.y, 0); if (!dits) { dits = 1; sonBruit(.2, 600, .3); } }
+  M.passerBtn = boutonPasser(fin); if (C.hud) C.hud.style.display = "none";
+  M.cine = { maj: now => { if (fini) return; const d = Math.min(50, Math.max(0, now - prec)) / 1000 * (M.vite || 1); clk += d; prec = now; const t = clk; let sec = 0;
+    // le lancer : il rebondit, glisse en tournoyant et s'arrête sous lui
+    if (t < 1.25) { const u = t / 1.25, w = 1 - Math.pow(1 - u, 1.7); P.G.position.lerpVectors(dep, arr, w); P.G.position.y = u < .5 ? dep.y * (1 - u * 2) + .55 * Math.sin(Math.PI * u * 2) : .12 * Math.abs(Math.sin(Math.PI * (u - .5) * 4)) * (1 - u) * 2; P.G.rotation.set(u < .5 ? u * 2 * Math.PI * 2 : 0, w * 7.6, 0); if (u > .5 && Math.random() < .5) X.et.jet(P.G.position.x, .03, P.G.position.z + .1, { n: 3, c: 0xffc070, v: 1.4, vz: 1, vy: .6, vie: .35, taille: .012 }); K.viser(P.G.position.clone().setY(.25), 12); }
+    else { P.G.position.copy(arr); P.G.rotation.set(0, 7.6, 0); if (!dits) { dits = 1; sonBruit(.2, 600, .3); } }
     majFil();
-    // il s'ouvre, le cône de lumière, l'aspiration
-    const ouv = t < 1.4 ? 0 : t < 1.8 ? (t - 1.4) / .4 : t < 4.6 ? 1 : t < 5.0 ? 1 - (t - 4.6) / .4 : 0;
-    for (const v of P.volets) v.piv.rotation.x = v.s * ouv * 1.9;
-    cone.visible = t > 1.7 && t < 4.7; cone.material.opacity = .75 + Math.random() * .25; cone.scale.set(1 + Math.random() * .05, 1, 1 + Math.random() * .05); lum.intensity = cone.visible ? 14 + Math.random() * 6 : 0;
-    if (t > 1.9 && dits === 1) { dits = 2; sonBruit(2.6, 3200, .18); bulle(`<b style="color:#b5573c">Egon</b> : N'y regardez pas ! Ne regardez pas la lumière !`, 2800); }
-    if (t > 2.0 && t < 4.4) { const u = lisse((t - 2.0) / 2.4); S.capt = u; S.fige.set(arr.x + (f0.x - arr.x) * (1 - u), .15 + (f0.y - .15) * (1 - u), arr.z + (f0.z - arr.z) * (1 - u)); S.sp.material.rotation = u * 9; }
-    if (t > 4.4) { S.capFin = true; S.sp.visible = false; S.lum.intensity = 0; }
-    if (t > 5.0 && dits === 2) { dits = 3; sonBruit(.3, 500, .4); P.voy.material.emissiveIntensity = 3;
-      bulle(`<b style="color:#b5573c">Venkman</b> : On l'a eu ! Le Président pourra passer à table… enfin, s'il reste quelque chose.`, 4600); }
-    if (dits >= 3) P.voy.material.emissiveIntensity = Math.floor(now / 300) % 2 ? 3 : .2;   // (le voyant rouge clignote : il est dedans)
-    /* un petit filet de fumée sort du piège refermé : il monte en ondulant et se dissipe */
-    if (dits >= 3 && t > (P.filetT || 0)) { P.filetT = t + .1; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: fumeeTex(), transparent: true, depthWrite: false, opacity: 0 })); sp.position.set(arr.x, .2, arr.z); M.scene.add(sp); (P.filet = P.filet || []).push({ sp, t0: t, ph: Math.random() * 6 }); }
-    for (const f of P.filet || []) { const a = (t - f.t0) / 2.6; if (a >= 1) { f.sp.visible = false; continue; } f.sp.position.set(arr.x + Math.sin(a * 5 + f.ph * .3) * .06 * a * 3, .2 + a * 1.5, arr.z + Math.cos(a * 4) * .03);
-      f.sp.scale.setScalar(.08 + a * .32); f.sp.material.opacity = Math.min(1, a * 6) * (1 - a) * .7; }
-    if (t > 10) fin();
-    // la caméra : de côté, sur le piège et lui
-    const yv = t < 1.1 ? 1.2 : 1.0; M.camera.position.set(arr.x + 2.6, 2.1, arr.z + 3.6); M.camera.lookAt(arr.x, yv, arr.z); } }; }
+    // il s'ouvre, l'entonnoir de lumière, l'aspiration
+    const L1 = MD.ectos.lis, ouv = t < 1.5 ? 0 : t < 1.75 ? (t - 1.5) / .25 : t < 5.3 ? 1 : t < 5.5 ? 1 - (t - 5.3) / .2 : 0, k = L1(1.7, 2.1, t) * (1 - L1(5.15, 5.4, t)); P.ouvrir(ouv); P.lumiere(k, f0.y + .55); P.voyant(dits >= 3 ? (Math.floor(now / 300) % 2 ? 1 : .15) : .25); lum.intensity = k * (15 + Math.random() * 7);
+    if (plan === 0 && t > 1.35) { plan = 1; K.couper(PV3(arr.x + 1.7, .34, arr.z + 1.5), PV3(arr.x, .5, arr.z), 50); K.aller(PV3(arr.x + 1.35, .28, arr.z + 1.85), PV3(arr.x, 1.25, arr.z), 56, .8, 1.5); }
+    if (plan === 1 && t > 3.3) { plan = 2; K.couper(PV3(arr.x - 2.7, 1.7, arr.z + 2.3), PV3(arr.x, 1.2, arr.z), 48); K.aller(PV3(arr.x - 1.9, 1.35, arr.z + 1.8), PV3(arr.x, .7, arr.z), 40, .5, .8); }
+    if (plan === 2 && t > 5.1) { plan = 3; K.couper(PV3(arr.x + .62, .46, arr.z + .95), PV3(arr.x, .10, arr.z), 34); K.aller(PV3(arr.x + .45, .36, arr.z + .85), PV3(arr.x, .08, arr.z), 30, .5, .8); }
+    if (k > 0) { sec = .22 * k; if (Math.random() < .7) { const a = Math.random() * 6.283, h = .6 + Math.random() * 1.6; X.et.jet(arr.x + Math.cos(a) * h * .5, h, arr.z + Math.sin(a) * h * .5, { n: 2, c: Math.random() < .5 ? 0xdfeaff : 0x9cff70, v: .3, vx: -Math.cos(a) * h * 1.2, vy: -2.6, vz: -Math.sin(a) * h * 1.2, g: 2, vie: .45, taille: .022 }); } if (Math.random() < .12) X.go.jet(S.gl.G.position.x, S.gl.G.position.y, S.gl.G.position.z, { n: 5, c: 0x58c01a, v: 1.6, vie: .9, taille: .035 }); }
+    if (t > 1.9 && dits === 1) { dits = 2; sonBruit(2.6, 3200, .18); criSlimer(1.4); direGB(EG, "N'y regardez pas ! Ne regardez pas la lumière !", 2800); }
+    if (t > 2.3 && t < 5.2) { const u = Math.pow((t - 2.3) / 2.9, 1.6); S.capt = u; S.fige.set(arr.x + (f0.x - arr.x) * (1 - u), .12 + (f0.y - .12) * (1 - u), arr.z + (f0.z - arr.z) * (1 - u)); S.touche = true; }
+    if (t > 5.2) { S.capFin = true; S.lum.intensity = 0; }
+    if (t > 5.45 && dits === 2) { dits = 3; sonBruit(.3, 500, .4); sec = 1; C.clac = .6; X.et.jet(arr.x, .16, arr.z, { n: 50, c: 0xcfe0ff, v: 2.4, vy: 1, vie: .6, taille: .018 }); for (let q = 0; q < 8; q++) X.bf.jet(arr.x, .14, arr.z, .45, { c: 0xe2e6ea, v: .7, vy: .5, vie: 2.2 }); M.gbScene.voir = null;
+      [[VE, .55, 1.15], [RA, -.75, 1.35], [EG, -1.5, 1.9], [WI, 1.35, 1.8]].forEach(([p, x, z]) => { p.vit = 2.1; p.cible = [arr.x + x, arr.z + z]; p.regard = [arr.x, arr.z]; }); }
+    if (t > 6.9 && plan === 3) { plan = 4; K.couper(PV3(arr.x - .55, .42, arr.z - 1.75), PV3(arr.x + .1, .7, arr.z + 1.2), 50); K.aller(PV3(arr.x - .30, 1.05, arr.z - 1.75), PV3(arr.x + .25, 1.22, arr.z + 1.2), 43, .5, .55); }
+    if (t > 7.1 && dits === 3) { dits = 4; direGB(VE, "On l'a eu ! Le Président pourra passer à table… enfin, s'il reste quelque chose.", 4600); }
+    if (dits >= 3 && (etT -= d) < 0) { etT = .16; X.bf.jet(arr.x, .16, arr.z, .22, { c: 0xd4d8dc, v: .08, vy: .75, vie: 2.4 }); if (Math.random() < .3) X.et.jet(arr.x + .2, .12, arr.z, { n: 5, c: 0x9cc4ff, v: 1.1, vie: .3, taille: .012 }); }   // (il fume encore)
+    C.clac = Math.max(0, (C.clac || 0) - d); if (M.gbScene && dits < 3) M.gbScene.voir = PV3(arr.x, S.gl.G.position.y, arr.z);
+    if (t > 11.8) fin(); K.maj(d, sec + C.clac * 1.5, .8); } }; }
 // dans la cour, une fois Bouffe-tout capturé : les quatre restent là, près de l'Ecto-1
 function garerGB() { const L = M.L, E = L.ecto1; if (!E) return; E.visible = !!M.gbGare; if (!M.gbGare || L.gbGareFait) return; L.gbGareFait = true;
   E.position.set(GARE_GB[0], 0, GARE_GB[1]); E.rotation.y = Math.PI / 2;
   obstacleEcto(L);
-  if (M.gbCapture) { if (M.gbScene) for (const p of M.gbScene.persos) M.scene.remove(p.g);
+  if (M.gbCapture && MD.ectos && MD.ectos.pret()) { oterGB();
     const pl = [[-.5, .6], [-.6, 1.8], [-.5, 4.2], [-.7, 5.4]]; M.gbScene = { L, persos: GB.map(([c, n], k) => creerGB(c, n, pl[k][0], pl[k][1])) }; } }
 
 /* ----- la fin : retour dans la cour (sans les voitures garées) ; on se remercie, le chef de poste se lamente sur les dégâts… puis le ciel devient vert,
    des pas de géant font trembler la cour, la façade du bâtiment du fond éclate, et le Bibendum Chamallow surgit, haut comme l'immeuble.
    Tout le monde en ligne devant l'Ecto-1 : on tire à son signal ; lui nous lance des blocs de pierre. Sa jauge vide, il explose : de la guimauve partout. FIN ----- */
-const SP_Z = -14, SP_H = 24, PV_SP = 290, LIGNE_SP = -1.9;
-const texSP = {};
-function texSPi(n) { if (!texSP[n]) { const t = texSP[n] = new THREE.TextureLoader().load(`images/gb/${n}.webp`, () => { try { M && M.rendu && M.rendu.initTexture(t); } catch (e) {} }); t.colorSpace = THREE.SRGBColorSpace; } return texSP[n]; }
-// le ciel vert, en tourbillon, au-dessus de la cour (u : de 0 à 1, la bascule)
+const SP_Z = -12.6, SP_H = 24, PV_SP = 290, LIGNE_SP = -1.9;
+// le ciel vert, en tourbillon, au-dessus de la cour (u : de 0 à 1, la bascule) ; les éclairs qui le traversent éclairent la cour
 function cielVertGB(u, dt = 0) { const sc = M.scene; let G = M.L.gbCiel;
-  if (!G) { const geo = new THREE.SphereGeometry(150, 72, 28, 0, Math.PI * 2, 0, Math.PI / 2), pos = geo.attributes.position, uv = geo.attributes.uv;
-    for (let k = 0; k < pos.count; k++) { const x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k), el = Math.asin(Math.max(-1, Math.min(1, y / 150))) / (Math.PI / 2);   // (u : le tour de l'horizon ; v : du bas du ciel au zénith)
-      uv.setXY(k, (Math.atan2(z, x) / (Math.PI * 2) + 1) % 1, Math.min(1, el * 1.05)); }
-    const t = texSPi("ciel-dome"); t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2;
-    const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, transparent: true, opacity: 0, fog: false, depthWrite: false })); dome.position.y = -6; dome.renderOrder = -1; sc.add(dome);
-    const hemi = sc.children.find(o => o.isHemisphereLight), sol = sc.children.find(o => o.isDirectionalLight), vert = new THREE.AmbientLight(0x6dff7a, 0); sc.add(vert);
-    G = M.L.gbCiel = { dome, vert, hemi, sol, hC: hemi && hemi.color.clone(), solI: sol ? sol.intensity : 0, fog0: sc.fog ? sc.fog.color.clone() : null, bg0: sc.background, fond: new THREE.Color(0x0e3315) }; }
-  G.u = u; G.dome.material.opacity = Math.min(1, u * 1.2); G.dome.rotation.y += dt * .04; G.vert.intensity = .45 * u;   // (il tourne, lentement, comme un tourbillon)
-  if (u > .3) { if (sc.background !== G.fond) sc.background = G.fond; } else if (G.bg0 && sc.background !== G.bg0) sc.background = G.bg0;
-  if (sc.fog && G.fog0) sc.fog.color.copy(G.fog0).lerp(new THREE.Color(0x1d5a24), u);
-  if (G.hemi) G.hemi.color.copy(G.hC).lerp(new THREE.Color(0xa8ffb0), u * .7);
-  if (G.sol) G.sol.intensity = G.solI * (1 - .55 * u); }
-// la façade éclatée : un grand trou aux bords déchiquetés, des blocs de brique qui volent, la poussière
-function trouFacadeGB() { const c = toile(512, 512, (x) => { x.translate(256, 256); const pts = []; for (let k = 0; k < 26; k++) { const a = k / 26 * Math.PI * 2, r = 170 + Math.random() * 70; pts.push([Math.cos(a) * r, Math.sin(a) * r * .9]); }
-    x.fillStyle = "#6e3022"; x.beginPath(); pts.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](a * 1.08, b * 1.08)); x.closePath(); x.fill();   // (l'auréole de briques arrachées)
-    const g = x.createRadialGradient(0, 0, 10, 0, 0, 230); g.addColorStop(0, "#020101"); g.addColorStop(.7, "#140b08"); g.addColorStop(1, "#2a1610"); x.fillStyle = g;
-    x.beginPath(); pts.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](a, b)); x.closePath(); x.fill();
-    x.fillStyle = "#8e3b2a"; for (let k = 0; k < 60; k++) { const [a, b] = pts[k % pts.length], f = .95 + Math.random() * .18; x.fillRect(a * f - 8, b * f - 4, 16 + Math.random() * 10, 8); } });
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(17, 15), new THREE.MeshStandardMaterial({ map: tex(c), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -4 }));
-  o.position.set(0, 15.5, -17.92); M.scene.add(o);
-  const v = new THREE.Vector3(), dans = q => { q.getWorldPosition(v); if (!(Math.abs(v.x) < 8.4 && v.y > 8.6 && v.y < 22.6 && v.z > -18.4 && v.z < -16.8)) return false; const g = q.geometry; if (g && !g.boundingSphere) g.computeBoundingSphere(); return !g || g.boundingSphere.radius < 3; };
-  const ote = []; M.scene.traverse(q => { if ((q.isMesh || q.isSprite) && q !== o && dans(q)) ote.push(q); }); for (const q of ote) { q.visible = false; if (q.parent) q.parent.remove(q); }   // (les fenêtres, balcons et silhouettes qui étaient là : partis avec le mur)
-  return o; }
+  if (!G) { const hemi = sc.children.find(o => o.isHemisphereLight), sol = sc.children.find(o => o.isDirectionalLight), vert = new THREE.AmbientLight(0x6dff7a, 0); sc.add(vert);
+    G = M.L.gbCiel = { ciel: MD.ectos.ciel(sc), vert, hemi, sol, hC: hemi && hemi.color.clone(), solI: sol ? sol.intensity : 0, fog0: sc.fog ? sc.fog.color.clone() : null, bg0: sc.background, fond: new THREE.Color(0x0e3315), v0: new THREE.Color(0x1d5a24), v1: new THREE.Color(0xa8ffb0) }; }
+  G.u = u; const ec = G.ciel.maj(u, dt); G.vert.intensity = .45 * u + ec * 1.6 * u;
+  if (u > .6) { if (sc.background !== G.fond) sc.background = G.fond; } else if (G.bg0 && sc.background !== G.bg0) sc.background = G.bg0;
+  if (sc.fog && G.fog0) sc.fog.color.copy(G.fog0).lerp(G.v0, u);
+  if (G.hemi) G.hemi.color.copy(G.hC).lerp(G.v1, u * .7);
+  if (G.sol) G.sol.intensity = G.solI * (1 - .55 * u); return ec; }
+/* la façade éclatée, du sol au toit : un vrai trou dans le mur (toutes les matières qui passent là se percent), les chambres éventrées derrière, les planchers cassés, les briques arrachées au bord, l'éboulis au pied */
+const BRE = { x: 6.7, y: 11.2, h: 11.9 }, brecheR = a => .93 + .06 * Math.sin(a * 5 + 1) + .045 * Math.sin(a * 11 + 2) + .03 * Math.sin(a * 23 + .5);
+const uBreGB = { get value() { return M && M.lieu === "gb-cour" && M.L && M.L.gbTrou ? 1 : 0; } };   // (jamais ailleurs qu'ici, même si une matière sert aussi dans une autre carte)
+const GLSL_BRE = `uniform float uBre; bool dansBre(vec3 w){ if (uBre < .5 || w.z < -18.9 || w.z > -16.2) return false; vec2 q = vec2(w.x/${BRE.x.toFixed(2)}, (w.y-${BRE.y.toFixed(2)})/${BRE.h.toFixed(2)}); if (w.y < 8.) q.x *= 1.+(8.-w.y)*.016; float a = atan(q.y, q.x); a = a < 0. ? a+6.2831853 : a; vec2 b = vec2(floor(w.x/.23)*.23, floor(w.y/.078)*.078); float br = fract(sin(dot(b, vec2(12.99, 78.23)))*43758.5)*.045; return length(q) < .93+.06*sin(a*5.+1.)+.045*sin(a*11.+2.)+.03*sin(a*23.+.5)+br; }`;
+function preparerBreche() { const sc = M.scene; if (sc.userData.gbBre) return; sc.userData.gbBre = true; const vus = new Set(), W = new THREE.Matrix4(), bb = new THREE.Box3(), zone = new THREE.Box3(new THREE.Vector3(-7.6, 0, -18.8), new THREE.Vector3(7.6, 24, -16.4)); sc.updateMatrixWorld(true);
+  const touche = o => { const g = o.geometry; if (!g || !g.attributes.position) return false; if (!g.boundingBox) g.computeBoundingBox(); const n = o.isInstancedMesh ? Math.max(o.count, 1) : 1; for (let i = 0; i < n; i++) { if (o.isInstancedMesh) { o.getMatrixAt(i, W); W.premultiply(o.matrixWorld); } else W.copy(o.matrixWorld); if (bb.copy(g.boundingBox).applyMatrix4(W).intersectsBox(zone)) return true; } return false; };
+  sc.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || o.userData.perso) return; const L = [].concat(o.material).filter(m => m && !vus.has(m)); if (!L.length) return; if (!o.isInstancedMesh && !touche(o)) return;   /* (les séries — étages, fenêtres, balcons — se remplissent selon la caméra : toutes) */
+    for (const m of L) { vus.add(m); if (m.userData.gbBre) continue; m.userData.gbBre = true;
+      if (m.isShaderMaterial) { if (!/varying vec3 vN, vW;/.test(m.fragmentShader)) continue; m.uniforms.uBre = uBreGB; m.fragmentShader = m.fragmentShader.replace("void main(){", GLSL_BRE + "\nvoid main(){ if (dansBre(vW)) discard;"); m.needsUpdate = true; continue; }
+      if (!m.isMeshStandardMaterial && !m.isMeshBasicMaterial && !m.isMeshLambertMaterial) continue; const av = m.onBeforeCompile, cle = m.customProgramCacheKey ? m.customProgramCacheKey() : "";
+      m.onBeforeCompile = (s, r) => { av && av.call(m, s, r); s.uniforms.uBre = uBreGB; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vBw;").replace("#include <project_vertex>", "#include <project_vertex>\n { vec4 wB = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\n wB = instanceMatrix*wB;\n#endif\n vBw = (modelMatrix*wB).xyz; }");
+        s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBw; " + GLSL_BRE).replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n if (dansBre(vBw)) discard;"); };
+      m.customProgramCacheKey = () => cle + "|breche"; m.needsUpdate = true; } }); }
+function trouFacadeGB() { const g = new THREE.Group(), N = 60, Z = -17.80, l = MD.ectos.leger(); preparerBreche(); M.scene.add(g); const bord = a => { const r = brecheR(a); return [Math.cos(a) * r * BRE.x, Math.max(.05, BRE.y + Math.sin(a) * r * BRE.h)]; }, pts = [...Array(N)].map((_, k) => bord(k / N * Math.PI * 2));
+  /* l'intérieur : le fond noir de poussière, et de chaque côté ce qui reste des chambres, étage par étage : le papier peint, la porte, le cadre, l'ampoule qui pend */
+  const PAP = [["#b9a77e", "#8d6f45"], ["#7f9a92", "#dcd3b4"], ["#b98a7c", "#ead9c0"], ["#8a93ac", "#d9d6cc"], ["#a8a06a", "#5e6b3c"], ["#c2b6a2", "#7c4a42"]], ET = [6.6, 9.4, 12.2, 15, 17.8, 20.6];
+  const mur = (i, s) => { const [a, b] = PAP[(i * 2 + (s > 0 ? 1 : 0)) % 6]; return new THREE.MeshStandardMaterial({ roughness: 1, map: tex(toile(256, 128, x => { x.fillStyle = a; x.fillRect(0, 0, 256, 128); x.strokeStyle = x.fillStyle = b; x.globalAlpha = .55; for (let c = 0; c < 16; c++) { if (i % 2) x.fillRect(c * 16, 0, 5, 128); else for (let r = 0; r < 8; r++) { x.beginPath(); x.ellipse(c * 16 + (r % 2) * 8, r * 16 + 6, 3.4, 5, 0, 0, 7); x.fill(); } } x.globalAlpha = 1; x.fillStyle = "#6b4a30"; x.fillRect(0, 118, 256, 10); x.fillRect(150, 30, 46, 98); x.fillStyle = "#4c321f"; x.fillRect(155, 36, 36, 38); x.fillRect(155, 80, 36, 42); x.fillStyle = "#d8b45a"; x.fillRect(185, 78, 4, 5); x.fillStyle = "#4a3a22"; x.fillRect(60, 34, 44, 34); x.fillStyle = i % 2 ? "#7d95a6" : "#a5764c"; x.fillRect(64, 38, 36, 26); const q = x.createLinearGradient(s > 0 ? 0 : 256, 0, s > 0 ? 150 : 106, 0); q.addColorStop(0, "rgba(8,6,5,1)"); q.addColorStop(1, "rgba(8,6,5,0)"); x.fillStyle = q; x.fillRect(0, 0, 256, 128); })) }); };
+  const noir = new THREE.Mesh(new THREE.PlaneGeometry(17, 25), new THREE.MeshStandardMaterial({ color: 0x0b0908, roughness: 1 })); noir.position.set(0, 11.6, -21.4); g.add(noir);
+  const cote = new THREE.MeshStandardMaterial({ color: 0x8d8371, roughness: 1 }), [brique, pierre] = matGravat(), haut2 = new THREE.MeshStandardMaterial({ color: 0xb8ae9c, roughness: 1 });
+  ET.forEach((y, i) => { for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.62), mur(i, s)); w.position.set(s * 5.4, y + 1.45, -21.2); g.add(w); const c2 = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.62), cote); c2.rotation.y = -s * Math.PI / 2; c2.position.set(s * 7.9, y + 1.45, -19.6); g.add(c2);
+      const lg = 3.4 + Math.random() * 1.8, sl = new THREE.Mesh(new THREE.BoxGeometry(lg, .20, 3.3, l ? 6 : 14, 1, l ? 3 : 8), haut2), p = sl.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k) * s; if (x < -lg / 2 + 1.3) { const u = 1 - (x + lg / 2) / 1.3; p.setY(k, p.getY(k) - u * u * .5); p.setX(k, p.getX(k) + s * u * (.5 + .5 * Math.sin(p.getZ(k) * 9 + i * 3)) * .7); } } sl.geometry.computeVertexNormals(); sl.position.set(s * (8 - lg / 2), y, -19.7); g.add(sl);
+      for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.8 + Math.random() * 1.2, .14, .12), matBoisGB()); b.position.set(s * (8 - lg - .1 - Math.random() * .4), y - .2 - Math.random() * .25, -20.8 + k * .8); b.rotation.z = s * (.15 + Math.random() * .6); b.rotation.y = (Math.random() - .5) * .5; g.add(b); }   // (les solives cassées)
+      if ((i * 3 + (s > 0 ? 1 : 0)) % 5 === 1) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .7, 5), matBoisGB()), a = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd894 })), h = MD.ectos.halo(0xffc070, 1.5); f.position.set(s * 5.6, y + 2.35, -19.8); a.position.set(s * 5.6, y + 1.95, -19.8); h.position.copy(a.position); h.material.opacity = .6; g.add(f, a, h); } } });
+  const nB = l ? 190 : 420, nR = l ? 60 : 130, q = new THREE.Object3D(), c = new THREE.Color(), im = new THREE.InstancedMesh(new THREE.BoxGeometry(.225, .072, .11), new THREE.MeshStandardMaterial({ roughness: .95 }), nB * 2);
+  for (let k = 0; k < nB * 2; k++) { const a = Math.random() * Math.PI * 2, d = 1 + (Math.random() * Math.random() * .055 - .018), [x, y] = bord(a); q.position.set(x * d, Math.max(.05, Math.round((BRE.y + (y - BRE.y) * d) / .078) * .078), Z - .5 + Math.random() * .62); q.rotation.set((Math.random() - .5) * .4, (Math.random() - .5) * .9, (Math.random() - .5) * .4); q.scale.setScalar(.95 + Math.random() * .3); q.updateMatrix(); im.setMatrixAt(k, q.matrix); im.setColorAt(k, c.setHSL(.022 + Math.random() * .03, .42 + Math.random() * .2, .17 + Math.random() * .15)); } im.castShadow = im.receiveShadow = true; g.add(im);
+  { const nM = l ? 40 : 90, r = new THREE.InstancedMesh(gravatGeo(1), brique, nM); for (let k = 0; k < nM; k++) { const [x, y] = bord(k / nM * Math.PI * 2 + Math.random() * .05); q.position.set(x * 1.012, y, Z - .30); q.rotation.set((Math.random() - .5) * .5, (Math.random() - .5) * .5, Math.random() * 6); q.scale.setScalar(.34 + Math.random() * .30); q.updateMatrix(); r.setMatrixAt(k, q.matrix); } r.castShadow = r.receiveShadow = true; g.add(r); }   // (l'épaisseur du mur, déchirée)
+  for (const [mt, f] of [[brique, .5], [pierre, .5]]) { const n = Math.round(nR * f), r = new THREE.InstancedMesh(gravatGeo(1), mt, n); for (let k = 0; k < n; k++) { const s = Math.random() < .5 ? -1 : 1, x = s * (3.4 + Math.random() * 5), h = Math.max(0, 1.7 - Math.abs(Math.abs(x) - 5.6) * .55); q.position.set(x, Math.random() * h, Z + .6 + Math.random() * 2.6 * (1.2 - h * .35)); q.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); q.scale.setScalar(.22 + Math.random() * .62); q.updateMatrix(); r.setMatrixAt(k, q.matrix); } r.castShadow = r.receiveShadow = true; g.add(r); }
+  g.traverse(o => { o.userData.dyn = true; });
+  const v = new THREE.Vector3(), dans = o => { o.getWorldPosition(v); if (!(Math.abs(v.x) < 6.4 && v.y > .6 && v.y < 22 && v.z > -18.4 && v.z < -16.6)) return false; const h = o.geometry; if (h && !h.boundingSphere) h.computeBoundingSphere(); return !h || h.boundingSphere.radius < 3; };
+  const ote = []; M.scene.traverse(o => { if ((o.isMesh || o.isSprite) && !o.isInstancedMesh && !o.userData.dyn && dans(o)) ote.push(o); }); for (const o of ote) { o.visible = false; if (o.parent) o.parent.remove(o); }   // (les silhouettes, l'horloge : partis avec le mur)
+  M.L.gbTrou = true; return g; }
+let _boisGB = null; const matBoisGB = () => _boisGB || (_boisGB = new THREE.MeshStandardMaterial({ color: 0x4a3420, roughness: .9 }));
 let matsGravat = null;
+/* les gravats : de vrais morceaux de mur — des briques à leur taille, le mortier en creux, les cassures à vif ; ou de la pierre de taille éclatée (tout est calculé dans l'espace du bloc) */
 function matGravat() { if (matsGravat) return matsGravat;
-  const brique = tex(toile(128, 128, (x) => { x.fillStyle = "#a89e8e"; x.fillRect(0, 0, 128, 128); for (let r = 0; r < 8; r++) for (let c = -1; c < 6; c++) { const o = (r % 2) * 13; x.fillStyle = `rgb(${120 + Math.random() * 45},${44 + Math.random() * 22},${30 + Math.random() * 14})`; x.fillRect(c * 26 + o + 1, r * 16 + 1, 24, 14); }
-    x.fillStyle = "rgba(0,0,0,.18)"; for (let k = 0; k < 260; k++) x.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }));
-  const pierre = tex(toile(128, 128, (x) => { x.fillStyle = "#cdc4b0"; x.fillRect(0, 0, 128, 128); for (let k = 0; k < 500; k++) { const v = Math.random() < .5 ? 90 : 245; x.fillStyle = `rgba(${v},${v - 4},${v - 10},.16)`; x.fillRect(Math.random() * 128, Math.random() * 128, 3, 3); }
-    x.strokeStyle = "rgba(60,50,40,.35)"; x.lineWidth = 1.5; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(Math.random() * 128, Math.random() * 128); x.lineTo(Math.random() * 128, Math.random() * 128); x.stroke(); } }));
-  return (matsGravat = [new THREE.MeshStandardMaterial({ map: brique, roughness: .95, flatShading: true }), new THREE.MeshStandardMaterial({ map: pierre, roughness: .95, flatShading: true })]); }
-function gravatGeo(s) { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, sx = .7 + Math.random() * .8, sy = .45 + Math.random() * .5, sz = .6 + Math.random() * .7, memo = {};
-  for (let i = 0; i < p.count; i++) { const cle = p.getX(i).toFixed(3) + "," + p.getY(i).toFixed(3) + "," + p.getZ(i).toFixed(3), f = memo[cle] || (memo[cle] = .62 + Math.random() * .6); p.setXYZ(i, p.getX(i) * f * sx * s, p.getY(i) * f * sy * s, p.getZ(i) * f * sz * s); }
-  g.computeVertexNormals(); return g; }   // (un bloc cassé : des faces brisées, irrégulières)
-function gravatGB(s) { const [brique, pierre] = matGravat(), r = Math.random(); let o;
-  if (r < .3) { o = new THREE.Mesh(new THREE.BoxGeometry(s * 1.4, s * .55, s * .45), brique); o.geometry.attributes.position.array.forEach((v, i, a) => { a[i] = v * (.88 + Math.random() * .24); }); o.geometry.computeVertexNormals(); }   // (un pan de mur, encore maçonné)
-  else o = new THREE.Mesh(gravatGeo(s * .55), r < .75 ? brique : pierre);
-  o.castShadow = true; o.receiveShadow = true; return o; }
-function eclatsGB(F) {
-  for (let k = 0; k < 52; k++) { const s = .35 + Math.random() * 1.1, o = gravatGB(s);
-    o.position.set((Math.random() - .5) * 13, 9 + Math.random() * 13, -17.6); M.scene.add(o);
-    F.eclats.push({ o, v: new THREE.Vector3((Math.random() - .5) * 7, Math.random() * 4, 3 + Math.random() * 7), w: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), s }); }
-  for (let k = 0; k < 14; k++) poussiereGB(F, new THREE.Vector3((Math.random() - .5) * 14, 8 + Math.random() * 14, -16.5), 4 + Math.random() * 5);
-  for (const x of [-6, 0, 6]) brumeSH(new THREE.Vector3(x, 0, -14), 6000); }
-function poussiereGB(F, P, taille, couleur = 0x9a8f86) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueurGB(), color: couleur, transparent: true, depthWrite: false, opacity: .8 })); sp.position.copy(P); sp.scale.setScalar(taille * .4); M.scene.add(sp);
-  F.puffs.push({ sp, t: 0, vie: 3 + Math.random() * 2, s: taille }); }
+  const faire = br => { const m = new THREE.MeshStandardMaterial({ roughness: .96, flatShading: true });
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGp, vGn;").replace("#include <begin_vertex>", `#include <begin_vertex>
+ vGp = position; vGn = normal;
+#ifdef USE_INSTANCING
+ vGp *= length(instanceMatrix[0].xyz); vGp += instanceMatrix[3].xyz*.37;
+#endif`);
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vGp, vGn; float gh(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float gn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(mix(gh(i), gh(i+vec3(1,0,0)), f.x), mix(gh(i+vec3(0,1,0)), gh(i+vec3(1,1,0)), f.x), f.y), mix(mix(gh(i+vec3(0,0,1)), gh(i+vec3(1,0,1)), f.x), mix(gh(i+vec3(0,1,1)), gh(i+vec3(1,1,1)), f.x), f.y), f.z); }`)
+        .replace("#include <color_fragment>", br ? `#include <color_fragment>
+ { vec3 p = vGp+.012*(gn(vGp*24.)-.5); vec3 an = abs(vGn); float ry = p.y/.078, r = floor(ry), dec = mod(r, 2.)*.5; float ux = (an.x > an.z ? p.z/.115 : p.x/.235)+dec; float c = floor(ux); vec2 q = vec2(fract(ux), fract(ry)); float jx = .012/(an.x > an.z ? .115 : .235), e = smoothstep(0., jx, min(q.x, 1.-q.x)-jx*.5)*smoothstep(0., .10, min(q.y, 1.-q.y)-.05);
+   if (an.y > .75) { vec2 w = vec2(p.x/.235, p.z/.115); w.x += mod(floor(w.y), 2.)*.5; c = floor(w.x)+floor(w.y)*7.; q = fract(w); e = smoothstep(.02, .07, min(q.x, 1.-q.x))*smoothstep(.04, .12, min(q.y, 1.-q.y)); }
+   float h = gh(vec3(c, r, 3.)), gr = gn(p*46.), ta = gn(p*7.); vec3 b = mix(vec3(.185, .058, .034), vec3(.36, .135, .080), h)*(.70+.5*gr); b = mix(b, vec3(.075, .035, .028), step(.88, h)*.7); vec3 mo = vec3(.33, .29, .235)*(.7+.45*gr);
+   vec3 k = mix(mo, b, e*(1.-smoothstep(.62, .80, ta)*.75)); k = mix(k, vec3(.40, .36, .30), smoothstep(.45, 1., vGn.y)*.28*ta); diffuseColor.rgb = k; }` : `#include <color_fragment>
+ { float a = gn(vGp*6.), b = gn(vGp*31.), v = smoothstep(.47, .5, gn(vGp*3.1+7.))*smoothstep(.53, .5, gn(vGp*3.1+7.)); diffuseColor.rgb = mix(vec3(.40, .345, .26), vec3(.60, .54, .43), a)*(.68+.5*b)*(1.-.45*v); }`)
+        .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+ { float hB = dot(diffuseColor.rgb, vec3(.6))+gn(vGp*38.)*.22; vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition); vec3 a1 = cross(dy, normal), a2 = cross(normal, dx); float dt = dot(dx, a1); normal = normalize(abs(dt)*normal-sign(dt)*(dFdx(hB)*a1+dFdy(hB)*a2)*.010); }`); };
+    m.customProgramCacheKey = () => "gravat" + br; return m; };
+  return (matsGravat = [faire(1), faire(0)]); }
+/* un bloc cassé : un pan de mur, taillé par des plans au hasard, les arêtes ébréchées */
+function gravatGeo(s) { const l = MD.ectos.leger(), g0 = new THREE.BoxGeometry(1.7, 1.25, .95, l ? 5 : 9, l ? 4 : 7, l ? 3 : 5), p = g0.attributes.position, v = new THREE.Vector3(), P = [], memo = {}, sx = .75 + Math.random() * .5, sy = .7 + Math.random() * .5;
+  for (let k = 0; k < 7; k++) { const n = new THREE.Vector3(Math.random() - .5, Math.random() - .5, (Math.random() - .5) * .5).normalize(); P.push([n, .42 + Math.random() * .30]); }
+  for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)); const cle = v.x.toFixed(3) + v.y.toFixed(3) + v.z.toFixed(3); for (const [n, d] of P) { const h = v.dot(n) - d; if (h > 0) v.addScaledVector(n, -h); } const f = memo[cle] || (memo[cle] = [0, 0, 0].map(() => (Math.random() - .5) * (l ? .07 : .085))); p.setXYZ(i, (v.x + f[0]) * sx * s, (v.y + f[1]) * sy * s, (v.z + f[2] * .6) * s); }
+  const g = g0.toNonIndexed(); g0.dispose(); g.computeVertexNormals(); return g; }
+function gravatGB(s) { const [brique, pierre] = matGravat(), o = new THREE.Mesh(gravatGeo(s * .62), Math.random() < .72 ? brique : pierre); o.castShadow = true; o.receiveShadow = true; return o; }
+function eclatsGB(F) { const X = fxGB(), l = MD.ectos.leger();
+  for (let k = 0; k < (l ? 26 : 52); k++) { const s = .35 + Math.random() * 1.1, o = gravatGB(s); o.userData.dyn = true;
+    o.position.set((Math.random() - .5) * 12, 3 + Math.random() * 18, -17.2); M.scene.add(o);
+    F.eclats.push({ o, v: new THREE.Vector3((Math.random() - .5) * 8, Math.random() * 5, 3 + Math.random() * 8), w: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), s }); }
+  X.go.jet(0, 12, -17, { n: 260, c: 0x8a5a44, v: 6, vz: 5, vy: 1.5, vie: 3, taille: .13, dis: 9 });
+  for (let k = 0; k < 34; k++) X.bf.jet((Math.random() - .5) * 13, Math.random() * 21, -16.8, 5 + Math.random() * 3, { c: k % 3 ? 0x9a8d80 : 0x7d6d62, v: 1.3, vy: .7, vz: 3.4, vie: 5, etale: .5 });
+  for (let k = 0; k < 12; k++) X.bf.jet((Math.random() - .5) * 16, .6, -15.5, 4, { c: 0xa89c8e, v: 1.2, vy: .2, vz: 5.5, vie: 6, etale: 1.2 }); }
+function poussiereGB(F, P, taille, couleur = 0x9a8f86) { const X = fxGB(); X.bf.jet(P.x, P.y, P.z, taille * .7, { n: 4, c: couleur, v: 1.4, vy: .8, vie: 2.4, dis: .5 }); X.go.jet(P.x, P.y + .1, P.z, { n: 22, c: 0x8a7a68, v: 3.4, vy: 2.4, vie: 1.2, taille: .06 }); }
 function animerEclatsGB(F, dt) {
   for (const e of F.eclats) { if (!e.v) continue; e.v.y -= 9.8 * dt; e.o.position.addScaledVector(e.v, dt); e.o.rotation.x += e.w.x * dt; e.o.rotation.y += e.w.y * dt;
     if (e.o.position.y < e.s * .25) { e.o.position.y = e.s * .25; if (e.v.y < -3) { e.v.y *= -.25; e.v.x *= .5; e.v.z *= .5; e.w.multiplyScalar(.5); } else e.v = null; } }
-  for (let k = F.puffs.length - 1; k >= 0; k--) { const p = F.puffs[k]; p.t += dt; const u = p.t / p.vie; if (u >= 1) { M.scene.remove(p.sp); F.puffs.splice(k, 1); continue; }
-    p.sp.scale.setScalar(p.s * (.4 + u * 1.2)); p.sp.material.opacity = .8 * (1 - u); p.sp.position.y += dt * .6; } }
-// le Bibendum : un grand panneau découpé, de face, de dos ou de profil selon où il va
-function creerSPGB() { const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, .5, 0);   // (toujours de face)
-  const tf = texSPi("staypuft-face"), mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tf, emissive: 0xffffff, emissiveMap: tf, emissiveIntensity: .5, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 }));
-  mesh.scale.set(SP_H * .76, SP_H, 1); M.scene.add(mesh); return { mesh, x: 0, z: -17.4, vx: 0, vue: "face" }; }
-function majSPGB(B, now) { const cam = M.camera.position, m = B.mesh; m.position.set(B.x, Math.abs(Math.sin(now / 600)) * .25 * (B.marche ? 1 : 0), B.z); m.rotation.y = Math.atan2(cam.x - B.x, cam.z - B.z);
-  const vue = "face"; if (vue !== B.vue) { B.vue = vue; const t = texSPi("staypuft-" + vue); m.material.map = t; m.material.emissiveMap = t; }
-  const im = m.material.map.image; if (im && im.width) m.scale.set(SP_H * im.width / im.height, SP_H, 1); m.rotation.z = B.marche ? Math.sin(now / 600) * .02 : 0; }
+}
+// le Bibendum : sculpté, articulé ; x, z : où il est ; cap : vers où il va
+function creerSPGB() { const B = MD.ectos.geant(M.scene, SP_H); Object.assign(B, { x: 0, z: -26, cap: 0, marche: false, cri: 0, frappe: [0, 0], boum: 0 }); B.G.visible = false; return B; }
+function majSPGB(B, now, dt = .016) { B.cri = Math.max(0, B.cri - dt); B.maj({ x: B.x, z: B.z, cap: B.cap, marche: B.marche, frappe: B.frappe, cri: Math.min(1, B.cri * 2), boum: B.boum, baisse: B.baisse || 0, tourne: B.tourne || 0 }, dt, now); }
+const pasSPGB = (F, f = 1) => { sonBruit(1.2, 80, 1); F.secousse = Math.max(F.secousse, 1.1 * f); };
 function cineFinaleGB() { const moi = M.gens.get(M.moiNum), E = M.L.ecto1; if (!moi || !E || M.cine) return; M.L.gbIntro = true; M.gbChef = true; M.cineSeul = CHEF_GB;
-  const F = M.gbFinale = { L: M.L, eclats: [], puffs: [], secousse: 0, ciel: 0 }; musiqueGB(true, "gb-midnight");   // (la musique de la discussion, avant le géant)
+  const F = M.gbFinale = { L: M.L, eclats: [], secousse: 0, ciel: 0 }; musiqueGB(true, "gb-midnight");   // (la musique de la discussion, avant le géant)
   E.visible = true; E.position.set(GARE_GB[0], 0, GARE_GB[1]); E.rotation.y = Math.PI / 2; obstacleEcto(M.L);
   moi.cible = null; moi.chemin = []; const mp = moi.g.position.clone(); moi.info.gbDos = false;
-  if (M.gbScene) for (const p of M.gbScene.persos) M.scene.remove(p.g);
-  const pl = [[mp.x - 1.6, mp.z - 2.0], [mp.x - .5, mp.z - 2.4], [mp.x + .6, mp.z - 2.3], [mp.x + 1.5, mp.z - 1.6]];
-  const S = M.gbScene = { L: M.L, persos: GB.map(([c, n], k) => creerGB(c, n, pl[k][0], pl[k][1])) }, [EG, RA, VE, WI] = S.persos; let chef = null;
+  oterGB(); const X = fxGB(); cielVertGB(0); F.lum = new THREE.PointLight(0xffa040, 0, 90, 1.2); F.lum.position.set(0, 11, SP_Z + 5); M.scene.add(F.lum); F.sp = creerSPGB(); for (const k of ["moi", ...GB.map(q => q[0])]) { const y = MD.ectos.rayon(M.scene); y.g.visible = false; (F.rayons = F.rayons || new Map()).set(k, y); }
+  const pl = [[mp.x - 1.6, mp.z - 2.0], [mp.x - .5, mp.z - 2.4], [mp.x + .6, mp.z - 2.3], [mp.x + 1.5, mp.z - 1.6]], cg = PV3(mp.x, 1.2, mp.z - 1.9), K = camGB(PV3(mp.x - 3.6, .5, mp.z + 2.6), cg, 44); K.aller(PV3(mp.x - 2.4, 1.15, mp.z + 1.7), cg, 38, .5, .8);
+  const S = M.gbScene = { L: M.L, persos: GB.map(([c, n], k) => creerGB(c, n, pl[k][0], pl[k][1])) }, [EG, RA, VE, WI] = S.persos; let chef = null, nPl = 0; moi.regardeA = PV3(mp.x, 0, mp.z - 5);
   const etapes = []; let t = 900; const a = (f, apres = 0) => { etapes.push([t, f]); t += apres; };
-  const ligne = (p, txt) => a(() => { F.parle = p; bulle(`<b style="color:#b5573c">${esc(p.nom)}</b> : ${esc(txt)}`, dureeLigne(txt)); }, dureeLigne(txt) + 300);
-  const chefDit = txt => a(() => { if (chef) { F.parle = chef; dire(CHEF_GB, txt); } }, dureeLigne(txt) + 300);
+  const ligne = (p, txt) => a(() => { F.parle = p; direGB(p, txt); planGB(K, p, nPl++ % 2 ? 1 : -1); }, dureeLigne(txt) + 300);
+  const chefDit = txt => a(() => { if (chef) { F.parle = chef; dire(CHEF_GB, txt); M.gbDit = { p: chef, fin: performance.now() + dureeLigne(txt) }; planGB(K, chef, 1, 1.8, 36); } }, dureeLigne(txt) + 300);
   // le chef de poste revient, et l'on se remercie
   a(() => { const P = (M.ctx.pnj && M.ctx.pnj()) || {}, d0 = viserLibre(mp.x - 6, mp.z + 6);
     chef = ajouterAncien({ numero: CHEF_GB, nom: P.nom || "Le chef de poste", tenue: P.tenue || "garde", couleur: P.couleur || "#1c2541", bas: P.bas, pieds: P.pieds, reglage: P.reglage || null, teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v) : "images/pere-tete.png", pnj: true, x: d0[0], z: d0[1] });
@@ -539,204 +512,141 @@ function cineFinaleGB() { const moi = M.gens.get(M.moiNum), E = M.L.ecto1; if (!
   chefDit("Merci… Mais vous avez vu l'état du mess ?! C'est une catastrophe ! Tout est brûlé, du slime jusqu'au plafond… et le Président qui arrive !");
   ligne(VE, "Disons que c'est… de la décoration contemporaine. Très tendance, à New York.");
   ligne(WI, "Hé… c'est moi, ou le ciel devient vert ?");
-  // le ciel vire au vert ; des pas de géant ; tout le monde s'affole
-  a(() => { F.parle = null; F.vise = "ciel"; F.cielT = 0; sonBruit(3, 180, .3); musiqueGB(false); }, 3600);
-  for (let k = 0; k < 4; k++) a(() => { sonBruit(1.2, 85, 1); sonBruit(.5, 300, .5); F.secousse = 1; for (const p of S.persos) { p.vit = 3.4; p.cible = viserLibre(p.x + (Math.random() - .5) * 2.4, p.z + (Math.random() - .5) * 2.4); } if (chef && k % 2) { const v = viserLibre(chef.g.position.x + (Math.random() - .5) * 3, chef.g.position.z + (Math.random() - .5) * 3); viser(chef, v[0], v[1]); } }, 1300);
-  a(() => bulle(`<b style="color:#b5573c">Egon</b> : Les relevés explosent ! Quelque chose d'énorme approche !`, 3000), 1300);
-  a(() => { sonBruit(1.2, 85, 1); F.secousse = 1; if (chef) dire(CHEF_GB, "Qu'est-ce que c'est que ça ?!"); }, 1600);
-  // la façade du fond éclate
-  a(() => { F.vise = "facade"; F.trou = trouFacadeGB(); eclatsGB(F); sonBruit(2.4, 160, 1); sonBruit(1.2, 700, .7); F.secousse = 1.6; }, 2600);
-  a(() => { F.sp = creerSPGB(); F.sp.marche = true; F.vise = "sp"; rugirSP(1.3); }, 0);
-  for (let k = 0; k < 4; k++) a(() => { sonBruit(1.2, 80, 1); F.secousse = 1.2; }, 1100);
-  a(() => { F.sp.marche = false; F.parle = RA; bulle(`<b style="color:#b5573c">Ray</b> : Oh non… J'ai essayé de penser à la chose la plus inoffensive qui soit… un souvenir d'enfance… le Bibendum Chamallow !`, 6200); }, 6400);
-  a(() => { F.parle = VE; bulle(`<b style="color:#b5573c">Venkman</b> : Bravo, Ray. Bon : tout le monde devant la voiture, en ligne ! Personne ne tire avant mon signal !`, 5000);
-    const xs = [GARE_GB[0] - 3.2, GARE_GB[0] - 1.6, GARE_GB[0] + 1.6, GARE_GB[0] + 3.2]; S.persos.forEach((p, k) => { p.vit = 2.6; p.cible = [xs[k], LIGNE_SP]; p.regard = [xs[k], -30]; }); }, 3800);
-  let i = 0, fini = false, clk = 0, prec = performance.now(); const vise = new THREE.Vector3(mp.x - .5, 1.2, mp.z - 2.2), camP = new THREE.Vector3(mp.x - 2.6, 1.9, mp.z + 1.6);
+  // le ciel vire au vert et se met à tourner ; des pas de géant ; un béret de marin glisse derrière les toits ; tout le monde s'affole
+  a(() => { F.parle = null; F.vise = "ciel"; F.cielT = 0; sonBruit(3, 180, .3); musiqueGB(false); S.voir = PV3(mp.x - 2, 26, mp.z - 14); K.couper(PV3(mp.x + 1.9, .55, mp.z + 1.3), PV3(mp.x - .1, 2.2, mp.z - 2), 52); K.aller(PV3(mp.x + 1.5, .5, mp.z + 1.9), PV3(mp.x - 1.5, 11, mp.z - 9), 62, .5, .9); }, 3900);
+  for (let k = 0; k < 4; k++) a(() => { pasSPGB(F, .8 + k * .12); sonBruit(.5, 300, .5); for (let q = 0; q < 7; q++) { const x = (Math.random() - .5) * 20, z = -16 + Math.random() * 20; X.bf.jet(x, .1, z, .8, { c: 0xa89c8e, v: .4, vy: .5, vie: 1.8 }); X.go.jet(x, .05, z, { n: 6, c: 0x7a7268, v: .8, vy: 1.8, vie: .7, taille: .03 }); }
+      if (k === 0) { K.couper(PV3(mp.x + 2.0, .24, mp.z + .4), PV3(mp.x - .6, .65, mp.z - 2.1), 48); K.aller(PV3(mp.x + 1.7, .22, mp.z + .1), PV3(mp.x - .8, .9, mp.z - 2.2), 40, .5, .7); }
+      if (k === 1) { F.sp.G.visible = true; F.sp.x = 13; F.sp.z = -27.5; F.sp.cap = -Math.PI / 2; F.sp.marche = true; F.vaX = -3.1; K.couper(PV3(mp.x + 1.4, 1.3, mp.z + 7.5), PV3(6, 17, -20), 40); K.aller(PV3(mp.x + .8, 1.3, mp.z + 7.2), PV3(1, 18, -20), 36, .5, .7); }
+      if (k === 3) { K.couper(PV3(mp.x + .3, 1.5, mp.z - 4.6), PV3(mp.x - .1, 1.35, mp.z - 1.6), 44); K.aller(PV3(mp.x + .2, 1.3, mp.z - 4.0), PV3(mp.x - .1, 1.4, mp.z - 1.6), 38, .6, .8); }
+      for (const p of S.persos) { p.vit = 3.4; p.cible = viserLibre(p.x + (Math.random() - .5) * 2.0, p.z + (Math.random() - .5) * 1.6); p.regard = [p.x * .4, -20]; } if (chef && k % 2) { const v = viserLibre(chef.g.position.x + (Math.random() - .5) * 3, chef.g.position.z + (Math.random() - .5) * 3); viser(chef, v[0], v[1]); } }, 1300);
+  a(() => { direGB(EG, "Les relevés explosent ! Quelque chose d'énorme approche !", 3000); EG.cible = null; planGB(K, EG, 1, 1.5, 34, .3); }, 2300);
+  a(() => { pasSPGB(F); if (chef) { dire(CHEF_GB, "Qu'est-ce que c'est que ça ?!"); planGB(K, chef, -1, 1.7, 36, .3); } }, 1700);
+  // la façade du fond éclate, et il la traverse
+  a(() => { F.vise = "facade"; F.vaX = 0; Object.assign(F.sp, { x: 0, z: -24.5, cap: 0, marche: false }); F.sp.G.visible = false; F.trou = trouFacadeGB(); eclatsGB(F); sonBruit(2.4, 160, 1); sonBruit(1.2, 700, .7); F.secousse = 2.2; S.voir = PV3(0, 12, -17); K.couper(PV3(mp.x - .9, .7, mp.z + 2.2), PV3(0, 10.5, -17), 68); K.aller(PV3(mp.x - .6, .6, mp.z + 3.6), PV3(0, 9.0, -17), 64, .6, .8); }, 1900);
+  a(() => { F.sp.G.visible = true; F.sp.marche = true; F.vaZ = 2.55; F.sp.cri = 1.4; F.vise = "sp"; rugirSP(1.3); }, 700);
+  for (let k = 0; k < 4; k++) a(() => { pasSPGB(F, 1.2); for (let q = 0; q < 8; q++) X.bf.jet(F.sp.x + (Math.random() - .5) * 9, .4, F.sp.z + 3 + Math.random() * 2, 2.6, { c: 0xa89c8e, v: 1.6, vy: .4, vie: 2.6 }); if (k === 1) { K.couper(PV3(-6.5, .5, F.sp.z + 11), PV3(-1, 5, F.sp.z), 62); K.aller(PV3(-6.0, .45, F.sp.z + 12.5), PV3(0, 12, F.sp.z + 3), 66, .6, .8); } if (k === 3) { K.couper(PV3(mp.x + .5, .55, mp.z + 2.6), PV3(-.2, 8.5, SP_Z), 70); K.aller(PV3(mp.x + .3, .5, mp.z + 3.0), PV3(0, 9.5, SP_Z), 66, .5, .7); } }, 1100);
+  a(() => { F.sp.marche = false; F.sp.cri = 1.8; rugirSP(1.1); F.secousse = .8; F.sp.baisse = .12; K.couper(PV3(5.6, 17.4, SP_Z + 13.5), PV3(0, 19.4, SP_Z), 44); K.aller(PV3(3.4, 17.8, SP_Z + 11.5), PV3(0, 19.8, SP_Z), 38, .6, .9); }, 2100);   // (sa tête, à hauteur des toits)
+  a(() => { F.parle = RA; F.sp.baisse = .34; RA.cible = null; direGB(RA, "Oh non… J'ai essayé de penser à la chose la plus inoffensive qui soit… un souvenir d'enfance… le Bibendum Chamallow !", 6200); planGB(K, RA, -1, 1.7, 36, .3); }, 3300);
+  a(() => { K.couper(PV3(RA.x + 1.0, .75, RA.z + 2.9), PV3(0, 7, SP_Z), 66); K.aller(PV3(RA.x + .7, .7, RA.z + 2.6), PV3(0, 8.6, SP_Z), 60, .5, .7); }, 3100);
+  a(() => { F.parle = VE; VE.cible = null; direGB(VE, "Bravo, Ray. Bon : tout le monde devant la voiture, en ligne ! Personne ne tire avant mon signal !", 5000); planGB(K, VE, 1, 1.5, 34, .25); }, 2700);
+  a(() => { K.couper(PV3(GARE_GB[0] - 5.4, .5, LIGNE_SP - 2.4), PV3(GARE_GB[0] - 1, 1, LIGNE_SP + 1), 52); K.aller(PV3(GARE_GB[0] - 4.2, .7, LIGNE_SP - 3.4), PV3(GARE_GB[0], 1.2, LIGNE_SP), 46, .6, .9); const xs = [GARE_GB[0] - 3.2, GARE_GB[0] - 1.6, GARE_GB[0] + 1.6, GARE_GB[0] + 3.2]; S.persos.forEach((p, k) => { p.vit = 3.4; p.cible = [xs[k], LIGNE_SP]; p.regard = [xs[k], -30]; }); }, 2400);
+  let i = 0, fini = false, clk = 0, prec = performance.now(); preparerBreche(); chaufferGB();
   const finir = () => { if (fini) return; fini = true; M.cineSeul = null; combatSPGB(); };
-  M.passerBtn = boutonPasser(() => { cielVertGB(1); F.cielT = 9; if (!F.trou) { F.trou = trouFacadeGB(); eclatsGB(F); } if (!F.sp) F.sp = creerSPGB(); F.sp.marche = false; finir(); });
+  M.passerBtn = boutonPasser(() => { cielVertGB(1); F.cielT = 9; if (!F.trou) { F.trou = trouFacadeGB(); eclatsGB(F); } finir(); });
   M.cine = { maj: now => { if (fini) return; const d = Math.min(50, Math.max(0, now - prec)); clk += d * (M.vite || 1); prec = now; const dt = d / 1000;
-    while (i < etapes.length && clk >= etapes[i][0]) { etapes[i][1](); i++; } if (i >= etapes.length) { finir(); return; }
+    while (i < etapes.length && clk >= etapes[i][0]) { etapes[i][1](); i++; } if (i >= etapes.length && clk > t) { finir(); return; }
     gyroEcto(E, true, now); if (F.cielT != null) { F.cielT += dt; cielVertGB(Math.min(1, F.cielT / 3), dt); }
-    if (F.sp) { if (F.sp.marche) F.sp.z = Math.min(SP_Z, F.sp.z + dt * .95); majSPGB(F.sp, now); }
-    animerEclatsGB(F, dt); F.secousse = Math.max(0, F.secousse - dt * 1.6);
-    // la caméra : sur le groupe ; puis le ciel ; puis la façade et le géant, en contre-plongée
-    let cp, cv; const q = F.parle && F.parle.g ? F.parle.g.position : null;
-    if (F.vise === "sp" || F.vise === "facade") { cp = new THREE.Vector3(mp.x + 1.2, 1.4, mp.z + 3.2); cv = new THREE.Vector3(0, F.vise === "sp" ? 13 : 15, -16); }
-    else if (F.vise === "ciel") { cp = new THREE.Vector3(mp.x + .6, 1.6, mp.z + 2.6); cv = new THREE.Vector3(mp.x - 2, 22, mp.z - 12); }
-    else { cp = new THREE.Vector3(mp.x - 2.6, 1.9, mp.z + 1.6); cv = q ? new THREE.Vector3(q.x, 1.3, q.z) : new THREE.Vector3(mp.x - .3, 1.2, mp.z - 1.6); }   // (de côté : notre bonhomme ne cache plus le groupe)
-    const k = 1 - Math.exp(-dt * 1.4); camP.lerp(cp, k); vise.lerp(cv, k); M.camera.position.copy(camP);
-    if (F.secousse > 0) M.camera.position.add(new THREE.Vector3((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(.35 * F.secousse));
-    M.camera.lookAt(vise); } }; }
+    const B = F.sp; if (B.marche) { B.x += (F.vaX || 0) * dt; if (F.vaZ) B.z = Math.min(SP_Z, B.z + F.vaZ * dt); } majSPGB(B, now, dt);
+    animerEclatsGB(F, dt); F.secousse = Math.max(0, F.secousse - dt * 1.6); K.maj(dt, F.secousse, .9); } }; }
 // le combat contre le Bibendum, devant l'Ecto-1
 function combatSPGB() { const F = M.gbFinale, moi = M.gens.get(M.moiNum); if (!F || !moi) return; finCine();
-  if (M.gbCombat) finCombatGB();
-  const C = M.gbCombat = { L: M.L, sp: true, nom: "BIBENDUM CHAMALLOW", pvMax: PV_SP, vies: 4, pv: PV_SP, rayons: new Map(), brulures: [], cailloux: [], t: 0, jet: 4, ordre: 3.2, fini: false };
+  if (M.gbCombat) finCombatGB(); const S0 = M.gbScene;
+  const C = M.gbCombat = { L: M.L, sp: true, nom: "BIBENDUM CHAMALLOW", pvMax: PV_SP, vies: 4, pv: PV_SP, rayons: new Map(), cailloux: [], prep: null, t: 0, jet: 4, ordre: 3.2, fini: false };
   const xs = [GARE_GB[0] - 3.2, GARE_GB[0] - 1.6, GARE_GB[0] + 1.6, GARE_GB[0] + 3.2];
   M.gbScene.persos.forEach((p, k) => { p.x = xs[k]; p.z = LIGNE_SP; p.cible = null; p.regard = [xs[k], -30]; p.tirT = Math.random(); });
   moi.g.position.set(GARE_GB[0], 0, LIGNE_SP); moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: GARE_GB[0], z: LIGNE_SP });
   Object.assign(moi.info, { tenue: "ghostbuster", couleur: "#c9b98f", bas: "#c9b98f", pieds: "#2a2522", gbDos: true }); dessinerCorps(moi);
-  if (F.sp) { F.sp.z = SP_Z; F.sp.marche = false; }
+  Object.assign(F.sp, { x: 0, z: SP_Z, cap: 0, marche: false, baisse: .30 }); F.sp.G.visible = true;
   if (M.gbChef) { setTimeout(() => { if (M && M.gens.get(CHEF_GB)) retirerAncien(CHEF_GB); if (M) M.gbChef = false; }, 200); }
-  hudGB(C); musiqueGB(true, "gb-geant");   // (la musique du combat contre le géant)
-  const vise = new THREE.Vector3(GARE_GB[0], 9, SP_Z);
-  M.cine = { gb: false, fov: [66, 84], maj: now => { if (C.camFin) { M.camera.position.copy(C.camFin.pos); M.camera.lookAt(C.camFin.vise); return; } const cp = new THREE.Vector3(GARE_GB[0], 2.8, LIGNE_SP + 7); if (F.secousse > 0) cp.add(new THREE.Vector3(Math.random() - .5, Math.random() - .5, 0).multiplyScalar(.3 * F.secousse));
-    M.camera.position.copy(cp); vise.set(F.sp ? F.sp.x * .5 + GARE_GB[0] * .5 : GARE_GB[0], 7.4, SP_Z); M.camera.lookAt(vise); } }; }
-// sur le Bibendum : là où les faisceaux le touchent, il brûle (des taches noires, des flammes) et sa guimauve fond, en coulures blanches qui descendent
-let texGouttes = null;
-const gouttesTex = () => texGouttes || (texGouttes = tex(toile(32, 96, (x) => { const g = x.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, "#d8d3c6"); g.addColorStop(.45, "#ffffff"); g.addColorStop(1, "#cfc9bb"); x.fillStyle = g;
-  x.beginPath(); x.moveTo(6, 0); x.lineTo(26, 0); x.quadraticCurveTo(22, 40, 23, 70); x.arc(16, 78, 10, 0, Math.PI); x.quadraticCurveTo(10, 40, 6, 0); x.fill(); })));
-function brulerSP(C, B, P, cle, now) { C.spT = C.spT || {}; if (C.spT[cle] && now - C.spT[cle] < 80) return; C.spT[cle] = now;
-  const m = B.mesh, sx = m.scale.x, sy = m.scale.y, lx = (P.x - B.x) / sx, ly = P.y / sy, ici = new THREE.Vector2(P.x - B.x, P.y); C.spBr = C.spBr || [];
-  if (C.spBr.some(o => o.userData.l.distanceTo(ici) < .55)) return;
-  const t = .9 + Math.random() * .9, o = new THREE.Mesh(new THREE.PlaneGeometry(t / sx, t * (.7 + Math.random() * .4) / sy), new THREE.MeshStandardMaterial({ map: brulureTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, roughness: 1 }));
-  o.position.set(lx, ly, .03); o.userData.l = ici; o.renderOrder = 3; m.add(o); C.spBr.push(o); if (C.spBr.length > 80) m.remove(C.spBr.shift());
-  if (Math.random() < .35 && (C.spFeu = C.spFeu || []).length < 16) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: feuImages()[0], blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.center.set(.5, .05); sp.position.set(lx, ly, .06); sp.renderOrder = 6; m.add(sp); C.spFeu.push({ sp, t: 0, vie: 6 + Math.random() * 5, s: 1.3 + Math.random() * 1.1, ph: Math.random() * 8 }); }
-  if ((C.spFond = C.spFond || []).length < 44) for (let k = 0; k < 2; k++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.26 / sx, .8 / sy), new THREE.MeshStandardMaterial({ map: gouttesTex(), alphaTest: .4, emissive: 0xffffff, emissiveMap: gouttesTex(), emissiveIntensity: .3, roughness: .4 }));
-    d.geometry.translate(0, -.4 / sy, 0); d.position.set(lx + (Math.random() - .5) * .5 / sx, ly - .15 / sy, .05); d.renderOrder = 4; m.add(d); C.spFond.push({ d, t: 0, v: (.18 + Math.random() * .3) / sy }); } }
-function animerSPDeco(C, B, dt, now) { const m = B.mesh, sx = m.scale.x, sy = m.scale.y, im = feuImages();
-  for (let k = (C.spFeu || []).length - 1; k >= 0; k--) { const f = C.spFeu[k]; f.t += dt; if (f.t >= f.vie) { m.remove(f.sp); C.spFeu.splice(k, 1); continue; } const k2 = Math.max(0, Math.min(1, (f.vie - f.t) / 2)) * Math.min(1, f.t / .4);
-    f.sp.material.map = im[Math.floor(now / 65 + f.ph) % im.length]; f.sp.scale.set(f.s * .8 * k2 / sx, f.s * 1.6 * k2 * (1 + .1 * Math.sin(now / 90 + f.ph)) / sy, 1); f.sp.material.opacity = k2; }
-  for (let k = (C.spFond || []).length - 1; k >= 0; k--) { const f = C.spFond[k]; f.t += dt; if (f.t > 6) { m.remove(f.d); C.spFond.splice(k, 1); continue; }   // (la guimauve qui fond : elle coule, s'allonge, puis tombe)
-    f.d.position.y -= f.v * dt; f.d.scale.y = 1 + f.t * .35; if (f.t > 5) f.d.material.opacity = 6 - f.t, f.d.material.transparent = true; } }
-function rocherGB(C, B, cibleP, verMoi, p) { const o = gravatGB(.75 + Math.random() * .45);   // (un bloc de maçonnerie arraché à la façade)
-  const dep = new THREE.Vector3(B.x + (Math.random() < .5 ? -1 : 1) * 7.5, 13, B.z + 1.5); o.position.copy(dep); M.scene.add(o);
-  C.cailloux.push({ o, dep, arr: cibleP.clone(), u: 0, dur: 1.6 + Math.random() * .4, moi: verMoi, p }); sonBruit(.3, 400, .3); if (Math.random() < .55) rugirSP(.9); }
+  if (F.rayons) { C.rayons = F.rayons; F.rayons = null; } moi.regardeA = PV3(0, 0, SP_Z); moi.regardeVite = true; S0.voir = null; hudGB(C); musiqueGB(true, "gb-geant");   // (la musique du combat contre le géant)
+  const gx = GARE_GB[0], POS = PV3(gx, 3.1, LIGNE_SP + 9), VIS = PV3(gx * .5, 9.4, SP_Z), K = C.K = camGB(PV3(gx - 3.6, .62, LIGNE_SP - 3.4), PV3(gx, 1.35, LIGNE_SP), 48); K.aller(PV3(gx - 1.6, .75, LIGNE_SP - 3.6), PV3(gx, 1.35, LIGNE_SP), 42, .6, .8); let prec = performance.now(), T = 0, plan = 0;
+  M.cine = { gb: false, fov: [66, 84], maj: now => { const dt = Math.min(.05, Math.max(0, (now - prec) / 1000)); prec = now; T += dt; if (!C.boum) { if (plan === 0 && T > 1.7) { plan = 1; K.couper(PV3(gx + 1.2, 1.2, LIGNE_SP + 3.4), PV3(0, 11, SP_Z), 58); K.aller(POS, VIS, 66, 2, 2); } if (plan === 1) { VIS.set(F.sp.x * .5 + gx * .5, 9.4, SP_Z); K.viser(VIS, 2); } }
+    K.maj(dt, F.secousse * .8, C.boum ? .8 : .4); if (plan === 1 && !C.boum && T > 4) M.cine.fov = [66, 84]; } }; }
+// sur le Bibendum : là où les faisceaux le touchent, sa peau brûle, rougeoie, fond en coulures ; des gouttes de guimauve en tombent, des flammes s'y accrochent
+function brulerSP(C, B, P, cle, now) { const X = fxGB(); if (Math.random() < .5) X.go.jet(P.x, P.y, P.z + .3, { n: 3, c: 0xf4efe4, v: 1.6, vz: 2, vy: .5, vie: 2.4, taille: .16 });
+  C.spT = C.spT || {}; if (C.spT[cle] && now - C.spT[cle] < 120) return; C.spT[cle] = now; if (!B.bruler(P)) return; X.bf.jet(P.x, P.y, P.z + .6, 1.6, { n: 2, c: 0x6a625a, v: .5, vy: 1.6, vie: 2.4 });
+  if (Math.random() < .5) flammeGB(P, PV3(0, 0, 1), 1.5, 6, B.G); }
+/* un bloc de maçonnerie arraché à la façade : il le soulève, l'arme au-dessus de sa tête, le lance */
+function rocherGB(C, B, cibleP, verMoi, p) { const o = gravatGB(.75 + Math.random() * .45); o.userData.dyn = true; o.visible = false; M.scene.add(o); C.prep = { i: cibleP.x < B.x ? 0 : 1, u: 0, o, arr: cibleP.clone(), moi: verMoi, p, parti: false }; sonBruit(.3, 400, .3); if (Math.random() < .55) { rugirSP(.9); B.cri = .9; } }
+function armerRocher(C, B, dt) { const q = C.prep; if (!q) return; q.u += dt / 1.15; B.frappe[q.i] = Math.min(1, q.u); if (!q.parti) { q.o.visible = q.u > .12; q.o.position.copy(B.main(q.i)); q.o.rotation.x += dt; if (q.u > .62) { q.parti = true; C.cailloux.push({ o: q.o, dep: q.o.position.clone(), arr: q.arr, u: 0, dur: 1.15 + Math.random() * .3, moi: q.moi, p: q.p }); } } if (q.u >= 1) { B.frappe[q.i] = 0; C.prep = null; } }
 function animerCombatSP(dt, now) { const C = M.gbCombat, F = M.gbFinale; if (!C || !C.sp || !F) return; if (C.L !== M.L) { finCombatGB(); return; } const moi = M.gens.get(M.moiNum), B = F.sp; if (!moi || !B) return; C.t += dt;
-  gyroEcto(M.L.ecto1, true, now); cielVertGB(C.boum ? Math.max(0, 1 - C.boum.t / 4) : 1, dt); animerEclatsGB(F, dt);   /* (après l'explosion, le ciel redevient normal) */ animerFlammes(C, dt, now); F.secousse = Math.max(0, F.secousse - dt * 1.6);
-  if (!C.fini) { B.vx = Math.cos(C.t * .35) * 1.4; B.x = Math.sin(C.t * .35) * 4; } else B.vx = 0; B.marche = !C.fini; majSPGB(B, now); animerSPDeco(C, B, dt, now);
-  if (!C.boum) { C.rugT = (C.rugT == null ? 5 : C.rugT) - dt; if (C.rugT <= 0) { C.rugT = 6 + Math.random() * 6; rugirSP(); } }
+  gyroEcto(M.L.ecto1, true, now); cielVertGB(C.boum ? Math.max(0, 1 - C.boum.t / 4) : 1, dt); animerEclatsGB(F, dt);   /* (après l'explosion, le ciel redevient normal) */ animerFlammes(C, dt); F.secousse = Math.max(0, F.secousse - dt * 1.6);
+  if (!C.fini) { B.vx = Math.cos(C.t * .35) * 1.4; B.x = Math.sin(C.t * .35) * 4; B.cap = B.vx * .10; armerRocher(C, B, dt); } else B.vx = 0; B.marche = !C.fini && !C.prep; majSPGB(B, now, dt);
+  { const e = equiperMoiGB(); if (e) { e.tire = false; e.viser = C.boum || C.ordre > 2.2 ? null : e.viser || PV3(B.x, 9, B.z); } } for (const p of M.gbScene ? M.gbScene.persos : []) { p.tire = false; p.viser = C.boum || C.ordre > 2.2 ? null : p.viser || PV3(B.x + p.x * .5, 9, B.z); }
+ 
+  if (!C.boum) { C.rugT = (C.rugT == null ? 5 : C.rugT) - dt; if (C.rugT <= 0) { C.rugT = 6 + Math.random() * 6; rugirSP(); B.cri = 1.2; } }
   if (C.boum || C.ordre > 0) sonEffluves(0);
   if (C.boum) { animerBoumGB(C, dt, now); return; }
   if (C.ordre > 0) { C.ordre -= dt; if (C.ordre <= 0) { M.cine.gb = true; bulle(`<b style="color:#b5573c">Venkman</b> : FEU !`, 2200); sonBruit(.3, 900, .2); } return; }
   const ray = M.gbRay || (M.gbRay = new THREE.Raycaster()); const vus = new Set(); M.gbCibleVue = new THREE.Vector3(B.x, SP_H * .5, B.z);
-  // touché ? (une ellipse grosso modo à sa silhouette, dans son plan)
-  const touche = (A, dir) => { if (Math.abs(dir.z) < .05) return null; const k = (B.z - A.z) / dir.z; if (k <= 0) return null; const P = A.clone().addScaledVector(dir, k); return ((P.x - B.x) / (SP_H * .3)) ** 2 + ((P.y - SP_H * .5) / (SP_H * .5)) ** 2 < 1 ? P : null; };
+  // touché ? (là où le faisceau rencontre sa guimauve : les boules du corps, de la tête, des bras et des jambes)
+  const touche = (A, dir) => B.toucher(A, dir);
   const tir = (cle, A, dir, degats) => { let B2 = touche(A, dir);
     if (B2) { C.pv -= degats * dt; C.touche = true; brulerSP(C, B, B2, cle, now); } else { const k = dir.y < -.01 ? -A.y / dir.y : 40; B2 = A.clone().addScaledVector(dir, Math.min(40, k));
       if (dir.y < -.01 && k < 40 && (!C.brT || !C.brT[cle] || now - C.brT[cle] > 30)) { C.brT = C.brT || {}; C.brT[cle] = now; brulerGB(C, { point: B2.clone(), face: { normal: new THREE.Vector3(0, 1, 0) }, object: { matrixWorld: new THREE.Matrix4() } }, dir, cle); } }   // (le pavé brûlé)
-    let r = C.rayons.get(cle); if (!r) { r = creerRayon(); C.rayons.set(cle, r); } majRayon(r, A, B2, now); vus.add(cle); return B2; };
-  if (M.gbVisee && !C.fini) { const H = tailleBonhomme(), A = boutCanonGB() || new THREE.Vector3(moi.g.position.x + .3, H * .48, moi.g.position.z - .15);
+    rayonGB(C, cle, A, B2, 1.15); vus.add(cle); return B2; };
+  if (M.gbVisee && !C.fini) { const A = canonMoiGB(moi), e = equiperMoiGB();
     ray.setFromCamera(new THREE.Vector2(M.gbVisee.x, M.gbVisee.y), M.camera); const P = touche(ray.ray.origin, ray.ray.direction) || ray.ray.at(30, new THREE.Vector3());
-    const dir = P.clone().sub(A).normalize(); tir("moi", A, dir, 4);
+    const dir = P.clone().sub(A).normalize(); if (e) { e.viser = P.clone(); e.tire = true; } tir("moi", A, dir, 4);
     // le faisceau détruit les blocs qu'il croise
     for (const c of C.cailloux) if (!c.mort && ray.ray.distanceToPoint(c.o.position) < .6) { c.mort = true; poussiereGB(F, c.o.position.clone(), 2.5, 0xb8aea4); sonBruit(.25, 1400, .3); M.scene.remove(c.o); }
   }
   for (const p of M.gbScene ? M.gbScene.persos : []) { if (C.fini) break; p.tirT -= dt; if (!(p.rafale > 0) && p.tirT <= 0) { p.rafale = 1.5 + Math.random() * 2; p.ecart = new THREE.Vector3((Math.random() - .5) * 8, 4 + Math.random() * 14, 0); }
-    if (p.rafale > 0) { const A = new THREE.Vector3(p.x + .22, p.H * .48, p.z - .15); tir(p.cle, A, new THREE.Vector3(B.x + p.ecart.x, p.ecart.y, B.z).sub(A).normalize(), .45); p.rafale -= dt; if (p.rafale <= 0) p.tirT = 1 + Math.random() * 2.5; } }
+    if (p.rafale > 0) { const but = new THREE.Vector3(B.x + p.ecart.x, p.ecart.y, B.z); p.tire = true; p.viser = but; const A = p.canon(); tir(p.cle, A, but.clone().sub(A).normalize(), .45); p.rafale -= dt; if (p.rafale <= 0) p.tirT = 1 + Math.random() * 2.5; } }
   for (const [k, r] of C.rayons) if (!vus.has(k)) r.g.visible = false;
   sonEffluves(vus.size, C.touche); C.touche = false;
   // il lance des blocs de pierre sur nous cinq
-  if (!C.fini) { C.jet -= dt; if (C.jet <= 0) { C.jet = 1.6 + Math.random() * 1.4; const k = Math.floor(Math.random() * 5), p = k < 4 ? M.gbScene.persos[k] : null, cp = p ? new THREE.Vector3(p.x, 0, p.z) : moi.g.position.clone().setY(0);
+  if (!C.fini && !C.prep) { C.jet -= dt; if (C.jet <= 0) { C.jet = 1.6 + Math.random() * 1.4; const k = Math.floor(Math.random() * 5), p = k < 4 ? M.gbScene.persos[k] : null, cp = p ? new THREE.Vector3(p.x, 0, p.z) : moi.g.position.clone().setY(0);
     rocherGB(C, B, cp.add(new THREE.Vector3((Math.random() - .5) * .8, 0, (Math.random() - .5) * .8)), !p, p); } }
   for (let k = C.cailloux.length - 1; k >= 0; k--) { const c = C.cailloux[k]; if (c.mort) { C.cailloux.splice(k, 1); continue; } c.u += dt / c.dur; const u = Math.min(1, c.u);
-    c.o.position.lerpVectors(c.dep, c.arr, u); c.o.position.y = c.dep.y * (1 - u) + c.arr.y * u + Math.sin(Math.PI * u) * 7 + .4; c.o.rotation.x += dt * 5; c.o.rotation.z += dt * 3;
+    c.o.position.lerpVectors(c.dep, c.arr, u); c.o.position.y = c.dep.y * (1 - u) + c.arr.y * u + Math.sin(Math.PI * u) * 7 + .4; c.o.rotation.x += dt * 5; c.o.rotation.z += dt * 3; if (Math.random() < dt * 22) fxGB().bf.jet(c.o.position.x, c.o.position.y, c.o.position.z, .8, { c: 0x9a8d80, v: .2, vy: .2, vie: 1.2 });
     if (u >= 1) { C.cailloux.splice(k, 1); poussiereGB(F, c.arr.clone().setY(.4), 3); sonBruit(.5, 260, .6); F.secousse = .8;
       if (c.moi && !C.fini) { C.vies--; const d = voile("background:radial-gradient(circle,rgba(0,0,0,0) 30%,rgba(160,20,10,.6));opacity:1", 900); setTimeout(() => d.remove(), 600);
         bulle(C.vies > 0 ? `<b style="color:#b5573c">Winston</b> : Attention ! Ça va, ${esc(prenomSH())} ?` : "<b>Le Bibendum vous a écrasés…</b> On se relève, et on recommence !", 3000);
         if (C.vies <= 0) setTimeout(() => { if (M && M.gbCombat === C) { C.vies = 4; C.pv = PV_SP; hudGB(C); } }, 3200); }
       else if (c.p) { c.p.choc = 1; if (Math.random() < .5) bulle(`<b style="color:#b5573c">${esc(c.p.nom)}</b> : ${esc(["Ouh là !", "C'était moins une !", "Il vise bien, le bougre !"][Math.floor(Math.random() * 3)])}`, 2200); } } }
   hudGB(C);
-  if (!C.fini && C.pv <= 0) { C.pv = 0; C.fini = true; M.gbVisee = null; for (const r of C.rayons.values()) r.g.visible = false; C.boum = { t: 0, boules: [], gouttes: [], taches: [] }; rugirSP(1.5); sonBruit(3, 140, 1); sonBruit(1.5, 900, .8); F.secousse = 2; } }
-// une vraie explosion : des textures de feu et de fumée turbulentes (du bruit fractal), une boule de feu qui gonfle et monte en champignon,
-// une lumière orange sur toute la cour, une onde de choc au sol, des braises qui jaillissent, puis une colonne de fumée noire
-let texExplo = null;
-function texturesExplosion() { if (texExplo) return texExplo;
-  const N = 64, grille = () => { const g = new Float32Array(N * N); for (let i = 0; i < g.length; i++) g[i] = Math.random(); return g; };
-  const bruit = (g, x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), v = (a, b) => g[((b % N + N) % N) * N + ((a % N + N) % N)];
-    return v(xi, yi) * (1 - sx) * (1 - sy) + v(xi + 1, yi) * sx * (1 - sy) + v(xi, yi + 1) * (1 - sx) * sy + v(xi + 1, yi + 1) * sx * sy; };
-  const fbm = (g, x, y) => { let s = 0, a = .5, f = 1; for (let o = 0; o < 5; o++) { s += a * bruit(g, x * f, y * f); f *= 2.03; a *= .5; } return s; };
-  const fabrique = (feu) => { const T = 128, c = document.createElement("canvas"); c.width = c.height = T; const x = c.getContext("2d"), im = x.createImageData(T, T), g = grille(), g2 = grille();
-    for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const u = i / T * 2 - 1, v = j / T * 2 - 1, r = Math.hypot(u, v), w = fbm(g2, i / 22, j / 22) * 1.4;
-      const n = fbm(g, i / 14 + w, j / 14 - w), bord = Math.max(0, 1 - Math.pow(r / (.62 + n * .45), 2.2)), k = (j * T + i) * 4;
-      if (feu) { const h = Math.min(1, bord * (.55 + n * 1.1)); im.data[k] = 255 * Math.min(1, h * 2.2); im.data[k + 1] = 255 * Math.min(1, Math.max(0, h * 1.9 - .35)); im.data[k + 2] = 255 * Math.max(0, h * 2.6 - 1.7); im.data[k + 3] = 255 * Math.min(1, bord * 1.6) * Math.min(1, .3 + n); }
-      else { const l = 30 + n * 70; im.data[k] = l; im.data[k + 1] = l * .96; im.data[k + 2] = l * .92; im.data[k + 3] = 255 * Math.min(1, bord * (.5 + n * .9)) * .9; } }
-    x.putImageData(im, 0, 0); return tex(c); };
-  texExplo = { feu: [0, 1, 2, 3].map(() => fabrique(true)), fumee: [0, 1, 2, 3].map(() => fabrique(false)) }; return texExplo; }
-function explosionGB(X, B, dt, t) { const T = texturesExplosion(), cx = B.x, cz = B.z + 1.2, cy = SP_H * .45;
-  if (!X.ex) { X.ex = { feu: [], fumee: [], braises: [] };
-    X.ex.lum = new THREE.PointLight(0xffa040, 0, 90, 1.2); X.ex.lum.position.set(cx, cy, cz + 3); M.scene.add(X.ex.lum);
-    const anneau = new THREE.Mesh(new THREE.RingGeometry(.8, 1.6, 64), new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));   // (l'onde de choc, au sol)
-    anneau.rotation.x = -Math.PI / 2; anneau.position.set(cx, .08, cz); M.scene.add(anneau); X.ex.anneau = anneau;
-    for (let k = 0; k < 70; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: lueurGB(), color: 0xffc070, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })), a = Math.random() * 6.28, el = Math.random() * 1.3 - .2, v = 12 + Math.random() * 22;
-      sp.position.set(cx, cy, cz); sp.scale.setScalar(.5 + Math.random() * .6); M.scene.add(sp); X.ex.braises.push({ sp, v: new THREE.Vector3(Math.cos(a) * Math.cos(el) * v, Math.sin(el) * v + 6, Math.sin(a) * Math.cos(el) * v), t: 0, vie: 1.5 + Math.random() * 2 }); } }
-  const E = X.ex;
-  // la boule de feu : des volutes qui naissent au cœur, gonflent, montent, et virent du blanc au rouge sombre
-  if (t < 1.8 && E.feu.length < 70) for (let k = 0; k < 3; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.feu[Math.floor(Math.random() * 4)], blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-    const a = Math.random() * 6.28, r = Math.random() * 4 * Math.min(1, t * 2); sp.position.set(cx + Math.cos(a) * r, cy + (Math.random() - .3) * 6, cz + Math.sin(a) * r * .4); sp.material.rotation = Math.random() * 6.28; M.scene.add(sp);
-    E.feu.push({ sp, t: 0, vie: 1.6 + Math.random() * 1.6, s0: 5 + Math.random() * 6, s1: 14 + Math.random() * 12, vy: 2 + Math.random() * 5, vr: (Math.random() - .5) * .8 }); }
-  for (let k = E.feu.length - 1; k >= 0; k--) { const f = E.feu[k]; f.t += dt; const u = f.t / f.vie; if (u >= 1) { M.scene.remove(f.sp); E.feu.splice(k, 1); continue; }
-    f.sp.scale.setScalar(f.s0 + (f.s1 - f.s0) * (1 - Math.pow(1 - u, 2))); f.sp.position.y += f.vy * dt; f.sp.material.rotation += f.vr * dt;
-    f.sp.material.color.setRGB(1, Math.max(.22, .82 - u * 1.3), Math.max(.06, .45 - u * 1.6)); f.sp.material.opacity = .55 * Math.min(1, (1 - u) * 1.6) * (u < .08 ? u / .08 : 1); }   // (moins de blanc brûlé : on voit les volutes)
-  // la fumée : épaisse, noire puis grise, en champignon qui monte longtemps
-  if (t > .5 && t < 6 && E.fumee.length < 90 && Math.random() < .9) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.fumee[Math.floor(Math.random() * 4)], depthWrite: false, transparent: true, color: 0x2a2826 }));
-    const a = Math.random() * 6.28, r = Math.random() * 6; sp.position.set(cx + Math.cos(a) * r, cy + Math.random() * 6 + (t > 1.5 ? 6 : 0), cz + Math.sin(a) * r * .5 - 1); sp.material.rotation = Math.random() * 6.28; M.scene.add(sp);
-    E.fumee.push({ sp, t: 0, vie: 4 + Math.random() * 4, s0: 7 + Math.random() * 6, s1: 22 + Math.random() * 16, vy: 3 + Math.random() * 4, vr: (Math.random() - .5) * .3, vx: (Math.random() - .5) * 2 }); }
-  for (let k = E.fumee.length - 1; k >= 0; k--) { const f = E.fumee[k]; f.t += dt; const u = f.t / f.vie; if (u >= 1) { M.scene.remove(f.sp); E.fumee.splice(k, 1); continue; }
-    f.sp.scale.setScalar(f.s0 + (f.s1 - f.s0) * Math.sqrt(u)); f.sp.position.y += f.vy * dt * (1 - u * .6); f.sp.position.x += f.vx * dt; f.sp.material.rotation += f.vr * dt;
-    f.sp.material.color.setRGB(.16 + u * .3, .15 + u * .29, .14 + u * .28); f.sp.material.opacity = (u < .12 ? u / .12 : 1) * (1 - u) * .95; }
-  // les braises, qui retombent
-  for (let k = E.braises.length - 1; k >= 0; k--) { const b = E.braises[k]; b.t += dt; if (b.t > b.vie || b.sp.position.y < .1) { M.scene.remove(b.sp); E.braises.splice(k, 1); continue; } b.v.y -= 9.8 * dt; b.sp.position.addScaledVector(b.v, dt); b.sp.material.opacity = 1 - b.t / b.vie; }
-  // la lumière, et l'onde de choc ; la cour tremble
-  E.lum.intensity = t < .15 ? 400 * t / .15 : Math.max(0, 400 * Math.pow(Math.max(0, 1 - (t - .15) / 3), 2)) + (E.feu.length ? 30 * Math.random() : 0);
-  if (E.anneau) { const u = t / 1.4; if (u >= 1) { M.scene.remove(E.anneau); E.anneau = null; } else { E.anneau.scale.setScalar(1 + u * 24); E.anneau.material.opacity = .85 * (1 - u); } }
-  if (t < 2.5) { const F = M.gbFinale; if (F) F.secousse = Math.max(F.secousse, 2.2 * (1 - t / 2.5)); }
-  if (t > 9 && E.lum.parent) M.scene.remove(E.lum); }
-// il explose : une boule de feu, un éclair blanc… et il pleut de la guimauve, blanche et épaisse, sur toute la cour, les murs, la voiture et sur nous ;
-// puis on se retrouve tous, couverts de guimauve, devant l'Ecto-1 ; on se parle ; FIN
-let texGooSol = null;
-function gooSolTex() { if (texGooSol) return texGooSol;   // (une flaque de guimauve : blanche, opaque, des bourrelets et des reflets)
-  const t = texGooSol = tex(toile(256, 256, (x) => { x.translate(128, 128); const pts = []; for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2, r = 70 + Math.random() * 45 + (k % 5 === 0 ? 30 : 0); pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
-    x.fillStyle = "#d8d3c7"; x.beginPath(); pts.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](a, b)); x.closePath(); x.fill();
-    for (let k = 0; k < 18; k++) { const cx = (Math.random() - .5) * 140, cy = (Math.random() - .5) * 140, r = 22 + Math.random() * 30, g = x.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, "#ffffff"); g.addColorStop(.75, "#f5f2ea"); g.addColorStop(1, "rgba(225,220,208,0)"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
-    x.fillStyle = "rgba(255,255,255,.9)"; for (let k = 0; k < 10; k++) { x.beginPath(); x.ellipse((Math.random() - .5) * 120, (Math.random() - .5) * 120, 6 + Math.random() * 10, 3 + Math.random() * 5, Math.random() * 3, 0, 7); x.fill(); } }));
-  return t; }
-const gooMat = () => new THREE.MeshStandardMaterial({ map: gooSolTex(), alphaTest: .5, roughness: .4, emissive: 0xffffff, emissiveMap: gooSolTex(), emissiveIntensity: .35, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide });
-function tacheGoo(X, P, n, taille) { const o = new THREE.Mesh(new THREE.PlaneGeometry(taille, taille * (.7 + Math.random() * .4)), gooMat()); o.position.copy(P).addScaledVector(n, .02 + Math.random() * .01); o.lookAt(P.clone().add(n)); o.rotateZ(Math.random() * 6.28); o.renderOrder = 2; M.scene.add(o); X.taches.push(o); }
+  if (!C.fini && C.pv <= 0) { C.pv = 0; C.fini = true; M.gbVisee = null; for (const r of C.rayons.values()) r.g.visible = false; if (C.prep) { M.scene.remove(C.prep.o); C.prep = null; } B.frappe[0] = B.frappe[1] = 0; if (C.hud) C.hud.style.display = "none"; C.boum = { t: 0, pluie: 0 }; rugirSP(1.5); sonBruit(3, 140, 1); sonBruit(1.5, 900, .8); F.secousse = 2; } }
+/* l'explosion : il gonfle, sa peau craque et rougeoie… puis la boule de feu, l'onde de choc, des paquets de guimauve projetés dans toute la cour, la fumée qui monte */
+const T_BOUM = 1.5;
+function explosionGB(X, B, dt, t) { const F = M.gbFinale, fx = fxGB(), cy = SP_H * .46, cz = B.z + 1.5;
+  if (t < T_BOUM) { const u = t / T_BOUM; B.boum = u * u * 1.6 + Math.sin(t * 40) * .06 * u; B.cri = 1; F.secousse = Math.max(F.secousse, u * 1.1); F.lum.intensity = 120 * u * u; if (Math.random() < .8) { const P = B.G.localToWorld(PV3((Math.random() - .5) * .9, .6 + Math.random() * 1.2, .45)); fx.go.jet(P.x, P.y, P.z, { n: 5, c: 0xf4efe4, v: 5, vz: 4, vie: 2.6, taille: .22 }); fx.et.jet(P.x, P.y, P.z, { n: 6, c: 0xffa040, v: 7, vz: 3, vie: .7, taille: .09 }); } return; }
+  const e = t - T_BOUM; if (!X.feu) { X.feu = true; B.G.visible = false; eteindreGB(); const l = MD.ectos.leger();
+    if (fx.ex) { fx.ex.tir(B.x, cy, cz, 9, { dy: .3, dz: .6, souffle: 1.2, sol: 0 }); fx.ex.tir(B.x - 2.5, cy + 4.5, cz, 6, { retard: .10, dx: -.4, dy: .8, dz: .3 }); fx.ex.tir(B.x + 2.5, cy - 5, cz + .5, 6, { retard: .18, dx: .4, dy: .2, dz: .6 }); fx.ex.choc(B.x, .1, cz, 9); }
+    for (let k = 0; k < (l ? 5 : 9); k++) { const a = k / 9 * 6.283; fx.go.jet(B.x + Math.cos(a) * 2.5, cy + Math.sin(a) * 6, cz, { n: l ? 40 : 90, c: 0xf6f1e8, v: 11, vx: Math.cos(a) * 5, vy: 5 + Math.sin(a) * 4, vz: 9, vie: 4.2, taille: .34 }); }
+    fx.et.jet(B.x, cy, cz, { n: 420, c: 0xffb050, v: 22, vy: 6, vz: 6, vie: 2.6, taille: .16 });
+    for (let k = 0; k < 46; k++) fx.bf.jet(B.x + (Math.random() - .5) * 9, 1 + Math.random() * 20, cz + Math.random() * 2, 5.5, { c: k % 3 ? 0xe9e2d6 : 0x8c8078, v: 3.4, vy: 2.2, vz: 3, vie: 5.5, etale: .5 }); }
+  F.lum.intensity = e < .12 ? 900 * e / .12 : 900 * Math.pow(Math.max(0, 1 - (e - .12) / 3), 2.4); if (e < 2.5) F.secousse = Math.max(F.secousse, 2.4 * (1 - e / 2.5));
+  if (e > .8 && e < 6 && Math.random() < dt * 14) fx.bf.jet(B.x + (Math.random() - .5) * 10, 2 + Math.random() * 12, B.z - 2, 5, { c: 0xb8b0a6, v: .8, vy: 2.4, vie: 5 }); }
 // la guimauve sur un personnage : des paquets blancs et des coulures, découpés exactement sur sa silhouette
 function gooToile(img) { const w = img.width, h = img.height; return toile(w, h, (x) => {
   for (let k = 0; k < 46; k++) { const cx = Math.random() * w, cy = Math.random() * h * .9, r = w * (.05 + Math.random() * .11), g = x.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r);
     g.addColorStop(0, "#ffffff"); g.addColorStop(.7, "#f3f0e8"); g.addColorStop(1, "#d6d1c4"); x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r, r * (.6 + Math.random() * .5), Math.random() * 3, 0, 7); x.fill(); }
   x.fillStyle = "#f6f3ec"; for (let k = 0; k < 14; k++) { const cx = Math.random() * w, cy = Math.random() * h * .7, l = h * (.05 + Math.random() * .16), lw = w * (.025 + Math.random() * .03); x.fillRect(cx - lw / 2, cy, lw, l); x.beginPath(); x.arc(cx, cy + l, lw * .8, 0, 7); x.fill(); }
   x.globalCompositeOperation = "destination-in"; x.drawImage(img, 0, 0, w, h); }); }
-function couvrirGoo(cible) {   // (un Ghostbuster : un calque collé sur son panneau ; un bonhomme : un calque qui le suit)
-  if (cible.mesh) { const im = cible.mesh.material.map && cible.mesh.material.map.image; if (!im || !im.width || cible.goo) return !!cible.goo; const t = new THREE.CanvasTexture(gooToile(im)); t.colorSpace = THREE.SRGBColorSpace;
-    const o = new THREE.Mesh(cible.mesh.geometry, new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .35, roughness: .45, side: THREE.DoubleSide })); o.position.z = .02; cible.mesh.add(o); cible.goo = o; return true; }
+function couvrirGoo(cible) {   // (un bonhomme de papier : un calque collé sur sa silhouette)
   const p = cible, c = p.corps, im = c && c.material.map && c.material.map.image; if (!im || !im.width) return false;
   if (p.goo) return true;
   const t = new THREE.CanvasTexture(gooToile(im)); t.colorSpace = THREE.SRGBColorSpace;   // (collé sur le corps lui-même, dessiné par-dessus : il suit ses mouvements)
   const mat = { map: t, alphaTest: .5, transparent: true, depthWrite: false }, o = c.isSprite ? new THREE.Sprite(new THREE.SpriteMaterial(mat)) : new THREE.Mesh(c.geometry, new THREE.MeshBasicMaterial(mat));
   if (!c.isSprite) o.position.z = .012; o.renderOrder = 12; c.add(o); p.goo = o; return true; }
-function suivreGoo() {}
-function animerBoumGB(C, dt, now) { const F = M.gbFinale, X = C.boum, B = F.sp, E = M.L.ecto1; X.t += dt; const t = X.t, moi = M.gens.get(M.moiNum);
+function animerBoumGB(C, dt, now) { const F = M.gbFinale, X = C.boum, B = F.sp, E = M.L.ecto1, K = C.K, fx = fxGB(); X.t += dt; const t = X.t, moi = M.gens.get(M.moiNum), gx0 = GARE_GB[0];
+  if (!X.plan) { X.plan = 1; K.aller(PV3(gx0 * .4, 1.4, LIGNE_SP + 5.4), PV3(B.x, 10.5, B.z), 58, .9, 1.4); M.gbDit = null; }
   explosionGB(X, B, dt, t);
-  if (t > .08 && !X.eclair) { X.eclair = true; const d = voile("background:radial-gradient(circle,#fffbe8 0%,#ffd890 45%,rgba(255,150,60,.7) 100%);opacity:1", 1200); let o = 1; const it = setInterval(() => { o -= .1; if (o <= 0 || !d.isConnected) { clearInterval(it); d.remove(); return; } d.style.opacity = String(o); }, 60); B.mesh.visible = false; if (C.spDeco) for (const o2 of C.spDeco) o2.visible = false; }
-  // la pluie de guimauve : de gros paquets blancs qui s'écrasent partout
-  if (t > .7 && t < 4.5 && X.gouttes.length < 120) for (let k = 0; k < 5; k++) { const r = .2 + Math.random() * .45, o = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x9a9a96, roughness: .5 }));
-    o.position.set((Math.random() - .5) * 24, 18 + Math.random() * 16, -16 + Math.random() * 30); M.scene.add(o); X.gouttes.push({ o, r, v: -2 - Math.random() * 4 }); }
-  for (let k = X.gouttes.length - 1; k >= 0; k--) { const g = X.gouttes[k]; g.v -= 9.8 * dt; g.o.position.y += g.v * dt; const p = g.o.position;
-    const surVoiture = E && Math.abs(p.x - E.position.x) < 1 && Math.abs(p.z - E.position.z) < 3.1, sol = surVoiture ? 1.66 : 0;
-    if (p.y <= sol) { M.scene.remove(g.o); X.gouttes.splice(k, 1); tacheGoo(X, new THREE.Vector3(p.x, sol, p.z), new THREE.Vector3(0, 1, 0), (1.4 + Math.random() * 2.2) * (g.r / .35)); } }
-  // et d'un coup, toute la cour : le sol, les façades, la voiture
-  if (t > 1.6 && !X.partout) { X.partout = true;
-    for (let k = 0; k < 150; k++) tacheGoo(X, new THREE.Vector3((Math.random() - .5) * 24, 0, -16.5 + Math.random() * 31), new THREE.Vector3(0, 1, 0), 1.2 + Math.random() * 2.6);
-    for (let k = 0; k < 60; k++) { const c = Math.floor(Math.random() * 3), y = 1 + Math.random() * 13; if (c === 0) tacheGoo(X, new THREE.Vector3((Math.random() - .5) * 30, y, -17.85), new THREE.Vector3(0, 0, 1), 1 + Math.random() * 2);
-      else tacheGoo(X, new THREE.Vector3(c === 1 ? -12.35 : 12.35, Math.min(y, 6), -14 + Math.random() * 27), new THREE.Vector3(c === 1 ? 1 : -1, 0, 0), .9 + Math.random() * 1.8); }
-    if (E) { for (let k = 0; k < 7; k++) tacheGoo(X, new THREE.Vector3(E.position.x + (Math.random() - .5) * 1.4, 1.7, E.position.z + (Math.random() - .5) * 5), new THREE.Vector3(0, 1, 0), .7 + Math.random() * .8);
-      for (const s of [-1, 1]) for (let k = 0; k < 3; k++) tacheGoo(X, new THREE.Vector3(E.position.x + s * 1.03, .5 + Math.random() * .8, E.position.z + (Math.random() - .5) * 5), new THREE.Vector3(s, 0, 0), .6 + Math.random() * .6); } }
-  if (t > 2.2 && !X.ecran) { X.ecran = true; const d = voile("background:url(images/gb/guimauve.webp) center/130% no-repeat,rgba(255,255,255,.35);opacity:.95", 3000); let op = .95; const it = setInterval(() => { op -= .03; if (op <= 0 || !d.isConnected) { clearInterval(it); d.remove(); return; } d.style.opacity = String(op); }, 80); }
+  if (t > T_BOUM && !X.eclair) { X.eclair = true; const d = voile("background:radial-gradient(circle,#fffbe8 0%,#ffd890 45%,rgba(255,150,60,.7) 100%);opacity:1;transition:opacity .7s ease-out", 1200); d.getBoundingClientRect(); d.style.opacity = "0"; }
+  if (t > T_BOUM + .9 && X.plan === 1) { X.plan = 2; K.couper(PV3(gx0 - 7.4, 3.2, LIGNE_SP + 7.5), PV3(gx0 - .4, 1.4, LIGNE_SP - 1), 56); K.aller(PV3(gx0 - 6.2, 2.2, LIGNE_SP + 7), PV3(gx0, 1.2, LIGNE_SP), 50, .5, .7); }   // (la pluie sur la cour, la voiture et nous)
+  // la pluie de guimauve : chaque paquet tombe, et s'étale là où il s'écrase — le pavé, la voiture
+  if (t > T_BOUM + .5 && t < 7.4 && (X.pluie -= dt) < 0) { X.pluie = MD.ectos.leger() ? .06 : .03; for (let k = 0; k < 2; k++) { const surV = E && Math.random() < .10, x = surV ? E.position.x + (Math.random() - .5) * 1.5 : (Math.random() - .5) * 24, z = surV ? E.position.z + (Math.random() - .5) * 4.6 : -16 + Math.random() * 30, sol = surV ? 1.62 : 0, y = 15 + Math.random() * 7, tb = Math.sqrt(2 * (y - sol) / 9.8); fx.go.jet(x, y, z, { n: 1, c: 0xf6f1e8, v: 0, vie: 9, taille: .5 }); fx.gui.poser(x, sol, z, 0, 1, 0, surV ? .7 + Math.random() * .7 : 1.3 + Math.random() * 1.9, tb); } }
+  // et toute la cour : les façades, les flancs de la voiture ; elle nous tombe dessus aussi
+  if (t > T_BOUM + 1.1 && !X.partout) { X.partout = true; const nM = MD.ectos.leger() ? 30 : 64;
+    for (let k = 0; k < nM; k++) { const c = Math.floor(Math.random() * 3), y = 1 + Math.random() * 13; if (c === 0) fx.gui.poser((Math.random() < .5 ? -1 : 1) * (7.5 + Math.random() * 5), y, -17.6, 0, 0, 1, 1.4 + Math.random() * 2.2, Math.random()); else fx.gui.poser(c === 1 ? -12.3 : 12.3, Math.min(y, 6), -14 + Math.random() * 27, c === 1 ? 1 : -1, 0, 0, 1.2 + Math.random() * 1.8, Math.random()); }
+    if (E) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) fx.gui.poser(E.position.x + s * 1.05, .6 + Math.random() * .7, E.position.z + (Math.random() - .5) * 4.6, s, 0, 0, .7 + Math.random() * .6, Math.random()); }
+  if (t > T_BOUM + 1.2 && !X.reunis) { X.gk = Math.min(.8, (X.gk || 0) + dt * .5); for (const p of M.gbScene.persos) p.guimauve = X.gk; const e = equiperMoiGB(); if (e) e.guimauve = X.gk; }
+  if (t > 4.2 && !X.ecran) { X.ecran = true; MD.ectos.ecran(1, 2600); }
   // la dernière scène : tous les six réunis devant l'Ecto-1, couverts de guimauve
-  if (t > 5 && !X.reunis) { X.reunis = true; const gx = GARE_GB[0] - 3.4, gz = GARE_GB[1] - 2.2;
+  if (t > 5.9 && !X.reunis) { X.reunis = true; const gx = GARE_GB[0] - 3.4, gz = GARE_GB[1] - 2.2;
     M.gbScene.persos.forEach((p, k) => { p.x = gx + [-1.7, -.8, 1.0, 1.9][k]; p.z = gz + [.3, -.2, -.2, .3][k]; p.cible = null; p.regard = [gx + .2, gz - 6]; p.choc = 0; });
     if (moi) { moi.info.gbDos = false; moi.g.position.set(gx + .1, 0, gz - .4); moi.cible = null; moi.chemin = []; }
     const P = (M.ctx.pnj && M.ctx.pnj()) || {}; if (!M.gens.has(CHEF_GB)) { M.gbChef = true; X.chef = ajouterAncien({ numero: CHEF_GB, nom: P.nom || "Le chef de poste", tenue: P.tenue || "garde", couleur: P.couleur || "#1c2541", bas: P.bas, pieds: P.pieds, reglage: P.reglage || null, teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v) : "images/pere-tete.png", pnj: true, x: gx - 2.8, z: gz + .6 }); }
-    C.camFin = { pos: new THREE.Vector3(gx + .2, 1.75, gz - 5.2), vise: new THREE.Vector3(gx + .1, 1.15, gz) }; M.cine.fov = null; }
-  if (X.reunis) { for (const p of M.gbScene.persos) couvrirGoo(p); for (const q of [moi, X.chef]) if (q && couvrirGoo(q)) suivreGoo(q); }
-  if (t > 5.4 && !X.chanson) { X.chanson = true; musiqueGB(true, "gb-chanson"); }   // (la chanson du film, sur la dernière scène)
-  const lignes = [[6.4, "Venkman", "…On l'a eu ?"], [9.6, "Ray", "On est couverts de guimauve ! De la tête aux pieds !"], [12.8, "Winston", "J'adore ce boulot. Mais là, je veux une prime."],
+    moi && (moi.regardeA = PV3(gx + .2, 0, gz - 6)); if (F.sp) F.sp.G.visible = false; X.large = [PV3(gx + .2, 1.5, gz - 5.4), PV3(gx + .1, 1.1, gz)]; K.couper(PV3(gx + 2.8, .5, gz - 4.6), PV3(gx, 1.0, gz), 44); K.aller(X.large[0], X.large[1], 40, .45, .7); }
+  if (X.reunis) { for (const p of M.gbScene.persos) p.guimauve = .8; const e = equiperMoiGB(); if (e) e.guimauve = .8; for (const q of [moi, X.chef]) if (q && !(q.av3 && q.av3.gbEq)) couvrirGoo(q); }
+  if (t > 6.2 && !X.chanson) { X.chanson = true; musiqueGB(true, "gb-chanson"); }   // (la chanson du film, sur la dernière scène)
+  const lignes = [[7.4, "Venkman", "…On l'a eu ?"], [9.6, "Ray", "On est couverts de guimauve ! De la tête aux pieds !"], [12.8, "Winston", "J'adore ce boulot. Mais là, je veux une prime."],
     [16, "chef", "Une PRIME ?! Le mess brûlé, du slime jusqu'au plafond, une façade éventrée… et maintenant de la GUIMAUVE partout !"], [21.6, "Venkman", "Voyez le bon côté : vous n'aurez plus jamais besoin d'acheter de sucre."],
     [25.2, "chef", "Le Président arrive dans CINQ MINUTES ! Vous allez me nettoyer tout ça ! TOUT DE SUITE !"], [30, "Egon", "Techniquement, la guimauve est biodégradable. Dans quatre cents ans, environ."],
     [33.6, "Ray", "Hé ! On a quand même sauvé la caserne !"], [36.8, "Venkman", "Exactement. On est venus, on a vu… et on vous envoie la facture."]];
-  for (const [tt, qui, txt] of lignes) if (t > tt && !X["l" + tt]) { X["l" + tt] = true; if (qui === "chef") { if (M.gens.has(CHEF_GB)) dire(CHEF_GB, txt); } else bulle(`<b style="color:#b5573c">${qui}</b> : ${esc(txt)}`, 3400); }
+  for (const [tt, qui, txt] of lignes) if (t > tt && !X["l" + tt]) { X["l" + tt] = true; const n = X.nP = (X.nP || 0) + 1; if (qui === "chef") { const ch = M.gens.get(CHEF_GB); if (ch) { dire(CHEF_GB, txt); M.gbDit = { p: ch, fin: performance.now() + 4800 }; if (n === 4) planGB(K, ch, 1, 2.4, 40); else { K.couper(X.large[0].clone().add(PV3(-1.6, -.5, .6)), X.large[1], 46); K.aller(X.large[0], X.large[1], 42, .4, .6); } } } else { const p = M.gbScene.persos.find(q => q.nom === qui); direGB(p, txt, 3400); planGB(K, p, n % 2 ? 1 : -1, 1.6, 35); } }
+  if (t > 38.9 && !X.adieu) { X.adieu = true; K.couper(X.large[0].clone().add(PV3(0, -.4, 1)), X.large[1], 42); K.aller(X.large[0].clone().add(PV3(-.6, 1.6, -3.2)), X.large[1].clone().setY(1.6), 50, .5, .6); }   // (la caméra s'éloigne : tous les six, la voiture, la cour toute blanche)
   // le chef de poste, furieux, saute sur place en tapant des pieds
   const ch = M.gens.get(CHEF_GB); if (ch) { const rage = (t > 16 && t < 21.4) || (t > 25.2 && t < 29.8); ch.g.position.y = rage ? Math.abs(Math.sin(t * 9)) * .45 : 0; if (rage && Math.sin(t * 9) * Math.sin((t - dt) * 9) < 0) sonBruit(.12, 220, .25); }
   if (t > 40.5 && !X.fin) { X.fin = true; finGB(); } }

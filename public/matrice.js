@@ -10048,7 +10048,7 @@ export async function ouvrir(ctx) {
     animerCercles(t); ambianceApo(); boutonAmenager(); boutonsPlacement(); lumieresAppart(); try { animerApo(performance.now(), dt); } catch (e) { M.signalerErreur && M.signalerErreur(e); }   /* (un souci dans le jeu de Resident Evil ne fige plus tout : l'image et les déplacements continuent) */
     { const moi = M.moiNum && M.gens.get(M.moiNum), n = baseLieu(M.lieu) === "etage" && !M.L.apo ? (moi && moi.etg ? moi.etg.n : 0) : null;   // l'étage où l'on est : pour les boutons Monter / Redescendre (pas à Silent Hill ni à Resident Evil : on monte les escaliers à pied)
       if (n !== M.etageVu) { M.etageVu = n; ctx.surEtage && ctx.surEtage(n, ET.N); } }
-    if (M.lieu === "gb-cour" && M.L.ecto1 && !M.L.gbIntro && !M.cine && M.gens.get(M.moiNum)) { if (M.gbActe === 2) MD.sosfantomes.cineFinaleGB(); else MD.sosfantomes.cineArriveeGB(); }   // (S.O.S. Fantômes : l'Ecto-1 entre dans la cour)
+    if (M.lieu === "gb-cour" && M.L.ecto1 && !M.L.gbIntro && !M.cine && M.gens.get(M.moiNum) && MD.ectos && MD.ectos.pret()) { if (M.gbActe === 2) MD.sosfantomes.cineFinaleGB(); else MD.sosfantomes.cineArriveeGB(); }   // (S.O.S. Fantômes : l'Ecto-1 entre dans la cour)
     // l'appartement : la vue à la première personne d'elle-même en y entrant (on peut la quitter) ; en sortant, la vue normale revient
     // (10.38) le passage Jouffroy : toujours à la première personne (on ne peut pas la quitter) ; en sortant, la vue normale revient
     const fpIci = premiereObligee();   // (10.128 : et dans les intérieurs qui la demandent — la galerie marchande du Corbier)
@@ -10062,7 +10062,7 @@ export async function ouvrir(ctx) {
     if (M.voileArrivee && !M.cine && (!window.CASERNE_CINE_MAIN || performance.now() - M.voileArriveeT > 20000)) { window.CASERNE_CINE_MAIN = false; const v = M.voileArrivee; M.voileArrivee = null; v.style.opacity = "0"; setTimeout(() => v.remove(), 800); }   /* (pas de main, finalement : on montre le lieu) */
     if (window.CASERNE_CINE_MAIN && PETIT) window.CASERNE_CINE_MAIN = false;   /* (petit téléphone : pas de main géante à l'arrivée — 3D lourde, au pire moment) */
     if (window.CASERNE_CINE_MAIN && M.lieu === "grande" && !M.cine && M.gens.get(M.moiNum)) { window.CASERNE_CINE_MAIN = false; M.mainPartie = true; cineMain(); }   // (la main géante qui nous pose dans la cour)
-    if (M.lieu === "gb-mess" && M.L.tablesMess && !M.L.gbMess && !M.cine && M.gens.get(M.moiNum)) MD.sosfantomes.combatGB();   // (le combat contre Bouffe-tout)
+    if (M.lieu === "gb-mess" && M.L.tablesMess && !M.L.gbMess && !M.cine && M.gens.get(M.moiNum) && MD.ectos && MD.ectos.pret()) MD.sosfantomes.combatGB();   // (le combat contre Bouffe-tout)
     /* (les affiches des films, au mess : retirées — on part dans les films par le Video Futur) */
     const GBm = MD.sosfantomes;   // (S.O.S. Fantômes : seulement si son fichier est déjà là — sinon, rien de lui à animer)
     if (GBm && M.lieu === "grande" && M.L.ecto1) { GBm.garerGB(); if (M.gbGare) gyroEcto(M.L.ecto1, true, performance.now()); }
@@ -10152,10 +10152,11 @@ const GARE_GB = [1.6, 3.0];   // (où l'Ecto-1 s'arrête : au milieu de la cour 
 function gyroEcto(e, on, now) { const G = e && e.userData.gyro; if (!G) return; const ph = Math.floor(now / 140) % 4, b = on && ph % 2 === 0, r = on && ph % 2 === 1;
   for (const m of G.bleus) { m.emissive.setHex(b ? 0x4a7aff : 0x0a1a50); m.emissiveIntensity = b ? 2.4 : 1; }
   for (const m of G.rouges) { m.emissive.setHex(r ? 0xff2a2a : 0x500000); m.emissiveIntensity = r ? 2.6 : 1; }
+  for (const h of G.hb || []) h.material.opacity = b ? .85 : .04; for (const h of G.hr || []) h.material.opacity = r ? .85 : .04;
   // les faisceaux qui tournent sur le toit, rouge et bleu, et qui balaient toute la cour d'honneur
   if (on && !G.tour) { G.tour = [[0x3a6aff, 0], [0xff2a2a, Math.PI]].map(([c, d]) => { const piv = new THREE.Group(); piv.position.set(0, 2.25, 0); e.add(piv);
       const geo = new THREE.CylinderGeometry(.06, 1.6, 9, 20, 1, true); geo.translate(0, -4.5, 0);
-      const cone = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.rotation.z = Math.PI / 2 + .22; piv.add(cone);
+      const cone = new THREE.Mesh(geo, MD.brasier ? MD.brasier.faisceau(c, .20) : new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .09, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); cone.rotation.z = Math.PI / 2 + .22; cone.userData.dyn = true; cone.frustumCulled = false; piv.add(cone);
       const sp = new THREE.SpotLight(c, 0, 34, .42, .55, 1.1), cib = new THREE.Object3D(); cib.position.set(12, -2.25 - 2.7, 0); piv.add(sp, cib); sp.target = cib; return { piv, sp, d }; }); }
   if (G.tour) for (const t of G.tour) { t.piv.visible = on; t.sp.intensity = on ? 90 : 0; t.piv.rotation.y = now / 1000 * 3.4 + t.d; } }
 const posEcto = (E, lx, lz) => E.localToWorld(new THREE.Vector3(lx, 0, lz));
@@ -12422,58 +12423,7 @@ function logoNoGhost() { return texLogoGB || (texLogoGB = toile(256, 256, (x) =>
   // le cercle rouge et la barre
   x.strokeStyle = "#d4161c"; x.lineWidth = 22; x.beginPath(); x.arc(128, 128, 101, 0, 7); x.stroke();
   x.beginPath(); x.moveTo(128 - 71, 128 - 71); x.lineTo(128 + 71, 128 + 71); x.stroke(); })); }
-function creerEcto1() {
-  const g = new THREE.Group(), P = 100, L = 6.2, W = 2.0;
-  const mat = o => new THREE.MeshStandardMaterial(o), blanc = mat({ color: 0xf2f1ec, roughness: .35, metalness: .1 }), rouge = mat({ color: 0xc41a1e, roughness: .35, metalness: .1 }),
-    chrome = mat({ color: 0xdfe3e8, roughness: .15, metalness: .95 }), noir = mat({ color: 0x111214, roughness: .6 }), vitre = mat({ color: 0x1a2028, roughness: .1, metalness: .3 }),
-    bleu = mat({ color: 0x2a5ad8, roughness: .2, emissive: 0x0a1a50, transparent: true, opacity: .92 }), gris = mat({ color: 0x8a8d90, roughness: .5, metalness: .4 });
-  const add = (geo, m, x, y, z, parent = g) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
-  const B = (sx, sy, sz, m, x, y, z, parent) => add(new THREE.BoxGeometry(sx, sy, sz), m, x, y, z, parent);
-  const Y0 = .34, YB = .98, YT = 1.56;   // bas de caisse, ceinture, toit
-  // la caisse, habillée des vraies photos de la voiture (les deux flancs, l'avant, le pare-brise, l'arrière) : la bande et les ailerons rouges, le vrai logo,
-  // les portières, les vitres, les roues à flanc blanc ; dessous, un volume blanc pour qu'on ne voie pas au travers. Le toit et son attirail restent en relief
-  const photo = (n) => { const t = new THREE.TextureLoader().load(`images/gb/ecto/${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-    return mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .38, transparent: true, alphaTest: .45, roughness: .3, metalness: .05, side: THREE.DoubleSide }); };   // (un peu de lumière propre : la photo garde son éclat)
-  const HF = 1.64;   // (la hauteur des flancs sur la photo : du sol au toit)
-  B(L - .4, YB - Y0 + .05, W - .06, blanc, -.05, (Y0 + YB) / 2, 0);
-  B(4.3, YT - YB + .06, W - .2, mat({ color: 0x15191f, roughness: .2 }), -.75, (YB + YT) / 2 + .03, 0);
-  B(4.5, .06, W - .14, blanc, -.75, YT + .05, 0);   // le toit
-  const capot = B(1.55, .08, W - .08, blanc, L / 2 - .95, YB + .02, 0); capot.rotation.z = -.05;
-  for (const [n, s, ry] of [["flanc-d", 1, 0], ["flanc-g", -1, Math.PI]]) { const f = add(new THREE.PlaneGeometry(L, HF), photo(n), 0, HF / 2, s * (W / 2 + .015)); f.rotation.y = ry; f.castShadow = true; }
-  { const f = add(new THREE.PlaneGeometry(W + .08, .86), photo("avant"), L / 2 + .02, .15 + .43, 0); f.rotation.y = Math.PI / 2; }
-  { const f = add(new THREE.PlaneGeometry(W + .12, HF - .12), photo("arriere"), -L / 2 - .02, .12 + (HF - .12) / 2, 0); f.rotation.y = -Math.PI / 2; }
-  { const pb = add(new THREE.PlaneGeometry(W - .14, .78), photo("parebrise"), 1.62, YB + .3, 0);   // (incliné vers l'arrière, comme le vrai pare-brise)
-    pb.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), .95).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)); }
-  // les roues : pneus à flanc blanc, enjoliveurs chromés
-  for (const ux of [1.95, -2.0]) for (const s of [-1, 1]) { const w = new THREE.Group(); w.position.set(ux, .38, s * (W / 2 - .16)); w.rotation.x = Math.PI / 2; g.add(w);
-    add(new THREE.CylinderGeometry(.38, .38, .24, 24), noir, 0, 0, 0, w); add(new THREE.CylinderGeometry(.3, .3, .245, 24), mat({ color: 0xf4f4f0, roughness: .7 }), 0, 0, 0, w); add(new THREE.CylinderGeometry(.2, .2, .25, 18), chrome, 0, 0, 0, w);
-    add(new THREE.ConeGeometry(.06, .06, 12), chrome, 0, s * .15, 0, w).rotation.x = s > 0 ? 0 : Math.PI; }
-  // le rétroviseur, l'antenne fouet
-  B(.08, .06, .04, chrome, 1.5, YB + .14, W / 2 + .05);
-  { const a = add(new THREE.CylinderGeometry(.006, .006, 1.5, 4), noir, -2.7, YB + .75, -W / 2 + .05); a.rotation.z = .55; }
-  // --- le toit : tout l'attirail ---
-  const R = new THREE.Group(); R.position.y = YT + .05; g.add(R);
-  const gyro = { bleus: [], rouges: [] }; g.userData.gyro = gyro;   // (les gyrophares : allumés par gyroEcto, rouge et bleu en alternance)
-  const rampe = x => { const mb = bleu.clone(); gyro.bleus.push(mb); B(.28, .14, W - .1, mb, x, .1, 0, R); for (const s of [-1, 1]) add(new THREE.SphereGeometry(.09, 12, 8), mb, x, .1, s * (W / 2 - .02), R); B(.2, .1, .3, mat({ color: 0xf2f2f2, emissive: 0x404040 }), x, .1, 0, R); B(.3, .03, W - .08, chrome, x, .02, 0, R); };
-  rampe(1.25); rampe(-1.9);   // les deux rampes bleues, avant et arrière
-  // le rack (cadre noir) et les boîtiers
-  for (const [x0, x1, z0, z1] of [[-1.55, .95, -.62, .62]]) { for (const z of [z0, z1]) B(x1 - x0, .04, .04, noir, (x0 + x1) / 2, .22, z, R); for (const x of [x0, x1]) B(.04, .04, z1 - z0, noir, x, .22, 0, R); for (const x of [x0, x1]) for (const z of [z0, z1]) B(.04, .22, .04, noir, x, .11, z, R); }
-  const boite = (sx, sy, sz, x, z, col = 0xf0efe8) => B(sx, sy, sz, mat({ color: col, roughness: .5 }), x, .24 + sy / 2, z, R);
-  boite(.55, .28, .5, .45, -.25); boite(.42, .2, .38, .45, .3, 0xd8d8d0); boite(.5, .32, .45, -.25, .05); boite(.38, .18, .3, -.9, -.3, 0xe8e8e0); boite(.3, .24, .3, -.95, .32, 0x9fa3a6);
-  B(.08, .03, .18, mat({ color: 0xc41a1e }), .45, .53, -.25, R);   // la petite étiquette rouge
-  for (const s of [-1, 1]) { const t = add(new THREE.CylinderGeometry(.11, .11, .55, 16), mat({ color: 0xe8c21e, roughness: .35, metalness: .3 }), -.5, .36, s * .5, R); t.rotation.z = Math.PI / 2; }   // les bonbonnes jaunes
-  { const t = add(new THREE.CylinderGeometry(.12, .12, .75, 16), mat({ color: 0x8fbf6a, roughness: .4, metalness: .2 }), .3, .4, -.62, R); t.rotation.z = Math.PI / 2; }   // la bonbonne verte
-  // la balise : un mât, la lanterne rouge, le dôme blanc au sommet
-  B(.04, .5, .04, chrome, -1.3, .45, 0, R); { const mr = mat({ color: 0xd01a1a, emissive: 0x500000 }); gyro.rouges.push(mr); B(.16, .14, .16, mr, -1.3, .62, 0, R); } add(new THREE.CylinderGeometry(.08, .08, .16, 14), mat({ color: 0xf6f6f2, emissive: 0x303030 }), -1.3, .8, 0, R); add(new THREE.SphereGeometry(.08, 12, 8, 0, 6.3, 0, 1.6), mat({ color: 0xf6f6f2 }), -1.3, .88, 0, R);
-  // le tube rouge (comme un canon), la sirène chromée, le petit radar
-  { const t = add(new THREE.CylinderGeometry(.035, .035, .55, 10), mat({ color: 0xc41a1e }), -.05, .62, .1, R); t.rotation.z = Math.PI / 2; B(.04, .2, .04, gris, -.25, .5, .1, R); }
-  { const s = add(new THREE.CylinderGeometry(.1, .06, .2, 14), chrome, .95, .32, .45, R); s.rotation.z = -Math.PI / 2; }
-  { const d = add(new THREE.SphereGeometry(.12, 12, 8, 0, 6.3, 0, 1.2), gris, .9, .3, -.45, R); d.rotation.z = -.6; }
-  // l'échelle (côté gauche, à l'arrière), les tuyaux bleus (côté droit)
-  for (const s of [-.15, .15]) B(.03, .62, .03, chrome, -1.85 + s, YT + .25, W / 2 + .05);   // (le haut de l'échelle, au-dessus du toit ; le reste est sur la photo)
-  // (les tuyaux bleus : sur la photo du flanc)
-  g.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
-  return g; }
+function creerEcto1() { return MD.ectos && MD.ectos.pret() ? MD.ectos.voiture() : new THREE.Group(); }   // (10.504 : sculptée — outils/decors/ecto.py)
 /* (10.140) le petit train blanc et bleu du Corbier : la locomotive au nez rond et sa grille, la cabine vitrée, trois voitures ouvertes vitrées de bleu,
    les toits blancs et leurs panneaux « Le Corbier · Les Sybelles » ; l'avant vers les x locaux croissants (comme les bus) */
 function petitTrain(scene, x, z, rot) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
@@ -13193,7 +13143,7 @@ async function habillerSculpte(A, chemin) { const S = MD.sculpte || await charge
   let sk = null; P.traverse(o => { if (o.isSkinnedMesh) { sk = o.skeleton; o.frustumCulled = false; } }); const maj = sk.update.bind(sk);
   sk.update = () => { inv.copy(sc.matrixWorld).invert(); for (const [n, g, , par] of LIENS) { lire(os[g], q1, v1); W[n].copy(q1).multiply(R[n]); const b = u.os[n]; if (par) b.quaternion.copy(W[par]).invert().multiply(W[n]); else { b.quaternion.copy(W[n]); b.position.copy(v1).sub(H0).divideScalar(e).add(B0); } }
     /* (les pieds au sol : la cheville la plus basse de la sculpture à la hauteur de celle du squelette) */ { let a = 9, b = 9; for (const k of [0, 1]) { lire(os[k ? 'RightFoot' : 'LeftFoot'], q1, v1); a = Math.min(a, (v1.y - F0[k]) / e); const c = u.os['cuisse' + JA[k]], t = u.os['tibia' + JA[k]]; v2.copy(u.os.bassin.position).add(v1.copy(c.position).applyQuaternion(W.bassin)).add(v1.copy(t.position).applyQuaternion(W['cuisse' + JA[k]])).add(v1.set(0, -.385, 0).applyQuaternion(W['tibia' + JA[k]])); b = Math.min(b, v2.y - .060); } u.os.bassin.position.y += a - b; }
-    u.vivre(performance.now()); const g = A.girth || 1; P.scale.set(e * g, e, e * g); P.updateMatrixWorld(true); maj(); };
+    u.vivre(performance.now()); if (u.apresPose) u.apresPose(); const g = A.girth || 1; P.scale.set(e * g, e, e * g); P.updateMatrixWorld(true); maj(); };
   A.sculpte = P; A.teinter = (haut, bas2) => { const c = (haut || "") + (bas2 || ""); if (c === A.teinteC) return; A.teinteC = c; u.teindre({ 3: haut, 4: bas2 }); }; }
 function chargerAvatar3D(f) {
   if (!av3Cache[f]) av3Cache[f] = (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const g = await new gltfMod.GLTFLoader().loadAsync(f);
@@ -13233,7 +13183,7 @@ const herosSH = h => h >= 69 && h !== 95;   // (les héros de Silent Hill : 69 e
 const HEROS_3D = { 23: "avatars/re2-barry.glb?v=4", 25: "avatars/re2-wesker.glb?v=5", 26: "avatars/re2-chris.glb?v=4", 95: "avatars/re2-jill.glb?v=5", 21: "avatars/re2-claire.glb?v=4", 22: "avatars/re-hunk.glb?v=4", 24: "avatars/re2-leon.glb?v=4", 72: "avatars/sh-maria.glb?v=1", 71: "avatars/sh-angela.glb?v=1", 100: "avatars/sh-harry.glb?v=1", 69: "avatars/sh-james.glb?v=1", 73: "avatars/sh-lisa.glb?v=2", 110: "avatars/sh-heather.glb?v=1", 111: "avatars/sh-alessa.glb?v=1" };   // (69 : James, 71 : Angela, 72 : Maria, 73 : Lisa, 110 : Heather, 111 : Alessa, 100 : Harry Mason — celui qu'on joue — dans Silent Hill)
 const MJ_3D = "avatars/re2-mj.glb?v=1";
 const tenueAv3 = info => { if (info.mj) return { id: "mj", f: MJ_3D }; if (info.heros && HEROS_3D[info.heros]) return { id: "heros" + info.heros, f: HEROS_3D[info.heros] }; const l = AVATARS_3D[info.numero]; if (!l) return null; const a = info.av3 || {}; if (a.t === "ancien") return null; return l.find(t => t.id === a.t) || l[0]; };   /* (« ancien » : il a choisi de garder son ancien bonhomme) */
-const av3OK = p => !!(tenueAv3(p.info) && M.L && (p.info.mj ? M.lieu === "fetes" : p.info.heros && HEROS_3D[p.info.heros] ? (herosSH(p.info.heros) ? !!M.L.sh : M.L.apo && !M.L.sh) : !p.info.vrai && !p.info.pnj && !M.L.apo && !M.L.lb && !M.L.gb && !M.L.sh && !estBttf(M.lieu)));
+const av3OK = p => !!(tenueAv3(p.info) && M.L && (p.info.mj ? M.lieu === "fetes" : p.info.heros && HEROS_3D[p.info.heros] ? (herosSH(p.info.heros) ? !!M.L.sh : M.L.apo && !M.L.sh) : !p.info.vrai && !p.info.pnj && !M.L.apo && !M.L.lb && !M.L.sh && !estBttf(M.lieu)));
 // (la taille et le poids : plus grand ou plus petit que 1,75 m ; plus large ou plus mince selon la corpulence — l'indice de masse corporelle, comparé à celui du modèle)
 function corpsAv3(p, A) { const a = p.info.av3 || {}, k = TAILLE_3D * (p.info.heros ? ([71, 72, 73].includes(p.info.heros) ? .96 : [110, 111].includes(p.info.heros) ? .93 : 1) : hauteurDe(p)) / A.h, t = a.taille ? Math.max(.57, Math.min(1.2, a.taille / 175)) : (A.taille0 || 1);   /* (Coraline : une enfant, 1,39 m, si l'on n'a pas choisi sa taille) */
   const l = a.poids ? Math.max(.82, Math.min(1.4, Math.sqrt(a.poids / Math.pow((a.taille || 175) / 100, 2) / 23))) : 1; A.sc.scale.setScalar(k * t); A.girth = l; girthAv3(A); }
@@ -18461,7 +18411,7 @@ function habillerLB(info, id) { const D = LB_DEF[id], P = (M.ctx.pnjTrio && M.ct
    ce que la matrice a (M, THREE, voile, sonBruit…) sans rien changer à son code. MD[monde] : ce que le fichier rend (ses points d'entrée). */
 /* (10.419 : le nouveau décor en volume — la caserne et ses rues, sauf à l'apocalypse et à Silent Hill, qui ont le leur) */
 const DECOR_LIEUX = /^(?!z-|sh-)/, DECOR_CASERNE = /^(rue|grande|gb-cour|bttf-cour)$/;
-const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", ballon: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", feerie: id => id === "champs" || id === "notredame" || id === "vosges" || id === "tertre" || id === "poste", gendarmes: id => id === "poste", brasier: id => /^(z|sh)-/.test(id), brume: id => /^(sh|gb)-/.test(id), vosges: id => id === "vosges", champs: id => id === "champs", bus: id => /^(rue|grande|rex|champs|notredame)$/.test(id), decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-vincent": id => id === "vincent", "sc-jouffroy": id => id === "jouffroy", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre", "sc-vosges": id => id === "vosges" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
+const MD = {}, MD_P = {}, MONDE_LIEUX = { kingston: id => id === "kingston", santacarla: id => id === "santacarla", sosfantomes: id => /^gb-/.test(id), ectos: id => /^gb-/.test(id), silenthill: id => /^sh-/.test(id), bttf: id => id === "hv1955" || id === "bttf-cour", residentevil: id => /^z-/.test(id), montmartre: id => id === "tertre", ballon: id => id === "tertre", corbier: id => id === "corbier", notredame: id => id === "notredame", feerie: id => id === "champs" || id === "notredame" || id === "vosges" || id === "tertre" || id === "poste", gendarmes: id => id === "poste", brasier: id => /^(z|sh|gb)-/.test(id), brume: id => /^(sh|gb)-/.test(id), vosges: id => id === "vosges", champs: id => id === "champs", bus: id => /^(rue|grande|rex|champs|notredame)$/.test(id), decor: id => DECOR_LIEUX.test(id), cuit: id => id === "appart", "sc-rue": id => id === "rue", "sc-poste": id => id === "poste", "sc-etage": id => id === "etage", "sc-vincent": id => id === "vincent", "sc-jouffroy": id => id === "jouffroy", "sc-fetes": id => id === "fetes", "sc-cave": id => id === "cave", "sc-rex": id => id === "rex", "sc-mess": id => /^(gb-)?mess$/.test(id), "sc-grande": id => id === "grande", "sc-notredame": id => id === "notredame", "sc-champs": id => id === "champs", "sc-tertre": id => id === "tertre", "sc-vosges": id => id === "vosges" };   /* (cuit, 10.419 : les pièces peintes à l'avance) */
 function chargerMonde(nom) { if (MD[nom]) return Promise.resolve(MD[nom]);
   if (nom.startsWith("sc-")) return MD_P[nom] = MD_P[nom] || chargerMonde("sculpte").then(s => s.lot(nom.slice(3))).then(() => MD[nom] = true).catch(e => { MD_P[nom] = null; throw e; });   /* (10.422 : les morceaux sculptés, lieu par lieu) */
   if (nom === "liberation" && !MD.ballon) return chargerMonde("ballon").then(() => chargerMonde(nom));

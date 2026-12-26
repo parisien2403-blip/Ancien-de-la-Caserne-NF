@@ -129,7 +129,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] À Notre-Dame, le banc volant du vieux monsieur et de Jeanne, et la dame aux lanternes (10.497)
 - [x] Champs-Élysées (1)
 - [x] Nautilus (5), avec Atlantide et Titanic
-- [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Ghostbusters (5), Le Corbier (2 et plus)
+- [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Le Corbier (2 et plus)
+- [x] Ghostbusters (5), publié en 10.504 : l'Ecto-1, les quatre chasseurs, Bouffe-tout, le géant, le piège, la façade éventrée (restent à refaire : le décor du mess, le chef de poste)
 - [x] Le métro (10.489) : la station voûtée et ses six affiches, le couloir de sortie, le tunnel, la rame MF 67 dedans et dehors (première classe jaune au milieu), le croisement, sept plans
 
 ## Règles du propriétaire : les personnages (26 décembre 2026)
