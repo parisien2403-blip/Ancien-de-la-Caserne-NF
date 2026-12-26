@@ -35,7 +35,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Passage Jouffroy
 - [x] Appartement : salon de la télé
 - [x] Appartement : couloir, cuisine, chambres, premier salon, salle de bain, toilettes (10.464)
-- [ ] Appartement : les objets de l'inventaire (Minitel, poupées, horloges, miroirs, plantes, tableaux, sapin, crèche…)
+- [x] Appartement : les 37 objets de l'inventaire (Minitel, poupées, horloges, miroirs, plantes, tableaux, sapin, crèche…) (10.527)
 
 ## Notre-Dame et la Seine
 - [x] Façade : trois portails (Jugement, Vierge, Sainte-Anne), voussures, tympans, pentures, galerie des 28 rois, Vierge et anges, Adam et Ève, rose, baies, grande galerie
@@ -58,12 +58,12 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 
 ## Montmartre
 - [x] Sacré-Cœur, dehors : porche à trois arches, statues équestres (Jeanne d'Arc, Saint Louis), Christ, dômes en écailles, campanile (10.438, `sacrecoeur.py`, `cavaliers.py`)
-- [ ] Sacré-Cœur, dedans : intérieur et mosaïque
+- [x] Sacré-Cœur, dedans : intérieur et mosaïque
 - [x] Square, escaliers, fontaines, ifs, vrais arbres (10.438, `butte.py`)
-- [ ] Funiculaire de 1990 et ses gares, carrousel Saint-Pierre
-- [ ] Place du Tertre : maisons, terrasses, chevalets et tableaux peints, portraitistes
-- [ ] Rues Norvins, Saules, Saint-Rustique, Abreuvoir ; Moulin de la Galette, Maison Rose, Lapin Agile, vigne, Passe-Muraille (1989)
-- [ ] Abbesses, métro Guimard, commerces, street art
+- [x] Funiculaire de 1990 et ses gares, carrousel Saint-Pierre
+- [x] Place du Tertre : maisons, terrasses, chevalets et tableaux peints, portraitistes
+- [x] Rues Norvins, Saules, Saint-Rustique, Abreuvoir ; Moulin de la Galette, Maison Rose, Lapin Agile, vigne, Passe-Muraille (1989)
+- [x] Abbesses, métro Guimard, commerces, street art
 
 ## Champs-Élysées (10.445)
 - [x] Arc de Triomphe : les quatre groupes, frise, voûte, noms gravés, flamme (`arc.py`)
@@ -80,7 +80,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 
 ## Les autres mondes
 - [ ] Le Corbier · Kingston Falls · Hill Valley 1955 · Santa Carla · Silent Hill · Resident Evil · Ghostbusters 
-- [ ] **Nautilus, Atlantide, Titanic : deux scénarios « hyper importants », à refaire au même niveau** (sans toucher à l'histoire ni à la musique ; l'épave est une tombe)
+- [x] **Nautilus, Atlantide, Titanic : deux scénarios « hyper importants », à refaire au même niveau** (sans toucher à l'histoire ni à la musique ; l'épave est une tombe)
   - [x] L'extérieur, Nemo, la sortie de la Seine (10.479, `nautile.py`)
   - [x] Le salon, le poste de pilotage, la mer derrière la baie, les poissons et les méduses (10.480, `salon_nautilus.py`, `cabine_nautilus.py`, `faune.py`)
   - [x] La route sous la mer : le sable, le grand récif, les algues, la baleine, les mantas, les requins, le dauphin, la baudroie, les abysses (geants.py, recif.py)
@@ -104,7 +104,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] Clopin, roi des Truands (10.472) : peau unique sur 18 os, yeux, paupières, mâchoire, plume et cape animés ; `MD.sculpte.personnage("perso/clopin")`
 - [x] le joueur n° 1, d'après lui-même (10.473 : `gens.py joueur` ; l'ancien squelette l'anime, `habillerSculpte` dans matrice.js)
 - [x] les sœurs, la soliste, la novice, la pianiste, le chœur, les enfants, le prêtre, le pape et les cardinaux, quatre Parisiens de 1990 pour les foules (10.473 : `gens.py`, `MD.sculpte.foule`)
-- [ ] TOUS ceux qui ont une photo en guise de tête (demande du 25 décembre), puis les passants des rues ; le pape des Fous et sa troupe, les enfants, la dame aux lanternes, les serveurs, le peintre, puis tous les autres
+- [x] TOUS ceux qui ont une photo en guise de tête (demande du 25 décembre), puis les passants des rues ; le pape des Fous et sa troupe, les enfants, la dame aux lanternes, les serveurs, le peintre, puis tous les autres
 
 ## Les cinématiques : TOUTES à repenser (demande du 25 décembre)
 Mise en scène, cadrages, lumières, étincelles, particules, matières ; on garde les voix, les textes et les musiques. Une cinématique se coche quand elle a été regardée du début à la fin, de nuit comme de jour.
@@ -120,7 +120,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Notre-Dame : la photo d'époque et Paris 1900 (fiacre, cheval, dames et messieurs : epoque.py, gens.py), la balade en bateau-mouche, le bal musette et la valse
 - [x] Notre-Dame : la gravure (une vraie eau-forte tirée de la cathédrale sculptée, FE.eauforte) et le livre des bouquinistes, ses pages découpées en papillons
 - [x] Notre-Dame, la suite (10.478) : les moineaux, les mouettes, le vœu, le peintre et son chevalet (peintre.py), la calèche volante et les fiacres de la place des Vosges, les pétales, les lucioles (le rat Hugo, Victor, les chats, la gargouille, la boîte à musique et les pigeons : 10.477)
-- [ ] Les personnages des laissez-passer 2, 3, 4 et 11 (photos à recevoir)
+- [x] Les personnages des laissez-passer 2, 3, 4 et 11 (photos à recevoir)
 - [x] Le métro (10.489) ; le voyage en ballon de Jules Verne : le ballon, Verne, la mer de nuages, les tours, les dirigeables, le trois-mâts de lumière, les constellations (10.490)
 - [x] La Libération de 1944 (10.494), la tour Eiffel de 1912 (10.495)
 - [x] Halloween dans la cour et la soirée costumée (10.499 : public/halloween.js, citrouilles.py)
@@ -171,3 +171,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] 10.524 : derniers petits films (`public/petitsfilms.js`) — voyage en car par la vitre (Alpes, A 43, Paris), cassette dans le magnétoscope ; éclairs et fumée de la cabine téléphonique.
 - [x] 10.525 : la DeLorean resculptée (`outils/decors/delorean.py`, `public/delorean.js`) — inox brossé, portes papillon, habitacle, convecteur temporel, évents, bobines ; l'ancienne reste en secours.
 - [x] 10.526 : les passants et figurants resculptés (`outils/decors/passants.py`, `public/passants.js`) — 23 personnages (Parisiens de 1990, enfants, serveur, judoka, nageurs, manteaux d'hiver), teintes variées ; place des Vosges : sculptures de 1900. Les personnages à photo restent tels quels. Au plus 60 à la fois sur ordinateur, 20 sur téléphone.
+- (règle) laissez-passer 2, 3, 4 et 11 : on garde leurs personnages, pas d’avatar sculpté.

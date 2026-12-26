@@ -1,0 +1,108 @@
+# Ce qui s'accroche au mur (le mur est en y=0, le centre de l'objet en z=0)
+for n, c in dict(or1='#e9b44c', or2='#d29a34', orF='#a87424', toileD='#6b5236').items(): mt(n, c, 1. if n != 'toileD' else .05, .3, 1 if n != 'toileD' else 0)
+# ---- les six tableaux : le cadre doré à gorge, ses feuilles aux angles, sa marie-louise
+def cadre(nom, W, H, c):
+    G.objet(nom); w, h = W/2, H/2; e = .070; q = [(-w-e, -h-e), (w+e, -h-e), (w+e, h+e), (-w-e, h+e)]
+    profil(q, [(0, 0), (0, .022), (.006, .030), (.014, .032), (.020, .026)], 'or1', L=.12); profil(q, [(.020, .026), (.030, .015), (.042, .014), (.050, .022)], 'or2', L=.12); profil(q, [(.050, .022), (.054, .027), (.060, .027), (.064, .020), (.072, .016)], 'or1', L=.12)
+    G.add([(x, -.0005, z) for x, z in [(-w-e, -h-e), (w+e, -h-e), (w+e, h+e), (-w-e, h+e)]], [np.arange(4)[None]], 'toileD', L=.3)
+    n = 8; m = 6; a, b, cw, ch = c; nappe([[(-w+W*i/n, -.0165, -h+H*j/m) for i in range(n+1)] for j in range(m+1)], 'plV', [((a+cw*i/n)/2048, 1-(b+ch*(1-j/m))/2048) for j in range(m+1) for i in range(n+1)], vers=(0, -1, 0), L=9)
+    for lx, hz, ax in ((W, h, 0), (H, w, 1)):   # le rang de perles, les canaux de la gorge
+        nb = int(lx/fi(.0125, .030)); [boule(*((x, -.024, s*(hz+.0125)) if ax == 0 else (s*(hz+.0125), -.024, x)), fi(.0042, .006), 'or1', nu=6, nv=fi(4, 3)) for x in np.linspace(-lx/2, lx/2, nb) for s in S2]
+        nb = int(lx/.052); [acanthe(*((x, -.012, s*(hz+.028)) if ax == 0 else (s*(hz+.028), -.012, x)), (pi/2 if s > 0 else -pi/2) if ax == 0 else (0 if s > 0 else pi), .026, .034, 'or2', .28, 1, 5) for x in np.linspace(-lx/2+.05, lx/2-.05, nb) for s in S2]
+    for sx in S2:
+        for sz in S2:
+            t = math.atan2(sz, sx); X, Z = sx*(w+.022), sz*(h+.022); acanthe(X, -.022, Z, t, .058, .054, 'or1', .42); [acanthe(X, -.020, Z, t+k*1.12, .066, .032, 'or1', .36) for k in S2]; [acanthe(X-sx*.004, -.020, Z-sz*.004, t+k*2.0, .062, .026, 'or2', .36) for k in S2]; boule(X, -.034, Z, .012, 'or1', nu=12, nv=8); [volute(X+sx*.01*(k > 0), -.028, Z+sz*.01*(k < 0), t+k*1.5, .055, .0032, 'or1', -k*1) for k in S2]
+    for ax, l, hz in ((0, W, h), (1, H, w)):
+        for s in S2:
+            P = (0, -.024, s*(hz+.034)) if ax == 0 else (s*(hz+.034), -.024, 0); t = (pi/2 if s > 0 else -pi/2) if ax == 0 else (0 if s > 0 else pi); [acanthe(*P, t+k*pi/2, .066, .034, 'or1', .36) for k in S2]; acanthe(*P, t, .036, .040, 'or1', .4, 2); boule(P[0], P[1]-.010, P[2], .009, 'or1', nu=10, nv=6)
+for i, (W, H) in enumerate(((1.0, .7), (.9, .62), (.8, .55))): cadre(f'tab{i}', W, H, (i*683+1, 1, 678, 470))
+for i, (W, H) in enumerate(((.5, .66), (.5, .66), (.42, .55))): cadre(f'port{i}', W, H, (i*403+1, 477, 398, 526))
+# ---- les miroirs : l'ovale enguirlandé, le grand à fronton, le rond aux rayons
+def glace(P): G.add(P, [np.arange(len(P))[None]], 'mir'); 
+G.objet('mirO'); n = fi(64, 36); E_ = lambda k, dx=0: [(.35*k*math.cos(t), .5*k*math.sin(t)) for t in np.arange(n)*2*pi/n]
+def anneau_mou(fx, prof, m):   # une moulure sur une courbe : prof = [(facteur ou écart, saillie)]
+    P = [np.array([(x, -s, z) for x, z in fx(e)]) for e, s in prof]; nappe(P, m, ferme=True, L=9, vers='dehors')
+def ov(e): t = np.arange(n)*2*pi/n; x, z = .35*np.cos(t), .5*np.sin(t); nx, nz = np.cos(t)/.35, np.sin(t)/.5; l = np.hypot(nx, nz); return list(zip(x+nx/l*e, z+nz/l*e))
+def mince(fx, prof, m): P = np.array([[(x, -s, z) for x, z in fx(e)] for e, s in prof]); c = P[0].mean(0); nappe(P, m, ferme=True, L=9, vers=None); V, F, M_, U, A_ = G.objs[G.cur][-1]; q = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); G.objs[G.cur][-1] = (V, F if q[:, 1].sum() < 0 else F[:, ::-1], M_, U, A_)
+mince(ov, [(.038, 0), (.040, .018), (.032, .032), (.018, .036), (.006, .030), (-.002, .020)], 'or1'); mince(ov, [(-.002, .020), (-.010, .024), (-.017, .018), (-.018, .013)], 'or2'); glace([(x, -.013, z) for x, z in ov(-.017)])
+q = ov(.012); nb = fi(56, 30); t = np.arange(nb)*2*pi/nb; [boule((.35+.0)*math.cos(a)+math.cos(a)*.044, -.012, .5*math.sin(a)+math.sin(a)*.044, .0068, 'or1', nu=8, nv=5) for a in t]
+nb = 30; [acanthe(.35*math.cos(a)*1.045, -.030, .5*math.sin(a)*1.03, math.atan2(math.cos(a)*.35, -math.sin(a)*.5)+(-.28 if i % 2 else .28)+(pi if a > pi/2 and a < 3*pi/2 else 0)*0, .072, .024, 'or2', .35) for i, a in enumerate(np.arange(nb)*2*pi/nb)] if not LEGER else 0
+def bouquet_or(x, y, z, s):   # le nœud de ruban, la coquille, les roses
+    with G.at(x, y, z, sc=s):
+        [acanthe(0, -.004, 0, pi/2+k*.42, .10-.012*abs(k), .036, 'or1', .5, 3) for k in range(-3, 4)]; boule(0, -.022, .010, .018, 'or1')
+        for k in S2: acanthe(k*.012, -.006, .000, pi/2-k*1.45, .125, .046, 'or1', .45); acanthe(k*.02, -.004, -.012, pi/2-k*1.95, .115, .036, 'or2', .45); volute(k*.03, -.010, .016, pi/2-k*1.1, .11, .0052, 'or1', k)
+        for X, Z, R_ in ((-.052, -.006, .019), (.052, -.006, .019)):   # les roses
+            for u in range(3): [boule(X+R_*(.95-.3*u)*math.cos(a+u), -.012-.006*u, Z+R_*(.95-.3*u)*math.sin(a+u), R_*(.55-.10*u), 'or1', (1, .55, 1), 8, 5) for a in np.arange(5-u)*2*pi/(5-u)]
+bouquet_or(0, -.030, .545, 1.); [acanthe(0, -.026, -.525, -pi/2+k*.62, .072, .034, 'or1', .45) for k in (-2, -1, 0, 1, 2)]
+G.objet('mirF'); W, H = .40, .575; q = [(-W, -H), (W, -H), (W, H), (-W, H)]   # (le grand miroir à fronton, colonnettes et chutes de fleurs)
+profil(q, [(0, 0), (0, .030), (.010, .040), (.022, .040), (.030, .028), (.044, .020), (.052, .024)], 'or1', L=.1); profil(q, [(.052, .024), (.058, .026), (.064, .018), (.068, .013)], 'or2', L=.1); G.add([(x, -.013, z) for x, z in ((-W+.06, -H+.06), (W-.06, -H+.06), (W-.06, H-.06), (-W+.06, H-.06))], [np.arange(4)[None]], 'mir', L=.3); G.add([(x, -.0005, z) for x, z in q], [np.arange(4)[None]], 'toileD')
+for ax, l, hz in ((0, 2*W, H), (1, 2*H, W)): nb = int(l/fi(.020, .04)); [boule(*((x, -.028, s*(hz-.036)) if ax == 0 else (s*(hz-.036), -.028, x)), fi(.0056, .007), 'or1', nu=8, nv=5) for x in np.linspace(-l/2+.036, l/2-.036, nb) for s in S2]
+Fr = courbe([(-.40, 0, 0), (-.33, 0, .045), (-.20, 0, .055), (-.10, 0, .115), (0, 0, .150), (.10, 0, .115), (.20, 0, .055), (.33, 0, .045), (.40, 0, 0)], 6); P = [(p[0], H+p[2]) for p in Fr]; nappe([[(x, -.014, H-.012) for x, z in P], [(x, -.014, z) for x, z in P]], 'or2', vers=(0, -1, 0), L=.05); tube([(x, -.022, z) for x, z in P], .0125, 'or1', 10); nappe([[(x, 0, z) for x, z in P], [(x, -.02, z) for x, z in P]], 'or2', vers=(0, 0, 1), L=9)
+bouquet_or(0, -.026, H+.045, 1.08); [volute(s*.10, -.022, H+.030, pi/2-s*1.35, .20, .0065, 'or1', s, 20) for s in S2]; [acanthe(s*.20, -.018, H+.022, pi/2-s*1.75, .135, .040, 'or1', .4) for s in S2]
+for sx in S2:
+    for sz in S2: t = math.atan2(sz, sx); X, Z = sx*(W-.028), sz*(H-.028); [acanthe(X, -.038, Z, t+pi+k*.78, .115, .040, 'or1', .36) for k in S2]; boule(X, -.050, Z, .017, 'or1', (1, .7, 1)); [boule(X+.024*math.cos(a), -.044, Z+.024*math.sin(a), .010, 'or1', (1, .6, 1), 8, 5) for a in np.arange(6)*pi/3]
+    [boule(sx*(W-.020), -.044, .20-i*.034, .0125-.0008*i, 'or2', (.9, .6, 1.2), 8, 5) for i in range(9)]; [acanthe(sx*(W-.020), -.038, .215-i*.068, -pi/2+k*.9, .040, .018, 'or1', .4, 2, 5) for i in range(4) for k in S2]
+G.objet('mirR'); ce = lambda e: [((.275+e)*math.cos(t), (.275+e)*math.sin(t)) for t in np.arange(n)*2*pi/n]
+mince(ce, [(.030, 0), (.034, .016), (.026, .030), (.010, .034), (-.004, .024)], 'or1'); mince(ce, [(-.004, .024), (-.012, .027), (-.020, .018), (-.022, .013)], 'or2'); glace([(x, -.013, z) for x, z in ce(-.021)]); nb = fi(44, 26); [boule(.303*math.cos(a), -.030, .303*math.sin(a), .0085, 'or1', nu=9, nv=6) for a in np.arange(nb)*2*pi/nb]; [acanthe(.300*math.cos(a), -.006, .300*math.sin(a), a, .045 if i % 2 else .030, .042, 'or2', .35, 2, 6) for i, a in enumerate(np.arange(24)*2*pi/24)]; bouquet_or(0, -.026, .322, .70)
+# ---- les cinq crucifix : le Christ modelé à la glaise, doré ; chaque croix a son bois et ses bouts
+g = Glaise((-.47, -.12, -.56), (.47, .10, .48), fi(.0042, .0065)); b = .012   # (le Christ, haut d'un mètre environ, de la tête aux pieds)
+g.cone((0, 0, .02), (0, .004, .20), .070, .082, .05, plat=(1, .72)); g.ell((0, -.006, .175), (.098, .060, .075), .03); g.ell((0, .006, -.045), (.074, .056, .062), .04); g.cone((0, -.004, .25), (.012, -.030, .315), .029, .028, .02)
+[g.ell((s*.044, -.046, .185), (.040, .018, .030), .016) for s in S2]; [g.meche([(s*.012, -.060, .135-.022*i), (s*.045, -.056, .122-.024*i), (s*.078, -.028, .128-.024*i)], .0055, .006) for s in S2 for i in range(3)]; g.ell((0, -.050, .060), (.030, .012, .038), .016, True); g.ell((0, -.058, .022), (.005, .006, .007), .004, True)
+for s in S2: g.meche([(s*.080, -.006, .225), (s*.200, .002, .300), (s*.300, .006, .335), (s*.425, .004, .385)], [.036, .027, .022, .0145], .020, 6); g.ell((s*.440, -.002, .392), (.026, .012, .020), .008); [g.cone((s*.445, -.006, .386+.008*k), (s*(.462-.002*abs(k)), -.020, .382+.010*k), .0055, .004, .004) for k in (-1, 0, 1)]
+g.meche([(-.036, -.004, -.075), (-.042, -.062, -.215), (-.030, -.052, -.300), (-.014, -.020, -.455)], [.052, .040, .032, .020], .022, 7); g.meche([(.036, -.002, -.075), (.052, -.052, -.210), (.036, -.062, -.300), (.010, -.040, -.450)], [.052, .040, .032, .020], .022, 7); [g.meche([(x, y, -.455), (x*.6, y-.024, -.490), (x*.4, y-.040, -.522)], [.019, .017, .011], .010, 5, plat=(0, 1.2)) for x, y in ((-.014, -.018), (.010, -.042))]
+T_ = np.array([.030, -.048, .362]); g.ell(T_, (.037, .044, .050), .012); g.ell(T_+[.004, -.022, -.030], (.024, .024, .026), .014); g.meche([T_+[.002, -.043, .012], T_+[.004, -.056, -.010]], [.005, .008], .005); [g.ell(T_+[.004+s*.015, -.040, .004], (.010, .006, .006), .005, True) for s in S2]; g.meche([T_+[-.006, -.046, -.024], T_+[.014, -.046, -.024]], .0022, .002, 4, True); g.meche([T_+[.004, -.036, -.044], T_+[.004, -.036, -.068], T_+[.003, -.028, -.080]], [.016, .012, .005], .010)
+for s in S2:
+    for i in range(4): g.meche([T_+[s*.012, .004+.010*i, .044], T_+[s*.038, .002+.012*i, .020], T_+[s*.044, .000+.012*i, -.025], T_+[s*(.046+.004*i), -.006+.014*i, -.075]], [.010, .012, .011, .005], .006, 5)
+for k in range(3): g.meche([T_+[.043*math.cos(a)*(1+.05*math.sin(5*a+k*2.1)), .000+.047*math.sin(a), .024+.007*math.sin(4*a+k*2.1)] for a in np.linspace(0, 2*pi, 13)], .0052, .003, 3)
+[g.cone(T_+[.046*math.cos(a), .050*math.sin(a), .026], T_+[.064*math.cos(a), .066*math.sin(a), .036+.012*math.sin(a*3)], .004, .001, .003) for a in np.arange(12)*pi/6]
+for i in range(6): t = i/5; g.meche([(-.080, -.020+.01*t, -.020-.050*t), (-.02, -.064, -.040-.045*t), (.050, -.058, -.028-.040*t), (.086, -.012, .000-.040*t)], [.012, .013, .013, .012], .010, 5)   # (le linge noué)
+for i in range(4): g.meche([(.078, -.030+.012*i, .000), (.098, -.040+.016*i, -.055), (.090, -.036+.018*i, -.125), (.100, -.036+.018*i, -.175)], [.013, .014, .013, .007], .009, 5)
+CV, CF = g.peau(2); C1 = reduire(CV, CF, fi(11000, 2000))
+def crucifix(nom, mb, mb2, H0, sorte):
+    H = H0*1.35; W = H*.58; e = H*.052; zt = H*.22; G.objet(nom); d = .026; B = lambda *a: bx(*a, mb, .004*H/.6, L=.06)
+    B(-e, e, -d, 0, -H/2, H/2); B(-W/2, -e, -d, 0, zt-e, zt+e); B(e, W/2, -d, 0, zt-e, zt+e)
+    f = e*.62   # (le filet doré qui suit la croix)
+    K = [(-f, -H/2+e), (f, -H/2+e), (f, zt-f), (W/2-e, zt-f), (W/2-e, zt+f), (f, zt+f), (f, H/2-e), (-f, H/2-e), (-f, zt+f), (-W/2+e, zt+f), (-W/2+e, zt-f), (-f, zt-f)]; tube([(x, -d-.0006, z) for x, z in K+[K[0]]], max(.0011, .0022*H/.6), 'or1', 5)
+    for x, z, a in ((0, H/2, pi/2), (0, -H/2, -pi/2), (W/2, zt, 0), (-W/2, zt, pi)):
+        ux, uz = math.cos(a), math.sin(a); X, Z = x-ux*e*.2, z-uz*e*.2
+        if sorte == 'trefle': [(lambda c: (tournage((c[0], 0, c[1]), (c[0], -d-.004, c[1]), [(e*.86, 0), (e*.9, .7), (e*.78, .92), (e*.5, 1)], mb2, 22), anneau(c[0], -d-.0035, c[1], e*.62, e*.10, 'or1', 'y', 22, 6)))((X+e*1.0*math.cos(a+k), Z+e*1.0*math.sin(a+k))) for k in (-1.45, 0, 1.45)]; boule(X+ux*e*.3, -d-.006, Z+uz*e*.3, e*.42, 'or1', (1, .5, 1), 12, 8); [acanthe(X-ux*e*.6, -d-.002, Z-uz*e*.6, a+k*.5, e*1.5, e*.7, 'or1', .3, 2, 6) for k in S2]
+        elif sorte == 'fleuron': [acanthe(X-ux*e*.8, -d+.002, Z-uz*e*.8, a+k*.66, e*(2.5-.45*abs(k)), e*1.15, 'or1', .34, 3) for k in (-1, 1, 0)]; tournage((X-ux*e*.5, -d+.002, Z-uz*e*.5), (X-ux*e*.5, -d-.012, Z-uz*e*.5), [(e*.55, 0), (e*.5, .5), (e*.2, 1)], 'or2', 16)
+        else:
+            px, pz = -uz, ux; q = [(X+ux*p*e+px*r_*e, Z+uz*p*e+pz*r_*e) for p, r_ in ((-.9, -1.02), (.5, -1.28), (.5, 1.28), (-.9, 1.02))]; w_ = np.array(q); u_, v_ = w_[1]-w_[0], w_[2]-w_[0]; s_ = u_[0]*v_[1]-u_[1]*v_[0]; q = q if s_ > 0 else q[::-1]; nappe([[(p[0], y, p[1]) for p in q] for y in (0, -d-.005)], 'or2', ferme=True, L=9, vers='dehors'); G.add([(p[0], -d-.005, p[1]) for p in q], [np.arange(4)[None]], 'or1'); boule(X-ux*e*.15, -d-.006, Z-uz*e*.15, e*.36, 'or1', (1, .5, 1), 12, 7); [boule(X+ux*p*e+px*r_*e, -d-.006, Z+uz*p*e+pz*r_*e, e*.13, 'or1', nu=8, nv=5) for p in (-.65, .28) for r_ in (-.8, .8)]
+    nr = 28; [tournage((math.cos(a)*e*1.1, -d*.55, zt+math.sin(a)*e*1.1), (math.cos(a)*e*(3.5 if i % 2 else 2.7), -d*.55, zt+math.sin(a)*e*(3.5 if i % 2 else 2.7)), [(e*.13, 0), (e*.09, .6), (e*.01, 1)], 'or1', 6) for i, a in enumerate(np.arange(nr)*2*pi/nr+.11)]; anneau(0, -d*.6, zt, e*1.75, e*.10, 'or1', 'y', 40, 6)
+    k = W*.78/.88; zc = zt-.385*k
+    G.add(np.asarray(C1[0])*k+[0, -d-.030*k, zc], [np.asarray(C1[1])], 'or1'); [boule(s*.440*k, -d-.034*k, zc+.390*k, .011*k, 'orF', nu=8, nv=5) for s in S2]; boule(.000, -d-.098*k, zc-.500*k, .012*k, 'orF', nu=8, nv=5); bx(-.05*k, .05*k, -d-.045*k, -d+.002, zc-.545*k, zc-.520*k, mb2, .002)
+    h = e*.55; zz = H*.375; nappe([[(x, -d-.004-.0015*math.sin(6*x/e), z) for x in np.linspace(-e*1.35, e*1.35, 9)] for z in (zz-h, zz+h)], 'pl', [((517+126*i/8)/2048, 1-(1653+49*(1-j))/2048) for j in (0, 1) for i in range(9)], vers=(0, -1, 0), L=9); [tournage((s*(e*1.35), -d-.004, zz-h*1.15), (s*(e*1.35), -d-.004, zz+h*1.15), [(e*.13, 0), (e*.13, 1)], 'or2', 8) for s in S2]
+mt('ebene', '#1f1713', .5, .22, tex='bois', moy='#1a120e'); mt('ebeneF', '#15100d', .5, .22); mt('clair', '#c79a62', .3, .35, tex='bois', moy='#a87a48'); mt('clairF', '#a97b45', .3, .35, tex='bois', moy='#8a6034')
+for a in (('cruc0', 'cheneF', 'chene', .5, 'trefle'), ('cruc1', 'noyerF', 'noyer', .42, 'plaque'), ('cruc2', 'ebene', 'ebeneF', .3, 'trefle'), ('cruc3', 'clair', 'clairF', .46, 'plaque'), ('cruc4', 'noyer', 'noyerF', .7, 'fleuron')): crucifix(*a)
+# ---- l'horloge ronde de cuisine (les aiguilles sont posées par le jeu)
+G.objet('ronde'); lathe_y = lambda pr, m, n=48: tournage((0, 0, 0), (0, -1, 0), pr, m, n)
+lathe_y([(.150, 0), (.166, .004), (.170, .016), (.167, .030), (.158, .036), (.150, .034), (.147, .024), (.146, .016)], 'noir'); rond(0, -.0180, 0, .1475, (305, 1101, 254, 254), 'plV', 48, .0); anneau(0, -.0355, 0, .1575, .0016, 'chrome', 'y', 48, 6)
+# ---- l'étagère à épices : le fronton chantourné, deux rayons, un tiroir, dix pots
+G.objet('epices'); m, mF = 'noyer', 'noyerF'; K = courbe([(-.275, 0, .285), (-.20, 0, .300), (-.13, 0, .335), (-.06, 0, .345), (0, 0, .375), (.06, 0, .345), (.13, 0, .335), (.20, 0, .300), (.275, 0, .285)], 4)
+nappe([[(p[0], -.010, .24) for p in K], [(p[0], -.010, p[2]) for p in K]], m, vers=(0, -1, 0), L=.08); nappe([[(p[0], 0, p[2]) for p in K], [(p[0], -.010, p[2]) for p in K]], mF, vers=(0, 0, 1), L=9); bx(-.265, .265, -.010, 0, -.24, .25, mF, .002, L=.06); boule(0, -.012, .325, .010, mF, (1, .4, 1)); [volute(s*.022, -.012, .312, pi/2-s*1.3, .075, .0035, mF, s) for s in S2]
+for s in S2: C = [(0, -.255), (.10, -.255), (.142, -.235), (.146, -.17), (.128, -.10), (.146, -.03), (.146, .05), (.122, .13), (.100, .21), (.085, .262), (0, .275)]; Q = courbe([(p[0], 0, p[1]) for p in C], 3); X = s*.270; nappe([[(X+d_, -q[0], q[2]) for q in Q] for d_ in (-.008, .008)], mF, vers='dehors', L=9); [G.add([(X+d_, -q[0], q[2]) for q in Q], [np.arange(len(Q))[None]], m, L=.05) for d_ in (-.008, .008)]
+for z, d in ((-.180, .142), (.045, .140), (.262, .092)): bx(-.264, .264, -d, -.008, z-.007, z+.007, m, .003, L=.08); 
+for z in (-.150, .075): tube([(-.264, -.134, z), (.264, -.134, z)], .0042, mF, 8); [tourne(x, -.134, z-.026, .036, .005, mF) for x in (-.132, 0, .132)]
+bx(-.264, .264, -.135, -.008, -.252, -.244, m, .002, L=.08); bx(-.264, .264, -.02, -.01, -.245, -.185, mF, .001)
+for i in range(3): a, b_ = -.262+i*.1755, -.262+i*.1755+.173; bx(a, b_, -.138, -.126, -.243, -.189, m, .004, L=.06); boule((a+b_)/2, -.146, -.216, .0075, 'laiton', nu=12, nv=8); [tube([(x, -.1385, z) for x, z in ((a+.012, -.234), (b_-.012, -.234), (b_-.012, -.198), (a+.012, -.198), (a+.012, -.234))], .001, mF, 4)]
+E_ = ['#f0eee8', '#2f2620', '#707f42', '#5a6e34', '#bb3f1c', '#a0722e', '#5f7136', '#95562c', '#8a5c40', '#d29c24']; 
+for i, c in enumerate(E_): mt(f'ep{i}', c, 1.1, .06)
+mt('bouchon', '#c29a68', .08, .8); mt('bouchonF', '#a27a4c', .08, .8)
+for i in range(10):
+    x, y, z = -.206+(i % 5)*.103, -.076, (-.173, .052)[i // 5]; lathe(x, y, z, [(.028, 0), (.031, .003), (.0325, .010), (.0325, .066), (.030, .076), (.022, .083), (.0215, .090), (.0245, .092), (.0245, .097), (.021, .098)], f'ep{i}', 24, L=9); lathe(x, y, z+.097, [(.019, -.004), (.0205, .010), (.019, .012), (0, .012)], ('bouchon', 'bouchonF')[i % 2], 16, L=9)
+    n = 7; nappe([[(x+.0330*math.sin(a), y-.0330*math.cos(a), z+h) for a in np.linspace(-.72, .72, n)] for h in (.031, .068)], 'pl', [((517+i*130+126*k/(n-1))/2048, 1-(1553+94*(1-j))/2048) for j in (0, 1) for k in range(n)], vers=(0, -1, 0), L=9)
+for x in (-.18, 0, .18): tube([(x, -.128, -.258), (x, -.136, -.275), (x+.004, -.128, -.288), (x+.006, -.120, -.278)], .0018, 'laiton', 6)
+[lisr([(.18+dx, -.128, -.285), (.18+dx*2.4, -.126, -.33), (.18+dx*3.2, -.124+dx, -.365)], [.0016, .0030, .0006], ('ep2', 'ep3')[i % 2], 5, 4) for i, dx in enumerate(np.linspace(-.012, .012, 9))]   # (un bouquet de thym qui sèche)
+# ---- le téléphone mural : la caisse de noyer, les timbres, le cornet, l'écouteur à son crochet, la manivelle
+mt('ebon', '#17161a', .7, .14); mt('cordon', '#5a3a24', .05, .9)
+G.objet('telephone'); bx(-.130, .130, -.115, 0, -.205, .205, m, .004, L=.08); corniche([(-.130, -.115), (.130, -.115), (.130, 0), (-.130, 0)], [(0, .200), (.004, .208), (.014, .214), (.018, .222), (.018, .232), (.006, .238), (-.02, .240)], mF, L=9); corniche([(-.130, -.115), (.130, -.115), (.130, 0), (-.130, 0)], [(-.02, -.245), (.010, -.243), (.018, -.236), (.018, -.226), (.012, -.218), (.003, -.212), (0, -.200)], mF, L=9)
+P = [(.128*math.cos(t), .238+.055*math.sin(t)) for t in np.linspace(0, pi, 21)]; nappe([[(x, y, z) for x, z in P] for y in (-.075, -.010)], m, vers='dehors', L=9); G.add([(x, -.075, z) for x, z in P], [np.arange(len(P))[None]], m, L=.05); acanthe(0, -.074, .240, pi/2, .045, .040, 'laiton', .3); [acanthe(s*.004, -.074, .243, pi/2-s*1.25, .085, .026, 'laiton', .3) for s in S2]; [lathe(s*.112, -.095, .238, [(.010, 0), (.007, .006), (.013, .018), (.008, .030), (.002, .038), (0, .043)], mF, 14, L=9) for s in S2]
+profil([(-.112, -.192), (.112, -.192), (.112, .192), (-.112, .192)], [(0, .115), (.003, .121), (.010, .121), (.014, .115)], mF, L=9); [tube([(x, -.1155, z) for x, z in ((-.09, -.170), (.09, -.170), (.09, .172), (-.09, .172), (-.09, -.170))], .0012, 'laiton', 4)]
+for s in S2: tournage((s*.056, -.115, .118), (s*.056, -.168, .118), [(.006, 0), (.006, .34), (.048, .36), (.050, .42), (.044, .66), (.028, .86), (.008, .95), (.007, 1)], 'laiton', 32); boule(s*.056, -.168, .118, .0055, 'fer', nu=10, nv=6)
+tube([(0, -.115, .135), (0, -.150, .135), (0, -.156, .124)], .0024, 'fer', 6); boule(0, -.157, .118, .0085, 'laiton'); tournage((0, -.112, .020), (0, -.128, .020), [(.036, 0), (.036, .5), (.030, .8), (.018, 1)], 'laiton', 26); tournage((0, -.125, .020), (0, -.205, .032), [(.013, 0), (.012, .30), (.018, .42), (.016, .50), (.024, .70), (.038, .94), (.040, 1), (.034, 1), (.020, .82), (.008, .7)], 'ebon', 28); disque(0, -.186, .029, .018, 'fer', 'y', 16)
+G.add([(-.10, -.115, -.052), (.10, -.115, -.052), (.10, -.180, -.092), (-.10, -.180, -.092), (-.10, -.115, -.066), (.10, -.115, -.066), (.10, -.180, -.104), (-.10, -.180, -.104)], [np.array([[0, 3, 2, 1], [4, 5, 6, 7], [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]])], m, L=.05); bx(-.10, .10, -.186, -.178, -.105, -.085, mF, .003); [G.add([(s*.08, -.115, -.068), (s*.08, -.170, -.100), (s*.08, -.150, -.118), (s*.08, -.130, -.150), (s*.08, -.115, -.165)], [np.arange(5)[None]], mF) for s in S2]   # (le pupitre)
+tournage((-.130, -.060, .030), (-.150, -.060, .030), [(.015, 0), (.012, .3), (.007, .5), (.007, 1)], 'laiton', 16); lisr([(-.148, -.060, .030), (-.160, -.060, .028), (-.163, -.064, .010), (-.163, -.070, -.022)], .0045, 'laiton', 8); tournage((-.160, -.070, -.024), (-.200, -.070, -.024), [(.004, 0), (.008, .12), (.010, .5), (.008, .88), (.003, 1)], 'ebon', 14)
+lisr([(.130, -.060, .055), (.175, -.060, .058), (.196, -.060, .052), (.206, -.060, .060)], [.006, .0055, .005, .005], 'laiton', 8); [lisr([(.198, -.060, .053), (.202, -.060+k*.016, .052), (.212, -.060+k*.021, .056), (.224, -.060+k*.020, .066)], .0038, 'laiton', 7) for k in S2]
+lathe(.213, -.060, -.125, [(.032, 0), (.034, .004), (.031, .012), (.018, .026), (.013, .045), (.0125, .120), (.016, .150), (.017, .172), (.012, .180), (.007, .186), (0, .187)], 'ebon', 24, L=9); [lathe(.213, -.060, z, [(.0145, 0), (.0150, .003), (.0145, .006)], 'laiton', 20, L=9) for z in (-.055, .018)]; lisr([(.213, -.060, .060), (.224, -.075, .040), (.236, -.080, -.120), (.200, -.075, -.265), (.120, -.065, -.285), (.080, -.060, -.240)], .0032, 'cordon', 7, 10)
+SANS = tuple(n for n in G.objs); CIBLES = {n: .42 if n[:3] in ('tab', 'por') else .36 for n in G.objs}
