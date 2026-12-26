@@ -6,6 +6,11 @@
    Chargé par la matrice (eval direct) la première fois qu'on y va : il se sert de THREE, M, personne3D, fusionStatique… */
 function construireCorbier(A, L, scene) {
   const CI = MD.cimes || null, SEMIS = [], BUIS = [], FEUS = [], SENT = [];   /* (10.506 : le paysage refait — cimes.js ; sans lui, l'ancien) */
+  /* (10.507) la résidence sculptée (outils/decors/corbier.py) : on note les pièces (x d'avant le miroir), elles sont posées d'un coup à la fin */
+  const RS = MD.sculpte && MD.sculpte.a && MD.sculpte.a("corbier/residence") ? [] : null, PU = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RS.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? (/^verre_(v|p|imp)$/.test(n) ? 0x6c6c6c : 0x010101) : col]); };
+  const ENS_T = new Map(), nom2 = (t, n) => { ENS_T.set(t, n); return t; }, DEMI = /^(roches|pharma|patis|pico|esf|yeti|office)$/;
+  /* une enseigne : a, b (bords), y (milieu), z, le nom, la hauteur au plus ; elle garde ses proportions */
+  const enseigneS = (a, b, z, n, h = .5, y = 3.0, cols) => { const W = b - a, H2 = Math.min(h, W / (DEMI.test(n) ? 16 : 8) * 1.35), cx = (a + b) / 2; PU("b_e_" + n, cx, y, z, 0, W, H2 / .5); PU("ecad", cx, y, z, 0, W, H2 / .5); for (const x of [a, b]) PU("ebou", x, y, z, 0, 1, H2 / .5); if (cols !== false) for (const x of W > 3.4 ? [a + W * .22, b - W * .22] : [cx]) { PU("ecol", x, y + H2 / 2 - .28, z, 0, 1, 1, 1); PU("lum_col", x, y + H2 / 2 - .28, z); } };
   const ECH = PETIT ? .5 : (MOBILE || GPU_MODESTE) ? .7 : 1;
   let graine = 41; const al = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
   const tT = (w, h, f, rx, ry) => { const c = document.createElement("canvas"); c.width = Math.max(8, Math.round(w * ECH)); c.height = Math.max(8, Math.round(h * ECH)); const x = c.getContext("2d"); x.scale(c.width / w, c.height / h); f(x, w, h);
@@ -294,7 +299,17 @@ function construireCorbier(A, L, scene) {
   const verreB = mat({ color: 0xc8d8dc, roughness: .1, metalness: .2, transparent: true, opacity: .35 }), vitreS = lum(mat({ color: 0x2a3a40, emissive: 0xffd8a0, emissiveIntensity: 0, roughness: .2 }), 0, .7);
   const rideauxT = [0, 1, 2, 3].map(k => vraie(tT(128, 96, (c, w, h) => { c.fillStyle = "#2c3236"; c.fillRect(0, 0, w, h); const col = ["#e8e4d8", "#d8c8b0", "#c8504a", "#e8e0c8"][k]; c.fillStyle = col; for (let x = 0; x < w; x += 64) { c.fillRect(x + 4, 4, 22, h - 8); c.fillRect(x + 38, 4, 22, h - 8); } c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(0, 0, w, 6); c.strokeStyle = "#5a3a22"; c.lineWidth = 4; c.strokeRect(2, 2, w - 4, h - 4); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); }), `images/corbier-sol/fenetre${k}.jpg`, null));
   const fenM = rideauxT.map(t => lum(mat({ map: t, emissive: 0xffd8a0, emissiveMap: t, emissiveIntensity: 0, roughness: .3 }), 0, .55));
-  const residence = (x0, x1, zf, niv, fac, o = {}) => { const W = x1 - x0, cx = (x0 + x1) / 2, HR = 3.4, HE = 2.8, H = HR + niv * HE, D = 12;
+  const residenceS = (x0, x1, zf, niv, fac, o = {}) => { const W = x1 - x0, cx = (x0 + x1) / 2, HR = 3.4, HE = 2.8, H = HR + niv * HE, D = 12, nB = Math.max(1, Math.round(W / 2.7)), b = W / nB, k = b / 2.7, TE = [0xc05a38, 0xa8947c, 0x8a5a3c], pr = o.rouge ? 0 : 1;
+    box(W, H - HR, D - 1.7, facS, cx, HR + (H - HR) / 2, zf - D / 2 - 1.45); if (o.galerie) box(W, HR, 1.0, facS, cx, HR / 2, zf - D - .1); else box(W, HR, D - 3.0, facS, cx, HR / 2, zf - 3.6 - (D - 3.0) / 2);
+    for (let i = 0; i < nB; i++) { const bx = x0 + (i + .5) * b;
+      for (let e = 0; e < niv; e++) { const y = HR + e * HE, d = (i + e) % 3 === 1, n = d ? "cb" : "ca", j = (i * 7 + e * 5 + (x0 * 3 | 0)) % 11, lit = [1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0][(j + 11) % 11]; const q = (i * 5 + e * 3) % 7; PU(n, bx, y, zf, 0, k, 1, 1, TE[q < 4 ? pr : q < 6 ? 1 - pr : 2]); PU("verre_" + n, bx, y, zf, 0, k, 1, 1, lit ? 0x6c6c6c : 0x010101); PU("verre_g" + n, bx, y, zf, 0, k);
+        PU(lit ? "b_ri" + (i * 3 + e) % 4 : "rx" + (i + e * 2) % 3, bx, y, zf, 0, k); const v = (i * 11 + e * 17) % 9; if (v < 5) PU("bv_" + ["geran", "ski", "table", "linge", "luge"][v], bx, y, v === 0 && d ? zf + .35 : zf, 0, v === 0 ? k : 1); }
+      PU("sof", bx, HR - .075, zf, 0, k); PU("band", bx, H - .8, zf, 0, k, 1, 1, o.rouge ? 0xc8785a : 0xb8a68e); PU("bando", bx, H - .8, zf, 0, k); PU("toit", bx, H + 1.46, zf, 0, k); if (i) PU("jamb", x0 + i * b, H - .8, zf);
+      for (let e = 0; e < niv; e++) { PU("dos", bx, HR + e * HE, zf - D - .68, Math.PI, k, 1, 1, 0xb88a68); PU("doso", bx, HR + e * HE, zf - D - .68, Math.PI, k); PU("verre_dos", bx, HR + e * HE, zf - D - .68, Math.PI, k, 1, 1, (i * 5 + e * 3) % 7 < 3 ? 0xffffff : 0x010101); }
+      PU("ret", bx, -.02, zf - D - .68, Math.PI, b, HR / 11.8, 1, 0x8a5a3c);
+      if (i % 5 === 2) PU("chem", bx + .8, H + 1.5, zf - 5 - (i % 3)); if (i % 7 === 4) PU("antenne", bx, H + 1.5, zf - 3.2); }
+    return { H, HR }; };
+  const residence = RS ? residenceS : (x0, x1, zf, niv, fac, o = {}) => { const W = x1 - x0, cx = (x0 + x1) / 2, HR = 3.4, HE = 2.8, H = HR + niv * HE, D = 12;
     box(W, H - HR, D, facS, cx, HR + (H - HR) / 2, zf - D / 2 - .6); if (o.galerie) box(W, HR, 1.0, facS, cx, HR / 2, zf - D - .1); else box(W, HR, D - 3.0, facS, cx, HR / 2, zf - 3.6 - (D - 3.0) / 2);   // le corps du bâtiment (10.143 : le rez-de-chaussée en retrait — les boutiques ont leur profondeur)
     box(W + .6, .25, D + 1.6, boisC, cx, H + 1.2, zf - D / 2);   // le toit
     { const f = box(W + .6, 2.2, .35, fac, cx, H + .3, zf + 1.3); f.material = mat({ map: bardT.clone(), roughness: .9, color: o.rouge ? 0xd88a66 : 0xffffff });   /* (le bandeau grisé, ou rouge-brun selon le bloc, comme sur les photos) */ f.material.map.repeat.set(W / 3, 1); f.material.map.needsUpdate = true; }   // le grand bandeau de planches qui avance
@@ -374,7 +389,14 @@ function construireCorbier(A, L, scene) {
   const randoT = tT(256, 128, (c, w, h) => { c.fillStyle = "#ece8e0"; c.fillRect(0, 0, w, h); c.fillStyle = "#8a8a8a"; c.fillRect(0, 12, w * .62, 3);
       for (let x = 4; x < w * .62 - 14; x += 17) { c.fillStyle = ["#d8501a", "#2a6a4a", "#1a3a6a", "#c8a020", "#6a2a6a", "#3a3a3a"][(x / 17 | 0) % 6]; c.beginPath(); c.moveTo(x, 16); c.lineTo(x + 15, 16); c.lineTo(x + 17, 90); c.lineTo(x - 2, 90); c.fill(); c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(x + 6, 18, 2, 70); }
       for (let s2 = 0; s2 < 3; s2++) { c.fillStyle = "#8a6a4a"; c.fillRect(w * .66, 40 + s2 * 34, w * .32, 3); for (let x = w * .67; x < w - 18; x += 22) { c.fillStyle = ["#5a3a1e", "#3a3a3e", "#8a4a1e"][(x / 22 + s2 | 0) % 3]; c.beginPath(); c.ellipse(x + 8, 34 + s2 * 34, 9, 5, 0, 0, 7); c.fill(); c.fillRect(x + 1, 26 + s2 * 34, 6, 8); } } });
-  const contenu = (u0, u1, zf, zb, k) => { const W2 = u1 - u0, cx = (u0 + u1) / 2, D = zf - zb, cz = (zf + zb) / 2; if (D < .8 || W2 < .8) return;
+  const solBois = mat({ map: deckT, roughness: .6, color: 0xd8b090 });
+  const RAYONS = { skis: ["b_skis", "b_boot", "b_hab", "b_com"], habits: ["b_hab", "b_hab", "b_boot", "b_com"], pharma: ["b_pha", "b_com", "b_pha"], terroir: ["b_from", "b_souv", "b_epi", "b_com"], rando: ["b_boot", "b_hab", "b_souv", "b_com"], rayons: ["b_epi", "b_epi", "b_from", "b_com"], cirque: ["b_cir"], souv: ["b_souv", "b_com"] };
+  let kN = 0; const contenuS = (u0, u1, zf, zb, k, gal) => { const W2 = u1 - u0, D = zf - zb, cz = (zf + zb) / 2; if (D < .8 || W2 < .8) return; const tab = k === "tables" || k === "salon";
+    if (tab) for (let u = u0 + .8, i = 0; u < u1 - .5; u += 1.75, i++) { const z = cz + (i % 2 ? .35 : -.25); PU("m_tab", u, .02, z, .1 * (i % 3), .92, 1, .92); for (const s of [-1, 1]) PU("m_chs", u + s * .62, .02, z, -s * Math.PI / 2 + .15 * (i % 3 - 1), 1, 1, 1); PU("m_lustre", u, 2.5, z); PU("lum_lustre", u, 2.5, z); }
+    if (k === "salon") PU("b_gat", u1 - .8, .02, cz - .2, 0, 1.05); if (tab) return;
+    const n = Math.max(1, Math.round((W2 - .2) / 1.38)), w = (W2 - .2) / n, R = RAYONS[k] || RAYONS.rayons; for (let i = 0; i < n; i++) { const u = u0 + .1 + (i + .5) * w, a = R[(i + kN) % R.length]; PU(a, u, .02, gal ? cz - .02 : zb + .02, 0, Math.min(1.15, w / 1.34)); if (gal) PU(R[(i + kN + 1) % R.length], u, .02, cz + .02, Math.PI, Math.min(1.15, w / 1.34)); } kN++;
+    if (/skis|habits|rando/.test(k)) for (let u = u0 + .7; u < u1 - .5; u += 2.6) PU("m_man", u, .02, zf - .38, .35 * ((u * 10 | 0) % 3 - 1)); };
+  const contenu = RS ? contenuS : (u0, u1, zf, zb, k) => { const W2 = u1 - u0, cx = (u0 + u1) / 2, D = zf - zb, cz = (zf + zb) / 2; if (D < .8 || W2 < .8) return;
     if (k === "tables" || k === "salon") { for (let u = u0 + .7; u < u1 - .5; u += 1.5) { cyl(.34, .34, .04, mat({ color: k === "salon" ? 0xf2f0ea : 0x8a5a32 }), u, .74, cz, 10); cyl(.04, .04, .72, boisF, u, .37, cz, 5);
         if (k === "tables") for (const s of [-.18, .18]) box(.4, .45, .04, mat({ color: 0x6a3e22 }), u + s, 1.0, cz + s); else for (const s of [-.5, .5]) box(.38, .45, .38, mat({ color: 0x4a2a1a }), u + s, .45, cz); }
       if (k === "salon") box(Math.min(1.6, W2 * .3), 1.0, .5, lum(mat({ color: 0xf6eee6, emissive: 0xfff0e0, emissiveIntensity: .25 }), .25, .4), u1 - .9, .5, cz); return; }
@@ -382,27 +404,29 @@ function construireCorbier(A, L, scene) {
     if (k === "pharma") box(Math.min(1.4, W2 * .4), .95, .45, mat({ color: 0xf2f2ee }), u0 + .9, .48, zf - .4); };
   const interieur = (a, b, zf, k, papier) => { const T2 = tranches(a + .1, b - .1, zf);
     for (const [u0, u1, zb, gal] of T2) { const W2 = u1 - u0, cx = (u0 + u1) / 2, D = zf - zb, cz = (zf + zb) / 2;
-      const s = add(new THREE.PlaneGeometry(W2, D), solB, cx, .02, cz); s.rotation.x = -Math.PI / 2; const p = add(new THREE.PlaneGeometry(W2, D), plafL, cx, 2.5, cz); p.rotation.x = Math.PI / 2;
-      if (!gal) add(new THREE.PlaneGeometry(W2, 2.5), murC, cx, 1.25, zb); if (k) contenu(u0, u1, zf - .25, zb + .1, k); }
+      const s = add(new THREE.PlaneGeometry(W2, D), RS ? solBois : solB, cx, .02, cz); s.rotation.x = -Math.PI / 2; const p = add(new THREE.PlaneGeometry(W2, D), plafL, cx, 2.5, cz); p.rotation.x = Math.PI / 2;
+      if (!gal) add(new THREE.PlaneGeometry(W2, 2.5), murC, cx, 1.25, zb); if (k) contenu(u0, u1, zf - .25, zb + .1, k, gal); if (RS) for (let u = u0 + Math.min(1.1, W2 / 2); u < u1 - .3; u += 2.4) { PU("m_neon", u, 2.49, cz); PU("lum_neon", u, 2.49, cz); } }
     add(new THREE.PlaneGeometry(zf - T2[0][2], 2.5), murC, a + .1, 1.25, (zf + T2[0][2]) / 2, Math.PI / 2);
     add(new THREE.PlaneGeometry(zf - T2[T2.length - 1][2], 2.5), murC, b - .1, 1.25, (zf + T2[T2.length - 1][2]) / 2, -Math.PI / 2);
     if (papier) add(new THREE.PlaneGeometry(b - a - .3, 1.95), lum(mat({ color: 0xf0ece4, roughness: .9, emissive: 0xfff8f0, emissiveIntensity: .12 }), .12, .3), (a + b) / 2, 1.5, zf - .05); };
   // la façade : les montants, le bandeau des fenêtres sombres au-dessus, la vitrine, ses portes ; l'enseigne, le store
-  const poteau = (x, z) => box(.2, 2.6, .26, boisF, x, 1.3, z + .04);
-  const bandeau = (a, b, z) => { const cx = (a + b) / 2; add(new THREE.PlaneGeometry(b - a, .74), mat({ map: repT(impT, Math.max(1, Math.round((b - a) / 1.35))), roughness: .3, metalness: .2 }), cx, 2.98, z - .02);
+  const poteau = RS ? (x, z) => PU("mont", x, 0, z) : (x, z) => box(.2, 2.6, .26, boisF, x, 1.3, z + .04);
+  const bandeau = RS ? (a, b, z) => { const n = Math.max(1, Math.round((b - a) / 1.35)), w = (b - a) / n; for (let i = 0; i < n; i++) for (const q of ["imp", "verre_imp"]) PU(q, a + (i + .5) * w, 0, z, 0, w / 1.35); } : (a, b, z) => { const cx = (a + b) / 2; add(new THREE.PlaneGeometry(b - a, .74), mat({ map: repT(impT, Math.max(1, Math.round((b - a) / 1.35))), roughness: .3, metalness: .2 }), cx, 2.98, z - .02);
     box(b - a, .1, .24, boisF, cx, 2.58, z + .03); box(b - a, .08, .2, boisF, cx, 3.36, z); };
-  const vitrine = (a, b, z, o = {}) => { const aa = a + .1, bb = b - .1, LL = bb - aa, cx = (a + b) / 2;
+  const vitrineS = (a, b, z, o = {}) => { const P = (o.portes || []).map(([u, w]) => [u - w * .56, u + w * .56, u, w]).sort((p, q) => p[0] - q[0]), T = []; let u = a + .1; for (const [p0, p1, c, w] of P) { if (p0 > u + .12) T.push([u, p0]); PU("por", c, 0, z, 0, (p1 - Math.max(p0, u)) / .95); PU("verre_p", c, 0, z, 0, (p1 - p0) / .95); u = p1; } if (b - .1 > u + .12) T.push([u, b - .1]);
+    const COU = { bleu: 0x2a44a8, blanc: 0xf0ece0, rouge: 0xc8242c, bois: 0x9a6038 }[o.soub]; for (const [t0, t1] of T) { const n = Math.max(1, Math.round((t1 - t0) / (o.pas || 1.15))), w = (t1 - t0) / n; for (let i = 0; i < n; i++) { const c = t0 + (i + .5) * w; PU(COU ? "sou_p" : "sou_b", c, 0, z, 0, w / 1.2, 1, 1, COU); PU("vit", c, 0, z, 0, w / 1.2); if (o.ferme) PU(o.ferme, c, 0, z + .05, 0, w / 1.2); else PU("verre_v", c, 0, z, 0, w / 1.2); } } };
+  const vitrine = RS ? vitrineS : (a, b, z, o = {}) => { const aa = a + .1, bb = b - .1, LL = bb - aa, cx = (a + b) / 2;
     const sm = o.soub === "bleu" ? mat({ color: 0x23338a, roughness: .5 }) : o.soub === "blanc" ? mat({ color: 0xe8e6de, roughness: .6 }) : o.soub === "rouge" ? mat({ color: 0xc41e26, roughness: .5 }) : o.soub === "bois" ? mat({ color: 0x7a4a2a, roughness: .7 }) : mat({ map: repT(losT, Math.max(1, Math.round(LL / 1.1))), roughness: .7 });
     box(LL, .5, .12, sm, cx, .25, z + .02); add(new THREE.PlaneGeometry(LL, 2.0), verreF, cx, 1.5, z + .01);
     for (const y of [.52, 2.06, 2.5]) box(LL, .07, .13, boisF, cx, y, z + .03);
     const n = Math.max(1, Math.round(LL / (o.pas || 1.15))); for (let k = 1; k < n; k++) box(.07, 2.0, .12, boisF, aa + k * LL / n, 1.5, z + .03);
     for (const [u, w2, m2] of o.portes || []) { box(w2 + .12, 2.16, .1, boisF, u, 1.08, z + .04); add(new THREE.PlaneGeometry(w2, 2.06), m2 || porteM, u, 1.05, z + .1); box(.04, .45, .05, mat({ color: 0xc8ccd0, metalness: .7 }), u + w2 * .3, 1.15, z + .13); } };
   const boutiqueF = (l, o) => { const z = zfAt((l.x0 + l.x1) / 2); poteau(l.x0, z); poteau(l.x1, z); bandeau(l.x0, l.x1, z); if (!o.sansVitrine) vitrine(l.x0, l.x1, z, o); interieur(l.x0, l.x1, z, o.dedans, o.papier); l.g = o.g; return z; };
-  const enseigne = (a, b, z, t, h = .5, y = 2.98, e = .08, j = .12) => { const cx = (a + b) / 2; box(b - a, h, e, boisF, cx, y, z + e / 2); add(new THREE.PlaneGeometry(b - a - .04, h - .04), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: j }), j, .9), cx, y, z + e + .005); };
-  const store = (a, b, z, t, coul, prof = .85, y = 2.52, hd = .3) => { const cx = (a + b) / 2, m = mat({ color: coul, roughness: .7, side: THREE.DoubleSide }), L3 = Math.hypot(prof, .3);
+  const enseigne = (a, b, z, t, h = .5, y = 2.98, e = .08, j = .12) => { if (RS && ENS_T.has(t)) { enseigneS(a, b, z + .02, ENS_T.get(t), Math.max(.5, h), 3.0); return; } const cx = (a + b) / 2; box(b - a, h, e, boisF, cx, y, z + e / 2); add(new THREE.PlaneGeometry(b - a - .04, h - .04), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: j }), j, .9), cx, y, z + e + .005); };
+  const store = RS ? (a, b, z, t, coul, prof = .85) => { const n = Math.max(1, Math.round(b - a)), w = (b - a) / n; for (let i = 0; i < n; i++) PU("sto", a + (i + .5) * w, 2.20, z, 0, w, 1, Math.max(.6, prof) / .86, coul); } : (a, b, z, t, coul, prof = .85, y = 2.52, hd = .3) => { const cx = (a + b) / 2, m = mat({ color: coul, roughness: .7, side: THREE.DoubleSide }), L3 = Math.hypot(prof, .3);
     const s = box(b - a, .03, L3, m, cx, y - .15, z + prof / 2); s.rotation.x = Math.atan2(.3, prof);
     deux(add(new THREE.PlaneGeometry(b - a, hd), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1, side: THREE.DoubleSide }), .1, .7), cx, y - .3 - hd / 2 + .02, z + prof)); };
-  const affiche = (u, w2, h2, y, z, t) => add(new THREE.PlaneGeometry(w2, h2), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .2 }), .2, .4), u, y, z - .04);
+  let nAf = 0; const affiche = RS ? (u, w2, h2, y, z) => { const h = Math.min(1.1, h2), n = "b_a" + [0, 5, 2, 7, 4, 11, 1, 6, 3, 9, 10, 8][nAf++ % 12], s2 = h / 1.332; PU(n, u, y - h / 2, z - .03, 0, s2, s2); PU("acad", u, y - h / 2, z - .03, 0, s2, s2); } : (u, w2, h2, y, z, t) => add(new THREE.PlaneGeometry(w2, h2), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .2 }), .2, .4), u, y, z - .04);
   // les enseignes, d'après les photos
   const galT = tT(256, 96, (c, w, h) => { c.fillStyle = "#f2f0ea"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a8e92"; c.lineWidth = 2; c.strokeRect(2, 2, w - 4, h - 4); c.strokeStyle = "#5a6a7a"; c.lineWidth = 4; c.beginPath(); c.moveTo(14, 60); c.lineTo(34, 30); c.lineTo(46, 46); c.lineTo(60, 24); c.lineTo(84, 60); c.stroke();
     c.fillStyle = "#5a6a7a"; c.font = `italic 13px ${sans}`; c.fillText("le Corbier", 18, 82); c.fillStyle = "#2a2a2a"; c.font = `bold 19px ${sans}`; c.fillText("GALERIE MARCHANDE", 96, 46); c.font = `16px ${sans}`; c.fillText("Shopping Mall", 96, 70); });
@@ -434,7 +458,7 @@ function construireCorbier(A, L, scene) {
     const sl = (L2 - .4 - 2 * dw) / 2; if (sl > .12) for (const u of [a + .2 + sl / 2, b - .2 - sl / 2]) { add(new THREE.PlaneGeometry(sl, 2.0), verreF, u, 1.5, z + .01); box(sl, .5, .12, mat({ map: losT, roughness: .7 }), u, .25, z + .02); }
     for (const u of [cx - dw - .04, cx + dw + .04]) box(.08, 2.5, .13, boisF, u, 1.25, z + .03); box(L2 - .2, .08, .14, boisF, cx, 2.18, z + .03); box(L2 - .2, .07, .13, boisF, cx, 2.5, z + .03); add(new THREE.PlaneGeometry(L2 - .2, .3), verreF, cx, 2.34, z + .01);
     porteBat(cx - dw, 1.08, z + .03, Math.PI / 2, -1, 1, dw, 2.12, porteM, cx, z); porteBat(cx + dw, 1.08, z + .03, Math.PI / 2, 1, -1, dw, 2.12, porteM, cx, z);
-    if (o.orange) box(L2 - .25, .64, .06, mat({ color: 0xb8682a, roughness: .7 }), cx, 2.98, z + .03);
+    if (RS) { enseigneS(a + .25, b - .25, z + .08, o.caisse ? "caisse" : "gal"); return; } if (o.orange) box(L2 - .25, .64, .06, mat({ color: 0xb8682a, roughness: .7 }), cx, 2.98, z + .03);
     enseigne(cx - .66, cx + .66, z + (o.orange ? .06 : 0), galT, .46, 2.98, .05, .2);
     if (o.caisse) enseigne(cx + .7, cx + 1.1, z, txT(96, 96, "#f2f0ea", "#2a2a2a", "Caisse\nremontées\nSkipass", 18, `bold @ ${sans}`), .4, 2.98, .05, .2); };
   for (const l of LIGNES) { const a = l.x0, b = l.x1, cx = (a + b) / 2, w = b - a;
@@ -442,11 +466,11 @@ function construireCorbier(A, L, scene) {
     const G = (nom, fond, coul) => ({ nom, fond, coul, motif: "souv", police: `bold 46px ${sans}` });
     switch (l.id) {
       case "vitres": { boutiqueF(l, { portes: [[a + 1.2, .9], [a + 2.1, .9], [b - 1.6, .9]], pas: 1.05, dedans: "rayons" }); break; }   /* (10.145 : après les Roches Blanches, les vitrines de bois de la galerie, d'après la photo) */
-      case "sherpa": { const z = boutiqueF(l, { portes: [[a + .7, .9], [a + 1.62, .9]], dedans: "rayons", g: G("SHERPA · Supermarché", "#f4f4f2", "#1a4a9a") }); enseigne(b - 1.7, b - .35, z, sherpaT, .42); break; }
-      case "skiloc": { const z = boutiqueF(l, { soub: "bois", dedans: "skis", g: G("SKISET · LOCATION DE SKI", "#f2f2ee", "#c8202a") });   // (fermée : les planches claires)
-        add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ map: repT(planchesT, Math.max(1, Math.round(w / 1.4))), roughness: .8 }), cx, 1.5, z + .07); store(a + .1, b - .1, z, skisetBande("LOCATION DE SKI  ·  SKI RENTAL"), 0xf2f2ee, .6, 2.55, .26); break; }
-      case "skiset": { const z = boutiqueF(l, { soub: "bois", dedans: "skis", g: G("SKISET", "#f2f2ee", "#c8202a") });   // (le treillage)
-        add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ map: repT(treillisT, Math.max(1, Math.round(w / 1.2))), roughness: .8 }), cx, 1.5, z + .07); store(a + .1, b - .1, z, skisetBande("SKISET"), 0xf2f2ee, .6, 2.55, .26); break; }
+      case "sherpa": { const z = boutiqueF(l, { portes: [[a + .7, .9], [a + 1.62, .9]], dedans: "rayons", g: G("SHERPA · Supermarché", "#f4f4f2", "#1a4a9a") }); RS || enseigne(b - 1.7, b - .35, z, sherpaT, .42); break; }
+      case "skiloc": { const z = boutiqueF(l, { soub: "bois", ferme: "pla", dedans: "skis", g: G("SKISET · LOCATION DE SKI", "#f2f2ee", "#c8202a") });   // (fermée : les planches claires)
+        if (!RS) add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ map: repT(planchesT, Math.max(1, Math.round(w / 1.4))), roughness: .8 }), cx, 1.5, z + .07); store(a + .1, b - .1, z, skisetBande("LOCATION DE SKI  ·  SKI RENTAL"), 0xf2f2ee, .6, 2.55, .26); break; }
+      case "skiset": { const z = boutiqueF(l, { soub: "bois", ferme: "tre", dedans: "skis", g: G("SKISET", "#f2f2ee", "#c8202a") });   // (le treillage)
+        if (!RS) add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ map: repT(treillisT, Math.max(1, Math.round(w / 1.2))), roughness: .8 }), cx, 1.5, z + .07); store(a + .1, b - .1, z, skisetBande("SKISET"), 0xf2f2ee, .6, 2.55, .26); break; }
       case "vet": { const z = boutiqueF(l, { soub: "blanc", portes: [[a + .6, .85]], dedans: "habits", g: G("SKISET · VÊTEMENTS · LOCATION", "#f2f2ee", "#c8202a") });
         affiche(cx + .45, 1.2, .8, 1.5, z, locPosT); store(a + .1, b - .1, z, txT(512, 64, "#f4f4f2", "#c8202a", "VÊTEMENTS  ·  LOCATION", 30, `bold @ ${sans}`), 0xf2f2ee, .6, 2.55, .26); break; }
       case "locskis": { const z = boutiqueF(l, { soub: "blanc", portes: [[a + .55, .8]], dedans: "skis", g: G("location de skis", "#e0482a", "#ffffff") });
@@ -454,28 +478,30 @@ function construireCorbier(A, L, scene) {
       case "quasar": { const z = boutiqueF(l, { soub: "bois", portes: [[b - .7, .9]], dedans: "habits", pas: 1.2, g: G("quasar · boutique", "#e0482a", "#ffffff") });
         store(a + .1, b - .1, z, txT(512, 64, "#e0482a", "#ffffff", "quasar  ·  boutique", 38, `bold @ ${sans}`, { raye: 16 }), 0xe0482a, .5, 2.55, .28); break; }
       case "interLR": case "interFN": { const fn = l.id === "interFN", z = boutiqueF(l, { soub: "bleu", portes: [[fn ? a + .6 : b - .6, .85]], dedans: "skis", g: G(fn ? "INTERSPORT · FRONT DE NEIGE" : "INTERSPORT · LOCATION RENT", "#1a3a8a", "#ffffff") });
-        enseigne(a + .3, b - .3, z, interT, .5); store(a + .1, b - .1, z, txT(512, 64, "#2a5ac8", "#ffffff", fn ? "FRONT DE NEIGE" : "LOCATION RENT", 34, `bold @ ${sans}`), 0x2a5ac8, .9, 2.55, .26);
+        RS || enseigne(a + .3, b - .3, z, interT, .5); store(a + .1, b - .1, z, txT(512, 64, "#2a5ac8", "#ffffff", fn ? "FRONT DE NEIGE" : "LOCATION RENT", 34, `bold @ ${sans}`), 0x2a5ac8, .9, 2.55, .26);
         affiche(fn ? b - .75 : a + .75, .9, 1.0, 1.35, z, fn ? skieurT : interPosT); affiche(fn ? b - 1.7 : a + 1.7, .8, .9, 1.35, z, fn ? interPosT : skieurT); break; }
       case "pharma": { const z = boutiqueF(l, { portes: [[a + 2.6, .9]], dedans: "pharma", g: G("PHARMACIE", "#2a7a3a", "#ffffff") });   // (les vitraux verts « Pharmacie », la croix verte lumineuse, les affiches)
-        enseigne(a + .15, b - .15, z, repT(pharT, Math.max(1, Math.round(w / 2.8))), .62, 2.98, .06, .25); store(a + .1, b - .1, z, txT(256, 32, "#f4f4f2", "#2a7a3a", "", 10, `@ ${sans}`, { bord: "#2a7a3a" }), 0xf2f2ee, .35, 2.5, .1);
+        RS || enseigne(a + .15, b - .15, z, repT(pharT, Math.max(1, Math.round(w / 2.8))), .62, 2.98, .06, .25); store(a + .1, b - .1, z, txT(256, 32, "#f4f4f2", "#2a7a3a", "", 10, `@ ${sans}`, { bord: "#2a7a3a" }), 0xf2f2ee, .35, 2.5, .1);
         affiche(b - 1.0, 1.0, 1.3, 1.4, z, pharPosT); affiche(a + 1.1, 1.0, 1.1, 1.35, z, skieurT); affiche(a + 4.0, .8, 1.0, 1.35, z, interPosT);
-        const cr = lum(mat({ color: 0x1a8a3a, emissive: 0x20c050, emissiveIntensity: .5 }), .5, 1.8); box(.06, .06, 1.2, boisF, b - 1.9, 2.32, z + .6); box(.04, .3, .04, boisF, b - 1.9, 2.17, z + 1.15); box(.08, .6, .2, cr, b - 1.9, 1.72, z + 1.15); box(.08, .2, .6, cr, b - 1.9, 1.72, z + 1.15);   /* (10.127 : la croix sort du store, sur sa potence) */ break; }
+        if (RS) { PU("potence", b - 1.9, 1.9, z + .75, 0, 1, 1, 1.4); PU("lum_croix", b - 1.9, 1.9, z + .75, Math.PI / 2, .8, .8); break; } const cr = lum(mat({ color: 0x1a8a3a, emissive: 0x20c050, emissiveIntensity: .5 }), .5, 1.8); box(.06, .06, 1.2, boisF, b - 1.9, 2.32, z + .6); box(.04, .3, .04, boisF, b - 1.9, 2.17, z + 1.15); box(.08, .6, .2, cr, b - 1.9, 1.72, z + 1.15); box(.08, .2, .6, cr, b - 1.9, 1.72, z + 1.15);   /* (10.127 : la croix sort du store, sur sa potence) */ break; }
       case "patis": { const z = boutiqueF(l, { portes: [[b - .7, .9]], pas: 1.4, dedans: "salon", g: G("Pâtisserie « La Gourmande » · Salon de Thé", "#3c3c3c", "#f4f0e8") });
         store(a + .1, b - .1, z, txT(1024, 64, "#3c3c3c", "#f4f0e8", "Pâtisserie « La Gourmande » Salon de Thé", 36, `italic bold @ ${serif}`), 0x3c3c3c, .5, 2.55, .28); break; }
-      case "sombre": { const z = boutiqueF(l, { soub: "bois", portes: [[cx, .9]], g: G("", "#1e1e22", "#f2f2ee") }); add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ color: 0x16181a, roughness: .4 }), cx, 1.5, z - .3); break; }
-      case "lampes": { const z = boutiqueF(l, { soub: "bois", papier: true, g: G("", "#5a1a14", "#f4e0c0") });   // (le bar fermé, ses vitres blanchies, les lampes rouges sur leurs potences)
-        for (let k = 0; k < 4; k++) { const u = a + (k + .5) * w / 4; box(.05, .05, .5, boisF, u, 2.45, z + .25); cyl(.005, .005, .25, boisF, u, 2.3, z + .48, 3); add(new THREE.SphereGeometry(.09, 10, 8), lum(mat({ color: 0xc81a1a, emissive: 0xff2010, emissiveIntensity: .3 }), .3, 1.6), u, 2.12, z + .48); } break; }
+      case "sombre": { const z = boutiqueF(l, { soub: "bois", portes: [[cx, .9]], dedans: "souv", g: G("", "#1e1e22", "#f2f2ee") }); if (!RS) add(new THREE.PlaneGeometry(w - .3, 1.95), mat({ color: 0x16181a, roughness: .4 }), cx, 1.5, z - .3); break; }
+      case "lampes": { const z = boutiqueF(l, { soub: "bois", papier: !RS, dedans: "tables", g: G("", "#5a1a14", "#f4e0c0") });   // (le bar fermé, ses vitres blanchies, les lampes rouges sur leurs potences)
+        if (!RS) for (let k = 0; k < 4; k++) { const u = a + (k + .5) * w / 4; box(.05, .05, .5, boisF, u, 2.45, z + .25); cyl(.005, .005, .25, boisF, u, 2.3, z + .48, 3); add(new THREE.SphereGeometry(.09, 10, 8), lum(mat({ color: 0xc81a1a, emissive: 0xff2010, emissiveIntensity: .3 }), .3, 1.6), u, 2.12, z + .48); } break; }
       case "jack": { const z = boutiqueF(l, { sansVitrine: true, g: G("JACK ★★ CIRCUS", "#e8c020", "#c8202a") });   // (le comptoir peint du clown, l'enseigne de fête foraine)
-        box(w - .2, 1.0, .5, mat({ map: jackMurT, roughness: .7 }), cx, .5, z + .2); add(new THREE.PlaneGeometry(w - .3, 1.2), verreF, cx, 1.65, z + .01); affiche(cx, w - .4, 1.0, 1.7, z - .3, prodT);
-        box(w - .2, .06, .6, mat({ color: 0xf2f2ee }), cx, 1.02, z + .2); enseigne(a + .05, b - .05, z, jackT, .9, 2.85, .12, .2); break; }
-      case "pico": { const z = boutiqueF(l, { soub: "bois", portes: [[a + 1.0, .9], [a + 2.0, .9], [b - 1.0, .85, mat({ color: 0xf2f2ee, roughness: .6 })]], papier: true, dedans: "tables", g: G("LA PICORAILLE · Bar Pizzeria", "#1f4fb0", "#ffffff") });
-        add(new THREE.PlaneGeometry(.55, .9), mat({ map: menuT }), a + 2.9, 1.3, z + .12); break; }
-      case "sport2000": { const z = boutiqueF(l, { soub: "blanc", portes: [[a + .65, .85, mat({ color: 0xf2f2ee, roughness: .6 })]], dedans: "skis", g: G("SPORT 2000 · LOCATION", "#2a2a30", "#ffffff") }); enseigne(a + .2, b - .2, z, sport2000T, .5); break; }
-    } }
+        if (RS) { const n = Math.max(1, Math.round(w / 1.3)); for (let i = 0; i < n; i++) PU("b_cir", a + .1 + (i + .5) * (w - .2) / n, .02, z - .1, 0, (w - .2) / n / 1.3); store(a + .1, b - .1, z, null, 0xe8302a, .7); break; } box(w - .2, 1.0, .5, mat({ map: jackMurT, roughness: .7 }), cx, .5, z + .2); add(new THREE.PlaneGeometry(w - .3, 1.2), verreF, cx, 1.65, z + .01); affiche(cx, w - .4, 1.0, 1.7, z - .3, prodT);
+        box(w - .2, .06, .6, mat({ color: 0xf2f2ee }), cx, 1.02, z + .2); RS || enseigne(a + .05, b - .05, z, jackT, .9, 2.85, .12, .2); break; }
+      case "pico": { const z = boutiqueF(l, { soub: "bois", portes: [[a + 1.0, .9], [a + 2.0, .9], [b - 1.0, .85, mat({ color: 0xf2f2ee, roughness: .6 })]], papier: !RS, dedans: "tables", g: G("LA PICORAILLE · Bar Pizzeria", "#1f4fb0", "#ffffff") });
+        affiche(a + 2.9, .6, .8, 1.35, z + .12); break; }
+      case "sport2000": { const z = boutiqueF(l, { soub: "blanc", portes: [[a + .65, .85, mat({ color: 0xf2f2ee, roughness: .6 })]], dedans: "skis", g: G("SPORT 2000 · LOCATION", "#2a2a30", "#ffffff") }); RS || enseigne(a + .2, b - .2, z, sport2000T, .5); break; }
+    }
+    if (RS) { const N2 = { sherpa: "sherpa", skiloc: "skiset", skiset: "skiset", vet: "vet", locskis: "locskis", quasar: "quasar", interLR: "inter1", interFN: "inter2", pharma: "pharma", patis: "patis", sombre: "souv", lampes: "refuge", jack: "jack", pico: "pico", sport2000: "sport" }[l.id]; if (N2) enseigneS(a + .22, b - .22, zfAt(cx) + .10, N2); } }
   // les blocs : la résidence au-dessus, ses avancées et ses renfoncements ; les murs en retour, les bouts
   for (const [a, b, z, r] of BLOCS) { residence(a, b, z, 3, r ? facR : facG, { rouge: !!r, galerie: true }); box(b - a, .08, .66, boisF, (a + b) / 2, 3.42, z - .33); }
   for (let i = 1; i < BLOCS.length; i++) { const zA = BLOCS[i - 1][2], zB = BLOCS[i][2]; if (Math.abs(zA - zB) < .05) continue; box(.3, 3.4, Math.abs(zA - zB), facS, BLOCS[i][0], 1.7, (zA + zB) / 2); }
   for (const x of [-10, 66]) box(.3, 3.4, 12.6, facS, x, 1.7, -6.3);
+  if (RS) { for (const [x, ry] of [[-10.12, -Math.PI / 2], [66.12, Math.PI / 2]]) for (const z of [-3.2, -9.3]) { PU("pig", x, 0, z, ry, 1, 1, 1, 0x9a6a4a); PU("pigo", x, 0, z, ry); } for (let i = 1; i < BLOCS.length; i++) { const zA = BLOCS[i - 1][2], zB = BLOCS[i][2], d = Math.abs(zA - zB); if (d > .05) PU("ret", BLOCS[i][0] + (zA > zB ? .14 : -.14), 0, (zA + zB) / 2, zA > zB ? Math.PI / 2 : -Math.PI / 2, d, 1, 1, 0xe0b48c); } }
 
   /* ---------- à gauche : la piscine, la galerie Charvin, les tours ---------- */
   /* (10.102, d'après les vues du ciel) au bout du Front de Neige : le bâtiment bas dont le toit, au niveau de la promenade, porte l'aire de jeux (trampolines, structure gonflable,
@@ -587,10 +613,16 @@ function construireCorbier(A, L, scene) {
     for (const [x, z, h, w] of [[-104, -14, 50, 18], [-110, 10, 46, 16], [-100, 34, 42, 15]]) { box(w, h, 15, mat({ map: tourO, fog: false }), x, h / 2, z); box(w + 1, 1.2, 16, mat({ color: 0x5a2a12 }), x, h + .6, z); } }   // (les tours orangées, au bout de la piscine)
 
   /* ---------- le bâtiment de l'École du Ski Français, la Fontaine de l'Ours ---------- */
-  { const n0E = scene.children.length; residence(-39, -1, -3.2, 3, facG);
-    { const corps = scene.children[n0E]; scene.remove(corps); const H = 3.4 + 3 * 2.8, zc = -3.2 - 6.6;   /* (10.128 : le corps de l'École du Ski, ouvert au rez-de-chaussée : le passage de la galerie) */
+  { const n0E = scene.children.length, n0R = RS ? RS.length : 0; residence(-39, -1, -3.2, 3, facG);
+    { const corps = scene.children[n0E], corps2 = scene.children[n0E + 1]; scene.remove(corps); if (RS) scene.remove(corps2); const H = 3.4 + 3 * 2.8, zc = -3.2 - 6.6;   /* (10.128 : le corps de l'École du Ski, ouvert au rez-de-chaussée : le passage de la galerie) */
       const bx = (x0, x1, z0, z1, y0 = 0, y1 = H) => box(x1 - x0, y1 - y0, z1 - z0, facS, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);   /* (10.132 : découpé autour du hall final de la galerie et de la porte) */
-      bx(-39, -36.25, -15.2, -3.2); bx(-23.35, -14.05, -15.2, -3.2); bx(-11.75, -1, -15.2, -3.2); bx(-14.05, -11.75, -15.2, -7.6); bx(-14.05, -11.75, -7.6, -3.2, 2.7); bx(-36.25, -23.35, -15.2, -13.25); bx(-36.25, -27.6, -3.95, -3.2); bx(-36.25, -23.35, -13.25, -3.2, 3.25); bx(-27.6, -23.35, -3.95, -3.2, 2.6); void zc; }   /* (10.108 : collé à la longue résidence — plus d'espace entre les deux) */
+      if (RS) { /* (10.507) les étages en retrait, derrière les chambres ; en bas, de vraies vitrines creusées dans le mur */
+        const F = -5.4; bx(-39, -1, -15.2, -5.65, 3.4); for (const [a, b] of [[-39, -36.25], [-23.35, -14.05], [-11.75, -1]]) { bx(a, b, -15.2, F, 0, 3.4); bx(a, b, F, -3.3, 2.56, 3.4); bx(a, a + .12, F, -3.2, 0, 2.6); bx(b - .12, b, F, -3.2, 0, 2.6); }
+        bx(-14.05, -11.75, -15.2, -7.6, 0, 3.4); bx(-14.05, -11.75, -7.6, -3.2, 2.7, 3.4); bx(-36.25, -23.35, -15.2, -13.25, 0, 3.4); bx(-36.25, -27.6, -3.95, -3.86, 0, 3.4); bx(-36.25, -27.6, -3.86, -3.3, 2.56, 3.4); bx(-36.25, -23.35, -13.25, -3.2, 3.25, 3.4); bx(-27.6, -23.35, -3.95, -3.2, 2.6, 3.4);
+        const piece = (a, b, zb) => { const w = b - a, d = -3.2 - zb, cx = (a + b) / 2, cz = (zb - 3.2) / 2; const f = add(new THREE.PlaneGeometry(w, d), solBois, cx, .02, cz); f.rotation.x = -Math.PI / 2; const p = add(new THREE.PlaneGeometry(w, d), plafL, cx, 2.55, cz); p.rotation.x = Math.PI / 2; add(new THREE.PlaneGeometry(w, 2.55), murC, cx, 1.27, zb + .01); for (const [x, ry] of [[a + .01, Math.PI / 2], [b - .01, -Math.PI / 2]]) add(new THREE.PlaneGeometry(d, 2.55), murC, x, 1.27, cz, ry); };
+        for (const [a, b, k] of [[-38.88, -36.37, "skis"], [-23.23, -19.5, "tables"], [-19.5, -14.17, "souv"], [-11.63, -6.4, "terroir"], [-6.4, -1.12, "habits"]]) { piece(a, b, F); contenu(a, b, -3.45, F + .08, k); for (let u = a + 1.2; u < b - .4; u += 2.4) { PU("m_neon", u, 2.54, -4.2); PU("lum_neon", u, 2.54, -4.2); } }
+        piece(-36.25, -27.6, -3.86); ["b_skis", "b_boot", "b_from", "b_com", "b_epi", "b_from"].forEach((n, i) => PU(n, -35.5 + i * 1.43, .02, -3.84, 0, 1.05, 1, .82)); for (const u of [-34.5, -31.5, -29]) { PU("m_neon", u, 2.54, -3.5); PU("lum_neon", u, 2.54, -3.5); }
+        for (const z of [-6.25, -12.3]) { PU("pig", -39.1, 0, z, -Math.PI / 2, 1, 1, 1, 0xb88a68); PU("pigo", -39.1, 0, z, -Math.PI / 2); } } else { bx(-39, -36.25, -15.2, -3.2); bx(-23.35, -14.05, -15.2, -3.2); bx(-11.75, -1, -15.2, -3.2); bx(-14.05, -11.75, -15.2, -7.6); bx(-14.05, -11.75, -7.6, -3.2, 2.7); bx(-36.25, -23.35, -15.2, -13.25); bx(-36.25, -27.6, -3.95, -3.2); bx(-36.25, -23.35, -13.25, -3.2, 3.25); bx(-27.6, -23.35, -3.95, -3.2, 2.6); } void zc; }   /* (10.108 : collé à la longue résidence — plus d'espace entre les deux) */
     /* (10.145, d'après la photo du 461 promenade du Front de Neige) le rez-de-chaussée : côté piscine l'ESF (le grand panneau rouge, la porte vitrée, les plaques esf),
        puis le bar-restaurant-pizzeria Les Roches Blanches (ses quatre enseignes brunes entre les consoles, le lambrequin, les chaises retournées derrière les vitres),
        puis la galerie marchande : les portes et les vitrines de bois, son panneau « Galerie marchande · Shopping Mall » */
@@ -599,20 +631,20 @@ function construireCorbier(A, L, scene) {
       const galT2 = tT(256, 128, (c, w, h) => { c.fillStyle = "#4a3e36"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,240,210,.35)"; c.fillRect(0, 0, w, 40); c.fillStyle = "#6a5446"; c.fillRect(0, 96, w, 32); });
       const sec = [[-39, -34.3, "esf"], [-34.3, -26.35, "rb"], [-23.65, -19.5, "rb"], [-19.5, -14.2, "gal"], [-11.6, -1.1, "gal"]];
       for (const [a, b, k] of sec) { poteau(a, Z); poteau(b, Z); bandeau(a, b, Z);
-        if (k === "esf") { vitrine(a, b, Z, { soub: "rouge", portes: [[a + .7, .9]] }); box((b - a) * .5, 2.0, .06, mat({ color: 0xc41e26, roughness: .5 }), b - .12 - (b - a) * .25, 1.5, Z + .05); fond(a, b, prodT);
+        if (RS) { vitrine(a, b, Z, { soub: k === "esf" ? "rouge" : undefined, pas: 1.05, portes: k === "esf" ? [[a + .7, .9]] : [] }); if (k === "esf") { enseigneS(a + .15, b - .15, Z + .1, "esf"); affiche(b - 1, .8, 1.1, 1.45, Z + .06); } } else if (k === "esf") { vitrine(a, b, Z, { soub: "rouge", portes: [[a + .7, .9]] }); box((b - a) * .5, 2.0, .06, mat({ color: 0xc41e26, roughness: .5 }), b - .12 - (b - a) * .25, 1.5, Z + .05); fond(a, b, prodT);
           for (const u of [b - 1.9, b - .9]) add(new THREE.PlaneGeometry(.62, .24), mat({ map: esfP }), u, .28, Z + .09); enseigne(a + .1, b - .1, Z, esfT, .5); }
         else if (k === "rb") { vitrine(a, b, Z, { pas: 1.0 }); fond(a, b, RBt, .25); }
         else { vitrine(a, b, Z, { portes: [] }); fond(a, b, galT2, .2); } }   // (10.163 : à côté de la porte battante, plus de portes vitrées)
-      { const a = -34.3, b = -19.5, w = b - a; ["SPÉCIALITÉS\nSAVOYARDES", "PIZZERIA", "RESTAURANT", "BAR"].forEach((t, i) => enseigne(a + i * w / 4 + .35, a + (i + 1) * w / 4 - .35, Z, txT(256, 64, "#5a2c18", "#f4ece0", t, t.length > 12 ? 24 : 40, `bold @ ${sans}`), .55, 3.0, .12));
+      if (RS) { enseigneS(-33.9, -27.2, Z + .1, "roches", .6); enseigneS(-18.9, -14.8, Z + .1, "gal"); enseigneS(-23.2, -19.8, Z + .1, "refuge"); enseigneS(-11.2, -7.0, Z + .1, "from_"); enseigneS(-5.6, -1.5, Z + .1, "vet"); store(-34.2, -26.5, Z, null, 0xb04028, .7); affiche(-12.0 + 1.6, .8, 1.1, 1.45, Z + .06); affiche(-15.4, .8, 1.1, 1.45, Z + .06); } else { const a = -34.3, b = -19.5, w = b - a; ["SPÉCIALITÉS\nSAVOYARDES", "PIZZERIA", "RESTAURANT", "BAR"].forEach((t, i) => enseigne(a + i * w / 4 + .35, a + (i + 1) * w / 4 - .35, Z, txT(256, 64, "#5a2c18", "#f4ece0", t, t.length > 12 ? 24 : 40, `bold @ ${sans}`), .55, 3.0, .12));
         store(a + .1, b - .1, Z, txT(1024, 48, "#5a2414", "#f4ece0", "BAR      RESTAURANT      PIZZERIA      LES ROCHES BLANCHES", 30, `bold @ ${sans}`), 0x6a2a18, .35, 2.62, .22); }
-      enseigne(-9.6, -7.4, Z, galT, .5, 2.98, .05, .2); }
+      if (!RS) enseigne(-9.6, -7.4, Z, galT, .5, 2.98, .05, .2); }
     { const cadre = mat({ color: 0x5a3018, roughness: .7 }), boisP = mat({ map: tT(64, 128, (c, w, h) => { c.fillStyle = "#8a5a32"; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 8) { c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(x, 0, 1, h); } c.strokeStyle = "#5a3418"; c.lineWidth = 4; c.strokeRect(8, 10, w - 16, 50); c.strokeRect(8, 70, w - 16, 48); c.fillStyle = "#b8ccd4"; c.fillRect(14, 16, w - 28, 38); }), roughness: .7 });
       for (const sx of [-1.35, 1.35]) box(.15, 2.3, .22, cadre, -25 + sx, 1.15, -3.1); box(2.85, .18, .22, cadre, -25, 2.35, -3.1);
       porteBat(-26.25, 1.08, -3.12, Math.PI / 2, -1, 1, 1.25, 2.15, boisP, -25, -3.1); for (const sx of [-1.25, 1.25]) box(.15, 2.3, .22, cadre, -12.9 + sx, 1.15, -3.1); box(2.65, .18, .22, cadre, -12.9, 2.35, -3.1);
       porteBat(-14.0, 1.08, -3.12, Math.PI / 2, -1, 1, 1.1, 2.15, boisP, -12.9, -3.1); porteBat(-11.8, 1.08, -3.12, Math.PI / 2, 1, -1, 1.1, 2.15, boisP, -12.9, -3.1);   /* (10.141 : la seconde double porte battante, au centre de la façade) */ porteBat(-23.75, 1.08, -3.12, Math.PI / 2, 1, -1, 1.25, 2.15, boisP, -25, -3.1); }
     // la terrasse de bois de la Fontaine de l'Ours, sa barrière de rondins
     // (10.123 : le parquet sombre et sa barrière retirés : le platelage clair va jusqu'au bâtiment)
-    for (const o of scene.children.slice(n0E)) o.position.x -= 9; }   // (10.105, d'après la photo : juste derrière la longueur de bâtiment de la piscine)
+    for (const o of scene.children.slice(n0E)) o.position.x -= 9; if (RS) for (const q of RS.slice(n0R)) q[1] -= 9; }   // (10.105, d'après la photo : juste derrière la longueur de bâtiment de la piscine)
   /* (10.107, d'après les photos) le petit chalet de la Fontaine de l'Ours, entre l'École du Ski et la piscine : le soubassement crème, le haut en madriers de bois et ses fenêtres,
      le toit de tôle qui avance ; devant, côté piscine, sa terrasse de dalles claires, ses tables carrées blanches et ses chaises ajourées rouges et noires, sous la grande voile d'ombrage grise ;
      les parasols bleu clair au bout ; côté rue, l'enseigne « CRÊPES », les ardoises Carlsberg, le menu dans sa petite vitrine à toit */
@@ -684,7 +716,7 @@ function construireCorbier(A, L, scene) {
       const n = Math.max(2, Math.round((x1 - x0) / 2.9)); for (let k = 0; k <= n; k++) { const x = x0 + k * (x1 - x0) / n; cyl(.06, .06, 2.8, blanc, x, 1.4, z1, 8); OB.push([x, z1, .3]); const ch = box(.1, .14, z1 - z0 + .3, blanc, x, 2.95, (z0 + z1) / 2); ch.rotation.x = .045; }
       box(x1 - x0, .16, .16, blanc, cx, 2.8, z1); for (let z = z0 + .3; z < z1; z += .42) box(x1 - x0, .05, .14, blanc, cx, 3.06 - (z - z0) * .045, z);
       const tp = box(x1 - x0, .02, z1 - z0, mat({ color: 0xf4f4f2, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false }), cx, 3.0, (z0 + z1) / 2); tp.rotation.x = .045;
-      const bT = tT(1024, 96, (c, w, h) => { c.fillStyle = "#1f4fb0"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.fillRect(0, h - 12, w, 4); c.font = `bold 44px ${sans}`; c.textBaseline = "middle"; c.textAlign = "center"; ["BAR", "PIZZERIA", "RESTAURANT", "LA PICORAILLE"].forEach((t, i) => c.fillText(t, w * (i + .5) / 4, 42)); });
+      const bT = tT(1024, 96, (c, w, h) => { c.fillStyle = "#1f4fb0"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.fillRect(0, h - 12, w, 4); c.font = `bold 44px ${sans}`; c.textBaseline = "middle"; c.textAlign = "center"; ["BAR", "PIZZERIA", "RESTAURANT", "LA PICORAILLE"].forEach((t, i) => c.fillText(t, w * (i + .5) / 4, 42, w / 4 - 34)); });
       add(new THREE.PlaneGeometry(x1 - x0, .42), lum(mat({ map: bT, emissive: 0xffffff, emissiveMap: bT, emissiveIntensity: .12, side: THREE.DoubleSide }), .12, .8), cx, 2.98, z1 + .1);
       tables(x0 + 2.4, x1, z0 + .8, z1 - .3, [gris]);
       const gx = (LS.x0 + LS.x1) / 2, gz = 2.4, nv = mat({ color: 0x1c2a5a, roughness: .7, side: THREE.DoubleSide });
@@ -801,7 +833,7 @@ function construireCorbier(A, L, scene) {
     { const HT0 = .45, nT0 = scene.children.length, oT0 = OB.length; const x0 = -42.4, x1 = -29.6, z0 = -2.5, z1 = 3.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, porte = [-35.2, -33.4], XS = -36.2;   /* (10.147 : plus petite, scindée en deux par une paroi de verre : le côté restaurant, le côté salon) */
       const noir = mat({ color: 0x1c1e20, roughness: .5, metalness: .4 }), verre = mat({ color: 0xdcecf2, roughness: .04, metalness: .3, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide }), rouge = mat({ color: 0xd8202a, roughness: .6, side: THREE.DoubleSide });
       L.solsPlus.push(sol(x0, x1, z0, z1, mat({ map: deckT, roughness: .8 }), .06));
-      const banT = tT(1024, 96, (c, w, h) => { c.fillStyle = "#d8202a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = `bold 40px ${sans}`; c.textAlign = "center"; c.textBaseline = "middle"; for (let k = 0; k < 3; k++) { c.fillText("LES ROCHES BLANCHES", w * (k + .5) / 3, h / 2 + 2); } });
+      const banT = tT(1024, 96, (c, w, h) => { c.fillStyle = "#d8202a"; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; c.font = `bold 40px ${sans}`; c.textAlign = "center"; c.textBaseline = "middle"; for (let k = 0; k < 3; k++) { c.fillText("LES ROCHES BLANCHES", w * (k + .5) / 3, h / 2 + 2, w / 3 - 50); } });
       const paroi = (xa, za, xb, zb, bache) => { const L2 = Math.hypot(xb - xa, zb - za), a2 = Math.atan2(zb - za, xb - xa), n = Math.max(1, Math.round(L2 / 2)), mx = (xa + xb) / 2, mz = (za + zb) / 2;
         for (let k = 0; k <= n; k++) { const x = xa + (xb - xa) * k / n, z = za + (zb - za) * k / n; box(.08, 1.6, .08, noir, x, .8, z); }
         box(L2, .06, .08, noir, mx, 1.6, mz, -a2); box(L2, .06, .08, noir, mx, .9, mz, -a2); add(new THREE.PlaneGeometry(L2, 1.5), verre, mx, .8, mz, -a2);
@@ -1883,6 +1915,7 @@ function construireCorbier(A, L, scene) {
   { scene.updateMatrixWorld(true); for (const g of scene.children.slice()) { if (!g.isGroup || g.userData.poser || g.userData.parts || g.userData.anime) continue; const ms = []; g.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) ms.push(o); }); for (const m of ms) scene.attach(m); if (!g.children.some(c => c.isMesh || c.isGroup || c.isLight)) scene.remove(g); } }
   if (EPI.ram && EPI.pose.length) { const par = new Map(); EPI.pose.forEach((m, i) => { if (!m.parent) return; const c = Math.round(m.position.x / 60) + "," + Math.round(m.position.z / 60) + "," + EPI.geos.indexOf(m.geometry); (par.get(c) || par.set(c, []).get(c)).push(m); });   /* (10.419 : par quartiers, pour n'afficher que ceux qu'on voit) */
     for (const A2 of par.values()) { const im = new THREE.InstancedMesh(EPI.ram[EPI.geos.indexOf(A2[0].geometry)], DECOR.rameaux(), A2.length); A2.forEach((m, i) => { m.updateMatrix(); im.setMatrixAt(i, m.matrix); m.scale.x *= .72; m.scale.z *= .72; }); im.castShadow = false; im.receiveShadow = true; im.userData.decor = true; im.raycast = () => {}; im.computeBoundingSphere(); scene.add(im); } }
+  if (RS) { const K = MD.sculpte.bati("corbier/residence", scene); for (const [n, x, y, z, ry, sx, sy, sz, c] of RS) K.P(n, null, -x, y, z, -ry, sx, sy, sz, c); K.fin(); K.nuit(false); const a5 = L.anim, dansG = (c) => c.z < -1 && GAL.y && GAL.y(-c.x, c.z) !== null && c.y < 3.2; void dansG; let nu = null; L.anim = tm => { try { a5 && a5(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) K.nuit(nu = !!L.nuit); K.maj(M.camera); }; L.RES = K; }
   if (CI) paysage();
   fusionStatique(scene, L, 0);
   /* (10.506) les cimes, la forêt, les touffes d'herbe ; l'air de la montagne : on voit loin */
