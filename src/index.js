@@ -557,7 +557,7 @@ export class Compteur extends DurableObject {
       if (m.lieu === "fetes" || m.lieu === "grande") { const n = await this.ctx.storage.get("bruit_fetes"); ws.send(JSON.stringify({ t: "bruit_fete", niveau: typeof n === "number" ? n : .5 })); }
       ws.send(JSON.stringify({ t: "cage", on: !!(await this.ctx.storage.get("cage003")) }));   // (la blague : laissez-passer 003 enfermée dans une cage, dans la cour)
       if (m.lieu === "mess") { const n = await this.ctx.storage.get("mess_vol"); ws.send(JSON.stringify({ t: "mess_vol", niveau: typeof n === "number" ? n : .5 })); }
-      if (m.lieu === "rue" || m.lieu === "grande") { const n = await this.ctx.storage.get("rue_vol"); ws.send(JSON.stringify({ t: "rue_vol", niveau: typeof n === "number" ? n : .5 })); }
+      if (m.lieu === "quartier" || m.lieu === "rue" || m.lieu === "grande") { const n = await this.ctx.storage.get("rue_vol"); ws.send(JSON.stringify({ t: "rue_vol", niveau: typeof n === "number" ? n : .5 })); }
       if (m.lieu === "fetes" || m.lieu === "grande") { const n = await this.ctx.storage.get("musique_vol"); ws.send(JSON.stringify({ t: "musique_vol", niveau: typeof n === "number" ? n : 1 })); }
       if (m.lieu === "fetes" || m.lieu === "cave") for (const jeu of ["flipper", "flechettes", "babyfoot", "goonies"])   /* (cave : le bar du sous-sol, où sont la borne des Goonies et le baby-foot) */ ws.send(JSON.stringify({ t: "flipper", jeu, top: this.classementFlipper(jeu) }));
       if (m.lieu === "grande") for (const jeu of ["tir", "pingpong"]) ws.send(JSON.stringify({ t: "flipper", jeu, top: this.classementFlipper(jeu) }));
@@ -690,7 +690,7 @@ export class Compteur extends DurableObject {
       await this.ctx.storage.put("mess_vol", niveau); this.diffuser("mess", { t: "mess_vol", niveau });
     } else if (m.t === "rue_vol" && a.admin) {   // le bruit de la ville, dans les rues : l'administrateur seul règle son volume, pour tout le monde
       const v = Number(m.niveau), niveau = Math.max(0, Math.min(1, Number.isFinite(v) ? v : .5));
-      await this.ctx.storage.put("rue_vol", niveau); for (const l of ["rue", "grande"]) this.diffuser(l, { t: "rue_vol", niveau });
+      await this.ctx.storage.put("rue_vol", niveau); for (const l of ["quartier", "rue", "grande"]) this.diffuser(l, { t: "rue_vol", niveau });
     } else if (m.t === "musique_vol" && a.admin) {   // le volume de la musique de la fête : l'administrateur seul, pour tout le monde
       const v = Number(m.niveau), niveau = Math.max(0, Math.min(1, Number.isFinite(v) ? v : 1));
       await this.ctx.storage.put("musique_vol", niveau); for (const l of ["fetes", "grande"]) this.diffuser(l, { t: "musique_vol", niveau });
@@ -705,9 +705,9 @@ export class Compteur extends DurableObject {
       const s = m.s, n = v => Number.isFinite(Number(v)) ? Math.round(Number(v) * 1000) / 1000 : 0;
       a.installe = s && (s.sorte === "assis" || s.sorte === "allonge") ? { sorte: s.sorte, x: n(s.x), y: n(s.y), z: n(s.z), h: n(s.h), ry: n(s.ry) } : null; ws.serializeAttachment(a);
       this.diffuser(a.lieu, { t: "installe", numero: a.numero, s: a.installe }, ws);
-    } else if (m.t === "assis" && (a.lieu === "fetes" || a.lieu === "cave" || a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs")) {
+    } else if (m.t === "assis" && (a.lieu === "fetes" || a.lieu === "cave" || a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs")) {
       // assis sur un tabouret du bar (son numéro), ou debout (null)
-      a.assis = Number.isInteger(m.i) && m.i >= 0 && m.i < (a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs" ? 400 : 20) ? m.i : null; ws.serializeAttachment(a);
+      a.assis = Number.isInteger(m.i) && m.i >= 0 && m.i < (a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs" ? 400 : 20) ? m.i : null; ws.serializeAttachment(a);
       this.diffuser(a.lieu, { t: "assis", numero: a.numero, i: a.assis }, ws);
     } else if (m.t === "slow_demande" && a.lieu && !a.slow) {
       // une invitation à danser un slow, envoyée seulement à la personne choisie

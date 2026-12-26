@@ -14507,14 +14507,14 @@ const LIEUX_BALLON = new Set(["grande", "notredame", "vosges", "tertre", "rex", 
 /* (10.346) la voûte de l'entrée : arrivé devant (depuis la rue, à la grille noire ; depuis la cour d'honneur, à l'entrée du porche), on s'arrête et l'on choisit :
    le poste de police, ou l'autre côté (sortir de la caserne / la cour d'honneur) ; le bonhomme fait le chemin tout seul. Au doigt, à la souris, au clavier ou à la manette. */
 const PORCHE_CHOIX = { poste: { x: -2.5, lx: .9, ligne: 2.55, sens: 1, choix: [["🏛️ Cour d'honneur", "cour"], ["🚪 Sortir de la caserne", "sortir"]] },   /* (10.347 : en quittant le poste, le même choix) */
-   rue: { ligne: -12.3, sens: -1, bande: [-14.5, -12.3], choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
+   quartier: { v82: true, ligne: 2.3, sens: -1, choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
   grande: { ligne: 15.3, sens: 1, bande: [15.3, 17.5], choix: [["🚔 Poste de police", "poste"], ["🚪 Sortir de la caserne", "sortir"]] } };
 function majPorcheChoix() { if (!M || !M.L) return; const C = PORCHE_CHOIX[M.lieu], moi = M.moiNum && M.gens.get(M.moiNum), PC = M.porcheC || (M.porcheC = {});
   if (!C || !moi || M.cine || M.L.apo || modeRE() || M.voyageB || window.__libV) { fermerPorcheChoix(); PC.prev = null; return; }
-  const q = moi.g.position, av = PC.prev; PC.prev = { x: q.x, z: q.z, lieu: M.lieu };
+  const q0 = moi.g.position, q = C.v82 ? (([x, z]) => ({ x, z }))(local82(q0.x, q0.z)) : q0, av = PC.prev; PC.prev = { x: q.x, z: q.z, lieu: M.lieu };
   if (PC.auto) { const A = PC.auto; if (A.lieu !== M.lieu) { PC.auto = null; return; } const d = Math.hypot(q.x - A.x, q.z - A.z); if (d < .45 || performance.now() > A.fin) { PC.auto = null; changerLieu(A.vers, A.arrivee, A.yaw); } else if (!moi.cible) allerVers(A.x, A.z, true); return; }
   const dans = Math.abs(q.x - (C.x || 0)) < (C.lx || 2.6) && q.z * C.sens > C.ligne * C.sens && q.z * C.sens < (C.ligne + C.sens * 2.2) * C.sens, venait = av && av.lieu === M.lieu && av.z * C.sens <= C.ligne * C.sens + .01;
-  if (dans && venait) { q.z = C.ligne; moi.cible = null; moi.chemin = []; moi.vit = 0; try { envoyerWS({ t: "aller", x: q.x, z: q.z }); } catch (e) {} ouvrirPorcheChoix(C); PC.prev.z = q.z; }
+  if (dans && venait) { if (C.v82) { const w = au82(q.x, C.ligne); q0.x = w[0]; q0.z = w[1]; q.z = C.ligne; } else q.z = C.ligne; moi.cible = null; moi.chemin = []; moi.vit = 0; try { envoyerWS({ t: "aller", x: q0.x, z: q0.z }); } catch (e) {} ouvrirPorcheChoix(C); PC.prev.z = q.z; }
   else if (PC.el && Math.hypot(q.x - (C.x || 0), q.z - C.ligne) > (C.x ? 1.6 : 3.5)) fermerPorcheChoix();
   if (PC.el) manettePorche(); }
 function fermerPorcheChoix() { const PC = M && M.porcheC; if (PC && PC.el) { PC.el.remove(); PC.el = null; removeEventListener("keydown", PC.kd, true); } }
@@ -14528,7 +14528,7 @@ function ouvrirPorcheChoix(C) { const PC = M.porcheC; if (PC.el) return; const C
 function majSelPorche() { const PC = M.porcheC; (PC.btns || []).forEach((b, i) => { b.style.transform = i === PC.sel ? "scale(1.1)" : "scale(1)"; b.style.borderColor = i === PC.sel ? "#ffd860" : "#8a6a3a"; }); }
 function manettePorche() { const PC = M.porcheC; let g = null; try { for (const g2 of (navigator.getGamepads ? navigator.getGamepads() : [])) if (g2 && g2.connected) { g = g2; break; } } catch (e) {} if (!g || performance.now() < (PC.mT || 0)) return;
   const B = (i) => !!(g.buttons[i] && g.buttons[i].pressed), ax = g.axes[0] || 0; if (B(14) || ax < -.5) { PC.sel = 0; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(15) || ax > .5) { PC.sel = PC.btns.length - 1; majSelPorche(); PC.mT = performance.now() + 250; } else if (B(0)) { PC.mT = performance.now() + 800; choisirPorche(PORCHE_CHOIX[M.lieu].choix[PC.sel][1]); } }
-function choisirPorche(k) { const PC = M.porcheC, rue = M.lieu === "rue"; fermerPorcheChoix(); const now = performance.now();
+function choisirPorche(k) { const PC = M.porcheC, rue = false; fermerPorcheChoix(); const now = performance.now(); if (M.lieu === "quartier") { M.passage = true; if (k === "poste") changerLieu("poste", [-2.5, 2.1], 0); else changerLieu("grande", [0, 13.2], 0); return; }
   if (M.lieu === "poste") { PC.auto = { lieu: "poste", x: -2.5, z: 2.9, vers: k === "cour" ? "grande" : "rue", arrivee: k === "cour" ? [0, 13.2] : [0, -9.5], yaw: k === "cour" ? 0 : Math.PI, fin: now + 6000 }; allerVers(PC.auto.x, PC.auto.z, true); return; }   /* (on va jusqu'à la porte, puis dans la cour ou dans la rue) */
   if (k === "poste") PC.auto = rue ? { lieu: "rue", x: -1.55, z: -18.2, vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, fin: now + 12000 } : { lieu: "grande", x: -1.5, z: 22.3, vers: "poste", arrivee: [-2.5, 2.1], yaw: 0, fin: now + 12000 };
   else if (k === "cour") PC.auto = { lieu: "rue", x: 0, z: -18.9, vers: "grande", arrivee: [0, 13.2], yaw: 0, fin: now + 12000 };
@@ -16900,6 +16900,7 @@ function chercherAction(t) {
     else if (M.L.afficheApo && M.L.afficheApo.visible && !M.L.apo && Math.hypot(x - M.L.afficheApo.position.x, z - M.L.afficheApo.position.z) < Math.max(.7, M.L.afficheApo.scale.x * .7)) a = { type: "affiche1996", label: "📰 Ramasser l'affiche" };
     else if (M.L.cabineTel && !estApo(M.lieu) && !moi.cible && (!moi.etg || moi.etg.n === 0) && Math.hypot(x - M.L.cabineTel[0], z - M.L.cabineTel[1]) < 1.15) a = { type: "composer", label: "☎️ Composer un numéro" };
     else if (M.L.afficheGB && Math.hypot(x - AFFICHE_GB.x, z - (AFFICHE_GB.z + .7)) < 1.25) a = { type: "gbAffiche", label: "👻 As-tu peur des fantômes ?" };   // (l'affiche du film, au mess)
+    else if (M.L.vf82 && Math.hypot(x - M.L.vf82[0], z - M.L.vf82[1]) < 3.6) a = { type: "videoFutur", label: "📼 Louer un film" };
     else if (M.L.videoFutur && M.lieu === "rue" && Math.abs(x - M.L.videoFutur.x) < 4.6 && z < M.L.videoFutur.z && z > M.L.videoFutur.z - 3) a = { type: "videoFutur", label: "📼 Louer un film" };   // (le Video Futur, en face de la caserne)
     else if (M.lieu === "grande" && !M.course && MD.course && MD.course.presGrille(x, z)) a = { type: "karts", label: "🏁 Course de karts" };   // (les 24 tours de la caserne : la grille de départ, dans la cour)
     else if (M.L.afficheLB && Math.hypot(x - AFFICHE_GB.x, z - (M.L.afficheLB.position.z - .7)) < 1.25) a = { type: "lbAffiche", label: "🧛 Croyez-vous aux vampires ?" };   // (l'affiche de Génération perdue, en face : ouverte à tous, une personne à la fois)
@@ -17149,7 +17150,11 @@ function leverRideau(vite) { const r = M && M.rid; if (!r) return; M.pauseRendu 
     if (la || now - t0 > 7000) { M.rid = null; r.d.style.transition = "opacity .55s"; r.d.style.opacity = "0"; r.d.style.pointerEvents = "none"; setTimeout(() => r.d.remove(), 600); } else requestAnimationFrame(f); }; requestAnimationFrame(f); }
 /* on passe une porte, on descend du bus : le rideau tombe d'abord, puis le lieu se construit derrière (le lieu déjà prêt, lui, s'ouvre aussitôt) */
 function passerLieu(id, arrivee, yaw = 0, face = false) { if (!M) return; if (M.lieu === id || (M.prets && M.prets[id]) || modeRE() || M.cine) return changerLieu(id, arrivee, yaw, face); if (M.enRoute) return; const V = M.enRoute = { id, porte: true }; M.passage = true; rideauLieu(id).pret.then(() => { if (!M || M.enRoute !== V) return; M.enRoute = null; changerLieu(id, arrivee, yaw, face); if (M && !M.enRoute && M.lieu !== id) { M.passage = false; leverRideau(true); } }); }
-function changerLieu(id, arrivee, yaw = 0, face = false) { if (M && M.retourFilm && (universDe(M.lieu) || estApo(M.lieu)) && !universDe(id) && !estApo(id)) { const R = M.retourFilm; M.retourFilm = null; id = R.lieu; arrivee = R.pos; yaw = R.yaw; face = false; }   // (10.17) le film fini : on revient là où on l'a pris
+/* (10.548) la rue de la caserne, c'est la vraie : on sort au 82, rue du Faubourg-Poissonnière, dans le quartier. L'ancienne rue inventée ne sert plus qu'aux mondes de films (z-rue, sh-rue).
+   Les deux façades ont les mêmes mesures : un point de l'ancienne rue (façade à z = -12) se retrouve, tourné, devant la vraie. */
+const VRAI82 = { x: -215.665, z: 37.445, ry: -2.2181 }, au82 = (x, z) => { const s = Math.sin(VRAI82.ry), c = Math.cos(VRAI82.ry); return [VRAI82.x + c * x + s * z, VRAI82.z - s * x + c * z]; }, local82 = (x, z) => { const s = Math.sin(VRAI82.ry), c = Math.cos(VRAI82.ry), a = x - VRAI82.x, b = z - VRAI82.z; return [c * a - s * b, s * a + c * b]; };
+const sortie82 = (arr, yaw) => { const [x, z] = arr || [.8, -5.2], l = z < -7 ? [.5, 6.6] : [x, z + 12]; return [au82(...l), (arr ? yaw : Math.PI) + VRAI82.ry]; };
+function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { if (M && M.busArrive && M.busArrive.vers === "rue") M.busArrive = null; [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; } if (M && M.retourFilm && (universDe(M.lieu) || estApo(M.lieu)) && !universDe(id) && !estApo(id)) { const R = M.retourFilm; M.retourFilm = null; id = R.lieu; arrivee = R.pos; yaw = R.yaw; face = false; if (id === "rue") { [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; } }   // (10.17) le film fini : on revient là où on l'a pris
   else if (M && M.retourFilm && !universDe(M.lieu) && !estApo(M.lieu) && !universDe(id) && !estApo(id)) M.retourFilm = null;   // (on n'est jamais entré dans le film)
   if (M && M.lieu === "grande" && id !== "grande" && enCage()) { dire(M.moiNum, "Je ne peux pas sortir… je suis enfermée dans une cage !"); M.passage = false; return; } if (mondesManquants(id).length) {   /* (le code du monde et ses sculptures d'abord) (10.492 : derrière un rideau ; un seul voyage à la fois ; et si le réseau coupe, on reste là, on le dit, on peut réessayer — avant, on restait coincé) */
     if (!M || M.enRoute && M.enRoute.id === id) return; const V = M.enRoute = { id }, ri = M.lieu && M.scene ? rideauLieu(id) : { pret: null }; Promise.all([chargerMondes(id), ri.pret]).then(() => { if (!M || M.enRoute !== V) return; M.enRoute = null; M.pauseRendu = false; changerLieu(id, arrivee, yaw, face); }).catch(e => { console.warn("monde", id, e); if (!M || M.enRoute !== V) return; M.enRoute = null; M.passage = false; M.cerclePret = false; M.busArrive = null; leverRideau(true); M.ctx.surInfo && M.ctx.surInfo("📡 Le réseau a coupé en chemin : on reste ici. Réessaie dans un instant."); }); return; }
@@ -17239,7 +17244,7 @@ const sensPorche = () => !M || performance.now() - (M.porcheT || 0) < 900 ? 0 : 
 /* la rue et la cour d'honneur ne font qu'un : chacune a, au bout du porche, le vrai décor de l'autre — le même, prêté d'une scène à l'autre (pas une copie : pas plus de mémoire).
    Une seule voûte : chaque scène garde la sienne, celle de l'autre est cachée ; les faux décors de fond (la cour peinte, la rue recopiée) disparaissent.
    Au milieu de la voûte, on passe d'une scène à l'autre : le décor est le même, rien ne bouge à l'écran */
-const JUMEAUX = { rue: ["grande", -PORCHE_DZ], grande: ["rue", PORCHE_DZ] };
+const JUMEAUX = {};   /* (10.548 : dehors, c'est le vrai quartier, tourné comme sur le plan : plus de décor prêté) */
 function racineJumeau(scene, L, id, contenu) {
   const r = new THREE.Group(); r.userData.maison = scene; for (const o of contenu) r.add(o); scene.add(r); L.racineJ = r; L.fauxJ = []; L.porcheJ = [];
   r.updateMatrixWorld(true); const b = new THREE.Box3(), c = new THREE.Vector3();
@@ -17282,7 +17287,7 @@ function rentrerJumeau() {
   for (const S of [j.L.solJ, M.L && M.L.solJ]) if (S) S.m.geometry = S.g0;
   j.r.position.z = 0; j.r.userData.maison.add(j.r); j.r.updateMatrixWorld(true); M.lampes = null; M.lampesT = 0;
 }
-function changerLieuContinu(id, [dx, dz, dy = 0]) {
+function changerLieuContinu(id, [dx, dz, dy = 0]) { if (id === "rue") { const x = M.moiNum && M.gens.get(M.moiNum) ? M.gens.get(M.moiNum).g.position.x : 0; M.suitePorche = null; changerLieu("rue", x > 30 ? [44, -5.4] : [0, -9.5], Math.PI); return; }
   const moi = M.moiNum && M.gens.get(M.moiNum); if (!moi) { changerLieu(id); return; }
   const info = moi.info, x = moi.g.position.x + dx, z = moi.g.position.z + dz;
   const but = moi.chemin && moi.chemin.length ? moi.chemin[moi.chemin.length - 1] : moi.cible, fin = but ? [but.x + dx, but.z + dz] : null;
@@ -18699,14 +18704,14 @@ function libererScene(sc) { if (!sc) return; if (sc.userData.compil || compilati
   sc.traverse(o => { o.geometry && o.geometry.dispose(); if (o.isInstancedMesh && o.dispose) o.dispose(); for (const m of [].concat(o.material || [])) { if (!m || vues.has(m)) continue; vues.add(m); for (const k in m) { const t = m[k]; if (t && t.isTexture && !vues.has(t) && !t.isRenderTargetTexture && !t.garder) { vues.add(t); t.dispose(); } } m.dispose(); } }); sc.background = sc.environment = null; sc.clear(); }   // (jamais les reflets préparés une fois pour toutes)
 // préparer un lieu avant d'y aller (pendant une cinématique) : on le construit, puis la carte graphique prépare ses « shaders » en tâche de fond
 // (sur PC, sous Windows, cette préparation peut prendre de longues secondes : faite au dernier moment, elle figeait l'image) ; renvoie une promesse
-function preparerLieu(id) { return new Promise(ok => { if (mondesManquants(id).length) { chargerMondes(id).then(() => preparerLieu(id)).then(ok, ok); return; } if (!M || !M.L || M.lieu === id) return ok(); M.prets = M.prets || {}; if (M.prets[id] && M.prets[id].compile) return M.prets[id].compile.then(ok, ok); const lieu = M.lieu;
+function preparerLieu(id) { if (id === "rue") id = "quartier"; return new Promise(ok => { if (mondesManquants(id).length) { chargerMondes(id).then(() => preparerLieu(id)).then(ok, ok); return; } if (!M || !M.L || M.lieu === id) return ok(); M.prets = M.prets || {}; if (M.prets[id] && M.prets[id].compile) return M.prets[id].compile.then(ok, ok); const lieu = M.lieu;
   setTimeout(() => { try { if (!M || M.lieu !== lieu) return ok(); const q = M.prets[id] || construireScene(id); if (q.L.setNuit) q.L.setNuit(estNuit()); M.prets[id] = q;
     q.compile = M.rendu.compileAsync ? compiler(q.scene) : Promise.resolve(); q.compile.then(ok, ok); } catch (e) { ok(); } }, 30); }); }
 function preparerVoisin() {
   const now = performance.now(); if (!M || !M.L || M.preparation || M.cine || M.L.cineNaut || now < (M.prepT || 0)) return;   /* (10.402 : jamais pendant le voyage du Nautilus) */ M.prepT = now + 700;   // (jamais pendant une cinématique)
   const moi = M.moiNum && M.gens.get(M.moiNum); if (!moi) return; M.prets = M.prets || {};
   let best = null, bd = 14, bc = false;
-  for (const q of [...(M.L.portails || []), ...(M.L.raccourcis || [])]) { if (!q.vers || q.vers === M.lieu || M.prets[q.vers] || !LIEUX[baseLieu(q.vers)]) continue; if (q.admin) continue;   /* (10.228 : les cercles violets de l'administrateur — Notre-Dame, Abbesses — jamais préparés d'avance : sinon, à l'arrivée dans la cour, tout Montmartre se construisait en coulisse, et l'image restait figée) */
+  for (const q of [...(M.L.portails || []), ...(M.L.raccourcis || [])]) { const qv = q.vers === "rue" ? "quartier" : q.vers; if (!qv || qv === M.lieu || M.prets[qv] || !LIEUX[baseLieu(q.vers)]) continue; if (q.admin) continue;   /* (10.228 : les cercles violets de l'administrateur — Notre-Dame, Abbesses — jamais préparés d'avance : sinon, à l'arrivée dans la cour, tout Montmartre se construisait en coulisse, et l'image restait figée) */
     if (modeRE() && !q.continu) continue;   /* (Resident Evil : le lieu suivant se prépare derrière la porte qui s'ouvre — plus pendant qu'on joue, où l'image se figeait d'un coup ; seuls les passages sans porte sont préparés à l'avance) */
     const c = q.seuil || q.centre || (q.dans ? centrePortail(q) : null) || q.marche; if (!c) continue;
     const d = Math.hypot(c[0] - moi.g.position.x, c[1] - moi.g.position.z); if (d < bd) { bd = d; best = q.vers; bc = !!q.continu; } }
