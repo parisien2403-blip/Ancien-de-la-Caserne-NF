@@ -1976,10 +1976,25 @@ function construireRue(A, T, L, scene) {
   im({ x: -46, z: -7.5, largeur: 18, etages: 6, rot: 0, teinte: teintes[3], graine: 70, rdc: RDC.metro });
   // au bout de la rue, et le long de la rue La Fayette
   // (rapprochés : ils ferment la rue, on ne peut plus partir à gauche ni à droite au bout)
-  im({ x: 55.5, z: 0, largeur: 30, etages: 6, rot: -Math.PI / 2, teinte: teintes[1], graine: 71 });
-  im({ x: -55, z: 0, largeur: 30, etages: 6, rot: Math.PI / 2, teinte: teintes[0], graine: 72 });
+  /* (10.547) la rue est ouverte : elle continue des deux côtés, traverse une autre rue, et file au loin ; en arrivant au bout, à pied, n'importe où sur la largeur, on passe dans le vrai quartier */
+  if (immR && !L.apo) { L.ouverte = true; const RU2 = { "-1": [["TABAC DE LA POSTE", 0, 1], ["PHARMACIE LA FAYETTE", 0, 0], ["BOULANGERIE", 0, 0], ["CAFÉ DU MÉTRO", 0, 1], ["ANTIQUITÉS", 0, 0], ["CHAUSSEUR", 0, 0], ["GALERIE", 0, 0]], "1": [["BOULANGERIE", 0, 0], ["CAFÉ BLEU", 0, 1], ["MAROQUINERIE", 0, 0], ["TAPISSIER", 0, 0], ["TABAC DU FAUBOURG", 0, 1], ["CHAUSSEUR", 0, 0], ["GALERIE", 0, 0]] };
+    for (const sg of [-1, 1]) { const N = RU2[sg], b0 = sg > 0 ? 56 : 55, bat = (x, z, rot, w, e, k, c) => immR(x, z, rot, w - .04, e, false, k % 2 ? "long" : "std", 0, [N[k % 7][0], 0, N[k % 7][2], 0], c, 12);
+      bat(sg * (b0 + 9), -7.5, 0, 18, 5, 0, sg > 0 ? [0, 1] : [1, 0]); bat(sg * (b0 + 9), 6.8, Math.PI, 18, 5, 1, sg > 0 ? [1, 0] : [0, 1]);
+      const c1 = b0 + 32; for (const [z, rot, k] of [[-7.5, 0, 2], [6.8, Math.PI, 3]]) { bat(sg * (c1 + 9), z, rot, 18, 5, k, (sg > 0) === (rot === 0) ? [1, 0] : [0, 1]); bat(sg * (c1 + 27), z, rot, 18, 5, k + 2, [0, 0]); }
+      for (const z of [-7.5 - 9, 6.8 + 9]) bat(sg * c1, z, -sg * Math.PI / 2, 18, 5, z < 0 ? 4 : 6, [0, 0]);   // (de l'autre côté de la rue qu'on traverse)
+      bat(sg * (c1 + 40), 0, -sg * Math.PI / 2, 26, 5, 5, [0, 0]);
+      plan(60, 170, sg * 115, 0, A.mat({ map: tex(T.bitume, 9, 26), color: 0x75757a }), 0);   // la chaussée, jusqu'au fond
+      { const a = 90, b = c1 + 40, l = b - a; for (const [z, w] of [[-5.35, 4.3], [5, 3.6]]) plan(l, w, sg * (a + b) / 2, z, trottoir); for (const zb of [-3.2, 3.2]) A.ajoute(new THREE.BoxGeometry(l, .12, .24), granit, sg * (a + b) / 2, .06, zb, false); }
+      for (const [z, w] of [[-5.35, 4.32], [5, 3.62]]) plan(14 - 3, w, sg * (b0 + 25), z, A.mat({ map: tex(T.bitume, 1.7, w / 6.5), color: 0x75757a }), .125);   // (la rue de traverse passe à travers les trottoirs)
+      for (let k = 0; k < 6; k++) plan(3.2, .5, sg * (b0 + 16.6), -2.6 + k * 1.05, blanc, .014);
+      /* les panneaux de direction, au coin : où mène la rue */
+      const T2 = sg < 0 ? ["Rue La Fayette", "Place Franz-Liszt", "Gare du Nord"] : ["Rue Bleue", "Square Montholon", "Grands Boulevards"], x = sg * 47.6, z = -3.75, g = new THREE.Group(), t = tex(toile(512, 384, (c, w, h) => { T2.forEach((m, i) => { const y = i * 128; c.fillStyle = "#1d3f73"; c.fillRect(0, y + 4, w, 118); c.strokeStyle = "#f4f1e6"; c.lineWidth = 5; c.strokeRect(9, y + 13, w - 18, 100); c.fillStyle = "#f4f1e6"; let f = 58; do c.font = `bold ${f}px Arial, sans-serif`; while (c.measureText(m).width > w - 150 && (f -= 2) > 20); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(m, w / 2 + (sg < 0 ? 34 : -34), y + 64); c.beginPath(); const X = sg < 0 ? 30 : w - 30, d = sg < 0 ? 1 : -1; c.moveTo(X, y + 63); c.lineTo(X + d * 36, y + 35); c.lineTo(X + d * 36, y + 91); c.fill(); }); }));
+      g.position.set(x, 0, z); g.rotation.y = -sg * Math.PI / 2; scene.add(g); const mt = new THREE.Mesh(new THREE.CylinderGeometry(.045, .055, 3.7, 10), fer); mt.position.y = 1.85; mt.castShadow = true; g.add(mt); const mp = A.mat({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 }); for (const f of [0, Math.PI]) if (!f) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.42), mp); q.position.set(0, 2.95, .06); g.add(q); } else { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.42), A.mat({ color: 0x5a5f66, roughness: .6 })); q.rotation.y = f; q.position.set(0, 2.95, .055); g.add(q); }
+      { const lp = new THREE.PointLight(0xffd59a, 26, 15, 1.4); lp.position.set(sg * (b0 + 12), 5, 0); lp.visible = false; scene.add(lp); L.nuitObjets.push(lp); } } }
+  else { im({ x: 55.5, z: 0, largeur: 30, etages: 6, rot: -Math.PI / 2, teinte: teintes[1], graine: 71 });
+  im({ x: -55, z: 0, largeur: 30, etages: 6, rot: Math.PI / 2, teinte: teintes[0], graine: 72 }); }
   // au pied de ces deux immeubles, un passage cochère sombre où la circulation entre et d'où elle ressort
-  if (SKR) for (const sg of [-1, 1]) { const x0 = sg > 0 ? 55.5 : -55, g = (w, h, m, x, y, z, ry, rx = 0) => { const o = A.ajoute(new THREE.PlaneGeometry(w, h), m, x, y, z, false); o.rotation.set(rx, ry, 0); return o; };   // (le passage sous l'immeuble : ses murs, sa lanterne, et l'ombre au fond)
+  if (L.ouverte) { } else if (SKR) for (const sg of [-1, 1]) { const x0 = sg > 0 ? 55.5 : -55, g = (w, h, m, x, y, z, ry, rx = 0) => { const o = A.ajoute(new THREE.PlaneGeometry(w, h), m, x, y, z, false); o.rotation.set(rx, ry, 0); return o; };   // (le passage sous l'immeuble : ses murs, sa lanterne, et l'ombre au fond)
     const fondT = tex(toile(256, 192, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * .55, 8, w / 2, h * .55, w * .62); gr.addColorStop(0, "#5a5146"); gr.addColorStop(.5, "#2c2722"); gr.addColorStop(1, "#14110f"); c.fillStyle = gr; c.fillRect(0, 0, w, h); })); g(5.6, 4.4, new THREE.MeshBasicMaterial({ map: fondT }), x0 + sg * 9.5, 2.2, .55, -sg * Math.PI / 2);
     const la = new THREE.Mesh(new THREE.CylinderGeometry(.14, .10, .34, 6), new THREE.MeshStandardMaterial({ color: 0xfff0cc, emissive: 0xffd890, emissiveIntensity: .7 })); la.position.set(x0 + sg * 3.2, 3.75, .55); scene.add(la); A.ajoute(new THREE.CylinderGeometry(.015, .015, .4, 5), fer, x0 + sg * 3.2, 4.1, .55, false); }
   else for (const sg of [-1, 1]) { const xf = sg > 0 ? 55.47 : -54.97;
@@ -2059,7 +2074,8 @@ function construireRue(A, T, L, scene) {
   // le passage sous le porche mène à la cour d'honneur d'un seul tenant : au milieu de la voûte, on passe dans la scène de la cour sans s'en apercevoir
   // (le porche est le même des deux côtés : z de -12 à -25,7 ici, de 29,35 à 15,65 dans la cour — un simple décalage de 41,35 ; pas de cercle jaune)
   L.porche = (x, z) => Math.abs(x) < 2.3 && z < -11.6 && z > -26;   // (sous la voûte : la caméra juste derrière soi)
-  versQuartier(L, [[-50.5, -5], [-50.5, 4.6]], [-177.2, -43.5], -.646); versQuartier(L, [[50.5, -5], [50.5, 4.6]], [-242.7, 63.6], 2.495);   // (10.538 : au bout de la rue, le vrai quartier)
+  if (L.ouverte) for (const sg of [-1, 1]) L.portails.push({ large: true, dans: (x, z) => x * sg > 50.2 && z > -7.3 && z < 6.5, centre: [sg * 51.5, -5], zc: [sg * 51.5, -5], vers: "quartier", arrivee: sg < 0 ? [-177.2, -43.5] : [-242.7, 63.6], yaw: sg < 0 ? -.646 : 2.495 });
+  else { versQuartier(L, [[-50.5, -5], [-50.5, 4.6]], [-177.2, -43.5], -.646); versQuartier(L, [[50.5, -5], [50.5, 4.6]], [-242.7, 63.6], 2.495); }   // (10.538 : au bout de la rue, le vrai quartier)
   L.portails.push({ dans: (x, z) => Math.abs(x) < 2.3 && z > -25.9 && (M.jumeauJ ? z < -19.25 : z < -12.4 && sensPorche() < 0) && (!estApo(M.lieu) || !!M.porcheOuvert), vers: "grande", continu: [0, PORCHE_DZ], centre: [0, -19] });
   raccourci(L, scene, [4.6, 4.3, .6], [0, 2.2, -25.75], { marche: [0, -25.2] });
   // la caméra reste sous la voûte quand on est dans le passage
@@ -4875,7 +4891,7 @@ function deuxiemeCour(A, L, scene) {
 }
 /* la circulation de la rue du Faubourg-Poissonnière (sens unique) : des voitures des années 80-90 (couleurs au hasard)
    et, plus rarement, le bus parisien de l'époque (vert jade et blanc) ; jamais en continu, de temps en temps */
-function circulation(L, scene) { circulationRue(L, scene, { x0: 75, x1: -72, z: .55, y: 0, sens: -1, nom: "circR" });   /* (10.493 : la rue descend vers les boulevards ; le trottoir de l'arrêt est à la droite du bus) */ }
+function circulation(L, scene) { circulationRue(L, scene, { x0: L.ouverte ? 125 : 75, x1: L.ouverte ? -124 : -72, z: .55, y: 0, sens: -1, nom: "circR", dense: !!L.ouverte });   /* (10.493 : la rue descend vers les boulevards ; le trottoir de l'arrêt est à la droite du bus) */ }
 /* ---------- Halloween : un masque de clown traîne au sol, dans la cour. On le ramasse, on le met : écran noir, le titre, la musique —
    la caserne devient un cauchemar (la nuit, la brume, des citrouilles, du sang, des papiers), et Michael Myers nous poursuit.
    Il marche, nous court ; il nous retrouve toujours. Un coup de couteau, et c'est fini : on se relève là où l'on est tombé, dans la caserne de tous les jours. ---------- */
@@ -5424,10 +5440,10 @@ function circulationRue(L, scene, O) {
     const dt = avant ? Math.min(.1, (t - avant) / 1000) : 0; avant = t;
     for (const v of enRoute) v.g.visible = !(M && M.halloween);
     const obst = O.nom && L.obstRue || []; if (obst.some(o => Math.abs(o.z - O.z) < 2 && Math.abs(o.x - O.x0) < 16)) prochain = Math.max(prochain, t + 600);   /* (le camion de livraison s'engage : on attend qu'il soit passé) */
-    const leger = typeof MOBILE !== "undefined" && (MOBILE || GPU_MODESTE); if (leger && enRoute.length >= 5) prochain = Math.max(prochain, t + 800);   // (10.22) sur téléphone : cinq voitures au plus par voie
+    const leger = typeof MOBILE !== "undefined" && (MOBILE || GPU_MODESTE); if (leger && enRoute.length >= (AUTOS() ? 9 : 5)) prochain = Math.max(prochain, t + 800);   // (10.22) sur téléphone : cinq voitures au plus par voie
     if (t > prochain && !L.apo && !(M && M.halloween)) { const dernier = enRoute[enRoute.length - 1];
       if (!dernier || (dernier.g.position.x - O.x0) * O.sens > 12 + dernier.L + 6) { const r0 = Math.random(), v = AUTOS() ? (r0 < .08 ? busVrai() : autoRue(scene)) : SANS_AUTO || r0 < .14 ? busVrai() : r0 < .32 ? moto() : r0 < .6 ? citadineVraie() : voiture(); v.g.position.set(O.x0, O.y, O.z); v.g.rotation.y = O.sens > 0 ? 0 : Math.PI; scene.add(v.g); enRoute.push(v);
-        prochain = t + (SANS_AUTO && !AUTOS() ? 26000 + Math.random() * 20000 : O.dense && !leger ? (Math.random() < .5 ? 1300 + Math.random() * 1800 : 3000 + Math.random() * 4500) : Math.random() < .3 ? 1500 + Math.random() * 2500 : 7000 + Math.random() * 16000); }   // parfois deux ou trois à la suite, souvent rien pendant un moment
+        prochain = t + (SANS_AUTO && !AUTOS() ? 26000 + Math.random() * 20000 : O.dense && (!leger || AUTOS()) ? (Math.random() < .5 ? 1300 + Math.random() * 1800 : 3000 + Math.random() * 4500) : Math.random() < .3 ? 1500 + Math.random() * 2500 : 7000 + Math.random() * 16000); }   // parfois deux ou trois à la suite, souvent rien pendant un moment
       else prochain = t + 800; }
     for (let i = enRoute.length - 1; i >= 0; i--) { const v = enRoute[i], dev = enRoute[i - 1];
       // la vitesse voulue : on freine et on s'arrête devant quelqu'un sur la chaussée (≈ 1 m avant), et derrière le véhicule qui précède (pas de dépassement) ; on repart quand c'est libre
@@ -9897,7 +9913,7 @@ export async function ouvrir(ctx) {
           if (p.corps && !p.info.danse && !Number.isInteger(p.info.assis)) p.corps.position.y = Math.abs(Math.sin(p.pasT * 3.4)) * .045 * Math.min(1, p.vit / 1.5);
           if (p.moi && (M.L.interieur || M.L.suivi) && !glisse) { let da = Math.atan2(-d.x, -d.z) - (M.yaw || 0); da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 2.6) M.yaw = (M.yaw || 0) + da * Math.min(1, dt * 2.2); }   // la caméra se tourne d'elle-même dans le sens de la marche if (p.corps) p.corps.position.y = Math.abs(Math.sin(t / 90)) * .06;
           if (p.moi) { const px = p.g.position.x, pz = p.g.position.z;
-            const pt = !lisaVivante() && !M.halloween && M.L.portails.find(q => (q.continu || !modeRE()) && (q.continu || !q.centre ? q.dans(px, pz) : M.cerclePret && q.dans(q.zc[0], q.zc[1]) && Math.hypot(px - q.centre[0], pz - q.centre[1]) < RAYON_CERCLE * .85)); if (pt && !M.passage) { M.passage = true;
+            const pt = !lisaVivante() && !M.halloween && M.L.portails.find(q => (q.continu || !modeRE()) && (q.continu || q.large || !q.centre ? q.dans(px, pz) : M.cerclePret && q.dans(q.zc[0], q.zc[1]) && Math.hypot(px - q.centre[0], pz - q.centre[1]) < RAYON_CERCLE * .85)); if (pt && !M.passage) { M.passage = true;
               if (pt.entreeApo && !estApo(M.lieu) && M.ctx.surAvantApo) { p.cible = null; p.chemin = [];
                 M.ctx.surAvantApo(ok => { if (!M) return; if (ok) { M.apoIntro = true; changerLieu(pt.vers, pt.arrivee, pt.yaw, true); }
                   else { const moi2 = M.gens.get(M.moiNum); if (moi2) { moi2.g.position.x += 2.2; moi2.cible = null; envoyerWS({ t: "aller", x: moi2.g.position.x, z: moi2.g.position.z }); } M.cerclePret = false; M.passage = false; } }); }
