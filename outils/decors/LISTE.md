@@ -1,5 +1,7 @@
 # Tout refaire : la liste (rien ne doit être oublié)
 
+**Règle (26 décembre) : on ne touche pas aux personnages à tête en photo (chef de poste, Maman, Mr Miner, Manu, Mr Hernandez, prof de judo, éboueurs, Loomis, artistes, groupe du Corbier…) : ils restent exactement comme ils sont.** Ceci annule la demande précédente de les refaire.
+
 **Règle (26 décembre) : ne jamais toucher aux posters de films posés par le propriétaire du jeu** (`images/bttf|gb|santacarla/affiche.webp`, `images/apo/affiche-re-1996.webp`, jaquettes `images/videofutur/*`).
 Époque : **Paris, 1990**. Modèle : le vrai lieu. Aucune photo collée. `[x]` = sculpté, éclairé, testé et en ligne.
 
