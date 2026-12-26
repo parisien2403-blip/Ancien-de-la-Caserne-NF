@@ -60,7 +60,7 @@ for p, h in B:
         W = math.dist(a, b)
         if W < 1.5: continue
         m = ((a[0]+b[0])/2, (a[1]+b[1])/2); t = ((b[0]-a[0])/W, (b[1]-a[1])/W); n = (t[1], -t[0])
-        if p.contains(Point(m[0]+n[0]*.3, m[1]+n[1]*.3)): n = (-n[0], -n[1])
+        if q.contains(Point(m[0]+n[0]*.3, m[1]+n[1]*.3)): n = (-n[0], -n[1])
         if not bord.contains(Point(m)) or CENTRES.distance(Point(m)) > 34 or UP.intersects(LineString([(m[0]+n[0]*.6, m[1]+n[1]*.6), (m[0]+n[0]*2.3, m[1]+n[1]*2.3)])): continue
         mien.append((a, b, m, n, W))
     if not mien: continue
