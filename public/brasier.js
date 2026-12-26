@@ -24,10 +24,10 @@ const BR_poser = (scene, g, m, ordre) => { const o = new THREE.Mesh(g, m); o.fru
 function BR_foyers(scene, N, o = {}) { const leger = BR_LEGER(), nF = o.flammes ?? (leger ? 3 : 5), nS = o.fumee ?? (leger ? 2 : 5), nB = o.braises ?? (leger ? 6 : 16), haut = o.haut ?? 4.2;
   const F = BR_quads(N * nF, [["iP", 4], ["iR", 4]]), S = nS && BR_quads(N * nS, [["iP", 4], ["iR", 4]]), gb = nB && new THREE.BufferGeometry(), B = {}; if (nB) for (const [n, k] of [["position", 3], ["iP", 4], ["iR", 4]]) { B[n] = new THREE.BufferAttribute(new Float32Array(N * nB * k), k); if (n === "iP") B[n].setUsage(THREE.DynamicDrawUsage); gb.setAttribute(n, B[n]); }
   for (const a of [F.A.iR, S && S.A.iR, nB && B.iR]) if (a) for (let i = 0; i < a.array.length; i++) a.array[i] = Math.random();
-  const mf = BR_mat({ ...BR_PRE, uniforms: { uForce: { value: 1 } }, vertexShader: BR_ECRAN + `attribute vec4 iP, iR; varying vec2 vU; varying vec4 vR; varying float vL;
-      void main(){ float k = iP.w; if (k < .002) { gl_Position = vec4(2., 2., 2., 1.); return; } vec3 c = iP.xyz; c.xz += (iR.xw-.5)*vec2(1.15, .8)*k;
+  const mf = BR_mat({ ...BR_PRE, uniforms: { uForce: { value: 1 }, uSer: { value: o.serre ?? 1 } }, vertexShader: BR_ECRAN + `uniform float uSer; attribute vec4 iP, iR; varying vec2 vU; varying vec4 vR; varying float vL;
+      void main(){ float k = iP.w; if (k < .002) { gl_Position = vec4(2., 2., 2., 1.); return; } vec3 c = iP.xyz; c.xz += (iR.xw-.5)*vec2(1.15, .8)*k*uSer*uSer;
         vec3 v = normalize(cameraPosition-c), d = br_d(c), h = normalize(mix(vec3(0., 1., 0.), cross(v, d), smoothstep(.45, .95, abs(v.y))*.85));
-        float l = 1.75*k*(.7+.6*iR.y), H = 2.55*k*(.62+.62*iR.z); vU = vec2(position.x*2., position.y+.5); vR = iR; vL = smoothstep(.5, 1.6, distance(cameraPosition, c+h*H*.35)/max(.7, k*.8));
+        float l = 1.75*k*uSer*(.7+.6*iR.y), H = 2.55*k*(.62+.62*iR.z); vU = vec2(position.x*2., position.y+.5); vR = iR; vL = smoothstep(.5, 1.6, distance(cameraPosition, c+h*H*.35)/max(.7, k*.8));
         gl_Position = projectionMatrix*viewMatrix*vec4(c+d*position.x*l+h*(position.y+.47)*H, 1.); }`,
     fragmentShader: BR_BRUIT + `uniform float uT, uForce; varying vec2 vU; varying vec4 vR; varying float vL;
       void main(){ float t = uT*(1.05+.35*vR.y)+vR.x*40.; vec2 q = vU; q.x += (bruit(vec2(t*.8, q.y*1.3+vR.z*9.))-.5)*1.05*q.y*q.y;
@@ -141,8 +141,19 @@ function BR_neige(scene, N, o = {}) { const g = new THREE.BufferGeometry(), a = 
       }`.replace("a); #include", "a);\n        #include") });
   const ob = new THREE.Points(g, m); ob.frustumCulled = false; ob.renderOrder = 7; ob.userData.dyn = true; ob.raycast = () => {}; ob.onBeforeRender = (r, s, cam) => { BR_U.vp.value = r.getDrawingBufferSize(BR_foyers.v || (BR_foyers.v = new THREE.Vector2())).y * cam.projectionMatrix.elements[5] * .5; }; scene.add(ob); return { o: ob, m }; }
 
+/* ——— (10.523) l'électricité : des segments de foudre, un cœur blanc et son halo ; les raccords ne s'additionnent pas (on garde le plus clair) ; un seul dessin ——— */
+function BR_eclairs(parent, N, o = {}) { const Q = BR_quads(N, [["iA", 4], ["iB", 4]]); let n = 0;
+  const m = BR_mat({ blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, uniforms: { uC: { value: new THREE.Color(o.c ?? 0x3f9dff) }, uOp: { value: 1 } }, vertexShader: `attribute vec4 iA, iB; varying vec2 vQ; varying float vL, vW, vI; void main(){ if (iB.w < .01) { gl_Position = vec4(2., 2., 2., 1.); return; } vec4 a = modelViewMatrix*vec4(iA.xyz, 1.), b = modelViewMatrix*vec4(iB.xyz, 1.); vec3 u = b.xyz-a.xyz; float l = max(length(u), 1e-4); u /= l; vec3 h = cross(u, normalize(a.xyz)); h = length(h) < 1e-3 ? vec3(1., 0., 0.) : normalize(h);
+        float w = iA.w*9.; vL = l; vW = iA.w; vI = iB.w; vQ = vec2(position.x*(l+2.*w)+l*.5, position.y*2.*w); gl_Position = projectionMatrix*vec4(a.xyz+u*vQ.x+h*vQ.y, 1.); }`,
+    fragmentShader: `uniform vec3 uC; uniform float uOp; varying vec2 vQ; varying float vL, vW, vI; void main(){ float d = length(vec2(vQ.x-clamp(vQ.x, 0., vL), vQ.y))/vW, c = smoothstep(1.5, .5, d), g = pow(max(0., 1.-d/9.), 2.6); gl_FragColor = vec4((vec3(1.)*c+uC*g*.85)*vI*uOp, 1.); }` });
+  const ob = BR_poser(parent, Q.g, m, 6); ob.userData.dyn = true;
+  const seg = (a, b, w, k) => { if (n >= N) return; Q.A.iA.setXYZW(n, a.x, a.y, a.z, w); Q.A.iB.setXYZW(n, b.x, b.y, b.z, k); n++; };
+  return { o: ob, m, vider: () => { n = 0; }, seg,
+    trait: (pts, w, k, ec, div = 2) => { let l = pts.map(q => q.clone()); for (let d = 0, e = ec; d < div; d++, e *= .52) { const t = [l[0]]; for (let i = 1; i < l.length; i++) { const c = l[i - 1].clone().lerp(l[i], .5); c.x += (Math.random() - .5) * e; c.y += (Math.random() - .5) * e; c.z += (Math.random() - .5) * e; t.push(c, l[i]); } l = t; } for (let i = 1; i < l.length; i++) seg(l[i - 1], l[i], w, k); return l; },
+    finir: () => { for (let i = n; i < N; i++) { if (!Q.A.iB.array[i * 4 + 3]) break; Q.A.iB.array[i * 4 + 3] = 0; } Q.A.iA.needsUpdate = Q.A.iB.needsUpdate = true; }, fin: () => { ob.parent && ob.parent.remove(ob); Q.g.dispose(); m.dispose(); } }; }
+
 /* ——— (10.522) les petites ampoules : le même nuage de points, mais chaque lumière a son cœur blanc, son halo et son propre scintillement ——— */
 const BR_scintiller = (m, vif = .35) => { m.onBeforeCompile = s => { s.uniforms.uTB = BR_U.t; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTB; varying float vSc;").replace("#include <begin_vertex>", `#include <begin_vertex>\n{ float h = fract(sin(dot(position, vec3(12.9898, 78.233, 37.719)))*43758.5453); vSc = 1.-${vif.toFixed(2)}+${vif.toFixed(2)}*sin(uTB*(1.6+3.4*h)+h*40.); }`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vSc;").replace("#include <map_particle_fragment>", "{ vec2 q = gl_PointCoord-.5; float r = length(q)*2.; float h = exp(-r*r*3.4)*.62, c = exp(-r*r*34.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.), c*.8)*(h+c*1.4)*vSc*smoothstep(1., .7, r); }"); }; m.customProgramCacheKey = () => "scint" + vif; m.needsUpdate = true; return m; };
 
-({ lueurs: BR_lueurs, neige: BR_neige, scintiller: BR_scintiller, tic: BR_tic, U: BR_U, foyers: BR_foyers, explosions: BR_explosions, volutes: BR_volutes, faisceau: BR_faisceau, leger: BR_LEGER });
+({ eclairs: BR_eclairs, lueurs: BR_lueurs, neige: BR_neige, scintiller: BR_scintiller, tic: BR_tic, U: BR_U, foyers: BR_foyers, explosions: BR_explosions, volutes: BR_volutes, faisceau: BR_faisceau, leger: BR_LEGER });

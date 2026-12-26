@@ -57,15 +57,15 @@ function compteurTemps(ms) { const d = voile("display:grid;place-items:center;ba
 // l'inox brossé : de fines rayures horizontales
 function ouvrirPortes(car, f) { for (const { pv, sg } of car.userData.portes) pv.rotation.z = sg * f * 1.55; }
 // ---- les traînées de feu, derrière les roues ----
-function traineeFeu(lst, x, z, y = 0) {
-  if (!texFlammes) texFlammes = flammesPixel();
-  if (!FEU_M) FEU_M = { sp: texFlammes.map(t => new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, alphaTest: .05, fog: false })), geo: new THREE.PlaneGeometry(.34, .34), brule: new THREE.MeshBasicMaterial({ color: 0x140a04, transparent: true, opacity: .75, depthWrite: false }) };   // (partagés : rien à créer ni à compiler pendant la course)
-  const sp = new THREE.Sprite(FEU_M.sp[0]);
-  sp.center.set(.5, .05); sp.position.set(x, y + .01, z); sp.scale.set(.55, .9, 1); M.scene.add(sp);
-  const brule = new THREE.Mesh(FEU_M.geo, FEU_M.brule);
-  brule.rotation.x = -Math.PI / 2; brule.position.set(x, y + .015, z); M.scene.add(brule);
-  lst.push({ sp, brule, ph: Math.floor(Math.random() * 8), h: .7 + Math.random() * .6, t0: performance.now() });
-}
+function pisteFeu() { const S = M.scene, B = MD.brasier; if (S.userData.pisteFeu || !B) return S.userData.pisteFeu; const N = 150, F = B.foyers(S, N, B.leger() ? { flammes: 2, fumee: 0, braises: 2, haut: 2 } : { flammes: 3, fumee: 1, braises: 5, haut: 2.6 }), G = B.lueurs(S, N, { force: .42 });
+  const t = tex(toile(64, 64, x => { const g = x.createRadialGradient(32, 32, 4, 32, 32, 31); g.addColorStop(0, "rgba(16,8,4,.95)"); g.addColorStop(.6, "rgba(20,10,5,.7)"); g.addColorStop(1, "rgba(20,10,5,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); })), geo = new THREE.PlaneGeometry(.42, .42).rotateX(-Math.PI / 2);
+  const br = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }), N * 2), m0 = new THREE.Matrix4().makeTranslation(0, -90, 0); for (let i = 0; i < N * 2; i++) br.setMatrixAt(i, m0); br.frustumCulled = false; br.userData.dyn = true; br.raycast = () => {}; S.add(br);
+  return S.userData.pisteFeu = { F, G, br, n: 0, N }; }   /* (10.523 : tout le feu des traînées en trois dessins ; la route noircie dessous) */
+function traineeFeu(lst, x, z, y = 0) { const P = pisteFeu(); if (!P) return; const c = P.n++; P.br.setMatrixAt(c % (P.N * 2), new THREE.Matrix4().makeTranslation(x, y + .015, z)); P.br.instanceMatrix.needsUpdate = true; if ((c >> 1) % 2) return;   // (un foyer sur deux : ils se rejoignent)
+  const i = (P.i = ((P.i ?? -1) + 1) % P.N); for (let k = lst.length - 1; k >= 0; k--) if (lst[k].i === i) lst.splice(k, 1);
+  lst.push({ i, x, y: y + .01, z, h: .75 + Math.random() * .6, t0: performance.now() }); }
+// (10.523) le saut dans le temps : une gerbe d'étincelles là où elle était
+function gerbeSaut(x, y, z, S = .7) { const B = MD.brasier; if (!B || !M) return; const X = M.scene.userData.gerbeSaut || (M.scene.userData.gerbeSaut = B.explosions(M.scene, 3, B.leger() ? { bouffees: 5, etincelles: 60 } : { bouffees: 10, etincelles: 180 })); if (S) X.tir(x, y, z, S, { dy: .5 }); }
 // les éclairs bleus autour de la voiture, juste avant le saut dans le temps
 
 // ---- les cinématiques : M.cine = { t0, maj(t) } ; la caméra est tenue par la cinématique ----
@@ -76,7 +76,7 @@ const prenomMoi = () => esc((M.ctx.moiInfo && M.ctx.moiInfo().nom) || "Marty");
 // 1. dans la cour d'honneur (rien qu'à soi) : la DeLorean arrive, Doc appelle, on monte, elle fonce, 88 miles à l'heure… disparue
 function cineCour() {
   M.bulleDit = M.monte = M.vroum = M.vroum2 = M.compteur = 0; M.dz = M.dx = 0;
-  const car = creerDelorean(); car.position.y = 0; M.scene.add(car); poser(car, 0, 30, 0); const feu = [];
+  const car = creerDelorean(); car.position.y = 0; M.scene.add(car); poser(car, 0, 30, 0); const feu = []; pisteFeu(); gerbeSaut(0, 0, 0, 0); arcs(car, true); arcs(car, false);
   let fini = false; const fin = () => { if (fini || !M) return; fini = true; finCine(); voile("background:#fff;opacity:1", 1600); M.arriveeHV = true; changerLieu("hv1955", [-22, 16], -Math.PI / 2); };
   M.passerBtn = boutonPasser(fin);
   // (Hill Valley n'est plus préparé pendant la course : sa construction figeait l'image ~2 s quand la DeLorean sortait du préau ; elle se fait sous le flash blanc final)
@@ -102,38 +102,38 @@ function cineCour() {
       if (u > .25) { M.dz = (M.dz || 0) + dz; while (M.dz > .22) { M.dz -= .22; for (const sg of [-1, 1]) traineeFeu(feu, x + sg * .9, z + 1.35 + M.dz); } }
       arcs(car, u > 1.1); car.position.y = 0;
       cam.position.lerp(new THREE.Vector3(-4, 1.5, 9.5), .06); cam.lookAt(x, .7, z - 2); }
-    else { if (car.visible) { car.visible = false; eclairBlanc(1500); sonBruit(1.6, 260, 1); sonBruit(.25, 5000, .7); setTimeout(() => M && M.cine && logoCine(5600), 450); }
+    else { if (car.visible) { car.visible = false; arcs(car, false); gerbeSaut(car.position.x, .5, car.position.z, .9); eclairBlanc(1500); sonBruit(1.6, 260, 1); sonBruit(.25, 5000, .7); setTimeout(() => M && M.cine && logoCine(5600), 450); }
       cam.position.lerp(new THREE.Vector3(-1.2, 1.4, 9.5), .04); cam.lookAt(.7, .3, -8);
       if (t > 20.6) { voile("background:#fff;opacity:0;transition:opacity .7s", 1500).getBoundingClientRect(); setTimeout(fin, 700); M.cine.maj = () => {}; } }
     animerFeu(feu, now, 60000); } };
 }
 // la foudre qui tombe du ciel : un trait bleu-blanc en zigzag (et ses branches), qui scintille
-function foudre(x, z, ms = 650) { if (!M) return; const m = new THREE.LineBasicMaterial({ color: 0xe6f6ff, transparent: true, opacity: 1, fog: false }), g = new THREE.Group(); M.scene.add(g);
-  const trait = (x0, y0, z0, y1, ec) => { const pts = []; let px = x0, pz = z0; for (let y = y0; y > y1; y -= .6 + Math.random() * .9) { pts.push(new THREE.Vector3(px, y, pz)); px += (Math.random() - .5) * ec; pz += (Math.random() - .5) * ec; } pts.push(new THREE.Vector3(x, y1, z)); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m); l.frustumCulled = false; g.add(l); return pts; };
-  const tronc = trait(x + 3, 26, z - 2, .1, 2.2); for (let k = 0; k < 4; k++) { const p = tronc[2 + Math.floor(Math.random() * (tronc.length - 4))]; trait(p.x, p.y, p.z, p.y - 4 - Math.random() * 5, 1.6); }
-  const lum = new THREE.PointLight(0xbfe8ff, 60, 40, 1.4); lum.position.set(x, 3, z); g.add(lum);
-  const t0 = performance.now(), tic = () => { if (!M) return; const k = (performance.now() - t0) / ms; if (k >= 1) { M.scene.remove(g); g.traverse(o => o.geometry && o.geometry.dispose()); return; }
-    g.visible = Math.random() < .75; m.opacity = 1 - k * .6; lum.intensity = 60 * (1 - k); requestAnimationFrame(tic); }; tic(); }
+function foudre(x, z, ms = 650) { const B = MD.brasier; if (!M || !B) return; const E = B.eclairs(M.scene, 700, { c: 0x5a9cff }), G = B.lueurs(M.scene, 1, { c: 0x86bcff, force: 2.2 }), V = (a, b, c) => new THREE.Vector3(a, b, c); let tp = 0, L1 = [];
+  const tirer = () => { E.vider(); const pts = [V(x + 5, 34, z - 4)]; for (let k = 1; k < 9; k++) { const e = k / 9; pts.push(V(x + 5 * (1 - e) + (Math.random() - .5) * 3.4 * (1 - e * .6), 34 * (1 - e), z - 4 * (1 - e) + (Math.random() - .5) * 2.4 * (1 - e * .6))); } pts.push(V(x, .02, z)); L1 = E.trait(pts, .10, 1.6, 1.5, 3);
+    for (let k = 0; k < 9; k++) { const p = L1[4 + Math.floor(Math.random() * (L1.length * .8))], s = Math.random() < .5 ? -1 : 1, d = 2 + Math.random() * 6, l2 = E.trait([p, V(p.x + s * d * .5, p.y - d * .55, p.z + (Math.random() - .5) * d * .5), V(p.x + s * d, p.y - d * (.9 + Math.random() * .5), p.z + (Math.random() - .5) * d)], .04, .9, d * .24, 3); if (k % 2) { const q = l2[Math.floor(l2.length * .55)]; E.trait([q, V(q.x - s * d * .3, q.y - d * .6, q.z)], .011, .55, d * .2, 2); } }
+    for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28, r = .8 + Math.random() * 1.8; E.trait([V(x, .06, z), V(x + Math.cos(a) * r, .05, z + Math.sin(a) * r)], .013, .9, r * .22, 3); } E.finir(); };   // (le tronc, ses branches, et le courant qui court sur le bitume)
+  const t0 = performance.now(), tic = () => { if (!M) return; const u = performance.now() - t0, k = u / ms; if (k >= 1 || !E.o.parent) { E.fin(); G.poser(0, 0, -90, 0, 0); M.scene.remove(G.o); return; } B.tic(); if (u - tp > 110 || !tp) { tp = u || 1; tirer(); }
+    const f = (Math.random() < .8 ? 1 : .25) * Math.pow(1 - k, .7); E.m.uniforms.uOp.value = f; G.poser(0, x, .6, z, 2.4 * f, .02); requestAnimationFrame(tic); }; tic(); }
 // 2. à Hill Valley : la rue est calme… la foudre tombe, trois éclairs, et la DeLorean surgit en glissant jusqu'au trottoir, deux traînées de feu derrière les roues ; Doc et nous descendons
 function cineHV() {
-  M.bulleDit = M.monte = M.vroum = M.vroum2 = M.surgi = 0; M.dz = M.dx = 0;
+  M.bulleDit = M.monte = M.vroum = M.vroum2 = M.surgi = M.tonnerre = 0; M.dz = M.dx = 0;
   const car = M.L.delorean, X0 = -26, X1 = -6, T0 = 1.6, TD = 3.4; poser(car, X0, 16, -Math.PI / 2); ouvrirPortes(car, 0); car.visible = false; const feu = [];
   const moi0 = () => M.gens.get(M.moiNum);
   let fini = false; const fin = () => { if (fini || !M) return; fini = true; car.visible = true; poser(car, X1, 16, -Math.PI / 2); ouvrirPortes(car, 0); const moi = moi0(); if (moi) { moi.g.visible = true; moi.g.position.set(-5.2, .12, 13.9); }
     if (!M.gens.has(DOC)) ajouterDoc(-8.7, 15.6); finCine(); musiqueBttf("sons/bttf/sandman.mp3", true, 3000); };
-  { const L0 = []; if (!texFlammes) texFlammes = flammesPixel(); traineeFeu(L0, X0, 16, -50); arcs(car, true); car.visible = true;   // (tout ce qui apparaîtra — la voiture, ses arcs, le feu — est préparé pour la carte graphique avant le départ : plus d'à-coup à l'éclair)
-    try { M.rendu.compile(M.scene, M.camera); } catch (e) {} car.visible = false; arcs(car, false); for (const f of L0) { M.scene.remove(f.sp); M.scene.remove(f.brule); } }
+  { const L0 = []; traineeFeu(L0, X0, 16, -50); gerbeSaut(0, 0, 0, 0); arcs(car, true); car.visible = true;   // (tout ce qui apparaîtra — la voiture, ses arcs, le feu — est préparé pour la carte graphique avant le départ : plus d'à-coup à l'éclair)
+    try { M.rendu.compile(M.scene, M.camera); } catch (e) {} car.visible = false; arcs(car, false); }
   M.passerBtn = boutonPasser(fin);
   M.cine = { t0: performance.now(), feu, im: 0, maj: (now) => { { const gap = now - (M.cine.prec || now); M.cine.t0 += M.cine.im < 6 ? gap : Math.max(0, gap - 250); } M.cine.prec = now; M.cine.im++;   // (les premières images, lentes — la carte graphique prépare le lieu — ne comptent pas : la DeLorean surgit quand on la voit)
     const t = (now - M.cine.t0) / 1000, moi = moi0(), cam = M.camera, D = t - T0;
     if (moi && t < T0 + TD + 1.4) moi.g.visible = false;
-    if (t < T0) { cam.position.set(-1.5, 1.7, 18.6); cam.lookAt(-20, 1, 16); }   // (la rue, calme, un instant)
+    if (t < T0) { cam.position.set(-1.5, 1.7, 18.6); cam.lookAt(-20, 1 + 1.6 * lisse((t - .5) / .5), 16); if (t > T0 - .55 && !M.tonnerre) { M.tonnerre = 1; foudre(X0, 16, 1300); sonBruit(1.1, 900, .8); } }   // (la rue, calme, un instant)
     else if (D < TD) {
-      if (!M.surgi) { M.surgi = 1; foudre(X0, 16, 700); eclairBlanc(450); sonBruit(1.4, 300, .9); sonBruit(.25, 5000, .7); car.visible = true;
+      if (!M.surgi) { M.surgi = 1; setTimeout(() => M && M.cine && gerbeSaut(X0, .5, 16, .9), 60); eclairBlanc(450); sonBruit(1.4, 300, .9); sonBruit(.25, 5000, .7); car.visible = true;
         setTimeout(() => M && M.cine && eclairBlanc(260), 180); setTimeout(() => M && M.cine && eclairBlanc(260), 380); }   // (les trois éclairs)
       const u = Math.min(1, D / TD), x = X0 + (X1 - X0) * (1 - Math.pow(1 - u, 2.4)), dx = x - car.position.x; rouler(car, dx); poser(car, x, 16, -Math.PI / 2);
       if (dx > .005) { M.dx = (M.dx || 0) + dx; while (M.dx > .22) { M.dx -= .22; for (const sg of [-1, 1]) traineeFeu(feu, x - 1.35 - M.dx, 16 + sg * .9); } }
-      arcs(car, D < 1.1); cam.position.lerp(new THREE.Vector3(-1.5, 1.7, 18.6), .08); cam.lookAt(x - 3, .7, 16); }
+      arcs(car, D < 1.1); cam.position.lerp(new THREE.Vector3(-1.5, 1.7, 18.6), .08); cam.lookAt(x - 3 + (3 - 20 - x) * (1 - lisse(D / .7)), .7 + 1.9 * (1 - lisse(D / .7)), 16); }
     else if (D < TD + 6.4) { const e = D - TD; arcs(car, false); ouvrirPortes(car, e < 4.9 ? lisse((e - .4) / 1.1) : 1 - lisse((e - 4.9) / 1));
       if (e > 1.4 && moi && !moi.g.visible) { moi.g.visible = true; moi.g.position.set(-5.2, .12, 13.9); }
       if (e > 1.6 && !M.gens.has(DOC)) ajouterDoc(-8.7, 15.6);
@@ -156,7 +156,7 @@ function cineRetour() {
     else if (t < 5.6) { const u = t - 3, x = -6 + .5 * 8 * u * u, dx = x - car.position.x; rouler(car, dx); poser(car, x, 16, -Math.PI / 2); if (!M.vroum2) { M.vroum2 = 1; sonBruit(2.2, 500, .9); }
       if (u > .2) { M.dx = (M.dx || 0) + dx; while (M.dx > .25) { M.dx -= .25; for (const sg of [-1, 1]) traineeFeu(feu, x - 1.35, 16 + sg * .9); } }
       arcs(car, u > 1.4); cam.position.lerp(new THREE.Vector3(-10, 1.8, 20.5), .06); cam.lookAt(x, .8, 16); }
-    else { if (car.visible) { car.visible = false; eclairBlanc(1200); sonBruit(1.5, 260, 1); } if (t > 7) fin(); }
+    else { if (car.visible) { car.visible = false; arcs(car, false); gerbeSaut(car.position.x, .5, car.position.z, .9); eclairBlanc(1200); sonBruit(1.5, 260, 1); } if (t > 7) fin(); }
     animerFeu(feu, now, 60000); } };
 }
 // ---- Hill Valley, la place du palais de justice, 1955 ----

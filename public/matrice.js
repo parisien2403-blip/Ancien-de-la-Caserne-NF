@@ -17443,17 +17443,16 @@ function creerDelorean() {
   g.userData = { roues, portes };
   return g;
 }
-let FEU_M = null;
-function animerFeu(lst, now, vie = 9000) {
-  for (let i = lst.length - 1; i >= 0; i--) { const f = lst[i], age = now - f.t0, k = Math.max(0, 1 - age / vie);
-    if (k <= 0) { M.scene.remove(f.sp); M.scene.remove(f.brule); lst.splice(i, 1); continue; }
-    f.sp.material = FEU_M.sp[(Math.floor(now / 70) + f.ph) % 8]; const v = .85 + .15 * Math.sin(now / 90 + f.ph); f.sp.scale.set(.55 * v, (.5 + .9 * f.h) * v * Math.min(1, k * 1.6), 1); }
-}
-function arcs(car, on) { if (!car.userData.arcs) { const m = new THREE.LineBasicMaterial({ color: 0x9fe6ff }), L = [];
-    for (let i = 0; i < 7; i++) { const b = new THREE.BufferGeometry(); b.setAttribute("position", new THREE.Float32BufferAttribute(new Array(18).fill(0), 3)); const l = new THREE.Line(b, m); l.frustumCulled = false; car.add(l); L.push(l); }
-    car.userData.arcs = L; }
-  for (const l of car.userData.arcs) { l.visible = on && Math.random() < .8; if (!l.visible) continue; const p = l.geometry.attributes.position, a = Math.random() * 6.28, z0 = (Math.random() - .5) * 4;
-    let x = Math.cos(a) * 1.1, y = .7 + Math.sin(a) * .8, z = z0; for (let k = 0; k < 6; k++) { p.setXYZ(k, x, y, z); x += (Math.random() - .5) * .6; y += (Math.random() - .5) * .5; z += (Math.random() - .5) * .7; } p.needsUpdate = true; } }
+function animerFeu(lst, now, vie = 9000) { if (MD.brasier) MD.brasier.tic(); const P = M.scene.userData.pisteFeu; if (!P) return;   // (10.523 : le vrai feu des traînées ; il court, puis s'éteint)
+  for (let i = lst.length - 1; i >= 0; i--) { const f = lst[i], age = now - f.t0, k = Math.max(0, 1 - age / vie), q = k <= 0 ? 0 : .30 * f.h * Math.min(1, age / 160 + .15) * (1 + .7 * Math.exp(-age / 350)) * Math.min(1, k * 1.6);
+    P.F.poser(f.i, f.x, f.y, f.z, q); P.G.poser(f.i, f.x, f.y, f.z, q * 1.7, f.y + .02); if (k <= 0) lst.splice(i, 1); } }
+// (10.523) l'électricité qui court sur la carrosserie : des arcs qui en épousent la forme, d'autres qui claquent jusqu'au sol, et leur lueur bleue sur la route
+function arcs(car, on) { const B = MD.brasier; if (!B) return; let U = car.userData.arcs; if (!U) { U = car.userData.arcs = { E: B.eclairs(car, 420), G: B.lueurs(M.scene, 1, { c: 0x4aa8ff, force: 1.5 }), t: 0 }; } const now = performance.now(); B.tic();
+  U.E.o.visible = !!on; if (!on) { U.G.poser(0, 0, -90, 0, 0); return; } if (now - U.t < 42) return; U.t = now; U.E.vider(); const V = (a, z, r = 1) => new THREE.Vector3(Math.cos(a) * 1.06 * r, Math.max(.06, .66 + Math.sin(a) * .62 * r), z);
+  for (let i = 0; i < 9; i++) { if (Math.random() < .25) continue; const a0 = Math.random() * 3.6 - .25, z0 = (Math.random() - .5) * 4.2, da = (Math.random() - .5) * 2.6, dz = (Math.random() - .5) * 1.9, pts = []; for (let k = 0; k <= 5; k++) { const e = k / 5; pts.push(V(a0 + da * e, z0 + dz * e, 1.02 + .16 * Math.sin(e * Math.PI) * Math.random())); }
+    const w = .009 + Math.random() * .010, l = U.E.trait(pts, w, .7 + Math.random() * .5, .17, 2); if (Math.random() < .5) { const p = l[Math.floor(l.length * .5)], q = p.clone(); q.x *= 1.35; q.y += (Math.random() - .3) * .5; q.z += (Math.random() - .5) * .7; U.E.trait([p, q], w * .6, .6, .22, 2); } }
+  for (let i = 0; i < 3; i++) { const s = Math.random() < .5 ? -1 : 1, z = (Math.random() - .5) * 3.8, p = new THREE.Vector3(s * 1.0, .45 + Math.random() * .3, z), q = new THREE.Vector3(s * (1.3 + Math.random() * .6), .03, z + (Math.random() - .5) * .9); U.E.trait([p, q], .009, .9, .24, 3); }
+  U.E.finir(); const p = car.position; U.G.poser(0, p.x, p.y + .5, p.z, .55 + Math.random() * .4, p.y + .02); }
 function poser(car, x, z, yaw) { car.position.set(x, car.position.y, z); car.rotation.y = yaw; }
 function rouler(car, d) { for (const r of car.userData.roues) r.rotation.x -= d / .33; }
 const lisse = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);

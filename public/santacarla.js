@@ -19,7 +19,7 @@ function construireSantaCarla(A, L, scene) {
   const merT = tex(toile(512, 512, (x, w, h) => { x.fillStyle = "#0a1a30"; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(${hasard(i) > .7 ? "200,220,255" : "60,90,140"},${.15 + hasard(i * 3) * .25})`; x.lineWidth = 1 + hasard(i * 5) * 2; const y = hasard(i * 1.9) * h, x0 = hasard(i * 2.7) * w; x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + 20, y - 4, x0 + 40 + hasard(i) * 40, y); x.stroke(); } }), 20, 10);
   const mer = A.ajoute(new THREE.PlaneGeometry(3000, 1500), A.mat({ map: merT, roughness: .15, metalness: .4, color: 0x8899bb }), 0, -.3, 795, false); merT.repeat.set(7.5, 7.5);   /* (jusqu'à l'horizon : on la voit d'en haut, pendant le survol) */ mer.rotation.x = -Math.PI / 2;
   const reflet = new THREE.Mesh(new THREE.PlaneGeometry(14, 160), new THREE.MeshBasicMaterial({ map: tex(toile(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(255,250,220,0)"); g.addColorStop(.5, "rgba(255,250,220,.35)"); g.addColorStop(1, "rgba(255,250,220,0)"); x.fillStyle = g; for (let y = 0; y < h; y += 4) if (hasard(y) > .35) x.fillRect(0, y, w, 2); })), transparent: true, depthWrite: false }));
-  reflet.rotation.x = -Math.PI / 2; reflet.position.set(18, .55, 150); reflet.material.blending = THREE.AdditiveBlending; reflet.material.depthWrite = false; scene.add(reflet);   // (la traînée de lune sur les vagues)
+  reflet.rotation.x = -Math.PI / 2; reflet.position.set(18, .55, 150); reflet.material.blending = THREE.AdditiveBlending; reflet.material.depthWrite = false; if (MD.brasier) { reflet.material.onBeforeCompile = q => { q.uniforms.uTB = MD.brasier.U.t; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRf;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRf = position.xy;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTB; varying vec2 vRf; float hR(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }').replace('#include <map_fragment>', `float gR = 0.; for (int k = 0; k < 2; k++) { vec2 e = k == 0 ? vec2(1.3, .42) : vec2(.62, .20), p = vRf/e+vec2(sin(vRf.y*.8+uTB*.7)*.5, uTB*(k == 0 ? .35 : -.22)), i = floor(p), f = fract(p)-.5; float h = hR(i+float(k)*17.), b = pow(max(0., sin(uTB*(1.2+2.2*h)+h*50.)), 5.); gR += b*smoothstep(.5, .1, length(f*vec2(1., 1.5))); } diffuseColor.a *= smoothstep(7., 0., abs(vRf.x))*smoothstep(80., 40., abs(vRf.y))*(.10+gR*.95);`); }; }   /* (10.523 : la lune se brise en mille éclats sur les vagues) */ scene.add(reflet);   // (la traînée de lune sur les vagues)
   // la mer : de vraies vagues — la houle qui roule vers la plage (plusieurs trains de vagues calculés à chaque image), l'écume sur les crêtes, le ciel qui s'y reflète
   const vagues = { t: { value: 0 } };
   { const geo = new THREE.PlaneGeometry(420, 240, 210, 120), mat = new THREE.MeshStandardMaterial({ color: 0x0c1a2c, roughness: .18, metalness: .6, envMapIntensity: 1 });
@@ -364,12 +364,11 @@ function construireSantaCarla(A, L, scene) {
     // les projecteurs sur la poutre, leurs faisceaux de couleur qui balaient ; la fumée de la scène
     const faisceaux = [];
     for (let i = 0; i < 6; i++) { const c = [0xff3ab8, 0x3a8aff, 0xffd23a, 0x8a3aff, 0x3affd8, 0xff5a3a][i], px = -5.5 + i * 2.2; cyl(g, .16, .2, .4, A.mat({ color: 0x1a1a1a, metalness: .5 }), px, 8.05, .4, 10);
-      const geo = new THREE.ConeGeometry(1.4, 9, 20, 1, true); geo.translate(0, -4.5, 0); const f = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      const geo = new THREE.ConeGeometry(1.4, 9, 20, 1, true); geo.translate(0, -4.5, 0); const f = new THREE.Mesh(geo, MD.brasier ? MD.brasier.faisceau(c, 1.05) : new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));   /* (10.523 : la poussière et la fumée passent dans le faisceau) */
       f.position.set(px, 7.9, .4); g.add(f); faisceaux.push({ f, ph: i * 1.3 }); }
     const ls = [0xff3ab8, 0x3a8aff].map((c, i) => { const l = new THREE.PointLight(c, 30, 16, 1.6); l.position.set(i ? 3 : -3, 5, -1); g.add(l); return l; });
     const sp2 = new THREE.SpotLight(0xfff0d8, 60, 18, .35, .5, 1.4); sp2.position.set(0, 8, -3); sp2.target = sax; g.add(sp2);
-    const fumeeC = tex(toile(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.8)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }));
-    for (let i = 0; i < 10; i++) { const fm = new THREE.Sprite(new THREE.SpriteMaterial({ map: fumeeC, transparent: true, opacity: .16, depthWrite: false, color: 0xc8b8e0 })); fm.position.set(-6 + i * 1.3, 1.9 + hasard(i) * .6, 2 + hasard(i * 3) * 3); fm.scale.setScalar(2.6); g.add(fm); }
+    if (MD.brasier) { const V = MD.brasier.volutes(scene, 14, { c: 0x4a3a66, lum: 0xb49ad8 }); g.updateMatrixWorld(true); const q = new THREE.Vector3(); for (let i = 0; i < 14; i++) { q.set(-7 + i * 1.08, 1.7 + hasard(i) * .7, .8 + hasard(i * 3) * 4).applyMatrix4(g.matrixWorld); V.mettre(i, q.x, q.y, q.z, 3.2 + hasard(i * 5) * 1.6, .30); } }   /* (10.523 : la fumée de la scène roule sur elle-même) */
     // la foule devant la scène : une centaine de spectateurs, tous différents (peau, cheveux, maillots, shorts, t-shirts des années 80), vus de dos ;
     // chacun a sa façon de vivre le concert — il saute, se balance, lève les bras, le poing — au rythme de la musique, éclairé par les projecteurs
     const NP = 32, FR = 4, atlas = document.createElement("canvas"); atlas.width = 2048; atlas.height = 2048; const ax = atlas.getContext("2d");
@@ -487,47 +486,16 @@ function construireSantaCarla(A, L, scene) {
   { const rouille = tex(toile(128, 256, (x, w, h) => { x.fillStyle = "#4a2e1e"; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${hasard(i) > .5 ? "140,70,30" : "30,20,16"},${.2 + hasard(i * 3) * .4})`; x.beginPath(); x.ellipse(hasard(i * 1.3) * w, hasard(i * 2.1) * h, 2 + hasard(i * 5) * 9, 1 + hasard(i * 7) * 5, 0, 0, 7); x.fill(); }
         x.fillStyle = "rgba(20,14,10,.8)"; for (const y of [.18, .5, .82]) x.fillRect(0, y * h - 4, w, 8); x.fillStyle = "rgba(200,120,60,.35)"; for (const y of [.18, .5, .82]) x.fillRect(0, y * h - 5, w, 2); x.fillStyle = "rgba(10,6,4,.9)"; for (let i = 0; i < 30; i++) x.fillRect(hasard(i * 9) * w, 0, 2, 3 + hasard(i) * 20); }));   // (la rouille, les cerclages, les coulures noires)
     const metal = A.mat({ map: rouille, roughness: .85, metalness: .5 }), interieur = new THREE.MeshBasicMaterial({ color: 0xff7a20, toneMapped: false });
-    // la flamme : dessinée à chaque image (un bruit qui monte, plus étroit en haut ; le cœur blanc-jaune, l'orange, le rouge sombre sur les bords)
-    const flammeU = { t: { value: 0 } }, flammeM = new THREE.ShaderMaterial({ uniforms: { uT: flammeU.t, uS: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform float uT; uniform float uS; varying vec2 vUv;
-        float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-        float fbm(vec2 p) { float v = 0.0, a = .5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
-        void main() { vec2 uv = vUv; float t = uT * 1.6 + uS * 10.0;
-          float x = uv.x - .5; x += (fbm(vec2(uv.y * 3.0 - t * .6, uS)) - .5) * .22 * uv.y;
-          float d = fbm(vec2(x * 3.5, uv.y * 2.4 - t * 1.6)), forme = 1.0 - smoothstep(0.0, .42 * (1.0 - uv.y * .78) + .02, abs(x)),
-            f = forme * smoothstep(1.0, .15, uv.y + (d - .5) * .7) * smoothstep(0.0, .06, uv.y), i = clamp(f * (.7 + d * .9), 0.0, 1.0);
-          vec3 c = mix(vec3(.45, .05, 0.0), vec3(1.0, .42, .05), smoothstep(.15, .55, i)); c = mix(c, vec3(1.0, .86, .45), smoothstep(.55, .85, i)); c = mix(c, vec3(1.0, .98, .9), smoothstep(.85, 1.0, i));
-          gl_FragColor = vec4(c * i * 1.4, i); }` });
-    const B = [[-7, 23], [19, 23], [-5, 15], [17, 15], [6, 11.5]], fl = [], braises = [], lums = [], foyers = [];
-    // le feu : des centaines de petites flammes qui naissent au fond du bidon, montent en tourbillonnant, rétrécissent et passent du blanc-jaune à l'orange, au rouge, puis à la fumée
-    const NF = 70, feuPts = [], feuG = new THREE.BufferGeometry(), fpos = new Float32Array(B.length * NF * 3), fcol = new Float32Array(B.length * NF * 4), ftai = new Float32Array(B.length * NF);
-    feuG.setAttribute("position", new THREE.BufferAttribute(fpos, 3)); feuG.setAttribute("couleur", new THREE.BufferAttribute(fcol, 4)); feuG.setAttribute("taille", new THREE.BufferAttribute(ftai, 1));
-    const pointT = tex(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 34, 0, 32, 34, 30); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.35, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.beginPath(); x.ellipse(32, 36, 22, 28, 0, 0, 7); x.fill(); }));
-    const feuMat = new THREE.ShaderMaterial({ uniforms: { uMap: { value: pointT }, uEch: { value: 600 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: "attribute vec4 couleur; attribute float taille; uniform float uEch; varying vec4 vC; void main() { vC = couleur; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = taille * uEch / -mv.z; gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "uniform sampler2D uMap; varying vec4 vC; void main() { vec4 t = texture2D(uMap, gl_PointCoord); gl_FragColor = vec4(vC.rgb * t.a * vC.a, t.a * vC.a); }" });
-    const feu = new THREE.Points(feuG, feuMat); feu.frustumCulled = false; feu.renderOrder = 4; scene.add(feu);
-    for (let i = 0; i < B.length * NF; i++) feuPts.push({ b: Math.floor(i / NF), age: Math.random(), vie: .7 + Math.random() * .6, ax: (Math.random() - .5) * .38, az: (Math.random() - .5) * .38, ph: Math.random() * 6 });
+    const B = [[-7, 23], [19, 23], [-5, 15], [17, 15], [6, 11.5]], lums = [], BRK = MD.brasier, FB = BRK && BRK.foyers(scene, 5, BRK.leger() ? { flammes: 4, fumee: 3, braises: 14, haut: 3.6, serre: .52 } : { flammes: 6, fumee: 5, braises: 34, haut: 4.2, serre: .52 }), LB = BRK && BRK.lueurs(scene, 5, { force: 1.1 });   /* (10.523 : le vrai feu, calculé par la carte graphique — flammes, fumée, braises — et sa lueur sur le sable) */
     B.forEach(([x, z], i) => { const g = new THREE.Group(); g.position.set(CONCERT.x + x - 6, 0, z); scene.add(g);
       const b = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .9, 18, 1, true), metal); b.position.y = .45; g.add(b); const fond = new THREE.Mesh(new THREE.CircleGeometry(.29, 18), interieur); fond.rotation.x = -Math.PI / 2; fond.position.y = .78; g.add(fond);
       const bord = new THREE.Mesh(new THREE.TorusGeometry(.3, .025, 6, 20), A.mat({ color: 0x2a1a12, metalness: .6, roughness: .6 })); bord.rotation.x = Math.PI / 2; bord.position.y = .9; g.add(bord);
-      foyers.push(g);
-      for (let k = 0; k < 10; k++) { const e = new THREE.Mesh(new THREE.SphereGeometry(.018, 4, 3), new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false, transparent: true })); g.add(e); braises.push({ e, ph: hasard(i * 10 + k) * 3, vx: (hasard(k * 3 + i) - .5) * .4, vz: (hasard(k * 5 + i) - .5) * .4 }); }
+      if (FB) { FB.poser(i, g.position.x, .80, z, .52); LB.poser(i, g.position.x, .9, z, .85, .02); }
       OBST.push([g.position.x - .4, g.position.x + .4, z - .4, z + .4]); });
     // la lueur des flammes : trois lumières qui vacillent (pas une par bidon : le téléphone ne suivrait pas)
     for (const [a, b2] of [[0, 2], [1, 3], [4, 4]]) { const l = new THREE.PointLight(0xff8a30, 10, 11, 1.5), pa = B[a], pb = B[b2]; l.position.set(CONCERT.x - 6 + (pa[0] + pb[0]) / 2, 1.8, (pa[1] + pb[1]) / 2); scene.add(l); lums.push(l); }
-    const av = L.anim; L.anim = (t) => { av && av(t); const s2 = t / 1000; flammeU.t.value = s2;
-      { const dt5 = Math.min(.05, (t - (feu.tp || t)) / 1000); feu.tp = t; if (M && M.rendu) feuMat.uniforms.uEch.value = M.rendu.domElement.height * .9;
-        feuPts.forEach((q, i) => { q.age += dt5 / q.vie; if (q.age >= 1) { q.age -= 1; q.ax = (Math.random() - .5) * .38; q.az = (Math.random() - .5) * .38; q.vie = .7 + Math.random() * .6; }
-          const u = q.age, g = foyers[q.b].position, tour = s2 * 2.2 + q.ph, r = (1 - u) * .9, y = .85 + u * u * 1.5 + u * .35;
-          fpos[i * 3] = g.x + q.ax * r + Math.sin(tour + u * 6) * .08 * u; fpos[i * 3 + 1] = y; fpos[i * 3 + 2] = g.z + q.az * r + Math.cos(tour * 1.3 + u * 5) * .08 * u;
-          const c = u < .18 ? [1, .95, .75] : u < .45 ? [1, .62 - (u - .18) * .8, .18] : u < .75 ? [.95 - (u - .45), .3 - (u - .45) * .5, .06] : [.25, .16, .12];
-          fcol.set([c[0], c[1], c[2], u < .08 ? u / .08 : u > .75 ? (1 - u) * 1.2 : 1], i * 4); ftai[i] = (u < .75 ? .55 * (1 - u * .7) : .5 + (u - .75) * 1.6) * (.8 + Math.sin(q.ph) * .2); });
-        feuG.attributes.position.needsUpdate = feuG.attributes.couleur.needsUpdate = feuG.attributes.taille.needsUpdate = true; }
-      lums.forEach((l, i) => { l.intensity = 9 + Math.sin(s2 * 11 + i) * 1.6 + Math.sin(s2 * 23.7 + i * 2) * 1.2 + Math.sin(s2 * 5.3 + i) * 1.4; });
-      for (const b of braises) { const u = ((s2 * .45 + b.ph) % 1.6) / 1.6; b.e.position.set(b.vx * u * 2 + Math.sin(s2 * 3 + b.ph) * .08, 1.1 + u * 2.8, b.vz * u * 2); b.e.material.opacity = 1 - u; } }; }
+    const av = L.anim; L.anim = (t) => { av && av(t); const s2 = t / 1000; BRK && BRK.tic();
+      lums.forEach((l, i) => { l.intensity = 9 + Math.sin(s2 * 11 + i) * 1.6 + Math.sin(s2 * 23.7 + i * 2) * 1.2 + Math.sin(s2 * 5.3 + i) * 1.4; }); }; }
   // ================= l'atmosphère : le halo des ampoules et des globes, la brume qui traîne au ras du sable, le grain et le cadre de cinéma =================
   { const halo = tex(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.12, "rgba(255,255,255,.75)"); g.addColorStop(.4, "rgba(255,255,255,.18)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
     // (chaque petite lumière — ampoule, globe — reçoit son halo : regroupés par objet parent, pour qu'ils tournent avec la grande roue ou le manège)
@@ -535,11 +503,9 @@ function construireSantaCarla(A, L, scene) {
     scene.traverse(o => { if (!o.isMesh || !o.geometry || o.geometry.type !== "SphereGeometry" || o.material.transparent) return; const m = o.material; if (!m || !m.isMeshBasicMaterial || m.toneMapped !== false) return;
       const r = o.geometry.parameters.radius; if (r > .3) return; const k = o.parent.uuid + (r > .15 ? "g" : "b"); if (!groupes.has(k)) groupes.set(k, { parent: o.parent, gros: r > .15, pos: [], col: [] }); const q = groupes.get(k); q.pos.push(o.position.x, o.position.y, o.position.z); q.col.push(m.color.r, m.color.g, m.color.b); });
     for (const q of groupes.values()) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(q.pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(q.col, 3));
-      const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: q.gros ? 1.9 : .62, map: halo, vertexColors: true, transparent: true, opacity: q.gros ? .55 : .7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); pts.renderOrder = 3; q.parent.add(pts); }
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: q.gros ? 1.9 : .62, map: halo, vertexColors: true, transparent: true, opacity: q.gros ? .55 : .7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); if (MD.brasier) MD.brasier.scintiller(pts.material, q.gros ? .05 : .30); pts.renderOrder = 3; q.parent.add(pts); }
     // la brume du soir, au ras du sol : de grands voiles qui dérivent lentement
-    const brumeT = tex(toile(128, 64, (x) => { const g = x.createRadialGradient(64, 32, 2, 64, 32, 62); g.addColorStop(0, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.save(); x.scale(1, .5); x.fillRect(0, 0, 128, 128); x.restore(); }));
-    const voiles = []; for (let i = 0; i < 26; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: brumeT, color: 0xc8b0c8, transparent: true, opacity: .07 + hasard(i) * .06, depthWrite: false }));
-      const x0 = -60 + hasard(i * 3.3) * 120, z0 = -30 + hasard(i * 5.1) * 90; sp.position.set(x0, .6 + hasard(i) * .8, z0); sp.scale.set(14 + hasard(i * 7) * 10, 3 + hasard(i * 9) * 2, 1); scene.add(sp); voiles.push({ sp, x0, v: .3 + hasard(i * 2) * .5 }); }
+    const voiles = [], VB = MD.brasier && MD.brasier.volutes(scene, 26, { c: 0x3a2c44, lum: 0x9a82a6 }); for (let i = 0; i < 26; i++) voiles.push({ x0: -60 + hasard(i * 3.3) * 120, z0: -30 + hasard(i * 5.1) * 90, y: .5 + hasard(i) * .6, s: 9 + hasard(i * 7) * 7, a: .10 + hasard(i) * .10, v: .3 + hasard(i * 2) * .5 });   /* (10.523 : la brume roule et s'effiloche) */
     // le cadre de cinéma : pendant les cinématiques, deux bandes noires ; toujours, un léger vignetage et le grain de la pellicule
     const cadre = document.createElement("div"); cadre.style.cssText = "position:absolute;inset:0;z-index:6;pointer-events:none";
     cadre.innerHTML = '<div class="h" style="position:absolute;left:0;right:0;top:0;height:0;background:#000;transition:height .9s ease"></div><div class="b" style="position:absolute;left:0;right:0;bottom:0;height:0;background:#000;transition:height .9s ease"></div>'
@@ -549,13 +515,14 @@ function construireSantaCarla(A, L, scene) {
       if (!posé && M && M.ctx.conteneur) { posé = true; M.ctx.conteneur.appendChild(cadre); const garde = setInterval(() => { if (!M || M.L !== L) { cadre.remove(); clearInterval(garde); } }, 600); }
       const c = !!(M && M.cine); if (c !== cine) { cine = c; cadre.querySelector(".h").style.height = cadre.querySelector(".b").style.height = c ? "11%" : "0"; }
       if (false) { for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } gx.putImageData(img, 0, 0); }   // (le grain qui frémit)
-      for (const q of voiles) q.sp.position.x = q.x0 + ((s * q.v) % 40) - 20; }; }
+      if (VB) voiles.forEach((q, i) => { const u = ((s * q.v) % 40) / 40; VB.mettre(i, q.x0 + u * 40 - 20, q.y, q.z0, q.s, q.a * Math.sin(u * Math.PI)); }); }; }
   // ================= le combat : quatre vampires, l'eau bénite, le pieu =================
   // les personnages : ceux de l'inventaire de l'administrateur (tête, tenue, couleurs, taille), sinon les photos découpées et les tenues du film
   const NOMS = ["David", "Paul", "Marko", "Dwayne"], vamps = L.vamps = []; M.lbPerso = null;
   const fumeeT = tex(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(230,230,230,.8)"); g.addColorStop(1, "rgba(230,230,230,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
   const feuT = tex(toile(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, "rgba(255,240,180,1)"); g.addColorStop(.4, "rgba(255,140,30,.8)"); g.addColorStop(1, "rgba(200,40,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }));
-  const parts = []; const particule = (T, p, n, vy, duree, taille) => { for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: false, blending: T === feuT ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  const VP = MD.brasier && MD.brasier.volutes(scene, 48, { c: 0x6a6e78, lum: 0xf2f5ff }), XP = MD.brasier && MD.brasier.explosions(scene, 6, MD.brasier.leger() ? { bouffees: 14, etincelles: 60 } : { bouffees: 26, etincelles: 170 }), FV = MD.brasier && MD.brasier.foyers(scene, 6, MD.brasier.leger() ? { flammes: 4, fumee: 4, braises: 14, haut: 3.6 } : { flammes: 6, fumee: 7, braises: 34, haut: 4.2 }), LV = MD.brasier && MD.brasier.lueurs(scene, 6); let iVP = 0, iFV = 0;
+  const parts = []; const particule = (T, p, n, vy, duree, taille) => { if (VP && T === fumeeT) { for (let i = 0; i < n; i++) { const iv = iVP++ % 48, sp = { position: new THREE.Vector3(p.x + (Math.random() - .5) * .5, p.y + (Math.random() - .5) * .6, p.z + (Math.random() - .5) * .5), material: {}, scale: { setScalar(q) { this.x = q; } } }; parts.push({ sp, iv, v: new THREE.Vector3((Math.random() - .5) * .8, vy * (.5 + Math.random()), (Math.random() - .5) * .8), t0: performance.now(), d: duree, taille }); } return; } for (let i = 0; i < n; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: false, blending: T === feuT ? THREE.AdditiveBlending : THREE.NormalBlending }));
       sp.position.set(p.x + (Math.random() - .5) * .5, p.y + (Math.random() - .5) * .6, p.z + (Math.random() - .5) * .5); sp.scale.setScalar(taille); scene.add(sp); parts.push({ sp, v: new THREE.Vector3((Math.random() - .5) * .8, vy * (.5 + Math.random()), (Math.random() - .5) * .8), t0: performance.now(), d: duree, taille }); } };
   let adosIntro = [], choixT = 0, file = [], courant = null, hud = null, vies = 100, morsures = 0, biere = null, phase = "intro", t0 = performance.now(), dernierTir = 0, fini = false;
   let mi = null; const MICH = -875, GAMIN = -885;   // (la fin avec Michael : son état ; Michael, et notre ado laissé de côté quand on joue Michael)
@@ -787,23 +754,9 @@ function construireSantaCarla(A, L, scene) {
     if (mi.joue && moi) { const g0 = M.gens.get(GAMIN); if (g0) moi.g.position.copy(g0.g.position); Object.assign(moi.info, mi.vrai); dessinerCorps(moi); }
     retirerAncien(GAMIN); retirerAncien(MICH); mi = garder ? { etape: 9 } : null; };
   // le vrai feu : des nappes de flammes vivantes (le même feu que dans les bidons), qui jaillissent puis retombent ; elles font toujours face à la caméra
-  const feuReelM = (seed) => new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uS: { value: seed }, uA: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `uniform float uT; uniform float uS; uniform float uA; varying vec2 vUv;
-      float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-      float fbm(vec2 p) { float v = 0.0, a = .5; for (int i = 0; i < 5; i++) { v += a * n(p); p *= 2.03; a *= .5; } return v; }
-      void main() { vec2 uv = vUv; float t = uT * 1.6 + uS * 10.0; float x = uv.x - .5; x += (fbm(vec2(uv.y * 3.0 - t * .6, uS)) - .5) * .26 * uv.y;
-        float d = fbm(vec2(x * 3.5, uv.y * 2.4 - t * 1.8)), forme = 1.0 - smoothstep(0.0, .44 * (1.0 - uv.y * .75) + .02, abs(x)),
-          f = forme * smoothstep(1.0, .12, uv.y + (d - .5) * .75) * smoothstep(0.0, .06, uv.y), i = clamp(f * (.7 + d * .9), 0.0, 1.0);
-        vec3 c = mix(vec3(.45, .05, 0.0), vec3(1.0, .42, .05), smoothstep(.15, .55, i)); c = mix(c, vec3(1.0, .86, .45), smoothstep(.55, .85, i)); c = mix(c, vec3(1.0, .98, .9), smoothstep(.85, 1.0, i));
-        gl_FragColor = vec4(c * i * 1.5 * uA, i * uA); }` });
-  const feuReel = (pos, duree = 4200) => { const t0 = performance.now(), nappes = [];
-    for (let i = 0; i < 9; i++) { const m = feuReelM(Math.random() * 10), w = .7 + Math.random() * .8, h = 1.4 + Math.random() * 1.4, pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); pl.geometry.translate(0, h / 2, 0);
-      pl.position.set(pos.x + (Math.random() - .5) * 1.1, Math.max(0, pos.y - .3), pos.z + (Math.random() - .5) * 1.1); pl.renderOrder = 5; scene.add(pl); nappes.push({ pl, m, d0: Math.random() * 300, k: .8 + Math.random() * .5 }); }
-    const it = setInterval(() => { const now = performance.now(), u = (now - t0) / duree; if (u >= 1 || !M || M.L !== L) { clearInterval(it); for (const q of nappes) { scene.remove(q.pl); q.pl.geometry.dispose(); q.m.dispose(); } return; }
-      for (const q of nappes) { const v2 = Math.max(0, (now - t0 - q.d0) / duree); q.m.uniforms.uT.value = (now - t0) / 1000; q.m.uniforms.uA.value = Math.min(1, v2 * 8) * (1 - Math.pow(u, 2.2));
-        const sc = q.k * (u < .12 ? .4 + u / .12 * .9 : 1.3 - u * .55); q.pl.scale.set(sc, sc, sc); q.pl.quaternion.copy(M.camera.quaternion); } }, 16); };
+  const feuReel = (pos, duree = 4200) => { if (!FV) return; const t0 = performance.now(), l = [0, 1, 2].map(i => ({ i: iFV++ % 6, x: pos.x + [0, .42, -.38][i], z: pos.z + [0, .22, -.26][i], k: [.86, .52, .46][i], d: [0, 180, 320][i] })), y = Math.max(0, pos.y - .1);
+    const it = setInterval(() => { const now = performance.now(), u = (now - t0) / duree; if (u >= 1 || !M || M.L !== L) { clearInterval(it); for (const q of l) { FV.poser(q.i, 0, -90, 0, 0); LV.poser(q.i, 0, -90, 0, 0); } return; }
+      for (const q of l) { const v = Math.max(0, now - t0 - q.d), k = q.k * Math.min(1, v / 260) * (1 + .5 * Math.exp(-v / 420)) * (1 - Math.pow(u, 2.6)); FV.poser(q.i, q.x, y, q.z, k); LV.poser(q.i, q.x, y, q.z, k * 1.1, y); } }, 16); };   /* (10.523 : le même vrai feu que dans les bidons) */
   // le vrai sang : des flaques qui restent au sol, là où il est mort (des éclaboussures sombres, luisantes)
   const texFlaque = () => tex(toile(256, 256, (x) => { const r0 = 60 + Math.random() * 30; x.fillStyle = "rgba(70,0,4,.92)";
       x.beginPath(); for (let a = 0; a <= 6.3; a += .25) { const r = r0 * (.75 + Math.random() * .5); x.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } x.fill();
@@ -812,6 +765,7 @@ function construireSantaCarla(A, L, scene) {
   const flaqueSang = (x0, z0, taille = 1.6) => { for (let k = 0; k < 3; k++) { const s2 = taille * (k ? .45 + Math.random() * .35 : 1), m = new THREE.MeshStandardMaterial({ map: texFlaque(), transparent: true, depthWrite: false, roughness: .15, metalness: .1, polygonOffset: true, polygonOffsetFactor: -3 });
       const f = new THREE.Mesh(new THREE.PlaneGeometry(s2, s2), m); f.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); const a = Math.random() * 6.28, d = k ? .6 + Math.random() * .9 : 0;
       f.position.set(x0 + Math.cos(a) * d, (L.hauteur ? L.hauteur(x0, z0, {}) : 0) + .015 + k * .002, z0 + Math.sin(a) * d); f.renderOrder = 1; scene.add(f); } };
+  L.boumLB = (x, z) => { XP.tir(x, .7, z, 1.55, { dy: .55 }); XP.tir(x, 1.4, z, .95, { dy: 1, retard: .16 }); feuReel(V3(x, .1, z), 4600); };   // (pour les essais)
   const pieu = (v, debout = false) => { if (v.etat !== "terre") return; if (v.k === 0 && !mi) { releveDavid(v); return; }   /* (David : on s'approche avec le pieu… et il se relève) */ ado.pieuVers = null; v.etat = "brule"; const now = performance.now(); v.tEtat = now + 4600; parle(v.p.info.numero, REPL_V[84 + v.k].mort, true); setTimeout(() => parle(M.moiNum, hasardDe(REPL[M.lbPerso].pieu)), 2600);
     const p = v.g.position.clone(), c = p.clone().add(V3(0, debout ? tailleBonhomme() * hauteurDe(v.p) * .6 : .45, 0));
     // le pieu, enfoncé d'un coup dans la poitrine (debout, il y est déjà)
@@ -826,13 +780,10 @@ function construireSantaCarla(A, L, scene) {
       const lum = lumBoom; lum.intensity = 120; const fin2 = t1 + 4200; lum.position.copy(c).add(V3(0, .8, 0));
       const fl = setInterval(() => { const u = (performance.now() - t1) / 4200; if (u >= 1 || !M) { lum.intensity = 0; clearInterval(fl); return; } lum.intensity = (u < .08 ? 120 : 32 * (1 - u)) * (.75 + Math.random() * .5); }, 50);   // (la lueur vacille avec le feu)
       voile("background:rgba(255,200,120,.55);transition:opacity .4s", 160);
-      for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, e = Math.random() * 1.4, sp = 2 + Math.random() * 5; eclat(feuT, c, V3(Math.cos(a) * Math.cos(e) * sp, Math.sin(e) * sp + 1, Math.sin(a) * Math.cos(e) * sp), 700 + Math.random() * 500, t1 + Math.random() * 80, .8 + Math.random() * .9, { add: true, grandit: 2.2 }); }
-      for (let i = 0; i < 22; i++) { const a = Math.random() * 6.28; eclat(fumeeN, c.clone().add(V3(0, .5, 0)), V3(Math.cos(a) * 1.2, 2 + Math.random() * 2, Math.sin(a) * 1.2), 2400 + Math.random() * 1200, t1 + 200 + Math.random() * 400, 1.2 + Math.random(), { grandit: 2.5 }); }
-      for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, r = 2 + Math.random() * 6; eclat(feuT, c, V3(Math.cos(a) * r, 3 + Math.random() * 5, Math.sin(a) * r), 900 + Math.random() * 600, t1, .09, { add: true, g: 9, grandit: 0 }); }   // (les braises)
+      if (XP) { XP.tir(c.x, c.y + .25, c.z, 1.55, { dy: .55 }); XP.tir(c.x, c.y + .9, c.z, .95, { dy: 1, retard: .16 }); }   // (10.523 : la boule de feu, sa fumée noire, la gerbe d'étincelles)
       // 3. le feu : de vraies flammes sur ce qui reste de lui ; et le sang qui reste au sol
       feuReel(p.clone().add(V3(0, .1, 0)), 4600); flaqueSang(p.x, p.z, 1.8);
-      if (false) for (let i = 0; i < 60; i++) eclat(flammeT, p.clone().add(V3((Math.random() - .5) * 1.4, .4 + Math.random() * .3, (Math.random() - .5) * 1.4)), V3((Math.random() - .5) * .4, 1.2 + Math.random() * 1.2, (Math.random() - .5) * .4), 1000 + Math.random() * 600, t1 + 250 + i * 55, 1 + Math.random() * .8, { add: true, flamme: true, grandit: .5 });
-      for (let i = 0; i < 16; i++) eclat(fumeeN, p.clone().add(V3((Math.random() - .5), 1.6, (Math.random() - .5))), V3((Math.random() - .5) * .6, 1.6, (Math.random() - .5) * .6), 2600, t1 + 800 + i * 180, 1.2, { grandit: 2 }); }, 650); };   // (le feu brûle trois ou quatre secondes, sa fumée monte)
+      }, 650); };   // (le feu brûle trois ou quatre secondes, sa fumée monte)
   const mordu = (v) => { if (fini) return; vies -= 20; morsures++; majHud(); if (morsures >= 2 && !biere && vies > 0) poserBiere(); parle(M.moiNum, REPL[M.lbPerso].mordu); try { sonBruit(.5, 500, .7); } catch (e) {} voile("background:radial-gradient(circle,rgba(160,0,0,0) 30%,rgba(160,0,0,.85) 100%);transition:opacity .9s", 900);
     if (vies <= 0 && !fini) { fini = true; phase = "fin"; voile("background:rgba(120,0,0,.55)", 2500); message(mi && mi.joue ? `<div style="font-size:22px">Michael est à terre…</div><div style="margin-top:8px">David a gagné. Santa Carla est à lui.</div>` : `<div style="font-size:22px">Tu as été mordu…</div><div style="margin-top:8px">Tu deviens l'un d'eux. Bienvenue dans la bande !</div>`, ["Rejouer", demarrer]); } };
   // ================= les trois ados : on joue Sam, Edgar ou Alan Frog ; dans la main, le pistolet à eau bénite =================
@@ -996,12 +947,12 @@ function construireSantaCarla(A, L, scene) {
       if (v.etat !== "mort") v.p.vol = Math.max(0, g.position.y); if (v.barre) v.barre.sp.visible = !M.cine && ["tourne", "pique", "remonte", "terre"].includes(v.etat); }   // (sa barre de vie : seulement pendant le combat)   // (l'altitude du vol : le moteur la remet à chaque image)
     // les particules (fumée, flammes, gouttes d'eau bénite)
     for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], u = (now - q.t0) / q.d; if (u < 0) continue;
-      if (u >= 1) { scene.remove(q.sp); parts.splice(i, 1); continue; }
+      if (u >= 1) { if (q.iv != null) VP.mettre(q.iv, 0, -90, 0, 1, 0); else scene.remove(q.sp); parts.splice(i, 1); continue; }
       if (q.goutte) q.sp.position.lerpVectors(q.de, q.a, u).add(new THREE.Vector3(0, Math.sin(u * Math.PI) * .25, 0));
       else { q.sp.visible = true; const dt3 = Math.min(.05, (now - (q.tp || now)) / 1000); q.tp = now; if (q.g) q.v.y -= q.g * dt3; q.sp.position.addScaledVector(q.v, q.g || q.flamme || q.grandit !== 1 ? dt3 : 1 / 60);
         if (q.sol && q.sp.position.y < .05) { q.sp.position.y = .05; q.v.set(0, 0, 0); q.g = 0; }   // (la goutte de sang tombe et reste au sol)
         q.sp.material.opacity = q.sol ? Math.min(1, (1 - u) * 3) : q.flamme ? Math.sin(u * Math.PI) : 1 - u; q.sp.scale.setScalar(q.taille * (1 + u * (q.grandit ?? 1)));
-        if (q.flamme) { q.sp.scale.y = q.taille * (1.6 + Math.sin(now / 60 + q.t0) * .3) * (1 - u * .5); q.sp.material.rotation = Math.sin(now / 90 + q.t0) * .15; } } } };
+        if (q.flamme) { q.sp.scale.y = q.taille * (1.6 + Math.sin(now / 60 + q.t0) * .3) * (1 - u * .5); q.sp.material.rotation = Math.sin(now / 90 + q.t0) * .15; } if (q.iv != null) VP.mettre(q.iv, q.sp.position.x, q.sp.position.y, q.sp.position.z, q.sp.scale.x * 1.2, (1 - u) * Math.min(1, u * 8) * .75); } } };
   // toucher un vampire : l'eau bénite (ou le pieu, s'il est à terre)
   // à la manette : la gâchette tire ; à la première personne, au centre de l'écran ; sinon, sur le vampire le plus proche, devant soi ; A plante le pieu
   L.tirManette = fp => { if (fp) { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(0, 0), M.camera); if (L.toucher(rc)) return true; }
