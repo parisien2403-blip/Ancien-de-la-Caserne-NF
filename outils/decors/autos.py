@@ -292,18 +292,19 @@ def gend(nom, q):
     else: ecrit('GENDARMERIE', lambda u, w, e=0: (lambda x: (x, u, float(a.H(x, u/.7))+.006))(1.30-w), .10, 'abn', .007)
     x = .55 if v else .02; z = float(a.fZR(x, 0))-.004; lathe(x, 0, z, [(.075, 0), (.078, .018), (.066, .026)], 'ano', F3(20, 12, 8), L=9); lathe(x, 0, z, [(.064, .024), (.062, .10), (.048, .135), (.02, .148), (0, .150)], 'agy', F3(22, 14, 8), L=9)
     a.plus = 0
-MODELES = dict(aben=(dict(AV=3.20, AR=-2.05, voie=1.14, R=.5), .5, .28, 0, None), acar=(dict(AV=2.95, AR=-2.62, voie=1.19, R=.5), .5, .28, 0, None), ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), a505=(Q505, .312, .185, .185, enj_chrome))
+SPEC = dict(acar='car_caisse', aben='benne_corps', amot='moto_corps', amob='mob_corps')
+MODELES = dict(amot=(dict(AV=.75, AR=-.73, voie=1, R=.33), .33, 0, 0, None), amob=(dict(AV=.56, AR=-.54, voie=1, R=.3), .3, 0, 0, None), aben=(dict(AV=3.20, AR=-2.05, voie=1.14, R=.5), .5, .28, 0, None), acar=(dict(AV=2.95, AR=-2.62, voie=1.19, R=.5), .5, .28, 0, None), ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), a505=(Q505, .312, .185, .185, enj_chrome))
 # ------------------------------------------------------------------ le car de la gendarmerie, bâti avec les outils de l'autobus
 mat('cav', '#142c56', .25, .4); mat('cbac', '#2c5a34', .25, .6)
 _S = open(_I+'/bus.py').read(); _S = _S[:_S.index("def caisse():")]+_S[_S.index("def roue():"):_S.index("def porte(nom")]
 for a_, b_ in (("'vert'", "'car'"), ("'vertf'", "'cav'"), ("'creme'", "'abn'"), ("N('roue')", "'x'")): _S = _S.replace(a_, b_)
-BUS = dict(__file__=_I+'/bus.py', __name__='bus'); exec(_S, BUS); BUS.update(G=G, ecrit=ecrit); [exec(open(_I+'/'+f_+'.py').read(), BUS) for f_ in ('car_gend', 'benne')]
+BUS = dict(__file__=_I+'/bus.py', __name__='bus'); exec(_S, BUS); BUS.update(G=G, ecrit=ecrit); [exec(open(_I+'/'+f_+'.py').read(), BUS) for f_ in ('car_gend', 'benne', 'motos')]
 def car(n='acar', f='car_caisse'):
-    global A; BUS.update(LOIN=LOIN, FIN_=not LOIN and not MOB); ecrit.__globals__['LOIN'] = LOIN; A = NS(nom=n); BUS[f](); A = NS(nom=n, roue=1); BUS['roue'](); G.objs.pop('x', 0); G.objs.pop('x_l', 0); A = None
+    global A; BUS.update(LOIN=LOIN, FIN_=not LOIN and not MOB); ecrit.__globals__['LOIN'] = LOIN; A = NS(nom=n); BUS[f](); A = NS(nom=n, roue=1); f in ('moto_corps', 'mob_corps') or BUS['roue'](); G.objs.pop('x', 0); G.objs.pop('x_l', 0); A = None
 def tout(loin):
     global LOIN; LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.
     for n, (q, R, l, J, e) in MODELES.items():
-        if n in ('acar', 'aben'): (not SEUL or n in SEUL) and car(n, 'car_caisse' if n == 'acar' else 'benne_corps'); continue
+        if n in SPEC: (not SEUL or n in SEUL) and car(n, SPEC[n]); continue
         if not SEUL or n in SEUL: auto(n, q); n in ('ar4', 'avan') and gend(n, q); roue(n, R, l, J, e)
 SEUL = [q for q in os.environ.get('AUTO', '').split(',') if q]
 def vue(chemin, noms, teintes, cam, cible, fov, res=(1300, 800)):   # un vrai petit studio : laque, chrome, vitres claires
@@ -315,8 +316,8 @@ def vue(chemin, noms, teintes, cam, cible, fov, res=(1300, 800)):   # un vrai pe
         ms[k, t] = b; return b
     def met(n, t, T): V, N_, U, Mi, F = sculpt._maillage(n); me = bpy.data.meshes.new(n); me.from_pydata(V.tolist(), [], F.tolist()); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); me.normals_split_custom_set_from_vertices(N_.tolist()); L = list(sculpt.MAT); mi = Mi[F[:, 0]]; vu = sorted(set(mi.tolist())); [me.materials.append(mt(L[q], t)) for q in vu]; me.polygons.foreach_set('material_index', np.array([vu.index(q) for q in mi.tolist()], 'i4')); o = bpy.data.objects.new(n, me); o.matrix_world = T; sc.collection.objects.link(o)
     for i, (n, t) in enumerate(zip(noms, teintes)):
-        q = MODELES[n][0]; T = mathutils.Matrix.Translation((0, -2.4*i, 0)); [met(p+n+z, t, T) for p, z in (('m_', ''), ('m_', 'o'), ('verre_', ''), *((('m_', 'x'),) if t == '#1d3f78' and n in ('ar4', 'avan') else ()))]
-        for x in (q['AV'], q['AR']):
+        q = MODELES[n][0]; T = mathutils.Matrix.Translation((0, -2.4*i, 0)); [met(p+n+z, t, T) if N(p+n+z) in G.objs or p+n+z in G.objs else None for p, z in (('m_', ''), ('m_', 'o'), ('verre_', ''), *((('m_', 'x'),) if t == '#1d3f78' and n in ('ar4', 'avan') else ()))]
+        for x in (q['AV'], q['AR']) if n not in ('amot', 'amob') else ():
             for s in S2: met('m_'+n+'r', t, T @ mathutils.Matrix.Translation((x, s*(q['voie']-MODELES[n][2]/2+.04), q['R'])) @ mathutils.Matrix.Rotation(pi if s > 0 else 0, 4, 'Z'))
     bpy.ops.mesh.primitive_plane_add(size=60); b = bpy.data.materials.new('sol'); b.use_nodes = True; b.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.17, .17, .18, 1); bpy.context.object.data.materials.append(b)
     s = bpy.data.lights.new('s', 'SUN'); s.energy = 3; s.angle = .05; so = bpy.data.objects.new('s', s); so.rotation_euler = (.75, .35, .5); sc.collection.objects.link(so); c = bpy.data.cameras.new('c'); c.angle = math.radians(fov); co = bpy.data.objects.new('c', c); co.location = cam; co.rotation_euler = (mathutils.Vector(cible)-mathutils.Vector(cam)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(co); sc.camera = co

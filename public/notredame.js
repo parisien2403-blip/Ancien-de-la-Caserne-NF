@@ -2877,7 +2877,7 @@ function construireNotreDame(A, L, scene) {
   const obsIci = (x, z) => { if (!OBSH) { OBSH = new Map(); for (const r of OBS) for (let i = Math.floor(r[0] / 4); i <= Math.floor(r[1] / 4); i++) for (let j = Math.floor(r[2] / 4); j <= Math.floor(r[3] / 4); j++) { const k = ((i + 200) << 10) | (j + 200); (OBSH.get(k) || OBSH.set(k, []).get(k)).push(r); } }
     const l = OBSH.get(obsCase(x, z)); if (l) for (const [a, b, c, d] of l) if (x > a && x < b && z > c && z < d) return true; return false; };
   /* (10.533) les voitures garées des deux côtés de la rue du Petit-Pont, passé le carrefour */
-  for (const [x, cap, g] of [[PP[1] - 1.05, Math.PI / 2, 2], [PP[0] + 1.05, -Math.PI / 2, 5]]) { const f = garerFile(scene, { axe: "z", ligne: x, troncons: [[47, 134]], cap, y: .03, graine: g }); BGAR.push(...f.B); }
+  for (const [x, cap, g] of [[PP[1] - 1.05, Math.PI / 2, 8], [PP[0] + 1.05, -Math.PI / 2, 6]]) { const f = garerFile(scene, { axe: "z", ligne: x, troncons: [[47, 134]], cap, y: .03, graine: g }); BGAR.push(...f.B); }
   const moiBas = () => { try { const p = M && M.moiNum && M.gens.get(M.moiNum); return !!(p && p.g.position.y < -2); } catch (e) { return false; } };
   L.limites = (x, z) => { if (x < -XS + 2 || x > XS - 2) return false;
     if (obsIci(x, z) || (z > 46 && x > PP[0] && x < PP[1] && BGAR.some(([a, b, c, d]) => x > a - .2 && x < b + .2 && z > c - .2 && z < d + .2))) return false;

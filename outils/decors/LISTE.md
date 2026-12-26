@@ -180,3 +180,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `autos.py` : + la 4L (`ar4`), et la gendarmerie (4L et fourgon bleus, pièce `…x` : lettres blanches et gyrophare), garées dans les cours de la caserne (garer, matrice.js)
 - `car_gend.py` (lu par autos.py, avec les outils de bus.py) : le car de la gendarmerie des années 80 (`acar`), sous les voûtes de la cour (busCaserne, matrice.js)
 - `benne.py` (lu par autos.py) : le camion-benne vert de la Propreté de Paris (`aben`), devant le local poubelle, le jour (camionPoubelle, matrice.js)
+- `motos.py` (lu par autos.py) : la moto de la gendarmerie (`amot`, cour de la caserne) et la mobylette (`amob`, dans les rues, garerFile)
