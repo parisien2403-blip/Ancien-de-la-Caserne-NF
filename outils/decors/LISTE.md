@@ -146,6 +146,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [x] 1. le paysage (10.506) : cimes.js, cimes.c/py, alpage.py
   - [x] 2. la résidence et ses boutiques — fait (10.507)
   - [x] 3a. les tours, les bâtiments orange, le mobilier de la promenade, la terrasse des Roches Blanches — fait (10.509)
-  - [ ] 3b. le Yéti, l’office, la piscine, les remontées, la scène, l’accrobranche, le mobilier
+  - [x] 3b. la piscine, ses boutiques et le parc de loisirs — fait (10.510)
+  - [ ] 3c. le Yéti, l’office, les remontées, la scène, l’accrobranche, le mobilier
   - [ ] 4. la galerie
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)

@@ -9,6 +9,8 @@ function construireCorbier(A, L, scene) {
   /* (10.507) la résidence sculptée (outils/decors/corbier.py) : on note les pièces (x d'avant le miroir), elles sont posées d'un coup à la fin */
   const RS = MD.sculpte && MD.sculpte.a && MD.sculpte.a("corbier/residence") ? [] : null, PU = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RS.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? (/^verre_(v|p|imp)$/.test(n) ? 0x6c6c6c : 0x010101) : col]); };
   /* (10.509) la promenade sculptée (corbier_promenade.py) : les tours, les bâtiments orange, le mobilier ; ETE : ce qu'on rentre l'hiver */
+  /* (10.510) la piscine et son parc de loisirs, resculptés : même principe, un troisième carnet */
+  const RQ = RS && MD.sculpte.a("corbier/promenade") && MD.sculpte.a("corbier/piscine") ? [] : null; let ETQ = false; const PQ = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RQ.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? 0x010101 : col, ETQ]); };
   const RM = RS && MD.sculpte.a("corbier/promenade") ? [] : null; let ETE = false; const PM = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RM.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? 0x010101 : col, ETE]); };
   /* une tour de bois : quatre façades de loggias, des coins pleins, l'acrotère ; (x0..x1, z0 derrière, z1 devant), de y0, n étages */
   const tourP = (x0, x1, z0, z1, y0, n, he, C, g0 = 1) => { const kh = he / 3, H = y0 + n * he; box(x1 - x0 - 1.94, H - y0 + .5, z1 - z0 - 1.94, facS, (x0 + x1) / 2, (y0 + H + .5) / 2, (z0 + z1) / 2); if (y0 > .1 && g0) box(x1 - x0 - .1, y0, z1 - z0 - .1, facS, (x0 + x1) / 2, y0 / 2, (z0 + z1) / 2);
@@ -516,12 +518,65 @@ function construireCorbier(A, L, scene) {
   /* ---------- à gauche : la piscine, la galerie Charvin, les tours ---------- */
   /* (10.102, d'après les vues du ciel) au bout du Front de Neige : le bâtiment bas dont le toit, au niveau de la promenade, porte l'aire de jeux (trampolines, structure gonflable,
      tente verte, toboggan) ; sa façade de boutiques donne, plus bas, sur la piscine en contrebas et ses plages de dalles ; le chemin qui descend à côté, côté pistes */
-  const YP = -3.6;
+  const YP = -3.6, verreP = mat({ color: 0xd8e8ec, roughness: .05, transparent: true, opacity: .22 }), poteauP = mat({ color: 0x8a8e92, metalness: .6, roughness: .4 }), rien = (g, m) => new THREE.Mesh(g, m);
+  /* (10.510) l'eau : le fond de mosaïque vu à travers la surface (le regard se casse en entrant dans l'eau), les lignes de nage, les reflets du soleil qui dansent au fond, la nuit les projecteurs */
+  const eauU = L.eauU = { t: { value: 0 }, n: { value: 0 } };
+  const eauS = (cx, cz, hx, hz, prof, couloirs) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .08, metalness: 0 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uT: eauU.t, uN: eauU.n, uC: { value: new THREE.Vector2(cx, cz) }, uH: { value: new THREE.Vector3(hx, prof, hz) }, uL: { value: couloirs } });
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPw;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPw = (modelMatrix * vec4(position, 1.)).xyz;");
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vPw; uniform float uT, uN, uL; uniform vec2 uC; uniform vec3 uH; vec3 eauNs; float eauG;
+vec2 eauH(vec2 p) { vec2 g = vec2(0.); float a = .021, f = 1.7; for (int i = 0; i < 5; i++) { float w = float(i) * 2.4 + .6; vec2 d = vec2(cos(w), sin(w)); g += d * a * cos(dot(p, d) * f + uT * (.7 + f * .32)); f *= 1.62; a *= .86; } return g; }
+float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i++) { float t = uT * (.55 - .1 * float(i)); q = p * 1.25 + vec2(cos(t - q.x) + sin(t + q.y), sin(t - q.y) + cos(t + q.x)) * .72; c += 1. / length(vec2(p.x / (sin(q.x + t) + 1.0001), p.y / (cos(q.y + t) + 1.0001)) * 0. + vec2(sin(q.x * 1.7), cos(q.y * 1.6)) * 2.6 + .12); } return pow(clamp(c * .17, 0., 1.6), 2.2); }`)
+      .replace("#include <color_fragment>", `#include <color_fragment>
+{ vec2 g = eauH(vPw.xz); eauNs = normalize(vec3(-g.x, 1., -g.y)); vec3 V = normalize(vPw - cameraPosition), r = refract(V, eauNs, .75); vec3 o = vec3(vPw.x - uC.x, 0., vPw.z - uC.y);
+  vec3 tt = vec3((sign(r.x) * uH.x - o.x) / (abs(r.x) < 1e-4 ? 1e-4 : r.x), uH.y / max(-r.y, 1e-3), (sign(r.z) * uH.z - o.z) / (abs(r.z) < 1e-4 ? 1e-4 : r.z)); float t = min(tt.y, min(max(tt.x, 0.), max(tt.z, 0.))); vec3 h = o + r * t; bool sol = tt.y <= t + 1e-4;
+  vec2 u = sol ? h.xz : (tt.x <= tt.z ? h.zy : h.xy); vec2 k = u / .2, fw = fwidth(k) + 1e-3, e = abs(fract(k) - .5); float joint = 1. - (1. - smoothstep(.5 - .06 - min(fw.x, .5), .5, e.x) * clamp(1.2 - fw.x, 0., 1.)) * (1. - smoothstep(.5 - .06 - min(fw.y, .5), .5, e.y) * clamp(1.2 - fw.y, 0., 1.));
+  float al = fract(sin(dot(floor(k), vec2(12.9898, 78.233))) * 43758.5); vec3 c = mix(vec3(.30, .70, .80), vec3(.42, .82, .88), al * clamp(1.4 - fw.x - fw.y, 0., 1.)); c = mix(c, vec3(.70, .92, .94), joint * .5);
+  if (uL > 0.) { float w = 2. * uH.z / uL, d = abs(mod(h.z + uH.z, w) - .5 * w); float li = 1. - smoothstep(.13, .15 + fwidth(h.z) * 1.5, d); if (sol) li *= 1. - smoothstep(uH.x - 1.7, uH.x - 1.68, abs(h.x)); float te = sol ? (1. - smoothstep(.12, .16, abs(abs(h.x) - uH.x + 1.7))) * (1. - smoothstep(.5, .53, d)) : 0.; c = mix(c, vec3(.035, .10, .36), max(sol || tt.x <= tt.z ? li : 0., te)); }
+  if (!sol) c = mix(c * .9, vec3(.05, .20, .52), smoothstep(-.34, -.32, h.y) * .8);
+  float ca = eauCa(vPw.xz + r.xz * t) ; c *= .74 + .62 * ca * (sol ? 1. : .5); c *= exp(-t * vec3(.62, .10, .05)); eauG = pow(1. - clamp(dot(-V, eauNs), 0., 1.), 5.) * .85 + .02; diffuseColor.rgb = mix(c, vec3(.70, .82, .92), eauG);
+  float pj = 0.; for (int i = 0; i < 4; i++) pj += exp(-length(vec2(h.x - uH.x * (-.75 + .5 * float(i)), (h.z - uH.z) * .55)) * .55); eauG = (.30 + pj * .9) * (1. - eauG); }`)
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nnormal = normalize((viewMatrix * vec4(eauNs, 0.)).xyz);").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uN * eauG * vec3(.75, 1., 1.05);"); }; m.customProgramCacheKey = () => "eauCorbier"; return m; };
+  /* une rangée de boutiques resculptées, posée n'importe où : on la note à plat (x le long, z = 0 au nu de la façade), puis on la tourne et on la descend à sa place */
+  const rangee = (ox, oy, oz, ry, noter) => { const i0 = RS.length; noter(); const c = Math.cos(ry), n = Math.sin(ry); for (const q of RS.slice(i0)) { const [x, z] = [q[1], q[3]]; q[1] = ox + x * c + z * n; q[2] += oy; q[3] = oz - x * n + z * c; q[4] += ry; } };
+  const boutiquesS = (B, a0) => { let a = a0; PU("mont", a, 0, 0); for (const [w, ens, k, soub, portes] of B) { const b = a + w; bandeau(a, b, 0); vitrineS(a, b, 0, { soub, portes: portes.map(u => [a + u, .95]) }); contenuS(a + .1, b - .1, -.3, -2.0, k); for (let u = a + 1.1; u < b - .4; u += 2.4) { PU("m_neon", u, 2.54, -1.1); PU("lum_neon", u, 2.54, -1.1); } enseigneS(a + .22, b - .22, .10, ens); PU("mont", b, 0, 0); a = b; } };
+  const piscineS = (BX, BZ, BL, BW) => { const xa = BX - BL / 2, xb = BX + BL / 2, za = BZ - BW / 2, zb = BZ + BW / 2, PI = Math.PI;
+    const e = add(new THREE.PlaneGeometry(BL, BW), eauS(-BX, BZ, BL / 2, BW / 2, 1.5, 4), BX, YP + .035, BZ); e.rotation.x = -PI / 2; e.userData.dyn = e.userData.perso = true; const e2 = add(new THREE.CircleGeometry(2.03, 32), eauS(64, 6.5, 2.4, 2.4, .35, 0), -64, YP + .125, 6.5); e2.rotation.x = -PI / 2; e2.userData.dyn = e2.userData.perso = true; PQ("p_pat", -64, YP, 6.5);
+    for (let i = 0; i < BL; i++) { PQ("p_goul", xa + .5 + i, YP, za); PQ("p_goul", xa + .5 + i, YP, zb, PI); } for (let i = 0; i < BW; i++) { PQ("p_goul", xa, YP, za + .5 + i, PI / 2); PQ("p_goul", xb, YP, za + .5 + i, -PI / 2); }
+    for (const [x, z, r] of [[xb, za, -PI / 2], [xa, za, 0], [xa, zb, PI / 2], [xb, zb, PI]]) PQ("p_gcoin", x, YP, z, r);
+    for (let k = 1; k < 4; k++) for (let i = 0; i < BL; i++) PQ("p_ligne", xa + .5 + i, YP + .03, za + k * BW / 4);
+    for (let k = 0; k < 4; k++) PQ("p_plot", xb + .55, YP + .09, za + (k + .5) * BW / 4, -PI / 2); PQ("p_ech", BX - 5, YP + .02, za); PQ("p_ech", BX + 5, YP + .02, za); PQ("p_ech", BX + 4.2, YP + .02, zb, PI); PQ("p_ech", BX - 6.4, YP + .02, zb, PI);
+    PQ("p_bache", -83.45, YP + .48, -4.0); PQ("p_tunn", xa - .1, YP + .08, BZ + 2.4, PI); PQ("verre_tunn", xa - .1, YP + .08, BZ + 2.4, PI);
+    // la plage : les transats et leurs matelas, le maître-nageur, les bouées, la douche, l'abri
+    ETQ = true; for (let i = 0; i < 8; i++) { const x = -78 + i * 1.42 + (i > 3 ? .5 : 0); PQ("p_trans", x, YP, 8.0, PI + (i % 3 - 1) * .06); PQ("p_mata", x, YP, 8.0, PI + (i % 3 - 1) * .06, 1, 1, 1, [0x2a6ad0, 0xf2f0e8, 0xf0b428][i % 3]); } ETQ = false; ETE = true; for (const [x, c] of [[-75.1, 0xf2c21c], [-69.4, 0x2a6ad0]]) PM("p_para", x, YP, 8.6, .2, .82, .92, .82, c); ETE = false;
+    PQ("p_chms", BX, YP, zb + 1.55, PI); PQ("p_boue", -79.2, YP, zb + 1.3, PI); PQ("p_boue", -66.6, YP, zb + 1.3, PI); PQ("p_douch", -83.6, YP, 3.6, PI / 2); PQ("p_abri", -81.7, YP, 8.4, PI); OB.push([-81.7, 8.4, 1.8], [-83.5, -4, 1.6]);
+    // les murets, leurs grands vitrages, les parois de béton de la fosse
+    for (let i = 0; i < 10; i++) { const x = -83.2 + i * 2.4, y = HP(x, 10.7); PQ("p_muret", x, y, 10.4); PQ("verre_mur", x, y, 10.4); PQ("p_paroi", x, y, 10.3, PI); } PQ("p_muret", -60.3 - .12, HP(-60.4, 10.7), 10.4, 0, .1);
+    for (let i = 0; i < 8; i++) { const z = -9 + i * 2.6, y = HP(-84.6, z); PQ("p_muret", -84.4, y, z, PI / 2, 2.6 / 2.4); PQ("verre_mur", -84.4, y, z, PI / 2, 2.6 / 2.4); PQ("p_paroi", -84.3, y, z, PI / 2, 2.6 / 2.4); }
+    for (let i = 0; i < 9; i++) { const z = -9.1 + i * 2.29; PQ("p_muret", -60.3, 0, z, -PI / 2, 2.29 / 2.4); PQ("verre_mur", -60.3, 0, z, -PI / 2, 2.29 / 2.4); }
+    // les boutiques en bas : de vraies pièces creusées derrière les vitrines (sous la promenade, sous le parc)
+    const gros = (x0, x1, z0, z1, y0, y1, m) => box(x1 - x0, y1 - y0, z1 - z0, m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), H = YP + 2.56;
+    gros(-58.1, -48, -10.2, 10.4, YP, 0, facR); gros(-60.4, -58.1, -10.2, 10.4, H, -.02, plafL); gros(-60.4, -58.1, -10.2, 10.4, YP - .1, YP + .02, solBois); gros(-58.14, -58.09, -10.2, 10.4, YP, H, murC); for (const z of [-10.15, -3.4, 3.5, 10.35]) gros(-60.45, -58.1, z - .06, z + .06, YP, H, murC);
+    gros(-84.3, -60.4, -12.6, -12.3, YP, -.02, murC); gros(-84.3, -60.6, -12.3, -10.1, H, -.02, plafL); gros(-84.3, -60.6, -12.3, -10.1, YP - .1, YP + .02, solBois); for (const x of [-84.25, -78.2, -74, -69.5, -65, -60.55]) gros(x - .06, x + .06, -12.3, -10.15, YP, H, murC);
+    rangee(-60.5, YP, .1, -PI / 2, () => boutiquesS([[6.8, "tabac", "souv", "bois", [3.4]], [6.9, "piscine", "salon", "bleu", [2.9, 3.95]], [6.8, "sport", "skis", "blanc", [3.4]]], -10.25));
+    rangee(-72.4, YP, -10, 0, () => boutiquesS([[6.1, "wagon", "tables", "bois", [3.0]], [4.2, "from_", "terroir", undefined, [2.1]], [4.5, "gal", "souv", "blanc", [2.3]], [4.5, "locskis", "skis", "rouge", [2.3]], [4.45, "igloo", "salon", "bleu", [2.2]]], -11.85));
+    for (let i = 0; i < 10; i++) PQ("p_fan", -61.4, YP + 2.75, -9 + i * 2, PI / 2); for (let i = 0; i < 11; i++) PQ("p_fan", -83 + i * 2, YP + 2.75, -9.2);
+    ETE = true; for (let i = 0; i < 6; i++) { const x = -82.4 + i * 3.9; PM("p_tbl", x, YP, -8.75); for (const s of [-1, 1]) PM("p_chx", x + s * .62, YP, -8.75, -s * PI / 2, 1, 1, 1, i % 2 ? 0xc82a26 : 0xf2f0ea); if (i % 2 === 0) PM("p_para", x, YP, -8.75, 0, .66, .9, .66, 0xf2efe6); } ETE = false;
+    for (let i = 0; i < 12; i++) if (i !== 6) { PQ("p_clot", -83.3 + i * 2, YP, -7.66); PQ("verre_clot", -83.3 + i * 2, YP, -7.66); }
+    for (const [d, z] of [["fr", 2], ["it", 5], ["eu", 8]]) { const y = HP(-87, z); PQ("p_mat", -87, y, z); PQ("p_d" + d, -87, y, z, PI / 2); OB.push([-87, z, .3]); }
+    // le parc de loisirs, sur le toit
+    for (let i = 0; i < 12; i++) PQ("p_bal", -83.22 + i * 1.967, .05, -10.55, 0, .983); for (let i = 0; i < 6; i++) PQ("p_bal", -84.15, .05, -21.45 + i * 1.87, PI / 2, .935); for (let i = 0; i < 5; i++) PQ("p_plq", -84.4, 0, -21.1 + i * 2.4, -PI / 2);
+    ETQ = true; PQ("p_gir", -81.4, .05, -19.6, PI + .25); PQ("p_arcen", -70.6, .05, -19.2); PQ("p_tobg", -62.75, .05, -20.0, 0, .92, .92, .92); ETQ = false; OB.push([-81.4, -19.6, 1.8], [-73, -19, 1.9], [-70.6, -19, 1.9], [-68.2, -19, 1.9], [-62.7, -20, 2], [-62.7, -17.5, 1.7]);
+    PQ("p_tramp", -63.1, .05, -13.1, -PI / 2, .82, .82, .82); OB.push([-63.1, -13.1, 2.5]); PQ("p_arche", -77.4, .05, -21.5); PQ("p_arche", -77.4, .05, -21.59, PI); OB.push([-79.9, -21.5, .4], [-74.9, -21.5, .4]);
+    for (const [x, z, r, c] of [[-81.4, -13.4, PI / 2 + .3, 0x3fae52], [-74.6, -12.0, PI - .1, 0xd8402e], [-70.6, -12.0, PI + .15, 0xf0c02a]]) { PQ("p_mais", x, .05, z, r, 1, 1, 1, c); PQ("p_maiso", x, .05, z, r); OB.push([x, z, 1.1]); } PQ("p_tobo", -78.0, .05, -12.4, PI); OB.push([-78, -13, .9]);
+    for (const [x, z, c] of [[-75.4, -15.4, 0xf2f2f2], [-71.8, -14.6, 0x8ab8e0], [-67.4, -14.9, 0xe86a8a]]) { PM("p_tbl", x, .05, z); for (const [dx, dz, r] of [[-.62, 0, PI / 2], [.62, 0, -PI / 2], [0, -.62, 0]]) PM("p_chx", x + dx, .05, z + dz, r, 1, 1, 1, 0xf2f0ea); ETE = true; PM("p_para", x, .05, z, .3, .78, .9, .78, c); ETE = false; OB.push([x, z, 1]); }
+  };
   { const eau = mat({ color: 0x3aa8e0, roughness: .05, metalness: .1, emissive: 0x0a3a5a, emissiveIntensity: .25 }), dalle2 = mat({ map: dalleT, roughness: .8 }), blancP = mat({ color: 0xe8ecee, roughness: .6 });
     const pl = add(new THREE.PlaneGeometry(23.5, 20.2), dalle2, -72.25, YP, .1); pl.rotation.x = -Math.PI / 2; L.solsPlus.push(pl);   // les plages, en bas
     /* (10.115, d'après la photo) le bassin : la margelle de pierre grise, les grilles blanches des goulottes tout autour, l'eau turquoise, les lignes bleu foncé au fond,
        les deux lignes d'eau à bouées rouges et blanches, les échelles inox, les bâches enroulées au bout, et le tunnel de plexiglas qui entre dans l'eau */
     const BX = -72.5, BZ = -1, BL = 19, BW = 11, eauM = mat({ color: 0x38c4e8, roughness: .04, metalness: .1, emissive: 0x0a4a6a, emissiveIntensity: .3 });
+    if (RQ) piscineS(BX, BZ, BL, BW); else {
     box(BL + 2.4, .3, BW + 2.4, mat({ color: 0x8a8e90, roughness: .85 }), BX, YP - .1, BZ); const e = add(new THREE.PlaneGeometry(BL, BW), eauM, BX, YP + .07, BZ); e.rotation.x = -Math.PI / 2;
     for (const [w, d, x, z] of [[BL + .6, .35, BX, BZ - BW / 2 - .3], [BL + .6, .35, BX, BZ + BW / 2 + .3], [.35, BW, BX - BL / 2 - .3, BZ], [.35, BW, BX + BL / 2 + .3, BZ]]) { const g2 = add(new THREE.PlaneGeometry(w, d), mat({ map: tT(64, 16, (c, ww, hh) => { c.fillStyle = "#f2f2ee"; c.fillRect(0, 0, ww, hh); c.fillStyle = "#b8bcc0"; for (let x = 2; x < ww; x += 4) c.fillRect(x, 2, 2, hh - 4); }, Math.max(w, d) / .5, 1) }), x, YP + .08, z); g2.rotation.x = -Math.PI / 2; if (d > w) g2.rotation.z = Math.PI / 2; }
     for (let k = 0; k < 5; k++) { const l = add(new THREE.PlaneGeometry(BL - 2, .25), mat({ color: 0x1a4a9a }), BX, YP + .072, BZ - BW / 2 + 1.1 + k * 2.2); l.rotation.x = -Math.PI / 2; }   // (les lignes au fond)
@@ -533,7 +588,7 @@ function construireCorbier(A, L, scene) {
     
     // les murs de soutènement autour du contrebas ; la clôture de verre en haut
     const murP = mat({ color: 0xd8d2c4, roughness: .9 }); box(23.5, -YP, .5, murP, -72.25, YP / 2, -10.25); box(.5, .7, 21, murP, -84.25, YP + .35, 0);
-    const verreP = mat({ color: 0xd8e8ec, roughness: .05, transparent: true, opacity: .22 }), poteauP = mat({ color: 0x8a8e92, metalness: .6, roughness: .4 });
+    
     /* (10.103, d'après les photos de la rue) le muret blanc enduit, sa margelle de béton, et dessus les grands panneaux de verre sur leurs poteaux d'acier : tout le long du haut de la fosse,
        entre la rue (ou l'herbe) et la piscine en contrebas ; on regarde la piscine par-dessus, on ne tombe pas dedans */
     { const enduit = mat({ color: 0xece8e2, roughness: .95 }), marg = mat({ color: 0xa8a49c, roughness: .9 }), acier = mat({ color: 0x8a9096, metalness: .7, roughness: .35 }), verreG = mat({ color: 0xdcecf0, roughness: .05, metalness: .1, transparent: true, opacity: .2, depthWrite: false });
@@ -545,28 +600,31 @@ function construireCorbier(A, L, scene) {
     // la petite pataugeoire, le kiosque au toit sombre dans le coin, côté rue
     {
       for (const [dx, dz] of [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]]) cyl(.06, .06, 2.3, mat({ color: 0x3a3028 }), -81.5 + dx, YP + 1.15, 7.5 + dz, 6); const kt = box(4, .12, 3.4, mat({ color: 0x2a2e34, roughness: .7 }), -81.5, YP + 2.4, 7.5); kt.rotation.x = .2; }
+    }
     // les mâts et leurs drapeaux (France, Italie, Europe), près des tours
-    for (const [k, z] of [[0, 2], [1, 5], [2, 8]]) { cyl(.06, .08, 10, mat({ color: 0xd8d8d8, metalness: .6 }), -87, 5 + HP(-87, z), z, 8); const fT = tT(96, 64, (c, w, h) => { if (k === 2) { c.fillStyle = "#1a3aa8"; c.fillRect(0, 0, w, h); c.fillStyle = "#f0d020"; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.beginPath(); c.arc(w / 2 + Math.cos(a) * 20, h / 2 + Math.sin(a) * 20, 3, 0, 7); c.fill(); } } else { const cs = k ? ["#1a8a3a", "#f2f2f2", "#c8202a"] : ["#1a3aa8", "#f2f2f2", "#c8202a"]; cs.forEach((cc, i) => { c.fillStyle = cc; c.fillRect(i * w / 3, 0, w / 3 + 1, h); }); } });
+    if (!RQ) for (const [k, z] of [[0, 2], [1, 5], [2, 8]]) { cyl(.06, .08, 10, mat({ color: 0xd8d8d8, metalness: .6 }), -87, 5 + HP(-87, z), z, 8); const fT = tT(96, 64, (c, w, h) => { if (k === 2) { c.fillStyle = "#1a3aa8"; c.fillRect(0, 0, w, h); c.fillStyle = "#f0d020"; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.beginPath(); c.arc(w / 2 + Math.cos(a) * 20, h / 2 + Math.sin(a) * 20, 3, 0, 7); c.fill(); } } else { const cs = k ? ["#1a8a3a", "#f2f2f2", "#c8202a"] : ["#1a3aa8", "#f2f2f2", "#c8202a"]; cs.forEach((cc, i) => { c.fillStyle = cc; c.fillRect(i * w / 3, 0, w / 3 + 1, h); }); } });
       const fl = add(new THREE.PlaneGeometry(1.5, 1), mat({ map: fT, side: THREE.DoubleSide }), -87, 9.3 + HP(-87, z), z + .78); fl.rotation.y = Math.PI / 2; }
-    for (let k = 0; k < 6; k++) { const t = box(.65, .12, 1.8, blancP, -82 + k * 2.2, YP + .3, 6.5); t.rotation.x = .06; }   // les transats
+    if (!RQ) for (let k = 0; k < 6; k++) { const t = box(.65, .12, 1.8, blancP, -82 + k * 2.2, YP + .3, 6.5); t.rotation.x = .06; }   // les transats
     // le bâtiment bas : de la piscine jusqu'à la promenade ; sa façade de boutiques sur la piscine ; son toit, l'aire de jeux
     const gT = tT(1024, 160, (c, w, h) => { c.fillStyle = "#9a2a1e"; c.fillRect(0, 0, w, 44); c.fillStyle = "#fff"; c.font = `bold 26px ${sans}`; c.textAlign = "center"; c.fillText("RESTAURANT  ·  BAR  ·  GALERIE CHARVIN  ·  CORBIER FROMAGERIE", w / 2, 32);
       for (let k = 0; k < 8; k++) { const x = 10 + k * 126; c.fillStyle = "#c8d8dc"; c.fillRect(x, 50, 110, h - 54); c.fillStyle = "rgba(255,240,200,.35)"; c.fillRect(x + 6, 60, 40, h - 70); c.fillStyle = "#5a3420"; c.fillRect(x - 6, 44, 6, h); } });
-    box(12.5, -YP, 20.6, facR, -54.25, YP / 2, .1);   /* (10.104) en face de la piscine : une longueur de bâtiment, sans étage, sur toute la largeur de la fosse ; son toit au niveau de la promenade */
-    const fa = add(new THREE.PlaneGeometry(20.4, -YP - .2), lum(mat({ map: gT, emissive: 0xffffff, emissiveMap: gT, emissiveIntensity: .08 }), .08, .6), -60.52, YP / 2 - .1, .1); fa.material.map.repeat.x = 1; fa.rotation.y = -Math.PI / 2;
+    if (!RQ) box(12.5, -YP, 20.6, facR, -54.25, YP / 2, .1);   /* (10.104) en face de la piscine : une longueur de bâtiment, sans étage, sur toute la largeur de la fosse ; son toit au niveau de la promenade */
+    const fa = (RQ ? rien : add)(new THREE.PlaneGeometry(20.4, -YP - .2), lum(mat({ map: gT, emissive: 0xffffff, emissiveMap: gT, emissiveIntensity: .08 }), .08, .6), -60.52, YP / 2 - .1, .1); fa.material.map.repeat.x = 1; fa.rotation.y = -Math.PI / 2;
     const toitJ = add(new THREE.PlaneGeometry(12.5, 20.6), mat({ color: 0x8a8e88, roughness: .9 }), -54.25, .04, .1); toitJ.rotation.x = -Math.PI / 2; L.solsPlus.push(toitJ);
     const boisR = mat({ color: 0x6a3e22, roughness: .7 });    // (la balustrade de bois du toit)
+    if (!RQ) {
     { const cr = mat({ color: 0xf0e6c8, roughness: .95 }), mg = mat({ color: 0xa8a49c, roughness: .9 }), corde = mat({ color: 0x8a8070, roughness: .9 }), ac = mat({ color: 0x8a9096, metalness: .7, roughness: .35 }), vg = mat({ color: 0xdcecf0, roughness: .05, transparent: true, opacity: .2, depthWrite: false });
       box(.34, .9, 20.6, cr, -60.4, .45, .1); box(.48, .1, 20.8, mg, -60.4, .95, .1); const rp = cyl(.035, .035, 20.6, corde, -60.22, .72, .1, 6); rp.rotation.x = Math.PI / 2;   // (le muret crème, sa margelle, la corde moulurée)
       for (let z = -10.2; z <= 10.4; z += 2.06) { box(.08, 2, .08, ac, -60.4, 1.95, z); if (z < 10.3) box(.025, 1.9, 1.95, vg, -60.4, 1.95, z + 1.03); } }   // (le grand vitrage au-dessus)
     { const fM = [0xe83a3a, 0xf0c020, 0x2a6ac8, 0xf2f2f2].map(c2 => mat({ color: c2, side: THREE.DoubleSide })); for (let k = 0; k < 33; k++) { const f = add(new THREE.ConeGeometry(.28, .55, 3), fM[k % 4], -60.75, YP + 2.7, -9.8 + k * .62); f.rotation.x = Math.PI; } }   // (les fanions de couleur sous l'auvent)
+    }
     /* l'aire de jeux : en hauteur, à droite de la piscine (de l'autre côté de la rue), sur sa terrasse au sol vert, sa rambarde de verre au-dessus du bassin */
     const terr = add(new THREE.PlaneGeometry(23.8, 12), mat({ map: deckT, roughness: .8 }), -72.4, .05, -16.3); terr.rotation.x = -Math.PI / 2; L.solsPlus.push(terr);   // (le grand platelage de bois du toit)
-    for (let x = -84.2; x < -60.6; x += 2.35) { box(2.3, 1.1, .03, verreP, x + 1.17, .55, -10.5); box(.06, 1.2, .06, poteauP, x, .6, -10.5); }
+    if (!RQ) for (let x = -84.2; x < -60.6; x += 2.35) { box(2.3, 1.1, .03, verreP, x + 1.17, .55, -10.5); box(.06, 1.2, .06, poteauP, x, .6, -10.5); }
     /* (10.116, d'après la photo) le parc de loisirs sur le toit, le long de la piscine : l'entrée et sa grande girafe gonflable, l'arche « Bienvenue · Parc de loisirs »,
        les tables blanches et leurs parasols, les maisonnettes, les toboggans gonflables (l'arc-en-ciel au soleil, le vert et jaune), le carré des trampolines et sa barrière,
        la balustrade de bois tout autour */
-    { const T0 = -22, T1 = -10.8, X0 = -84.2, X1 = -60.6, g = (c2, r = .55) => mat({ color: c2, roughness: r });
+    if (!RQ) { const T0 = -22, T1 = -10.8, X0 = -84.2, X1 = -60.6, g = (c2, r = .55) => mat({ color: c2, roughness: r });
       const boisB = g(0x6a4026, .7); for (let x = X0; x <= X1; x += .5) box(.07, .9, .07, boisB, x, .5, T1 + .15); box(X1 - X0, .1, .12, boisB, (X0 + X1) / 2, .95, T1 + .15); for (let z = T0; z <= T1; z += .5) box(.07, .9, .07, boisB, X0 + .1, .5, z); box(.12, .1, T1 - T0, boisB, X0 + .1, .95, (T0 + T1) / 2);
       // la girafe, à l'entrée (côté rue) : les pattes, le corps, le long cou, la tête et ses cornes ; les taches brunes
       { const gx = -82, gz = -20, orG = mat({ map: tT(128, 128, (c, w, h) => { c.fillStyle = "#f0a020"; c.fillRect(0, 0, w, h); c.fillStyle = "#c8501a"; for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse((i * 37) % w, (i * 53) % h, 9, 7, i, 0, 7); c.fill(); } }, 2, 2), roughness: .5 });
@@ -596,11 +654,12 @@ function construireCorbier(A, L, scene) {
       grille(-90, -50, 10.6, 13.4, mat({ map: terreT, roughness: 1 }), .02); grille(-90, -50, 13.4, 21.2, mat({ map: herbeT, roughness: 1 }), -.01);   /* (10.127 : plus de large rue grise — le chemin de terre continue, étroit, le long de la piscine ; de l'herbe à côté) */ grille(-90, -50, 21.2, 34, mat({ map: herbeT, roughness: 1 }), -.02); grille(-90, -84.6, -22, 10.6, mat({ map: herbeT, roughness: 1 }), -.02); }
     /* (10.105, d'après la photo du bas de la rue) le mur de planches sous la terrasse des jeux, sa barrière de bois en haut ; la fresque de l'espace sur la paroi au-dessus du bassin ;
        les enseignes « Igloo » et « Location ski » ; les structures gonflables sur l'eau */
-    { const planchM = mat({ map: boisSombre.clone(), roughness: .85 }); planchM.map.repeat.set(8, 2); planchM.map.needsUpdate = true; const bas = HP(-85, -16);
+    if (!RQ) { const planchM = mat({ map: boisSombre.clone(), roughness: .85 }); planchM.map.repeat.set(8, 2); planchM.map.needsUpdate = true; const bas = HP(-85, -16);
       const pw = add(new THREE.PlaneGeometry(11.6, -bas), planchM, -84.45, bas / 2, -16.3); pw.rotation.y = -Math.PI / 2;
       for (let z = -22; z <= -10.6; z += 1.9) box(.14, 1.1, .14, boisC, -84.35, .55, z); for (const y of [.5, 1.0]) box(.1, .1, 11.4, boisC, -84.35, y, -16.3); }
     /* (10.118, d'après la photo) sous la terrasse des jeux, face à la piscine : pas de mur peint, mais les portes et vitrines des boutiques et des restaurants
        (Le Wagon, Corbier Fromagerie, Galerie Charvin, Ski Presta Location, Agence immobilière, Location Ski, Igloo) ; devant, leurs terrasses, puis la clôture de verre */
+    if (!RQ) {
     { const vT = tT(2048, 192, (c, w, h) => { c.fillStyle = "#6a3a22"; c.fillRect(0, 0, w, h); for (let y = 0; y < 50; y += 8) { c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(0, y, w, 2); }
         const E = [["LE WAGON", "#c8202a", "#f2e8d8"], ["Corbier FROMAGERIE", "#7ab83a", "#fff"], ["GALERIE CHARVIN", "#f2f2ee", "#3a3a3a"], ["SKI PRESTA LOCATION", "#f2f2ee", "#c8202a"], ["AGENCE IMMOBILIÈRE", "#f2f2ee", "#3a3a3a"], ["LOCATION SKI · SKI RENTAL", "#1a1a1a", "#fff"], ["igloo", "#f2f2ee", "#1a1a1a"]];
         E.forEach(([t, f, co], k) => { const x = 20 + k * 290; c.fillStyle = f; c.fillRect(x, 8, 240, 38); c.fillStyle = co; c.font = "bold 22px Arial"; c.textAlign = "center"; c.fillText(t, x + 120, 35); });
@@ -613,8 +672,9 @@ function construireCorbier(A, L, scene) {
       for (let x = -84; x < -60.5; x += 2) { box(1.95, 1.1, .03, mat({ color: 0xdcecf0, roughness: .05, transparent: true, opacity: .25, depthWrite: false }), x + 1, YP + .55, -7.4); box(.05, 1.2, .05, mat({ color: 0x9a9ea2, metalness: .6 }), x, YP + .6, -7.4); } }
     { const pan = (txt, fond, coul, z, w2) => { const t = tT(256, 64, (c, w, h) => { c.fillStyle = fond; c.fillRect(0, 0, w, h); c.fillStyle = coul; c.font = `bold 34px ${sans}`; c.textAlign = "center"; c.fillText(txt, w / 2, 45); }); const p2 = add(new THREE.PlaneGeometry(w2, .55), lum(mat({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .12 }), .12, .8), -60.56, YP + 2.75, z); p2.rotation.y = -Math.PI / 2; };
       pan("IGLOO", "#f2f2ee", "#1a1a1a", 7.5, 2); pan("LOCATION SKI · SKI RENTAL", "#f2f2ee", "#c8202a", -6.5, 3.4); }
+    }
     // (les gonflables : retirés, comme sur la photo)
-    { const pt2 = cyl(2.2, 2.2, .3, mat({ color: 0xe8ecee }), -64, YP + .05, 6.5, 24); void pt2; const e2 = add(new THREE.CircleGeometry(2, 24), mat({ color: 0x38c4e8, roughness: .04, emissive: 0x0a4a6a, emissiveIntensity: .3 }), -64, YP + .22, 6.5); e2.rotation.x = -Math.PI / 2; }   // (la pataugeoire ronde, au bout)
+    if (!RQ) { const pt2 = cyl(2.2, 2.2, .3, mat({ color: 0xe8ecee }), -64, YP + .05, 6.5, 24); void pt2; const e2 = add(new THREE.CircleGeometry(2, 24), mat({ color: 0x38c4e8, roughness: .04, emissive: 0x0a4a6a, emissiveIntensity: .3 }), -64, YP + .22, 6.5); e2.rotation.x = -Math.PI / 2; }   // (la pataugeoire ronde, au bout)
     // les grandes tours sombres derrière (Les Tours du Corbier)
     const tourT = tT(128, 256, (c, w, h) => { c.fillStyle = "#5a2618"; c.fillRect(0, 0, w, h); for (let y = 4; y < h; y += 16) { c.fillStyle = "rgba(20,10,6,.55)"; c.fillRect(0, y, w, 11); for (let x = 3; x < w; x += 21) { c.fillStyle = ["#1c1c22", "#2a2a30", "#3a3e44"][(x + y) % 3]; c.fillRect(x, y + 2, 15, 8); c.fillStyle = "rgba(200,200,200,.35)"; c.fillRect(x, y + 9, 15, 1); } c.fillStyle = "rgba(255,230,210,.18)"; c.fillRect(0, y + 11, w, 2); } c.fillStyle = "#e8e2d8"; c.fillRect(0, 0, 3, h); c.fillRect(w - 3, 0, 3, h); c.fillStyle = "rgba(232,226,216,.8)"; c.fillRect(w / 2 - 1, 0, 2, h); }, 3, 1);
     const tourM = lum(mat({ fog: false, map: tourT, emissive: 0xffc890, emissiveMap: null, emissiveIntensity: 0 }), 0, .08);
@@ -687,13 +747,13 @@ function construireCorbier(A, L, scene) {
     OB.push([cx, z0 + 2.5, 3], [cx, cz - 2.5, 3], [cx, cz + 2.5, 3], [cx, z1 - 2.5, 3]); }
   box(12.6, 1.6, .12, mat({ color: 0xf0e6c8, roughness: .95 }), -54.25, -.75, 10.5);   // (côté rue, sous la terrasse : le mur crème, comme le muret)
   /* la façade sur la piscine : « ESPACE FITNESS & MUSCULATION », la frise de grands triangles de couleur, l'agence immobilière, « LOCATION SKI » */
-  { const fT = tT(1024, 256, (c, w, h) => { c.fillStyle = "#3a2a24"; c.fillRect(0, 0, w, h); const cs = ["#e8c030", "#2a5ab8", "#c82a3a", "#f2f2ee"]; for (let k = 0; k < 18; k++) { c.fillStyle = cs[k % 4]; c.beginPath(); const x = 160 + k * 46; c.moveTo(x, 150); c.lineTo(x + 40, 110 + (k % 3) * 20); c.lineTo(x + 26, 210); c.fill(); }
+  if (!RQ) { const fT = tT(1024, 256, (c, w, h) => { c.fillStyle = "#3a2a24"; c.fillRect(0, 0, w, h); const cs = ["#e8c030", "#2a5ab8", "#c82a3a", "#f2f2ee"]; for (let k = 0; k < 18; k++) { c.fillStyle = cs[k % 4]; c.beginPath(); const x = 160 + k * 46; c.moveTo(x, 150); c.lineTo(x + 40, 110 + (k % 3) * 20); c.lineTo(x + 26, 210); c.fill(); }
       c.fillStyle = "#1a2848"; c.fillRect(300, 10, 520, 80); c.fillStyle = "#fff"; c.font = `bold 50px ${sans}`; c.textAlign = "center"; c.fillText("FITNESS & MUSCULATION", 560, 74); c.font = "bold 18px Arial"; c.fillText("ESPACE", 560, 30);
       c.fillStyle = "#f2efe6"; c.fillRect(10, 20, 130, 70); c.fillStyle = "#2a2a2a"; c.font = "bold 16px Arial"; c.fillText("AGENCE", 75, 45); c.fillText("IMMOBILIÈRE", 75, 70); c.fillStyle = "#1a1a1a"; c.fillRect(150, 40, 140, 44); c.fillStyle = "#fff"; c.fillText("LOCATION SKI", 220, 68);
       c.fillStyle = "#1a3a5a"; c.fillRect(870, 60, 150, 190); c.fillStyle = "#e8c030"; c.beginPath(); c.arc(940, 130, 34, 0, 7); c.fill(); c.fillStyle = "#c83a2a"; c.beginPath(); c.arc(990, 200, 18, 0, 7); c.fill(); });
     const fm = add(new THREE.PlaneGeometry(20.4, 2.6), lum(mat({ map: fT, emissive: 0xffffff, emissiveMap: fT, emissiveIntensity: .1 }), .1, .6), -60.54, YP + 2.25, .1); fm.rotation.y = -Math.PI / 2; }
   // « LE WAGON · Bar - Snack » sur la longueur de bâtiment, sous la terrasse, côté piscine
-  { const wT = tT(512, 96, (c, w, h) => { c.fillStyle = "#f2efe6"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a2a20"; c.lineWidth = 6; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = "#8a2a20"; c.font = `bold 46px ${serif}`; c.textAlign = "center"; c.fillText("LE WAGON", w / 2, 52); c.font = `bold 20px ${sans}`; c.fillText("Bar - Snack - Glaces", w / 2, 82); });
+  if (!RQ) { const wT = tT(512, 96, (c, w, h) => { c.fillStyle = "#f2efe6"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a2a20"; c.lineWidth = 6; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = "#8a2a20"; c.font = `bold 46px ${serif}`; c.textAlign = "center"; c.fillText("LE WAGON", w / 2, 52); c.font = `bold 20px ${sans}`; c.fillText("Bar - Snack - Glaces", w / 2, 82); });
     const wp = add(new THREE.PlaneGeometry(3.2, .6), lum(mat({ map: wT, emissive: 0xffffff, emissiveMap: wT, emissiveIntensity: .12 }), .12, .8), -60.57, YP + 2.0, 3); wp.rotation.y = -Math.PI / 2; }
   // (10.108 : le cabanon des crêpes retiré)
 
@@ -1933,7 +1993,7 @@ function construireCorbier(A, L, scene) {
   if (EPI.ram && EPI.pose.length) { const par = new Map(); EPI.pose.forEach((m, i) => { if (!m.parent) return; const c = Math.round(m.position.x / 60) + "," + Math.round(m.position.z / 60) + "," + EPI.geos.indexOf(m.geometry); (par.get(c) || par.set(c, []).get(c)).push(m); });   /* (10.419 : par quartiers, pour n'afficher que ceux qu'on voit) */
     for (const A2 of par.values()) { const im = new THREE.InstancedMesh(EPI.ram[EPI.geos.indexOf(A2[0].geometry)], DECOR.rameaux(), A2.length); A2.forEach((m, i) => { m.updateMatrix(); im.setMatrixAt(i, m.matrix); m.scale.x *= .72; m.scale.z *= .72; }); im.castShadow = false; im.receiveShadow = true; im.userData.decor = true; im.raycast = () => {}; im.computeBoundingSphere(); scene.add(im); } }
   if (RS) { const K = MD.sculpte.bati("corbier/residence", scene); for (const [n, x, y, z, ry, sx, sy, sz, c] of RS) K.P(n, null, -x, y, z, -ry, sx, sy, sz, c); K.fin(); K.nuit(false); const a5 = L.anim, dansG = (c) => c.z < -1 && GAL.y && GAL.y(-c.x, c.z) !== null && c.y < 3.2; void dansG; let nu = null; L.anim = tm => { try { a5 && a5(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) K.nuit(nu = !!L.nuit); K.maj(M.camera); }; L.RES = K; }
-  if (RM) { const gE = new THREE.Group(); gE.userData.anime = true; scene.add(gE); L.ete.push(gE); const KP = [MD.sculpte.bati("corbier/promenade", scene), MD.sculpte.bati("corbier/promenade", gE)]; for (const [n, x, y, z, ry, sx, sy, sz, c, e] of RM) KP[e ? 1 : 0].P(n, null, -x, y, z, -ry, sx, sy, sz, c); const a6 = L.anim; let nu = null; for (const k of KP) { k.fin(); k.nuit(false); } L.anim = tm => { try { a6 && a6(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) { nu = !!L.nuit; for (const k of KP) k.nuit(nu); } for (const k of KP) k.maj(M.camera); }; }
+  const RM0 = RM; for (const [lot, RM] of [["corbier/promenade", RM0], ["corbier/piscine", RQ]]) if (RM) { const gE = new THREE.Group(); gE.userData.anime = true; scene.add(gE); L.ete.push(gE); const KP = [MD.sculpte.bati(lot, scene), MD.sculpte.bati(lot, gE)]; for (const [n, x, y, z, ry, sx, sy, sz, c, e] of RM) KP[e ? 1 : 0].P(n, null, -x, y, z, -ry, sx, sy, sz, c); const a6 = L.anim; let nu = null; for (const k of KP) { k.fin(); k.nuit(false); } L.anim = tm => { try { a6 && a6(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) { nu = !!L.nuit; for (const k of KP) k.nuit(nu); L.eauU.n.value = nu ? 1 : 0; } L.eauU.t.value = performance.now() / 1000 % 3600; for (const k of KP) k.maj(M.camera); }; }
   if (CI) paysage();
   fusionStatique(scene, L, 0);
   /* (10.506) les cimes, la forêt, les touffes d'herbe ; l'air de la montagne : on voit loin */
