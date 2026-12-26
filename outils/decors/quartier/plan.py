@@ -102,7 +102,10 @@ for p, nE, bl, br in corps:
     q = p if p.area < 700 else p.intersection(T22); CO.append([nE, 1 if br else 0, *[anneaux(q.intersection(bl.buffer(-e, join_style=2)).simplify(.1)) for e in (3.35, .46, 1.0)]])
 print(len(fac), 'façades', len(CO), 'corps', len(coins), 'coins', len(noms), 'rues')
 # --- le sol, par dalles de 120 m (on ne dessine que ce qui est autour)
-SOL = ZONE.buffer(90).intersection(CENTRES.buffer(34)).difference(U.buffer(.02)).difference(CARRE); CHA = CHA.intersection(SOL); TRO = SOL.difference(CHA); DAL = 120; dalles = []
+SOL = ZONE.buffer(90).intersection(CENTRES.buffer(34)).difference(U.buffer(.02)).difference(CARRE); CHA = CHA.intersection(SOL)
+# le métro Poissonnière : le trottoir de la rue La Fayette, élargi comme en vrai (relevé sur photos), et les cinq trémies, de vrais trous dans le sol [centre, demi-longueur, demi-largeur]
+CHA = CHA.difference(Polygon([(-197, 6.6), (-192, 5.1), (-161, 5.1), (-155.5, 7.2), (-155.5, 12), (-197, 12)]).buffer(1.2).buffer(-1.2)); TREM = [(-183.7, 6.2, 0), (-167.7, 6.2, 0), (-181.5, -8.4, .36), (-588.5, -14.5, math.pi/2), (274, -117, math.pi/2)]; _tr = lambda q, a, b: Polygon([(q[0]+u*math.cos(q[2])-v*math.sin(q[2]), q[1]+u*math.sin(q[2])+v*math.cos(q[2])) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))]); TROU = unary_union([_tr(q, 3.2, .78) for q in TREM])
+TRO = SOL.difference(CHA); print('trémies', [round(_tr(q, 3.45, 1.0).difference(TRO).area, 2) for q in TREM], [round(CHA.distance(_tr(q, 3.4, .98)), 2) for q in TREM]); TRO = TRO.difference(TROU); DAL = 120; dalles = []
 x0, z0, x1, z1 = SOL.bounds
 for i in range(math.floor(x0/DAL), math.ceil(x1/DAL)):
     for j in range(math.floor(z0/DAL), math.ceil(z1/DAL)):
@@ -126,7 +129,7 @@ def bandes(g, pas): x0, y0, x1, y1 = g.bounds; o = []; [o.extend(trous(g.interse
 PL_ = [(-18.1, 1.5), (-18.1, -3), (-17.5, -6.3), (-14.9, -10.8), (-10.4, -13.6), (-3.1, -14.9)]; PL_ = lisse_(PL_)
 EGLISE = dict(rue=bandes(RUE_, 2), trot=bandes(TRE, 2), parvis=trous(PAR.difference(box(-7, -48.0, 7, -22))), haut=trous(HAUT.difference(Polygon(PL_+[(-a, b) for a, b in PL_[::-1]]).buffer(0))), jardin=bandes(JG, 1.5), mur=[[r1(v) for q in JA2 for v in q], [r1(v) for q in AR2 for v in q]], socle=[r1(v) for q in PL_ for v in q], carre=[r1(v) for q in CARRE.exterior.coords[:-1] for v in q])
 LIBE = CARRE.difference(U.buffer(.35)).difference(Polygon(VM([(a, b) for a, b in EGS.exterior.coords]))); [globals().__setitem__('LIBE', LIBE.difference(Polygon(VM(list(g.exterior.coords))).buffer(.4))) for g in (JG, JD)]
-LIBRE = ZONE.buffer(3).intersection(SOL.union(CARRE).buffer(.02)).buffer(-.37).difference(CARRE).union(LIBE).buffer(.05).buffer(-.05)
+LIBRE = ZONE.buffer(3).intersection(SOL.union(CARRE).buffer(.02)).buffer(-.37).difference(CARRE).union(LIBE).buffer(.05).buffer(-.05).difference(TROU.buffer(.42))
 LIBRE = max(geoms(LIBRE), key=lambda g: g.area)
 # --- les carrefours, les passages piétons
 ND = defaultdict(list)
@@ -210,6 +213,7 @@ def square():
     lam = [[r2(cx+a*9.6), r2(cz+b*9.6)] for a, b in ((-1, -.1), (1, .1), (.1, 1), (-.25, -1))]+[[X0+7.2, Z1-7.2], [X1-7.2, Z1-7.2], [X0+7.2, Z0+7.2], [-368.2, Z0+7.2]]
     return dict(tour=ligne(TOUR.exterior), herbe=[ligne(g.simplify(.03).exterior) for g in pel+MA], massifs=[ligne(g.simplify(.03).exterior) for g in MA], grille=GR, portes=[[r2(p[0]), r2(p[1]), round(math.atan2(n[0], n[1]), 4)] for p, n in ent], buissons=bu, arbres=AR, arceaux=arc, bancs=ban, lampes=lam, kiosque=[-354.8, -60.2], monument=[cx, cz], jeux=[-356.5, -34.8])
 SQUARE = square()
+feux = [([-188.5, 5.5, *f[2:]] if math.hypot(f[0]+188.24, f[1]-6.62) < 1.2 else f) for f in feux]   # (le feu au bord du trottoir, pas devant l'escalier du métro)
 R_ = dict(fac=fac, corps=CO, coins=coins, dalles=dalles, bords=bords, paves=paves, libre=trous(LIBRE.simplify(.06)), zebres=zeb, feux=feux, garees=gar, reverberes=rev, arbres=arb, mobilier=mob, tours=tours, reseau=res, noms=noms, bouts=bouts, eglise=EGLISE, square=SQUARE)
 b = gzip.compress(json.dumps(R_, separators=(',', ':'), ensure_ascii=False).encode(), 9); open(SORTIE, 'wb').write(b)
 print({k: len(v) for k, v in R_.items()}, 'travées', sum(max(1, round(f[3]/2.625)) for f in fac), len(b)//1024, 'Ko', 'zone', [round(v) for v in SOL.bounds])
