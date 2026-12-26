@@ -164,3 +164,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] 10.521 : le sable du terrain et le sous-bois peints ; plus aucune photo dans les décors du Corbier (restent les bornes d'arcade).
 - [x] 10.522 : Kingston Falls, les effets seulement : vrai feu (voitures, poubelles, sapin du bar, gremlins), sa lueur sur la neige, étincelles, projecteurs, gyrophares, flocons, guirlandes qui scintillent. Personnages et objets inchangés.
 - [x] 10.523 : Santa Carla et Hill Valley, les effets seulement : bidons en feu, vampires qui explosent, faisceaux et fumée du concert, brume, ampoules ; DeLorean (traînées de feu, arcs électriques), foudre à branches. Personnages inchangés.
+- [x] 10.524 : derniers petits films (`public/petitsfilms.js`) — voyage en car par la vitre (Alpes, A 43, Paris), cassette dans le magnétoscope ; éclairs et fumée de la cabine téléphonique. Reste : la DeLorean à resculpter (demandée le 26 décembre).

@@ -5543,7 +5543,7 @@ function ouvrirCadenas() { if (!M || M.cadranEl) return;
       const ent = M.L.portails.find(q => q.entreeApo); if (ent && M.ctx.surAvantApo) M.ctx.surAvantApo(ok => { if (!M) return; if (ok) { M.apoIntro = true; changerLieu(ent.vers, ent.arrivee, ent.yaw, true); } else { M.L.cadenasOuvert = false; if (M.L.porteEnc) M.L.porteEnc.rotation.y = 0; } });
       else if (ent) changerLieu(ent.vers, ent.arrivee, ent.yaw, true); }, 1100); }; }
 export function afficheTaille(v) { envoyerWS({ t: "affiche_taille", v: +v }); }
-function composerNumero(dest) { if (!M || M.cadranEl) return; const noir = dest === "hv";
+function composerNumero(dest) { if (!M || M.cadranEl) return; chargerMonde("brasier").catch(() => {}); const noir = dest === "hv";
   const d = document.createElement("div"); d.style.cssText = "position:absolute;inset:0;z-index:11;display:grid;place-items:center;background:rgba(0,0,0,.55)";
   const fond = noir ? "#0e0e10" : "#a4a6a8", trou = noir ? "#f4ecd4" : "#2a2a2c", txt = noir ? "#1a1a1a" : "#f2f2ee";
   d.innerHTML = `<div style="background:${noir ? "#151517" : "#8e9092"};border-radius:18px;padding:16px 18px;box-shadow:0 10px 40px #000;display:flex;flex-direction:column;align-items:center;gap:12px;font:700 14px 'Lato',sans-serif;color:#fff">
@@ -12351,17 +12351,11 @@ function louerFilm(f) { if (!M || M.cine) return; if (!f.plusieurs && universOcc
   if (f.cle === "grem") { chargerKingston().then(k => k.introGremlins()).catch(e => console.warn("kingston", e)); return; }
   const moi = M.gens.get(M.moiNum); if (moi) { moi.cible = null; moi.chemin = []; }
   sonBruit(.25, 900, .25);
-  const d = document.createElement("div"); d.style.cssText = "position:absolute;inset:0;z-index:9;pointer-events:none;background:#000;overflow:hidden;opacity:0;transition:opacity .5s";
-  d.innerHTML = `<div style="position:absolute;left:6%;top:7%;color:#fff;font:700 clamp(22px,4vw,40px) 'Courier New',monospace;letter-spacing:.1em;text-shadow:0 0 6px #fff;animation:vfClign 1s steps(1) infinite">▶ PLAY</div>`
-    + `<div style="position:absolute;right:6%;top:7%;color:#fff;font:700 clamp(16px,3vw,28px) 'Courier New',monospace;opacity:.85">SP  0:00:00</div>`
-    + `<div style="position:absolute;left:0;right:0;height:16vh;background:linear-gradient(transparent,rgba(255,255,255,.25),rgba(160,160,255,.12),transparent);animation:vfBande 1.3s linear infinite"></div>`
-    + `<div style="position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(255,255,255,.04) 2px 4px)"></div>`
-    + `<div style="position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#ffd23a;font:900 clamp(20px,4vw,34px) 'Lato',sans-serif;text-shadow:0 2px 10px #000">${echapper(f.titre)}</div>`;
-  M.ctx.conteneur.appendChild(d); requestAnimationFrame(() => { d.style.opacity = "1"; });
-  M.cine = { maj: () => {} };
+  let K = null, K0 = 0; const d = { remove: () => { K0 = 1; K && K.fin(0); } }; M.cine = { maj: () => {} };   // (10.524 : la cassette entre dans le magnétoscope, l'image s'accroche — petitsfilms.js)
+  chargerMonde("petitsfilms").then(F => { if (!K0 && M) K = F.cassette(f.titre, 2600); }).catch(e => console.warn("cassette", e));
   setTimeout(() => { if (!M) { d.remove(); return; } finCine();
     if (!f.plusieurs && universOccupe(f.lieu)) { d.remove(); refusUnivers(f.lieu); return; }   /* (quelqu'un l'a loué pendant le « PLAY ») */
-    setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 600); }, f.cle === "lb" ? 900 : 300);
+    setTimeout(() => d.remove(), f.cle === "lb" ? 900 : 300);
     if (f.cle === "lb") cineAfficheLB();
     else if (f.cle === "gb") chargerMonde("sosfantomes").then(G => { G.titreGB(); G.musiqueGB(true, "gb-arrivee"); voile("background:#fff;opacity:1", 1400); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); }).catch(e => console.warn("sosfantomes", e));
     else if (f.cle === "bttf") { musiqueBttf("sons/bttf/ramasser.mp3"); changerLieu("bttf-cour", [-1.6, 5.2], 0); }
@@ -14572,11 +14566,8 @@ function majCarnet() { if (!M || !M.ctx) return; if (M.missionsJV === undefined)
     if (ok && (M.carnetPos = (M.carnetPos || 0) + 1) % 30 === 1) { const bo = M.boussoleEl, vis = bo && bo.style.display !== "none" && !bo.hidden; const mt = bo ? (parseFloat(getComputedStyle(bo).marginTop) || 0) : 0, top = vis ? bo.offsetTop - mt + bo.offsetHeight + 10 : (bo ? bo.offsetTop - mt : 148); if (top > 0 && !(bo && bo.offsetParent === null && !bo.hidden && bo.style.display !== "none") && b._top !== top) { b._top = top; b.style.top = top + "px"; } } } }   /* (10.340 : toujours juste sous la boussole, quelle que soit la taille des boutons — il était caché derrière) */
 function appelerBallon() { if (!M || M.cine || VOYAGE_B) return; const L = M.L; if (!LIEUX_BALLON.has(M.lieu) || (L && (L.interieur || L.dedans || L.enHaut))) { try { dire(M.moiNum, "🎈 Le ballon ne peut pas venir ici…"); } catch (e) {} return; } voyageBallon({}); }
 /* (10.99) le car : de Paris au Corbier, ou du Corbier à Paris — l'écran noir, la route de montagne qui défile en mots, et l'on y est */
-function voyageCar(dep, arr) { if (!M || M.cine) return; const n = voile("background:#000;opacity:0;transition:opacity .9s;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f2ead8;font:600 20px Lato,Arial,sans-serif;text-align:center;padding:20px");
-  const vers = arr.car ? ["🚌 Le car quitte Paris…", "L'autoroute, Chambéry, la vallée de la Maurienne…", "Saint-Jean-de-Maurienne, la route qui monte en lacets…", "Villarembert… Le Corbier !"] : ["🚌 Le car redescend la vallée…", "Paris, enfin. " + arr.nom + "."];
-  requestAnimationFrame(() => { n.style.opacity = "1"; }); let i = 0; const dire2 = () => { n.textContent = vers[i]; }; dire2(); M.cine = { gel: true, maj: () => {} };
-  try { preparerLieu(arr.lieu); } catch (e) {}
-  const iv = setInterval(() => { i++; if (i < vers.length) { dire2(); return; } clearInterval(iv); finCine(); changerLieu(arr.lieu, arr.arrivee, arr.yaw); setTimeout(() => { n.style.opacity = "0"; setTimeout(() => n.remove(), 1000); }, 400); }, 1800); }
+function voyageCar(dep, arr) { if (!M || M.cine) return; const att = { gel: true, maj: () => {} }; M.cine = att; const aller = () => changerLieu(arr.lieu, arr.arrivee, arr.yaw);   // (10.524 : par la vitre du car, la nuit : les Alpes, l'autoroute, Paris — petitsfilms.js)
+  chargerMonde("petitsfilms").then(F => { if (!M || M.cine !== att) return; F.car(dep, arr, aller); setTimeout(() => { if (M && M.cine) try { preparerLieu(arr.lieu); } catch (e) {} }, 2500); }).catch(e => { console.warn("car", e); if (M && M.cine === att) { finCine(); aller(); } }); }
 function choixMetro() { if (M.choixBusEl) M.choixBusEl.remove(); const d = document.createElement("div"); M.choixBusEl = d; const ici = METRO_STATIONS[M.lieu];
   d.style.cssText = "position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:rgba(14,22,44,.95);color:#fff;border-radius:16px;padding:14px 16px;font:15px Lato,Arial,sans-serif;min-width:260px;max-width:92%;box-shadow:0 8px 30px rgba(0,0,0,.5)";
   d.innerHTML = `<div style="font-weight:700;margin-bottom:4px">${ici && ici.car ? "🚌 Arrêt du car — " : "🚇 Métro "}${ici ? ici.nom : ""}</div><div style="font-size:13px;opacity:.75;margin-bottom:8px">Où allez-vous ?</div>`;
@@ -17263,27 +17254,27 @@ let musVoyage = null, voyageFin = 0;
 function musiqueVoyage() { try { if (musVoyage) musVoyage.pause(); couperMusiqueBttf(800); const a = new Audio("sons/bttf/voyage-telephone.mp3"); a.volume = .9; a.play().catch(() => {}); musVoyage = a; voyageFin = performance.now() + 22000;
   setTimeout(() => { const t0 = performance.now(), f = () => { if (musVoyage !== a) return; const k = 1 - (performance.now() - t0) / 3000; if (k <= 0) { a.pause(); musVoyage = null; return; } a.volume = .9 * k; requestAnimationFrame(f); }; f(); }, 19000); } catch (e) {} }
 function eclairsCabine(ms) { const moi = M && M.gens.get(M.moiNum); if (!moi) return; const scene = M.scene, c = moi.g.position.clone(), g = new THREE.Group(); scene.add(g);
-  // (léger : six arcs dont on déplace seulement les points, au lieu d'en refabriquer à chaque image)
-  const N = 10, arcs = [];
-  for (let i = 0; i < 6; i++) { const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((N + 1) * 3), 3));
-    const l = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: i % 2 ? 0x9fdcff : 0xffffff, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false })); l.frustumCulled = false; g.add(l); arcs.push(l); }
+  let E = null, bout = false; chargerMonde("brasier").then(B => { if (!bout && M && M.scene === scene) E = B.eclairs(g, 420); }).catch(() => {});   // (10.524 : la vraie électricité, cœur blanc et halo bleu)
   // (pas de lumière ajoutée : sur PC, une lumière de plus oblige la carte graphique à tout recalculer, et l'image se figeait ; la lueur bleutée est un voile qui clignote)
   const lueur = voile("background:radial-gradient(circle at 50% 55%,rgba(160,220,255,.55),rgba(120,200,255,0) 60%);opacity:0;transition:none", 0); const t0 = performance.now(); let der = 0;
   const lum = { set intensity(v) { if (lueur) lueur.style.opacity = Math.min(1, v / 12); } };
-  const tracer = (l) => { const p = l.geometry.attributes.position.array, a0 = Math.random() * Math.PI * 2, a1 = a0 + (Math.random() - .5) * 2.4, r0 = .45 + Math.random() * .4, r1 = .3 + Math.random() * .5, y0 = 2.3 + Math.random() * .3, y1 = Math.random() * .5;
-    for (let i = 0; i <= N; i++) { const u = i / N, a = a0 + (a1 - a0) * u, j = i && i < N ? 1 : 0, r = r0 + (r1 - r0) * u + j * (Math.random() - .5) * .3;
-      p[i * 3] = c.x + Math.cos(a) * r; p[i * 3 + 1] = c.y + y0 + (y1 - y0) * u + j * (Math.random() - .5) * .18; p[i * 3 + 2] = c.z + Math.sin(a) * r; }
-    l.geometry.attributes.position.needsUpdate = true; };
-  const fin = () => { g.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); scene.remove(g); if (lueur) lueur.remove(); };
+  const tracer = k => { if (!E) return; MD.brasier.tic(); E.vider(); for (let i = 0; i < k; i++) { const a0 = Math.random() * 6.28, da = (Math.random() - .5) * 2.8, r0 = .45 + Math.random() * .4, r1 = .3 + Math.random() * .6, y0 = 2.25 + Math.random() * .35, pts = []; for (let j = 0; j <= 6; j++) { const u = j / 6, a = a0 + da * u, r = r0 + (r1 - r0) * u; pts.push(new THREE.Vector3(c.x + Math.cos(a) * r, c.y + y0 * (1 - u) + .04, c.z + Math.sin(a) * r)); }
+      const l = E.trait(pts, .006 + Math.random() * .008, .7 + Math.random() * .5, .20, 2); if (i % 2) { const p = l[Math.floor(l.length * (.3 + Math.random() * .4))], q = p.clone(); q.x += (Math.random() - .5) * .8; q.y += (Math.random() - .5) * .7; q.z += (Math.random() - .5) * .8; E.trait([p, q], .005, .6, .2, 2); } } E.finir(); };
+  const fin = () => { bout = true; if (E) E.fin(); scene.remove(g); if (lueur) lueur.remove(); };
   const f = () => { if (!M || M.scene !== scene) { fin(); return; } const e = performance.now() - t0;
     if (e > ms) { fin(); return; }
-    if (performance.now() - der > 90) { der = performance.now(); const k = 2 + Math.floor(Math.random() * 2 + e / ms * 3);
-      arcs.forEach((l, i) => { l.visible = i < k; if (l.visible) tracer(l); });
+    if (performance.now() - der > 55) { der = performance.now(); tracer(3 + Math.floor(Math.random() * 3 + e / ms * 5));
       lum.intensity = Math.random() < .5 ? 0 : 5 + Math.random() * 8; if (Math.random() < .25) sonBruit(.08, 5000 + Math.random() * 3000, .12); }
     requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function eclairBlanc(ms = 1400) { const d = voile("background:radial-gradient(circle,#fff 0%,#dff4ff 45%,rgba(120,200,255,.85) 100%);opacity:1;transition:opacity " + ms + "ms ease-out", ms + 200); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.opacity = 0; })); }
 let texFumeeV = null;
-function fumeeVoyage(pos, ms = 3000, n = 28) { if (!M) return; const scene = M.scene, x = pos.x, y = pos.y, z = pos.z;
+/* (10.524 : la fumée du voyage roule vraiment sur le sol puis monte en volutes ; les anciens ronds flous ne servent plus que si le fichier manque) */
+function fumeeVoyage(pos, ms = 3000) { if (!M) return; const scene = M.scene, p0 = pos.clone(); chargerMonde("brasier").then(B => { if (!M || M.scene !== scene) return; const n = B.leger() ? 30 : 60, g = new THREE.Group(); scene.add(g); const V = B.volutes(g, n, { c: 0xdfe6f2, lum: 1 }), vie = 2600, t0 = performance.now();
+    const P = Array.from({ length: n }, (_, i) => ({ d: Math.pow(i / n, 1.3) * Math.max(200, ms - vie), a: Math.random() * 6.28, r: .15 + Math.random() * .35, bas: i % 3 !== 0, v: .7 + Math.random() * .7, s: .55 + Math.random() * .5, q: (Math.random() - .5) * 1.6 }));
+    const pas = () => { if (!M || M.scene !== scene) return; const t = performance.now() - t0; B.tic(); if (t > ms + 300) { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); return; }
+      P.forEach((p, i) => { const u = (t - p.d) / vie; if (u <= 0 || u >= 1) { V.mettre(i, 0, -50, 0, .01, 0); return; } const f = 1 - (1 - u) * (1 - u), r = p.r + f * (p.bas ? 1.5 : .45) * p.v, a = p.a + p.q * u; V.mettre(i, p0.x + Math.cos(a) * r, p0.y + (p.bas ? .16 + .30 * u * u : .3 + f * 2.1 * p.v), p0.z + Math.sin(a) * r, p.s * (.5 + 1.3 * f), Math.min(1, u * 6) * Math.pow(1 - u, .75) * (p.bas ? .95 : .72)); });
+      requestAnimationFrame(pas); }; pas(); }).catch(() => fumeeVoyageS(pos, ms)); }
+function fumeeVoyageS(pos, ms = 3000, n = 28) { if (!M) return; const scene = M.scene, x = pos.x, y = pos.y, z = pos.z;
   if (!texFumeeV) { texFumeeV = new THREE.CanvasTexture(toile(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 62); g.addColorStop(0, "rgba(240,240,240,.9)"); g.addColorStop(.45, "rgba(205,205,210,.5)"); g.addColorStop(1, "rgba(180,180,185,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); })); texFumeeV.colorSpace = THREE.SRGBColorSpace; texFumeeV.garder = true; }
   const g = new THREE.Group(), ps = [], vie = 2400; scene.add(g);
   for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFumeeV, color: 0xe4e4e4, transparent: true, opacity: 0, depthWrite: false })); s.visible = false; g.add(s);
@@ -18611,6 +18602,9 @@ const DOUBLES_HV = [[32, "voiture"], [33, "voiture"], [34, "voiture"], [35, "voi
 const HABITANTS = [[31, "comptoir"], [36, "table"], [37, "table"], [38, "table"], [41, "table"], [42, "table"], [43, "lou"], [44, "lou"], [32, "cafebande"], [33, "cafebande"], [34, "cafebande"], [35, "cafebande"], [46, "lorraine"], [47, "george"]];   // (tout le monde chez Lou)
 export const _etatMatrice = () => M;   // (pour les essais)
 export const _essaiVF = () => ({ louerFilm, FILMS_VF, KF: () => MD.kingston });   // (pour les essais : louer un film comme au vidéo club)
+export const _essaiCar = (a, b) => voyageCar(METRO_STATIONS[a], METRO_STATIONS[b]);   // (pour les essais)
+export const _essaiCabine = () => { const m = M.gens.get(M.moiNum); eclairsCabine(2600); vueFace(5600); fumeeVoyage(m.g.position, 4800); };
+export const _chargerMonde = n => chargerMonde(n);
 export const _essaiSH = () => { const S = MD.silenthill || {}; return { poserPerso: S.poserPerso, apparaitreSH: S.apparaitreSH, evanouirSH: S.evanouirSH, couperEnDeux: S.couperEnDeux, creerBeteSH: S.creerBeteSH, tirerSH: S.tirerSH, montrerCleMess: S.montrerCleMess, infirmiereFetes: S.infirmiereFetes, radio: S.cineRadio, reveil: S.cineReveil, reveilBas: S.cineReveilBas, sireneBas: S.cineSireneBas, finale: S.cineFinale, construireScene, choixSH, passageFin: S.passageFin, jamesFin: S.jamesFin, dire, SHN, charger: () => chargerMonde("silenthill") }; };   // (pour les essais : faire venir un personnage de Silent Hill)
 /* préparer à l'avance le lieu derrière la porte la plus proche (construit, à la bonne heure, et ses rendus compilés en tâche de fond),
    pour qu'en la passant on y soit tout de suite, sans attendre */
