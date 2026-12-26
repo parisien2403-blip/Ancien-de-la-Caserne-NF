@@ -7186,13 +7186,17 @@ function appliquerAmenagement(L, d) { if (!d || !L.meublesAppart) return;
   for (const m of L.meublesAppart) if (m.surMeuble && !m.range) { m.g.position.y = hauteurPose(L, m, m.g.position.x, m.g.position.z); majBoiteMeuble(m); }
   L.grille = L.grilleAdmin = null;   // (la carte des passages se refait avec les meubles à leur place)
   // (un meuble resté devant une porte, ou dans le couloir : on lui retrouve une place dans sa pièce)
-  let repare = false; for (const m of L.meublesAppart) { if (m.range || m.plat || m.suspendu || m.surMeuble || !m.bx) continue; const [a, b, c, d] = m.bx, sur = ([x0, x1, z0, z1]) => a < x1 - .02 && b > x0 + .02 && c < z1 - .02 && d > z0 + .02;
+  let repare = false;
+  /* (10.528) l'horloge comtoise, que la réparation des portes avait laissée au milieu du salon : une fois pour toutes, contre le mur, à l'entrée (ensuite on la met où on veut) */
+  for (const m of L.meublesAppart) { const s = d[m.id]; if (!s || s.v || m.range || !/comtoise/.test(m.nom)) continue; const p = m.g.position, a = m.g.rotation.y, R = (L.piecesAppart || []).slice(1).find(([x0, x1, z0, z1]) => p.x > x0 - .3 && p.x < x1 + .3 && p.z > z0 - .3 && p.z < z1 + .3), fx = Math.sin(a), fz = Math.cos(a), dos = R ? Math.min(fx > .9 ? m.bx[0] - R[0] : 9, fx < -.9 ? R[1] - m.bx[1] : 9, fz > .9 ? m.bx[2] - R[2] : 9, fz < -.9 ? R[3] - m.bx[3] : 9) : 9;
+    if (dos > .1 || (L.portesAppart || []).some(([x0, x1, z0, z1]) => m.bx[0] < x1 && m.bx[1] > x0 && m.bx[2] < z1 && m.bx[3] > z0)) { p.set(m.base.x, L.hauteur(m.base.x, m.base.z), m.base.z); m.g.rotation.y = m.base.ry; majBoiteMeuble(m); } repare = true; }
+  for (const m of L.meublesAppart) { if (m.range || m.plat || m.suspendu || m.surMeuble || !m.bx) continue; const [a, b, c, d] = m.bx, sur = ([x0, x1, z0, z1]) => a < x1 - .02 && b > x0 + .02 && c < z1 - .02 && d > z0 + .02;
     if ((L.portesAppart || []).some(sur)) { const cx = (a + b) / 2, cz = (c + d) / 2, R = (L.piecesAppart || []).slice(1).find(([x0, x1, z0, z1]) => cx > x0 - .3 && cx < x1 + .3 && cz > z0 - .3 && cz < z1 + .3); if (R) { caserMeuble(L, m, R); repare = true; } } }
   if (repare && adminAppart()) sauverAmenagement(); }
 async function chargerEtatAppart(L) { try { const r = await fetch("/api/appart", { headers: { Authorization: "Bearer " + M.ctx.token } }); if (!r.ok) return; const j = await r.json();
     if (!M) return; M.appartOuvert = !!j.ouvert; if (L && M.L === L) appliquerAmenagement(L, j.meubles); } catch (e) {} }
 function sauverAmenagement(extra = {}) { const L = M && M.L; if (!L || !L.meublesAppart) return; clearTimeout(M.amSauveT); L.grille = L.grilleAdmin = null;   /* (la carte des passages : refaite, les meubles ont bougé) */
-  M.amSauveT = setTimeout(() => { const d = {}; for (const m of L.meublesAppart) d[m.id] = { x: +m.g.position.x.toFixed(3), y: +m.g.position.y.toFixed(3), z: +m.g.position.z.toFixed(3), ry: +m.g.rotation.y.toFixed(4), r: m.range ? 1 : 0 };   /* (la hauteur aussi : un tableau reste au mur) */
+  M.amSauveT = setTimeout(() => { const d = {}; for (const m of L.meublesAppart) d[m.id] = { x: +m.g.position.x.toFixed(3), y: +m.g.position.y.toFixed(3), z: +m.g.position.z.toFixed(3), ry: +m.g.rotation.y.toFixed(4), r: m.range ? 1 : 0, ...(/comtoise/.test(m.nom) ? { v: 1 } : {}) };   /* (la hauteur aussi : un tableau reste au mur) */
     fetch("/api/appart", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + M.ctx.token }, body: JSON.stringify({ meubles: d, ...extra }) }).catch(() => {}); }, 500); }
 // un meuble peut-il être là : dans une pièce, sans chevaucher un autre meuble ni un obstacle fixe
 function placeMeubleOK(L, m) { majBoiteMeuble(m); const [a, b, c, d] = m.bx, cx = (a + b) / 2, cz = (c + d) / 2, R = L.piecesAppart || [];
@@ -7240,7 +7244,7 @@ function meublesSalonTele(L, scene, mb, rect, y0) { const [x0, x1, z0, z1] = rec
   { const g = nouveau("Canapé en tissu", cx, z1 - .45, Math.PI); assise(g, 2.0); for (const s of [-1, 1]) { const c = bx(g, .4, .38, .14, coussin, s * .45, .72, -.18); c.rotation.x = -.25; } }
   { const g = nouveau("Fauteuil assorti", x0 + .55, cz + .6, Math.PI / 2); assise(g, .95); }
   // l'horloge de parquet, victorienne : la caisse en acajou, le fronton en chapeau de gendarme, le cadran crème et laiton, la porte vitrée et son balancier
-  { const g = nouveau("Horloge comtoise victorienne", x1 - .3, z0 + .3, -Math.PI / 4), acaj = M3(0x5a2414, .4), laiton = M3(0xc9a227, .3, { metalness: .8 });
+  { const g = nouveau("Horloge comtoise victorienne", x1 - 1.22, z0 - .03, 0), acaj = M3(0x5a2414, .4), laiton = M3(0xc9a227, .3, { metalness: .8 });
     bx(g, .56, .3, .36, acaj, 0, .15, 0); bx(g, .48, 1.25, .3, acaj, 0, .92, 0); bx(g, .58, .5, .36, acaj, 0, 1.79, 0); bx(g, .62, .06, .4, acaj, 0, 2.07, 0);
     const fr = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .38, 20, 1, false, 0, Math.PI), acaj); fr.rotation.set(Math.PI / 2, 0, Math.PI / 2); fr.rotation.set(0, 0, 0); fr.rotation.x = Math.PI / 2; fr.rotation.z = Math.PI / 2; fr.scale.set(1, 1, .55); fr.position.set(0, 2.1, 0); g.add(fr);
     for (const s of [-1, 1]) { cy(g, .025, .025, 1.15, acaj, s * .2, .92, .16, 10); cy(g, .03, .03, .06, laiton, s * .2, 2.2, .1, 10); }   // (les colonnettes)
@@ -7263,11 +7267,12 @@ function meublesSalonTele(L, scene, mb, rect, y0) { const [x0, x1, z0, z1] = rec
 }
 
 // caser un nouveau meuble dans sa pièce : le dos contre un mur, sans chevaucher les autres (la première fois ; ensuite, sa place enregistrée)
-function caserMeuble(L, m, rect) { const [x0, x1, z0, z1] = rect, W = [x0 - .25, x1 + .25, z0 - .25, z1 + .25], g = m.g; let best = null;
+function caserMeuble(L, m, rect) { const [x0, x1, z0, z1] = rect, W = [x0 - .25, x1 + .25, z0 - .25, z1 + .25], g = m.g, ox = g.position.x, oz = g.position.z; let best = null;
   for (const strict of [true, false]) if (!best) for (const ry of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) for (let x = x0; x <= x1 + .001; x += .25) for (let z = z0; z <= z1 + .001; z += .25) {
     g.position.x = x; g.position.z = z; g.rotation.y = ry; if (!placeMeubleOK(L, m)) continue; const [a, b, c, d] = m.bx; if (strict && (a < W[0] - .02 || b > W[1] + .02 || c < W[2] - .02 || d > W[3] + .02)) continue;   /* (10.464 : dans sa pièce, pas à cheval sur le mur) */ const f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
     const gaps = [[a - W[0], 1, 0], [W[1] - b, -1, 0], [c - W[2], 0, 1], [W[3] - d, 0, -1]]; let sc = 9;
     for (const [gp, nx, nz] of gaps) if (nx * f.x + nz * f.z > .9) sc = Math.min(sc, Math.max(0, gp));   // (le dos contre le mur : la face vers la pièce)
+    sc = Math.max(0, sc - .25) * 4 + .3 * Math.hypot(x - ox, z - oz);   /* (10.528 : contre un mur, et au plus près d'où il était) */
     if (!best || sc < best.sc) best = { sc, x, z, ry }; }
   if (best) { g.position.x = best.x; g.position.z = best.z; g.rotation.y = best.ry; } majBoiteMeuble(m); }
 // au mur : le dos contre le mur le plus proche, à la hauteur voulue
@@ -18605,7 +18610,7 @@ function construireHillValley(A, T, L, scene, kf = false) { const ICI = kf ? "ki
 
 const DOUBLES_HV = [[32, "voiture"], [33, "voiture"], [34, "voiture"], [35, "voiture"], [31, "promene"], [47, "suit"], [46, "promene"], [37, "suit"], [36, "promene"], [38, "promene"], [41, "promene"], [42, "promene"], [44, "balaie"]];
 const HABITANTS = [[31, "comptoir"], [36, "table"], [37, "table"], [38, "table"], [41, "table"], [42, "table"], [43, "lou"], [44, "lou"], [32, "cafebande"], [33, "cafebande"], [34, "cafebande"], [35, "cafebande"], [46, "lorraine"], [47, "george"]];   // (tout le monde chez Lou)
-export const _etatMatrice = () => M;   // (pour les essais)
+export const _amenagement = d => appliquerAmenagement(M.L, d); export const _etatMatrice = () => M;   // (pour les essais)
 export const _essaiVF = () => ({ louerFilm, FILMS_VF, KF: () => MD.kingston });   // (pour les essais : louer un film comme au vidéo club)
 export const _essaiCar = (a, b) => voyageCar(METRO_STATIONS[a], METRO_STATIONS[b]);   // (pour les essais)
 export const _essaiCabine = () => { const m = M.gens.get(M.moiNum); eclairsCabine(2600); vueFace(5600); fumeeVoyage(m.g.position, 4800); };
