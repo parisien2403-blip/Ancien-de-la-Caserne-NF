@@ -628,13 +628,13 @@ function passantsHiver(scene, L, obst) {
   const n = gensP.length, gF = new THREE.BufferGeometry(), pF = new Float32Array(n * 12), uF = new Float32Array(n * 8), iF = [];
   for (let i = 0; i < n; i++) iF.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   gF.setAttribute("position", new THREE.BufferAttribute(pF, 3)); gF.setAttribute("uv", new THREE.BufferAttribute(uF, 2)); gF.setIndex(iF);
-  const m = new THREE.Mesh(gF, new THREE.MeshBasicMaterial({ map: tAt, alphaTest: .5, side: THREE.DoubleSide, color: L.nuitKF ? 0x8a8e9c : 0xe2e4e8 })); m.frustumCulled = false; scene.add(m); figurant(m);
+  const m = new THREE.Mesh(gF, new THREE.MeshBasicMaterial({ map: tAt, alphaTest: .5, side: THREE.DoubleSide, color: L.nuitKF ? 0x8a8e9c : 0xe2e4e8 })); m.frustumCulled = false; scene.add(m); cacher(m);
   const ombreT = tex(toile(64, 32, (x) => { const g = x.createRadialGradient(32, 16, 1, 32, 16, 30); g.addColorStop(0, "rgba(40,50,70,.45)"); g.addColorStop(1, "rgba(40,50,70,0)"); x.fillStyle = g; x.save(); x.scale(1, .5); x.fillRect(0, 0, 64, 64); x.restore(); }));
   const gO = new THREE.BufferGeometry(), pO = new Float32Array(n * 12), uO = new Float32Array(n * 8); for (let i = 0; i < n; i++) uO.set([0, 0, 1, 0, 1, 1, 0, 1], i * 8);
   gO.setAttribute("position", new THREE.BufferAttribute(pO, 3)); gO.setAttribute("uv", new THREE.BufferAttribute(uO, 2)); gO.setIndex(iF);
-  const mO = new THREE.Mesh(gO, new THREE.MeshBasicMaterial({ map: ombreT, transparent: true, depthWrite: false })); mO.frustumCulled = false; scene.add(mO); figurant(mO);
+  const mO = new THREE.Mesh(gO, new THREE.MeshBasicMaterial({ map: ombreT, transparent: true, depthWrite: false })); mO.frustumCulled = false; scene.add(mO); cacher(mO);
   const eps = .5 / 2048;
-  L.passants = SANS_PNJ ? [] : gensP;
+  L.passants = [];
   return (dt, t) => { const cam = M && M.camera; if (!cam) return;
     for (let i = 0; i < n; i++) { const q = gensP[i]; let marche = false;
       if (q.vole) { const nx = q.x + q.vole.vx * dt, nz = q.z + q.vole.vz * dt; if (libre(nx, nz)) { q.x = nx; q.z = nz; } q.sy += q.vy * dt; q.vy -= 12 * dt; if (q.sy <= 0) { q.sy = 0; q.vy = 0; q.vole = null; q.cible = null; q.attente = 1.2; } }   // (catapulté par la voiture de police)

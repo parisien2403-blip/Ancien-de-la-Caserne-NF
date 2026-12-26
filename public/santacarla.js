@@ -308,7 +308,7 @@ function construireSantaCarla(A, L, scene) {
     for (const x of [-22, -2, 2, 22]) RONDS.push([x, -5.9, .4]);   // (les poubelles)
     const lim0 = L.limites; L.limites = (x, z) => lim0(x, z) && !OBST.some(([a, b, c, d]) => x > a - .12 && x < b + .12 && z > c - .12 && z < d + .12)
       && !RONDS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + .2)
-      && !(!SANS_PNJ && CONCERT.foule || []).some(q => Math.hypot(x - q.m.position.x, z - q.m.position.z) < .5)   // (les gens du concert)
+      && !([]).some(q => Math.hypot(x - q.m.position.x, z - q.m.position.z) < .5)   // (les gens du concert)
       && !(x > -45 && x < -6 && z > -38 && z < -13 && POTEAUX.some(([a, b]) => Math.hypot(x - a, z - b) < .32))
       && !(L.vamps || []).some(v => (v.etat === "parle" || v.etat === "terre") && Math.hypot(x - v.g.position.x, z - v.g.position.z) < .55); }
   // l'animation des nouveaux manèges
@@ -443,7 +443,7 @@ function construireSantaCarla(A, L, scene) {
     const gF = new THREE.BufferGeometry(), nF = foule.length, pF = new Float32Array(nF * 12), uF = new Float32Array(nF * 8), cF = new Float32Array(nF * 12), iF = [];
     for (let i = 0; i < nF; i++) iF.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     gF.setAttribute("position", new THREE.BufferAttribute(pF, 3)); gF.setAttribute("uv", new THREE.BufferAttribute(uF, 2)); gF.setAttribute("color", new THREE.BufferAttribute(cF, 3)); gF.setIndex(iF);
-    const mFoule = new THREE.Mesh(gF, new THREE.MeshBasicMaterial({ map: tAt, vertexColors: true, alphaTest: .5, side: THREE.DoubleSide })); mFoule.frustumCulled = false; scene.add(mFoule); figurant(mFoule);
+    const mFoule = new THREE.Mesh(gF, new THREE.MeshBasicMaterial({ map: tAt, vertexColors: true, alphaTest: .5, side: THREE.DoubleSide })); mFoule.frustumCulled = false; scene.add(mFoule); cacher(mFoule);
     // leurs ombres au sol (elles rétrécissent quand ils sautent)
     const ombreT = tex(toile(64, 32, (x) => { const g = x.createRadialGradient(32, 16, 1, 32, 16, 30); g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.save(); x.scale(1, .5); x.fillRect(0, 0, 64, 64); x.restore(); }));
     const gO = new THREE.BufferGeometry(), pO = new Float32Array(nF * 12), uO = new Float32Array(nF * 8); for (let i = 0; i < nF; i++) uO.set([0, 0, 1, 0, 1, 1, 0, 1], i * 8);

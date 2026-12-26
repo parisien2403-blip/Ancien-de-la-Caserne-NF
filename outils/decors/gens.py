@@ -1074,4 +1074,5 @@ def chasseur1():   # Egon : grand, maigre, les lunettes rondes, la houppe
 def chasseur2(): return _chasseur(dict(m=1.18, menton=1.45, joue=1.24, nez=.96, nezl=1.12, sourire=1.45), 'RAY', 'court', '#2a1c14', 1.14, _lunettes_nuit)
 def chasseur3(): return _chasseur(dict(m=1.10, menton=1.50, joue=1.02, nez=1.10, nezl=1.10, sourire=1.25), 'VENKMAN', 'folle', '#6b4526', 1.06)
 def chasseur4(): return _chasseur(dict(m=1.14, menton=1.50, joue=1.06, nez=.98, nezl=1.36, sourire=1.10), 'WINSTON', 'ras', '#1d1613', 1.10, moustache_, '#7d5239')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py')).read())   # les Parisiens de 1990
 if __name__ == '__main__': fabriquer(globals()[NOM])

@@ -1871,7 +1871,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
     const jNa = JOUR.length;
     // les nageurs : le crawl, d'un bout à l'autre du bassin
     for (let k = 0; k < (PEU ? 2 : 4); k++) { const W3 = new THREE.Group(); ad(W3); const f = k % 2 === 1, pe = PE[(k * 2 + 1) % 6], mail = ["#1a3aa8", "#d8202a", "#1a1a1a", "#e8501a"][k];   /* (en maillot de bain : la peau nue, le slip ou le maillot une pièce, le bonnet) */
-      const m = figurant3D({ taille: f ? 1.66 : 1.78, peau: pe, ch: ["#2a1a12", "#e2c27a", "#141010", "#8a4a22"][k], haut: f ? mail : pe, bas: mail, chaussures: pe, coif: f ? "queue" : "court", pantalon: false, robe: false });
+      const m = figurant3D({ taille: f ? 1.66 : 1.78, peau: pe, ch: ["#2a1a12", "#e2c27a", "#141010", "#8a4a22"][k], haut: f ? mail : pe, bas: mail, chaussures: pe, coif: f ? "queue" : "court", pantalon: false, robe: false }, { modele: f ? "nageuse9" : "nageur9", t3: mail });
       { const pm = new THREE.MeshStandardMaterial({ color: pe, roughness: .7 }); for (const b of m.userData.parts.bras) b.e.children[0].material = pm; const bon = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55), new THREE.MeshStandardMaterial({ color: ["#f4f4f2", "#f0c020", "#d8202a", "#2a8ad0"][k], roughness: .4 })); bon.position.y = .02; m.userData.parts.tete.add(bon); } m.rotation.x = Math.PI / 2; m.position.y = -.05; W3.add(m); JOUR.push(W3);
       const zL = -1 - 3.3 + k * 2.2, v = .9 + k * .12, x0 = 72.5 - 8.3, x1 = 72.5 + 8.3;
       ANIM.push((t) => { const L2 = x1 - x0, d = (t * v + k * 4) % (2 * L2), aller = d < L2, x = aller ? x0 + d : x1 - (d - L2); W3.position.set(x, YP + .16, zL); W3.rotation.y = aller ? Math.PI / 2 : -Math.PI / 2;
@@ -1978,7 +1978,8 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
     /* (10.143) l'hiver : les nageurs s'en vont aussi ; tout le monde met bonnet et écharpe ; des skieurs sur les télésièges, d'autres qui descendent la piste (le jour) */
     ETEP.push(...JOUR.slice(jNa, jNa + (PEU ? 2 : 4)));
     const HIV = [], SKI = [], cols = [0xd8202a, 0x2a5ac8, 0xf0c020, 0x1a1a1a, 0x3ab04a, 0xf2f2ee, 0xe86a2a, 0x7a3a8a];
-    const habiller = (m, k) => { const Pp = m.userData.parts; if (!Pp || m.userData.hiv) return; const T2 = m.userData.hipY * 2, c1 = cols[k % 8], c2 = cols[(k + 3) % 8];
+    const habiller = (m, k) => { const Pp = m.userData.parts; if (!Pp || m.userData.hiv || m.userData.h90) return;   /* (les resculptés s'habillent tout seuls) */
+      const T2 = m.userData.hipY * 2, c1 = cols[k % 8], c2 = cols[(k + 3) % 8];
       const bo = new THREE.Mesh(new THREE.SphereGeometry(T2 * .068, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55), new THREE.MeshStandardMaterial({ color: c1, roughness: .9 })); bo.position.y = T2 * .012; Pp.tete.add(bo);
       const po = new THREE.Mesh(new THREE.SphereGeometry(T2 * .02, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 1 })); po.position.y = T2 * .07; bo.add(po);
       const ec = new THREE.Mesh(new THREE.TorusGeometry(T2 * .04, T2 * .016, 6, 14), new THREE.MeshStandardMaterial({ color: c2, roughness: .95 })); ec.rotation.x = Math.PI / 2; ec.position.y = T2 * .31; Pp.buste.add(ec);
