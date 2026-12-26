@@ -3695,7 +3695,7 @@ function rueEnPente(A, L, scene, SOL, zT, DB) {
   if (L.objK) { const zq = RU.zA + RU.cour - 4 + 2.2; L.objK.push(["m_cor", -C3.LB / 2 - 4 - .02, RU.y(zq) + .25, zq, -Math.PI / 2], ["m_cor", C3.x - .2 + .55, RU.y(RU.zA + RU.cour) + .3, RU.zA + RU.cour + .15, Math.PI]); }
   else { const zq = RU.zA + RU.cour - 4 + 2.2; corbeilleParis(A, scene, -C3.LB / 2 - 4 - .02, RU.y(zq) + .25, zq, -Math.PI / 2); }
   if (!L.objK) corbeilleParis(A, scene, C3.x - .2 + .55, RU.y(RU.zA + RU.cour) + .3, RU.zA + RU.cour + .15, Math.PI);
-  { const zc = RU.zA + RU.cour - 4 - 1.9, xc = -9.6; C3.camionPos = [xc, zc]; (L.jourObjets = L.jourObjets || []).push(L.camionBenne = camionPoubelle(A, scene, xc, RU.y(zc), zc, 0)); C3.camion = SANS_AUTO ? null : [xc - 6.8, xc + 4.8, zc - 1.4, zc + 1.4]; if (SANS_AUTO) L.camionBenne.traverse(o => o.layers.disableAll()); }   // (le jour seulement)   // le camion-benne de la Propreté de Paris, garé devant le local poubelle, l'arrière vers lui
+  { const zc = RU.zA + RU.cour - 4 - 1.9, xc = -9.6; C3.camionPos = [xc, zc]; (L.jourObjets = L.jourObjets || []).push(L.camionBenne = camionPoubelle(A, scene, xc, RU.y(zc), zc, 0)); C3.camion = SANS_AUTO && !AUTOS() ? null : [xc - 6.8, xc + 4.8, zc - 1.4, zc + 1.4]; if (SANS_AUTO && !AUTOS()) L.camionBenne.traverse(o => o.layers.disableAll()); }   // (le jour seulement)   // le camion-benne de la Propreté de Paris, garé devant le local poubelle, l'arrière vers lui
   // les toits des immeubles autour de la place, comme sur les photos : brisis de tuiles, terrasson de zinc, garde-corps, souches de cheminée
   { const xw = -C3.x - 6, xa = xB - RU.pc;
     if (!L.mursS) toitParisien(A, scene, xw, xa, zA, zA - 8, 24);                                              // le mur du fond de la place
@@ -12546,6 +12546,7 @@ function busCaserne(scene, modele, x, z, rot) { const giro = GIROU; GIROU = null
   return fusionnerParMatiere(g);
 }
 function camionPoubelle(A, scene, x, y, z, rot) {
+  if (AUTOS()) { const g = MD.autos.creer(scene, "aben", 0x3fa535, { garee: true }); g.position.set(x, y, z); g.rotation.y = rot; scene.add(g); return g; }   /* (10.536 : le camion-benne sculpté) */
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; scene.add(g);
   const aj = (geo, mat, px, py, pz) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
   const vert = A.mat({ color: 0x5fcf2a, roughness: .45, metalness: .1 }), vertF = A.mat({ color: 0x4caf22, roughness: .5 }), noir = A.mat({ color: 0x1b1b1d, roughness: .6 }), gris = A.mat({ color: 0x9da2a6, roughness: .4, metalness: .5 });

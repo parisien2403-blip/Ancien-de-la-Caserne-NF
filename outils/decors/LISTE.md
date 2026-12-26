@@ -179,3 +179,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Voitures de 1990 (205, R5, 2CV, taxi 505, camionnette) : outils/decors/autos.py → public/decors/autos/autos(.bin, -l.bin), moteur public/autos.js ; elles roulent et se garent rue du Faubourg, rue d’Hauteville, rue des Messageries, au Rex, aux Champs-Élysées et à Notre-Dame (AUTOS, garerFile dans matrice.js)
 - `autos.py` : + la 4L (`ar4`), et la gendarmerie (4L et fourgon bleus, pièce `…x` : lettres blanches et gyrophare), garées dans les cours de la caserne (garer, matrice.js)
 - `car_gend.py` (lu par autos.py, avec les outils de bus.py) : le car de la gendarmerie des années 80 (`acar`), sous les voûtes de la cour (busCaserne, matrice.js)
+- `benne.py` (lu par autos.py) : le camion-benne vert de la Propreté de Paris (`aben`), devant le local poubelle, le jour (camionPoubelle, matrice.js)
