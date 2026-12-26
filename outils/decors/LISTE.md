@@ -121,6 +121,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] La Libération de 1944 (10.494), la tour Eiffel de 1912 (10.495)
 - [x] Halloween dans la cour et la soirée costumée (10.499 : public/halloween.js, citrouilles.py)
 - [x] L'arrivée, la main de lumière (10.500 : public/arrivee.js)
+- [x] Le poste : la revue des gendarmes et « Le nouveau » (10.501 : public/gendarmes.js)
 - [ ] Les autres scènes de matrice.js (environ 30)
 - [x] Montmartre (10.496) : le manège, le vieux monsieur aux moineaux, le portrait au fusain, le lâcher de lanternes, le vélo magique, le funiculaire ; la place des Vosges (10.491)
 - [x] À Notre-Dame, le banc volant du vieux monsieur et de Jeanne, et la dame aux lanternes (10.497)
