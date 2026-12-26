@@ -7,22 +7,29 @@ def decoupe(a, b, y, z, h, m='banb', e=.014, pas=.21, l=.6):   # une balustrade 
     for i in range(n):
         x = a+(i+.5)*(b-a)/n; r = (b-a)/n/2*.90; s_ = [(0, 1), (.26, 1), (.36, .5), (.48, 1), (.62, 1), (.73, .5), (.84, 1), (1, 1)] if not LOIN else [(0, 1), (1, 1)]; Q = [(x+r*q, z+h*v) for v, q in s_]+[(x-r*q, z+h*v) for v, q in s_[::-1]]; k = len(Q)
         G.add([(u, y-e, v) for u, v in Q]+[(u, y+e, v) for u, v in Q], [np.array([list(range(k))]), np.array([list(range(k, 2*k))[::-1]]), np.array([[j, j+k, (j+1) % k+k, (j+1) % k] for j in range(k)])], m, L=l, ang=20)
-def passerelle():   # un module de 3,2 m (les deux flancs, le toit, le tablier)
-    w = 1.6
+def passerelle():   # un module de 3,2 m, au dessin d'origine (10.515) : planches rouge-brun debout, une grande vitre par travée, toit de bardeaux clairs, tablier de béton
+    w = 1.6; mat('rgb', '#7e3c22', tex='bardage', ech=2.2); mat('rgc', '#4e2415'); mat('vpa', '#8a9aa4'); mat('vpb', '#b4bfc5'); mat('bar1', '#9a7a60'); mat('bar2', '#7a5a44'); mat('bar3', '#a88a6e')
     G.objet(N('p_pas'))
-    lz(-w, w, -1.70, 1.70, -.02, .50, 'bet2', .02, L=1.4)
+    lz(-w, w, -1.62, 1.62, -.02, .50, 'bet2', .02, L=1.4)
     for r in (0, pi):
         with G.at(0, 0, 0, rz=r):
-            lz(-w, w, -1.80, -1.58, .44, .60, 'melf', .015, L=9); lames(-w, w, -1.66, -1.58, .60, 1.28, 'brq', 3 if LOIN else 13, .008, 4); lames(-w, w, -1.66, -1.58, 2.24, 2.86, 'brq', 3 if LOIN else 13, .008, 6); [lames(*q, -1.66, -1.58, 1.28, 2.24, 'brq', 1 if LOIN else 3, .008, 8) for q in ((-w, -.86), (.86, w))]
-            fen(0, 1.30, 1.62, .92, -1.62, vol=None, bac=False); lz(-w, w, -1.73, -1.62, 1.20, 1.27, 'melf', .012, L=9); lz(-w-.07, -w+.07, -1.76, -1.58, .5, 2.86, 'madf', .015, L=2); lz(-w, w, -1.74, -1.58, 2.70, 2.86, 'madf', .015, L=2)
-            [tube([(x, -2.10, 2.50), (x, -.1, 3.72)], .05, 'madf', 4, L=2) for x in ((0,) if LOIN else (-1.2, -.4, .4, 1.2))]
-    G.objet(N('p_past')); toitb(w, 2.15, 2.52, 1.30); G.objet(N('p_pas')); lz(-w, w, -2.18, -2.13, 2.46, 2.58, 'melf', .01, L=9); lz(-w, w, 2.13, 2.18, 2.46, 2.58, 'melf', .01, L=9); LOIN or [lisr([(-w, s*2.22, 2.50), (w, s*2.22, 2.50)], .05, 'zinc_', 7, 1) for s in S2]
-    G.objet(N('p_pasb'))   # le pignon du bout, ouvert sur ses portes battantes
-    for s in S2: lames(*sorted((s*1.14, s*1.70)), -.07, .06, .5, 2.80, 'brq', 1 if LOIN else 3, .008, 5); lz(*sorted((s*1.06, s*1.16)), -.10, .10, .5, 2.72, 'melf', .015, L=9)
-    lz(-1.16, 1.16, -.10, .10, 2.66, 2.80, 'melf', .015, L=9)
-    n = 6 if LOIN else 20
-    for i in range(n): x0, x1 = -1.70+i*3.4/n, -1.70+(i+1)*3.4/n; f = lambda x: 3.80-abs(x)*.60; G.add([(x0+.004, -.06, 2.80), (x1-.004, -.06, 2.80), (x1-.004, -.06, f(x1)), (x0+.004, -.06, f(x0)), (x0+.004, .06, 2.80), (x1-.004, .06, 2.80), (x1-.004, .06, f(x1)), (x0+.004, .06, f(x0))], [np.array([[0, 1, 2, 3], [7, 6, 5, 4], [0, 3, 7, 4], [1, 5, 6, 2]])], 'brf', L=2, ang=20)
-    [poutre((s*2.18, -.10, 2.50), (0, -.10, 3.86), .20, .20, .05, 'banb', (0, 0, 1), L=.6) for s in S2]; lettres('PASSERELLE', 0, -.10, 2.94, .17, .03, 'blanc_', SB); lz(-.80, .80, -.10, -.05, 2.88, 3.17, 'potr', .012, L=9)
+            nP = 3 if LOIN else 15; lames(-w, w, -1.64, -1.56, .50, 1.30, 'rgb', nP, .008, 4); lames(-w, w, -1.64, -1.56, 2.36, 2.80, 'rgb', nP, .008, 6); [lames(*q, -1.64, -1.56, 1.30, 2.36, 'rgb', 1 if LOIN else 2, .008, 8) for q in ((-w, -1.10), (1.10, w))]
+            [lz(*q, -1.70, -1.56, *z, 'rgc', .012, L=9) for q, z in (((-1.14, 1.14), (1.24, 1.33)), ((-1.14, 1.14), (2.33, 2.42)), ((-1.14, -1.02), (1.33, 2.33)), ((1.02, 1.14), (1.33, 2.33)))]; lz(-1.18, 1.18, -1.74, -1.56, 1.20, 1.245, 'rgc', .01, L=9)
+            nappe([[(x, -1.60, z) for x in (-1.02, 1.02)] for z in (1.33, 2.33)], 'vpa', vers=(0, -1, 0), L=9); nappe([[(x, -1.605, z) for x in (-.92, -.42)] for z in (1.41, 2.25)], 'vpb', vers=(0, -1, 0), L=9)
+    G.objet(N('p_past')); b, z, h = 2.05, 2.46, 1.24
+    for s in S2:
+        if LOIN: G.add([(-w, s*b, z), (w, s*b, z), (w, 0, z+h), (-w, 0, z+h)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'bar1', L=9); continue
+        g = np.random.default_rng(11+s); r = 12; k = 16
+        for j in range(r):
+            t0, t1 = j/r, min(1, (j+1.15)/r)
+            for i in range(k):
+                x0 = -w+(i+(j % 2)*.5-.25)*2*w/k; x0, x1 = max(-w, x0+.004), min(w, x0+2*w/k-.004); d = g.uniform(0, .010)
+                if x1 > x0: y0, z0, y1, z1 = s*b*(1-t0), z+h*t0+.035+d, s*b*(1-t1), z+h*t1+.012; G.add([(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1), (x0, y0, z0-.028), (x1, y0, z0-.028)], [np.array([[0, 1, 2, 3], [4, 5, 1, 0]] if s < 0 else [[3, 2, 1, 0], [0, 1, 5, 4]])], ('bar1', 'bar2', 'bar3')[int(g.integers(3))], L=9)
+        G.add([(-w, s*b, z), (w, s*b, z), (w, 0, z+h), (-w, 0, z+h)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'rgc', L=9)
+    lz(-w, w, -.15, .15, z+h-.06, z+h+.12, 'rgc', .02, L=9); [lz(-w, w, *sorted((s*2.02, s*2.08)), z-.06, z+.05, 'rgc', .01, L=9) for s in S2]
+    G.objet(N('p_pasb'))   # le bout côté tour : les planches rouge-brun, le cadre sombre des portes battantes
+    for s in S2: lames(*sorted((s*1.12, s*1.64)), -.07, .07, .5, 2.62, 'rgb', 1 if LOIN else 3, .008, 5); lz(*sorted((s*1.03, s*1.13)), -.10, .10, .5, 2.72, 'rgc', .012, L=9)
+    lz(-1.13, 1.13, -.10, .10, 2.60, 2.72, 'rgc', .012, L=9); lames(-1.62, 1.62, -.07, .07, 2.62, 3.58, 'rgb', 3 if LOIN else 16, .008, 6)
     G.objet(N('p_pasp')); lz(-.28, .28, -.28, .28, -6.4, 0, 'bet2', .03, L=1.4); lz(-.40, .40, -.40, .40, -.18, 0, 'bet2', .03, L=1.4)   # le pilier (la tête à zéro)
 def fosse():   # le grand escalier de fer et sa trémie : la promenade est à z = 0, le bas à -6 ; il descend vers +y
     G.objet(N('gare_esc')); Y0, yA, yB = -6., -5.6, 12.; Z = lambda y: max(Y0, min(0, Y0*(y-yA)/(yB-yA))); nM = 32
@@ -161,5 +168,6 @@ def tout(loin):
     global LOIN, R_, NR
     LOIN = loin; R_ = np.random.default_rng(5); NR = np.random.default_rng(84); sculpt.FIN = .5 if (loin or MOB) else 1.; passerelle(); fosse(); signes(); flanc(); cinema(); refuge(); court()
 tout(False); tout(True)
+_u = {q for o in G.objs.values() for p in o for q in p if isinstance(q, str)}; [MAT.pop(k) for k in list(MAT) if k not in _u and len(_u) > 20]
 VU = [n for n in G.objs if n.startswith(('verre', 'lum_', 'p_barr', 'p_bart', 'p_filb', 'p_drap', 'p_past'))]
 finition('bout', sols={n: (0. if n.startswith(('p_tote', 'p_pot2', 'p_balt', 'p_flan', 'p_cine', 'p_refu')) else None) for n in G.objs}, vu=VU, r_l=.05, clair=.14)

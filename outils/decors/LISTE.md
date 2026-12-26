@@ -152,3 +152,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [x] 3e. la passerelle, l'escalier, La Bouille, le cinéma, Le Refuge, le totem, le badminton — fait (10.513)
   - [x] 4. la galerie — fait (10.514)
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)
+
+> Consigne (Le Corbier) : le sol de la galerie reste celui d'origine ; la passerelle garde son dessin d'origine, on affine seulement la matière (10.515).

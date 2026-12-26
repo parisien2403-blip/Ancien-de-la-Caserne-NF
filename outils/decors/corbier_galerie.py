@@ -25,38 +25,32 @@ def dessus():
         G.objet(N(nom)); n = 4 if LOIN else 16; [lz(-w, w, -w+i*2*w/n+.004, -w+(i+1)*2*w/n-.004, .10, .12, a if i % 4 else b, .006, L=1.2) for i in range(n)]
         lz(-w, w, -w, w, .125, .14, c, 0, L=9); [lz(x-.07, x+.07, -w, w, -.02, .12, c, .015, L=1.4) for x in (-.6, .6)]; LAMPES[G.cur] = [(0, 0, -1.6, 1.6, .6)]
     G.objet(N('i_g_lum')); [lz(*q, *r, -.14, .02, 'noy', .012, L=1.4) for q, r in (((-.68, .68), (-.30, -.25)), ((-.68, .68), (.25, .30)), ((-.68, -.63), (-.25, .25)), ((.63, .68), (-.25, .25)))]; lz(-.63, .63, -.25, .25, -.11, -.09, 'lampe_', .01, L=9); LOIN or [lz(x-.012, x+.012, -.25, .25, -.125, -.10, 'noy', .004, L=9) for x in (-.21, .21)]; LAMPES[G.cur] = [(0, 0, -1.2, 1.8, .4)]
-    for nom, T_, cab in (('i_g_sol', ('tom', 'tom2', 'tom', 'tom3'), 'crem_'), ('i_g_sob', ('ard1', 'ard2', 'ard1', 'ard2'), 'cab')):   # 2,4 m de carreaux
-        G.objet(N(nom)); n = 6; d = 2*w/n; g = np.random.default_rng(3); nappe([[(x, y, .056) for x in (-w, w)] for y in (-w, w)], 'joi' if nom[-1] == 'l' else 'gris1', vers=(0, 0, 1), L=9)
-        for i in range(n):
-            for j in range(n):
-                x, y = -w+(i+.5)*d, -w+(j+.5)*d; m = T_[int(g.integers(4))]; r = d/2-.005; c = .055; Q = [(-r+c, -r), (r-c, -r), (r, -r+c), (r, r-c), (r-c, r), (-r+c, r), (-r, r-c), (-r, -r+c)]; e = 0 if LOIN else .005; k = 8
-                if LOIN: G.add([(x+u, y+v, .064) for u, v in Q], [np.array([list(range(k))])], m, L=.8, ang=20)
-                else: G.add([(x+u*(1-e/r), y+v*(1-e/r), .066) for u, v in Q]+[(x+u, y+v, .057) for u, v in Q], [np.array([list(range(k))]), np.array([[q, q+k, (q+1) % k+k, (q+1) % k] for q in range(k)])], m, L=.8, ang=30)
-                if not LOIN: u, v = x+d/2, y+d/2; s = .048; (abs(u) < w-.01 and abs(v) < w-.01) and G.add([(u-s, v, .066), (u, v-s, .066), (u+s, v, .066), (u, v+s, .066)], [np.array([[0, 1, 2, 3]])], cab, L=9, ang=20)
-        LAMPES[G.cur] = [(0, 0, 2.6, 1.6, .5)]
-    G.objet(N('i_g_par')); n = 4 if LOIN else 12; g = np.random.default_rng(2)   # 2,4 m de parquet
-    for i in range(n): y0, y1 = -w+i*2*w/n, -w+(i+1)*2*w/n; x = -w; b = g.uniform(.4, 1.5); [lz(p+.002, q-.002, y0+.002, y1-.002, .05, .066, m, 0 if LOIN else .003, L=1.2) for p, q, m in ((-w, -w+b, 'noy'), (-w+b, w, 'noyf' if i % 3 == 0 else 'noy'))]
-    LAMPES[G.cur] = [(0, 0, 2.6, 1.6, .5)]
-def passdedans():   # 3,2 m de passerelle, vue du dedans (le plancher à 0,5 ; les parois à ±1,5)
-    w = 1.6; G.objet(N('i_g_pas'))
+def passdedans():   # 3,2 m de passerelle, vue du dedans, au dessin d'origine (10.515) : pin clair couché, le bandeau de fenêtres, les chevrons, la faîtière noire
+    w = 1.6; mat('pinc', '#a2683a'); mat('pinl', '#ad7343'); mat('pinv', '#86522a'); mat('pinb', '#8c5a30'); mat('chev', '#80522c'); [mat('cl%d' % k, '#%02x%02x%02x' % tuple(round(a+(b-a)*k/8) for a, b in zip((176, 198, 208), (238, 246, 250)))) for k in range(9)]; mat('jauc', '#f0d020'); mat('jauf', '#d0b010'); P3 = 2*w/3
+    G.objet(N('i_g_pas'))
     for r in (0, pi):
         with G.at(0, 0, 0, rz=r):   # la paroi du fond (y = +1,5), qui regarde -y
-            lames(-w, w, 1.47, 1.50, .60, 1.30, 'miel', 4 if LOIN else 22, .006, 3); lames(-w, w, 1.47, 1.50, 2.22, 2.62, 'miel', 4 if LOIN else 22, .006, 5); [lames(*q, 1.47, 1.50, 1.30, 2.22, 'miel', 2 if LOIN else 6, .006, 6) for q in ((-w, -.72), (.72, w))]
-            lz(-w, w, 1.44, 1.5, .5, .64, 'noy', .01, L=1.4); lz(-.80, .80, 1.38, 1.5, 1.24, 1.31, 'noy', .012, L=1.4); lz(-.80, .80, 1.43, 1.5, 2.20, 2.28, 'noy', .012, L=1.4); [lz(s*.76-.04, s*.76+.04, 1.43, 1.5, 1.3, 2.2, 'noy', .01, L=1.4) for s in S2]
-            tube([(-w, 1.36, 1.46-.02), (w, 1.36, 1.46-.02)], .024, 'noy', F_(8, 5), L=9) if False else None
-            lz(-w-.07, -w+.07, 1.38, 1.5, .5, 2.70, 'noy', .015, L=1.4)
-            n = 3 if LOIN else 12
-            for i in range(n): a, b = i/n, (i+1)/n; f = lambda t: (1.52*(1-t), 2.60+.98*t); (y0, z0), (y1, z1) = f(a), f(b); G.add([(-w, y0, z0), (w, y0, z0), (w, y1+.004, z1-.003), (-w, y1+.004, z1-.003)], [np.array([[0, 1, 2, 3]]), np.array([[3, 2, 1, 0]])], 'mieb' if i % 4 else 'miel', L=1.2, ang=20)
-            poutre((-w, 1.50, 2.56), (-w, 0, 3.52), .16, .16, .12, 'noy', (1, 0, 0), L=1.4)
-    lz(-w-.06, -w+.06, -1.5, 1.5, 2.60, 2.76, 'noy', .015, L=1.4); lz(-w-.05, -w+.05, -.05, .05, 2.76, 3.5, 'noy', .01, L=1.4); lz(-w, w, -.08, .08, 3.44, 3.58, 'noyf', .015, L=1.4)
-    n = 5 if LOIN else 20; [lz(-w, w, -1.46+i*2.92/n+.002, -1.46+(i+1)*2.92/n-.002, .49, .512, 'noy' if i % 3 else 'noyf', .003, L=1.4) for i in range(n)]; lz(-w, w, -.45, .45, .512, .522, 'moqr', .003, L=9); [lz(-w, w, *S_(s*.40, s*.37), .522, .526, 'crem_', 0, L=9) for s in S2]
-    lathe(-w, 0, 2.30, [(.02, .30), (.10, .22), (.14, .02), (.12, 0)], 'noyf', F_(12, 6), L=9, ferme=False); lathe(-w, 0, 2.29, [(0, 0), (.115, .01), (.115, .14)], 'lampe_', F_(12, 6), L=9); LAMPES[G.cur] = [(-1.6, 0, 2.2, 1.0, .3), (0, 0, 2.3, .9, .3), (1.6, 0, 2.2, 1.0, .3)]
-    G.objet(N('p_gvit'))   # les vitres et leurs rideaux, éclairés par le jour
+            n = 3 if LOIN else 8; H = 1.17/n
+            for i in range(n): z = .5+i*H; G.add([(-w, 1.482, z+.004), (w, 1.482, z+.004), (w, 1.482, z+H-.012), (-w, 1.482, z+H-.012), (w, 1.5, z+H), (-w, 1.5, z+H)], [np.array([[0, 1, 2, 3], [3, 2, 4, 5]])], 'pinc' if i % 3 else 'pinl', L=9, ang=20); g = np.random.default_rng(20+i); LOIN or [lz(a, a+q, 1.4815, 1.483, z+u, z+u+.004, 'pinv', 0, L=9) for a, q, u in ((g.uniform(-w, .6), g.uniform(.4, 1.0), g.uniform(.02, H-.03)) for _ in range(7))]
+            lz(-w, w, 1.44, 1.5, 1.66, 1.73, 'pinb', .012, L=9); lz(-w, w, 1.45, 1.5, 2.60, 2.74, 'pinb', .012, L=9); lz(-w, w, 1.46, 1.5, .5, .57, 'pinb', .008, L=9)
+            for i in range(3):
+                x = -w+(i+.5)*P3; [lz(x+s*P3/2-.11, x+s*P3/2+.0, 1.455, 1.5, 1.72, 2.62, 'pinb', .01, L=9) if s > 0 else lz(x-P3/2, x-P3/2+.11, 1.455, 1.5, 1.72, 2.62, 'pinb', .01, L=9) for s in S2]; lz(x-.025, x+.025, 1.46, 1.5, 1.72, 2.62, 'pinb', .008, L=9)
+            f = lambda t: (1.52*(1-t), 2.71+.89*t); n = 3 if LOIN else 10
+            for i in range(n): (y0, z0), (y1, z1) = f(i/n), f((i+1)/n); G.add([(-w, y0, z0), (w, y0, z0), (w, y1+.006, z1-.004), (-w, y1+.006, z1-.004)], [np.array([[0, 1, 2, 3]]), np.array([[3, 2, 1, 0]])], 'pinl' if i % 3 else 'pinc', L=9, ang=20)
+            for x in (-.9, .7): poutre((x, 1.52, 2.66), (x, 0, 3.55), .10, .14, .1, 'chev', (1, 0, 0), L=9)
+    lz(-w, w, -.08, .08, 3.50, 3.66, 'nr', .012, L=9); LAMPES[G.cur] = [(-1., 0, 2.2, 1.2, .5), (1., 0, 2.2, 1.2, .5)]
+    G.objet(N('p_gvit'))   # les vitres, éclairées par le jour
     for r in (0, pi):
         with G.at(0, 0, 0, rz=r):
-            nappe([[(x, 1.485, z) for x in (-.74, .74)] for z in (1.3, 2.22)], 'mqs', vers=(0, -1, 0), L=9)
-            for s in S2: nappe([[(s*(.74-(.42-.18*(2.2-z))*t), 1.45-.018*math.sin(t*22), z) for t in np.linspace(0, 1, F_(16, 4))] for z in np.linspace(2.2, 1.32, F_(4, 2))], 'rideau', vers=(0, -1, 0), L=9)
-            lz(-.02, .02, 1.45, 1.49, 1.3, 2.2, 'noy', .004, L=9); lz(-.74, .74, 1.45, 1.49, 1.86, 1.90, 'noy', .004, L=9)
+            for i in range(3):
+                x = -w+(i+.5)*P3; [nappe([[(q, 1.492, z) for q in (x-.43, x+.43)] for z in (1.72+k*.1, 1.82+k*.1)], 'cl%d' % k, vers=(0, -1, 0), L=9) for k in range(9)]
+    G.objet(N('i_g_pig'))   # le pignon de bois sombre du bout, côté Yéti, et la boîte jaune
+    n = 3 if LOIN else 26; W = 1.6
+    for i in range(n):
+        a, b = -W+i*2*W/n, -W+(i+1)*2*W/n; m = 'noyf' if i % 4 else 'noy'; f = lambda x: 4.30-.9*abs(x)/W; z0 = 2.4 if abs((a+b)/2) < .9 else .5
+        G.add([(a+.003, -.06, z0), (b-.003, -.06, z0), (b-.003, -.06, f(b)), (a+.003, -.06, f(a)), (a+.003, .06, z0), (b-.003, .06, z0), (b-.003, .06, f(b)), (a+.003, .06, f(a))], [np.array([[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [0, 3, 7, 4], [1, 5, 6, 2]])], m, L=1.4, ang=20)
+    [lz(*sorted((s*.86, s*.96)), -.09, .09, .5, 2.48, 'noyf', .01, L=1.4) for s in S2]; lz(-.96, .96, -.09, .09, 2.38, 2.48, 'noyf', .01, L=1.4); L0((0, -1., 2.2, 1., .5), (0, 1., 2.2, 1., .5))
+    G.objet(N('i_g_jau')); lz(-.175, .175, -.125, .125, -.22, .22, 'jauc', .02, L=9); lz(-.19, .19, -.14, .14, .22, .29, 'jauf', .015, L=9); lz(-.03, .03, -.15, -.12, .14, .24, 'nr', .006, L=9); L0((0, -.6, .6, .8, .4))
 def fenetres():   # le couloir des grandes fenêtres, la travée de 2,2 m : le soubassement, la balustrade, le poteau, le linteau
     G.objet(N('i_gfet')); w = 1.1
     lames(-w, w, -.03, .05, .08, .55, 'miel', 4 if LOIN else 15, .006, 3); lz(-w, w, -.06, .06, 0, .12, 'noy', .01, L=1.4); lz(-w, w, -.12, .07, .55, .62, 'noy', .015, L=1.4); lz(-w-.08, -w+.08, -.08, .08, 0, 2.9, 'noy', .02, L=1.4); lz(-w, w, -.08, .08, 2.5, 2.9, 'noy', .015, L=1.4); lz(-w, w, -.03, .03, 1.98, 2.03, 'noy', .008, L=1.4)
