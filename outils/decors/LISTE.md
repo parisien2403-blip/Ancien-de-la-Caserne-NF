@@ -147,6 +147,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [x] 2. la résidence et ses boutiques — fait (10.507)
   - [x] 3a. les tours, les bâtiments orange, le mobilier de la promenade, la terrasse des Roches Blanches — fait (10.509)
   - [x] 3b. la piscine, ses boutiques et le parc de loisirs — fait (10.510)
-  - [ ] 3c. le Yéti, l’office, les remontées, la scène, l’accrobranche, le mobilier
+  - [x] 3c. le Yéti et sa véranda, la pergola de la Picoraille, la tonnelle, le chalet de la Fontaine de l'Ours — fait (10.511)
+  - [ ] 3d. l'office du tourisme, l'escalier et la passerelle, le bout (cinéma, le Refuge), la scène, l'accrobranche, les remontées, l'abribus
   - [ ] 4. la galerie
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)
