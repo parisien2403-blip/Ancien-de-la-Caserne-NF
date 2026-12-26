@@ -183,3 +183,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `motos.py` (lu par autos.py) : la moto de la gendarmerie (`amot`, cour de la caserne) et la mobylette (`amob`, dans les rues, garerFile)
 - 10.538 — **Le quartier de la caserne**, d'après le vrai plan (IGN) : place Franz-Liszt et Saint-Vincent-de-Paul, La Fayette, métros Poissonnière et Cadet, gare du Nord (`gare_nord.py`), faubourg jusqu'au Grand Rex et au passage Jouffroy. `quartier/plan.py` → `public/decors/quartier/plan.bin`, `public/quartier.js`. Références de rue : Panoramax (photos libres, jamais collées).
 - 10.539 — `faubourg.py` → `rue/faubourg` : les maisons de plâtre à persiennes des faubourgs (QU_platre, quartier.js) ; la rangée d'arbres et de buissons le long de la caserne, rue d'Hauteville.
+- 10.540 — `gare_nord.py` revu d'après photos : grand portique dorique des ailes, statues au pied des verrières, horloge dans la baie, volutes, menuiseries bleu-vert.
