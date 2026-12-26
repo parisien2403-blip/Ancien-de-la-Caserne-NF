@@ -105,7 +105,8 @@ function silentHill(scene, L, base) { neigeTV(L); caissesSH(scene, L, base); bra
   // les cendres qui tombent, autour de nous
   const N = 2000, pos = new Float32Array(N * 3), V = 34, H = 16; for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - .5) * V; pos[i * 3 + 1] = Math.random() * H; pos[i * 3 + 2] = (Math.random() - .5) * V; }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const cendres = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xeeebe4, size: .07, map: texFlocon(), alphaTest: .02, transparent: true, opacity: .8, depthWrite: false, fog: false })); cendres.frustumCulled = false; if (ext) scene.add(cendres);
+  const cendres = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xeeebe4, size: .07, map: texFlocon(), alphaTest: .02, transparent: true, opacity: .8, depthWrite: false, fog: false })); cendres.frustumCulled = false; const air = MD.brume ? MD.brume.air(scene, { ext }) : null; L.airSH = air; if (ext && !air) scene.add(cendres);
+  const GRIS = new THREE.Color(gris), ROUILLE = new THREE.Color(ext ? 0x34130a : 0x240c07), BLANC = new THREE.Color(0xd9d8d4), CIEL = new THREE.Color(0xc4c3be), CIELR = new THREE.Color(0xb0563a); let kS = 0; const hemis = []; scene.traverse(o => { if (o.isHemisphereLight && !o.userData.sh) hemis.push(o); });
   // en bas du bar (sh-fetes), la radio posée sur le comptoir : on l'éteint pour rentrer
   if (base === "fetes" && L.comptoirSousSol && L.comptoirSousSol.length) { const [x, z] = L.comptoirSousSol[1], r = creerRadio(); r.scale.setScalar(.62); r.position.set(x, L.yComptoirSousSol + .005, z); r.rotation.y = .6; r.visible = !M.shRadio; scene.add(r); L.radioSortie = [x, z]; L.radioSHObj = r; }   /* (une petite radio de poche : on la ramasse, avec la lampe et la carte) */
   // la ruelle des douches, juste après la petite fenêtre : la route s'est effondrée — un trou noir, sans fond, des plaques de bitume brisées. Un cul-de-sac
@@ -185,8 +186,12 @@ function silentHill(scene, L, base) { neigeTV(L); caissesSH(scene, L, base); bra
     const allumee = !!(M.shLampe && M.shLampeOn); lampe.visible = halo.visible = allumee && !!moi; majLampePoitrine();
     if (moi && allumee) { const p = moi.g.position; cam.getWorldDirection(v); const dx = v.x, dz = v.z, dl = Math.hypot(dx, dz) || 1; const Hc = tailleBonhomme() * hauteurDe(moi) * .6; lampe.position.set(p.x + dx / dl * .3, p.y + Hc, p.z + dz / dl * .3); lampe.target.position.set(p.x + v.x * 7, p.y + .5 + v.y * 7, p.z + v.z * 7);
       if (M.lampeP && M.lampeP.g.parent) { halo.position.copy(M.lampeP.g.position); halo.position.y += .07; } else if (M.lampeSp) { halo.position.copy(M.lampeSp.position).add(moi.g.position); halo.position.y += tailleBonhomme() * hauteurDe(moi) * .051; } halo.material.opacity = .75 + Math.random() * .05; }
-    const abrite = !!(moi && L.c3 && C3.dedans(moi)); cendres.visible = ext && !abrite;   // (sous un toit — le judo, le sous-sol… — pas de cendres)
-    if (ext && !abrite) { const a = geo.attributes.position.array; for (let i = 0; i < N; i++) { const k = i * 3; a[k + 1] -= dt * (.35 + (i % 7) * .04); a[k] += Math.sin(now / 1800 + i) * dt * .15;
+    const abrite = !!(moi && L.c3 && C3.dedans(moi)); cendres.visible = ext && !abrite && !air;   // (sous un toit — le judo, le sous-sol… — pas de cendres)
+    /* (10.503) quand la sirène hurle, l'autre monde affleure : le gris vire à la rouille, la cendre s'arrête, remonte, et s'embrase ; puis tout redevient gris. M.shBlanc : le brouillard qui avale tout */
+    { const but = Math.max((M.shSirT || 0) > now ? 1 : 0, M.shRouille || 0), av = kS; kS += (but - kS) * Math.min(1, dt * (but > kS ? .9 : .5)); if (kS < .004 && !but) kS = 0; const bl = M.shBlanc || 0;
+      if (scene.fog && (kS || av || bl || L.blancAv)) { scene.fog.color.lerpColors(GRIS, ROUILLE, kS * .92).lerp(BLANC, bl); if (scene.background && scene.background.isColor) scene.background.copy(scene.fog.color); for (const h of hemis) h.color.lerpColors(CIEL, CIELR, kS * .8); if (bl || L.blancAv) { scene.fog.near = (ext ? 1.5 : 1) * (1 - bl); scene.fog.far = (ext ? 24 : 15) * (1 - bl) + 1.6 * bl; } L.blancAv = bl; }
+      if (air) { air.etat.chute = kS > .3 ? -.95 * kS : ext ? .42 : .05; air.etat.feu = Math.max(kS * .6, M.shBraise || 0); air.etat.dens = 1 + (M.cine ? .25 : 0) + bl; air.montrer(!abrite || !ext); air.maj(dt, moi ? moi.g.position.y : 0, scene.fog && scene.fog.color); } }
+    if (ext && !abrite && !air) { const a = geo.attributes.position.array; for (let i = 0; i < N; i++) { const k = i * 3; a[k + 1] -= dt * (.35 + (i % 7) * .04); a[k] += Math.sin(now / 1800 + i) * dt * .15;
         if (a[k + 1] < cam.position.y - 4) a[k + 1] += H; let dx = a[k] - cam.position.x, dz = a[k + 2] - cam.position.z; if (dx > V / 2) a[k] -= V; else if (dx < -V / 2) a[k] += V; if (dz > V / 2) a[k + 2] -= V; else if (dz < -V / 2) a[k + 2] += V; }
       geo.attributes.position.needsUpdate = true; }
     // la radio de poche grésille, avec des craquements
@@ -241,6 +246,17 @@ function evanouirSH(num, vers, apres = 1800, allure = 1.1) { const p = M && M.ge
 function apparaitreSH(p) { if (!p) return p; brumeSH(p.g.position.clone(), 4600); fonduSH(p, 0, 0, 10); setTimeout(() => M && fonduSH(p, 0, 1, 1400), 650); return p; }
 /* une conversation : des répliques [qui, texte] (qui : "moi" ou le numéro du personnage), [null, null, ms] pour une pause, ou une fonction (un geste) ;
    la caméra cadre les deux, de côté ; « Passer » saute à la fin (fin() fait toujours ce qui compte) */
+/* (10.503) la caméra tenue à la main, et une lampe de cinéma : l'ampoule morte la plus proche, ou celle du décor, prêtée le temps d'un plan (aucune lumière ajoutée : rien à recalculer) */
+const mainSH = (u, k = 1) => { if (MD.brume) MD.brume.main(M.camera, u, k); };
+function lampeSH(x, y, z, c, force, dist = 6) { const L = M.L; if (!L) return; let l = L.lampeCine; if (l === undefined) { l = L.eclair || null; if (!l) M.scene.traverse(o => { if (!l && o.isPointLight && !o.userData.sh && o.visible && !o.castShadow) { let v = true; for (let q = o.parent; q; q = q.parent) if (!q.visible) v = false; if (v) l = o; } }); L.lampeCine = l; if (l) l.userData.rep = [l.distance, l.color.getHex(), l.position.clone(), l.intensity, l.decay]; } if (!l) return; if (force) force *= 1.45;
+  if (!force) { const q = l.userData.rep; l.distance = q[0]; l.color.setHex(q[1]); l.position.copy(q[2]); l.intensity = q[3]; l.decay = q[4]; return; } l.position.set(x, y, z); if (l.parent && l.parent !== M.scene) l.parent.worldToLocal(l.position); l.color.setHex(c); l.intensity = force; l.distance = dist; l.decay = 1.5; }
+/* le plan d'une réplique : par-dessus l'épaule de celui qui écoute, ou de tout près ; toujours du même côté de la ligne, jamais derrière un mur (sinon : null, et la caméra garde le cadre d'avant) */
+function planSH(qp, op, cote, serre) { let dx = op.x - qp.x, dz = op.z - qp.z; const d = Math.hypot(dx, dz); if (d < .7 || d > 5) return null; dx /= d; dz /= d; const ok = (x, z) => { for (let k = 1; k <= 5; k++) if (!M.L.limites(qp.x + (x - qp.x) * k / 5, qp.z + (z - qp.z) * k / 5)) return false; return true; };
+  for (const [r0, lat] of serre ? [[1.25, .42], [1.1, .3], [1.0, .55]] : [[d + .62, .58], [d + .42, .48], [d * .72, .75], [1.35, .5]]) { const x = qp.x + dx * r0 - dz * lat * cote, z = qp.z + dz * r0 + dx * lat * cote; if (ok(x, z)) return new THREE.Vector3(x, 0, z); }
+  /* (un brancard, une table : la caméra passe au-dessus — on vérifie seulement qu'aucun mur ne se met entre elle et lui) */
+  if (MD.brume && !MD.brume.leger()) { const murs = []; M.scene.traverseVisible(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.userData.dyn && o.material && !o.material.transparent) { for (let q = o.parent; q; q = q.parent) if (q.userData && q.userData.num != null) return; murs.push(o); } });
+    for (const [r0, lat] of serre ? [[1.25, .42]] : [[d + .62, .58], [d * .72, .75]]) for (const sg of [1, -1]) { const x = qp.x + dx * r0 - dz * lat * cote * sg, z = qp.z + dz * r0 + dx * lat * cote * sg, D = new THREE.Vector3(qp.x - x, -.1, qp.z - z), l = D.length(); const rc = new THREE.Raycaster(new THREE.Vector3(x, qp.y + 1.6, z), D.normalize(), 0, Math.max(.2, l - .5)); if (!rc.intersectObjects(murs, false).length) return new THREE.Vector3(x, 0, z); } }
+  return null; }
 function dialogueSH(num, lignes, fin, opt = {}) {
   const moi = moiApo(); if (!moi || M.cine) return; moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: moi.g.position.x, z: moi.g.position.z });
   const p0 = M.gens.get(num);
@@ -252,7 +268,8 @@ function dialogueSH(num, lignes, fin, opt = {}) {
       t = t || placeLibre(b.x + (a.x - b.x) * (d - 1.9) / d, b.z + (a.z - b.z) * (d - 1.9) / d); if (t) { p0.info.allure = .5; p0.cible = new THREE.Vector3(t[0], b.y, t[1]); p0.chemin = []; } } }
   let i = -1, tProchain = 500, fini = false, cote = 0, clk = 0, prec = performance.now();   /* (clk : le temps de la scène, image par image — un téléphone qui rame ne saute pas de réplique) */
   if (opt.musique !== false) musiqueRencontre(true); else for (const a of [M.musExplo, M.musReveil]) if (a) { try { a.pause(); } catch (e) {} a.volume = 0; }
-  const finir = () => { if (fini) return; M.shRegard = null; M.shParle = false; for (const q of M.gens.values()) q.teteVers = null; if (regMoi && moi.regardeA === regMoi) moi.regardeA = null; fini = true; if (opt.musique !== false) musiqueRencontre(false); for (const l of lignes.slice(i + 1)) if (typeof l === "function" && l.toujours) l(); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } finCine(); placerCamera(true); fin && fin(); };
+  let plan = null, iPlan = -1, vRe = null, tRe = 0;
+  const finir = () => { if (fini) return; lampeSH(); M.shRegard = null; M.shParle = false; for (const q of M.gens.values()) q.teteVers = null; if (regMoi && moi.regardeA === regMoi) moi.regardeA = null; fini = true; if (opt.musique !== false) musiqueRencontre(false); for (const l of lignes.slice(i + 1)) if (typeof l === "function" && l.toujours) l(); if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } finCine(); placerCamera(true); fin && fin(); };
   M.passerBtn = boutonPasser(finir); M.shParle = true; const regMoi = p0 && !moi.regardeA ? p0.g.position : null; if (regMoi) moi.regardeA = regMoi;   /* (et nous, face à lui) */
   M.shRegard = null;
   let parle = num;   /* (la caméra se tourne vers celui qui parle) */
@@ -262,9 +279,17 @@ function dialogueSH(num, lignes, fin, opt = {}) {
     let dx = b.x - a.x, dz = b.z - a.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
     /* (par-dessus notre épaule, tournée vers lui : de côté, un mur ou un muret se mettait souvent entre la caméra et nous) */
     if (!cote) { const c = M.camera.position; cote = ((c.x - a.x) * -dz + (c.z - a.z) * dx) >= 0 ? 1 : -1; }
-    if (M.shRegard) { const ex = b.x - a.x, ez = b.z - a.z, el = Math.hypot(ex, ez) || 1, cx = a.x + ex * .35 - ez / el * 1.6 * cote, cz = a.z + ez * .35 + ex / el * 1.6 * cote;   /* (ce qui surgit : la caméra s'en approche, de côté) */
-      M.camera.position.set(cx, a.y + 1.6, cz); M.camera.lookAt(b.x, a.y + 1.3, b.z); }
-    else { const rr = M.L.interieur ? 1.5 : 2.1, lat = baseLieu(M.lieu) === "etage" ? .3 : M.L.interieur ? .95 : 1.25; M.camera.position.set(a.x - dx * rr - dz * lat * cote, a.y + 1.75, a.z - dz * rr + dx * lat * cote); M.camera.lookAt(b.x * .75 + a.x * .25 + dz * .35 * cote, a.y + 1.05, b.z * .75 + a.z * .25 - dx * .35 * cote); }
+    /* (chaque réplique a son plan : celui qui parle, vu par-dessus l'épaule de l'autre, puis de tout près ; la caméra s'approche imperceptiblement) */
+    const lig = i >= 0 ? lignes[i] : null, qq = lig && typeof lig !== "function" && lig[1] ? lig[0] : null;
+    if (plan && (Math.hypot(plan.P.x - plan.q.x, plan.P.z - plan.q.z) < .75 || Math.hypot(plan.P.x - a.x, plan.P.z - a.z) < .4)) { plan = null; iPlan = -1; }   /* (il a bougé jusqu'à la caméra : on recadre) */
+    if (!M.shRegard && qq && i !== iPlan && !(p && p.cible && !p.part)) { iPlan = i; const pA = p && p.g.position; plan = null; if (pA && !(p && p.part)) { const q = qq === "moi" ? a : pA, o = qq === "moi" ? pA : a, serre = lig[1].length < 58 && i % 2 === 1 || /[!]/.test(lig[1]) && lig[1].length < 40, P = Math.abs(q.y - o.y) < .6 && planSH(q, o, qq === "moi" ? -cote : cote, serre); if (P) plan = { P, q, t: now, serre, y: q.y + (serre ? 1.5 : 1.62) }; } }
+    if (M.shRegard || (p && p.part)) plan = null;
+    M.cine.fov = plan ? [44, 62] : null;
+    if (plan) { const e = Math.min(1, (now - plan.t) / 6000), k = (1 - (1 - e) * (1 - e)) * (plan.serre ? .13 : .09), vy = plan.q.y + (plan.serre ? 1.42 : 1.26); M.camera.position.set(plan.P.x + (plan.q.x - plan.P.x) * k, plan.y, plan.P.z + (plan.q.z - plan.P.z) * k); M.camera.lookAt(plan.q.x, vy, plan.q.z); mainSH(now / 1000);
+      if (M.L.interieur) { const ox = plan.P.x - plan.q.x, oz = plan.P.z - plan.q.z; lampeSH(plan.q.x + ox * .55 + oz * 1.0 * cote, plan.q.y + 1.75, plan.q.z + oz * .55 - ox * 1.0 * cote, 0xd6e0ee, 1.7, 4); } }
+    else if (M.shRegard) { if (vRe !== M.shRegard) { vRe = M.shRegard; tRe = now; } const kk = 1 - Math.exp(-(now - tRe) / 2600), bo = (M.shMonstres || []).find(m => m.cine && m.g && !m.mortT && m.cineCible), bb = b, B2 = bo ? { x: bo.x * .7 + bb.x * .3, y: bb.y, z: bo.z * .7 + bb.z * .3 } : bb; const ex = b.x - a.x, ez = b.z - a.z, el = Math.hypot(ex, ez) || 1, cx = a.x + ex * (.30 + .22 * kk) - ez / el * (1.6 - .5 * kk) * cote, cz = a.z + ez * (.30 + .22 * kk) + ex / el * (1.6 - .5 * kk) * cote;   /* (ce qui surgit : la caméra s'en approche, de côté) */
+      M.camera.position.set(cx, a.y + 1.05 - .3 * kk, cz); M.camera.lookAt(B2.x, a.y + 1.2 + .25 * kk, B2.z); mainSH(now / 1000, 1.6); if (M.L.interieur) lampeSH(b.x - ex / el * -1.2, a.y + 2.6, b.z - ez / el * -1.2, 0xff5a38, 9, 8); }   /* (du ras du sol, en contre-plongée ; une lueur rouge derrière lui) */
+    else { const rr = M.L.interieur ? 1.5 : 2.1, lat = baseLieu(M.lieu) === "etage" ? .3 : M.L.interieur ? .95 : 1.25; M.camera.position.set(a.x - dx * rr - dz * lat * cote, a.y + 1.75, a.z - dz * rr + dx * lat * cote); M.camera.lookAt(b.x * .75 + a.x * .25 + dz * .35 * cote, a.y + 1.05, b.z * .75 + a.z * .25 - dx * .35 * cote); mainSH(now / 1000); if (M.L.interieur) lampeSH(b.x + dx * .9, b.y + 1.9, b.z + dz * .9, 0xaec4dd, 2.4, 5); }
     if (now < tProchain) return; i++; if (i >= lignes.length) { finir(); return; }
     const l = lignes[i]; if (typeof l === "function") { l(); tProchain = now; return; }
     const [qui, texte, ms] = l; if (qui != null && qui !== "moi" && M.gens.has(qui)) parle = qui; if (texte) dire(qui === "moi" ? M.moiNum : qui, texte); tProchain = now + (ms || Math.min(5600, 1900 + texte.length * 52)); } };
@@ -276,7 +301,7 @@ function musiqueRencontre(on) { if (!M) return;
   const a = M.musRencontre; if (!a || a.paused) return; if (VOLUME_FIGE) { a.pause(); return; }
   clearInterval(a.fondu); a.fondu = setInterval(() => { a.volume = Math.max(0, a.volume - .04); if (a.volume <= 0) { clearInterval(a.fondu); a.pause(); } }, 100); }
 // la sirène, qui prévient : il arrive
-function sirenePH(ms = 9000) { try { const a = new Audio("sons/sh-sirene.mp3"); a.volume = 1; a.play().catch(() => {}); sonsCourts.add(a); if (M) M.sirenePH = a; setTimeout(() => { if (VOLUME_FIGE) { a.pause(); return; } const t1 = performance.now(), b = () => { const k = (performance.now() - t1) / 2000; if (k >= 1) { a.pause(); return; } a.volume = 1 - k; requestAnimationFrame(b); }; b(); }, ms); return a; } catch (e) { return null; } }
+function sirenePH(ms = 9000) { if (M) M.shSirT = performance.now() + ms; try { const a = new Audio("sons/sh-sirene.mp3"); a.volume = 1; a.play().catch(() => {}); sonsCourts.add(a); if (M) M.sirenePH = a; setTimeout(() => { if (VOLUME_FIGE) { a.pause(); return; } const t1 = performance.now(), b = () => { const k = (performance.now() - t1) / 2000; if (k >= 1) { a.pause(); return; } a.volume = 1 - k; requestAnimationFrame(b); }; b(); }, ms); return a; } catch (e) { return null; } }
 // le thème de Pyramid Head : dès qu'il apparaît, et tant qu'on est dans le mess avec lui
 function musiquePyramid(on) { if (!M) return; let a = M.musPyr;
   if (on) { if (!a) { a = M.musPyr = new Audio("sons/sh-pyramid.mp3"); a.loop = true; } clearInterval(a.fondu); a.volume = .9; if (a.paused) a.play().catch(() => {}); return; }
@@ -460,7 +485,7 @@ function mortSH(titre = "TU ES MORT") { const moi = moiApo(); if (!moi || M.shMo
   if (titre === "TU ES MORT") flaqueMort(moi); for (let k = 0; k < 4; k++) setTimeout(() => M && jetSang(moi.g.position.x, moi.g.position.y + .7, moi.g.position.z), k * 220);
   const r = voile("background:radial-gradient(circle,rgba(120,0,0,.55) 0%,rgba(150,0,0,.95) 100%);opacity:0;transition:opacity 1.6s;display:grid;place-items:center;font:900 clamp(30px,8vw,64px)/1 'Marcellus',serif;color:#ffd9d0;letter-spacing:.12em;text-shadow:0 0 20px #000");
   r.textContent = titre; setTimeout(() => { r.style.opacity = "1"; }, 1500);   /* (d'abord, on le voit tomber : à genoux, puis face contre terre ; ensuite, le rouge) */
-  { const mp = moi.g.position, a = (M.yaw || 0) + .9; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } M.cine = { maj: now => { const k = Math.min(1, (now - moi.info.mortT) / 2500); M.camera.position.set(mp.x + Math.sin(a) * (2.6 - k * .5), mp.y + 1.5 - k * .3, mp.z + Math.cos(a) * (2.6 - k * .5)); M.camera.lookAt(mp.x, mp.y + .5 - k * .3, mp.z); } }; }
+  { const mp = moi.g.position, a = (M.yaw || 0) + .9; if (M.passerBtn) { M.passerBtn.remove(); M.passerBtn = null; } M.cine = { maj: now => { const k = Math.min(1, (now - moi.info.mortT) / 2500); M.shRouille = k * .8; M.camera.position.set(mp.x + Math.sin(a) * (2.6 - k * .5), mp.y + 1.5 - k * .3, mp.z + Math.cos(a) * (2.6 - k * .5)); M.camera.lookAt(mp.x, mp.y + .5 - k * .3, mp.z); } }; }
   setTimeout(() => { if (!M) return; finCine(); const G = M.gresil; M.gresil = null; couperGresil(G); r.style.transition = "opacity 2s"; resetSH(); M.flaques = []; changerLieu("fetes", [0, 26.5], 0);   /* (on se réveille au bar, comme à la fin du film) */
     setTimeout(() => { r.style.opacity = "0"; setTimeout(() => r.remove(), 2100); }, 500); M.ctx.surInfo && M.ctx.surInfo("💀 Silent Hill t'a eu… Te revoilà dans la caserne, en 1990."); }, 4200); }
 // les monstres, à chaque image : ils rôdent ; de près, ils nous poursuivent et frappent
@@ -529,10 +554,11 @@ function contournerSH() { const moi = M.gens.get(M.moiNum); if (!moi) return; co
 /* Alessa tombe : la sirène retentit, le brouillard nous enveloppe… et l'on se réveille au sous-sol du mess */
 function cineSireneBas() { if (!M || !M.L.sh) return; const moi = moiApo(); if (!moi) return; moi.cible = null; moi.chemin = []; const sir = new Audio("sons/sh-sirene.mp3"); sir.volume = 1; sir.play().catch(() => {});
   const t0 = performance.now(), sc = M.scene, f0 = sc.fog ? [sc.fog.near, sc.fog.far] : null; let blanc = null, fini = false, u = 0, prec = t0;
-  const fin = () => { if (fini || !M) return; fini = true; finCine(); if (!blanc) blanc = voile("background:#d9d8d4;opacity:1"); M.shReveilBas = true; M.sireneA = sir; changerLieu("sh-mess", M.L.pieceBas || [-8, 18], 0); setTimeout(() => blanc && blanc.remove(), 500); };
-  M.passerBtn = boutonPasser(fin); bulle("<i>…la sirène…</i>", 2400);
-  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const p = moi.g.position; M.camera.position.set(p.x + 1.4, p.y + 1.7, p.z + 2.2); M.camera.lookAt(p.x, p.y + 1.1, p.z);
-    if (sc.fog) { const k = Math.min(1, u / 5); sc.fog.color.setHex(0xd9d8d4); sc.fog.near = (1 - k) * (f0 ? f0[0] : 2); sc.fog.far = 1.5 + (1 - k) * 20; sc.background = sc.fog.color; }
+  const fin = () => { if (fini || !M) return; fini = true; M.shRouille = M.shBlanc = 0; lampeSH(); finCine(); if (!blanc) blanc = voile("background:#d9d8d4;opacity:1"); M.shReveilBas = true; M.sireneA = sir; changerLieu("sh-mess", M.L.pieceBas || [-8, 18], 0); setTimeout(() => blanc && blanc.remove(), 500); };
+  M.passerBtn = boutonPasser(fin); bulle("<i>…la sirène…</i>", 2400); const a0 = Math.random() * 6.28, y0 = moi.g.position.y;
+  /* (10.503) il est à genoux dans la rouille : la caméra tourne autour de lui et s'élève, la cendre remonte en braises ; puis le blanc avale tout */
+  M.cine = { nettoyer: () => { M.shRouille = M.shBlanc = 0; lampeSH(); }, maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const p = moi.g.position, e = Math.min(1, u / 6.5), k = e * e * (3 - 2 * e), a = a0 + k * 1.5; let R = 2.5; while (R > .9 && !M.L.limites(p.x + Math.sin(a) * R, p.z + Math.cos(a) * R)) R -= .2; M.cine.R = M.cine.R == null ? R : M.cine.R + (R - M.cine.R) * .06;
+    M.camera.position.set(p.x + Math.sin(a) * M.cine.R, y0 + .5 + k * 1.75, p.z + Math.cos(a) * M.cine.R); M.camera.lookAt(p.x, y0 + 1.25 - k * .45, p.z); mainSH(u, 1.5 + k * 2); M.shRouille = Math.min(1, u / 2.2); M.shBlanc = Math.max(0, Math.min(1, (u - 3.2) / 2.6)); lampeSH(p.x - Math.sin(a) * 1.3, y0 + 2.2, p.z - Math.cos(a) * 1.3, 0xff6a3a, 1.7 + Math.sin(u * 21) * .4 + Math.sin(u * 8) * .4, 5);
     if (u > 4.5 && !blanc) { blanc = voile("background:#d9d8d4;opacity:0;transition:opacity 2s"); requestAnimationFrame(() => blanc.style.opacity = "1"); }
     if (u > 7) fin(); } }; }
 function cineReveilBas(essai = 0, noir = null) { if (!M) return; noir = noir || voile("background:#d9d8d4;opacity:1;transition:opacity 4s");
@@ -542,10 +568,10 @@ function cineReveilBas(essai = 0, noir = null) { if (!M) return; noir = noir || 
   /* (au milieu de la pièce du bas : la place était demandée à l'étage qu'on quittait, qui ne la connaît pas — on se réveillait dans le mur de la cuisine) */
   if (M.L.pieceBas) { const [bx, bz] = placeLibre(...M.L.pieceBas) || M.L.pieceBas; p.x = bx; p.z = bz; if (M.L.yNiv) p.y = M.L.yNiv(1); moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: bx, z: bz }); } requestAnimationFrame(() => { noir.style.opacity = "0"; }); setTimeout(() => noir.remove(), 4200);
   { const s2 = M.sireneA; if (s2) { const t1 = performance.now(), baisse = () => { if (!M || M.sireneA !== s2) return; const k = (performance.now() - t1) / 5000; if (k >= 1) { s2.pause(); M.sireneA = null; return; } s2.volume = 1 - k; requestAnimationFrame(baisse); }; baisse(); } }
-  let leve = false, fini = false, u = 0, prec = performance.now();
-  const fin = () => { if (fini || !M) return; fini = true; moi.info.mortT = 0; finCine(); placerCamera(true); M.shEtape = 10; setTimeout(() => M && lauraBas(), 600); };
+  let leve = false, fini = false, u = 0, prec = performance.now(); const pau = MD.brume ? MD.brume.paupieres() : null;
+  const fin = () => { if (fini || !M) return; fini = true; if (pau) pau.fin(); lampeSH(); moi.info.mortT = 0; finCine(); placerCamera(true); M.shEtape = 10; setTimeout(() => M && lauraBas(), 600); };
   M.passerBtn = boutonPasser(fin);
-  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const h = u < 3 ? .35 : .35 + Math.min(1, (u - 3) / 1.5) * 1.25; M.camera.position.set(p.x + .9, p.y + h, p.z + 1.4); M.camera.lookAt(p.x, p.y + (u < 3 ? .2 : .9), p.z - .5);
+  M.cine = { nettoyer: () => { if (pau) pau.fin(); lampeSH(); }, maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; if (pau) pau.maj(u); const q = Math.min(1, Math.max(0, u - 3) / 1.9), k = q * q * (3 - 2 * q), an = .57 + k * .55 + u * .02, R = 1.66 - k * .1; M.camera.position.set(p.x + Math.sin(an) * R, p.y + .3 + k * 1.3, p.z + Math.cos(an) * R); M.camera.lookAt(p.x, p.y + .22 + k * 1.0, p.z - .3 * (1 - k)); mainSH(u, 1.4); lampeSH(p.x - 1.1, p.y + 2.1, p.z - .9, 0xc4d2e4, 4, 6);
     if (u > 3 && !leve) { leve = true; moi.info.mortT = 0; bulle("<i>… Encore ce brouillard… Où suis-je, cette fois ?</i>", 2600); } if (u > 6) fin(); } }; }
 /* la rue du Faubourg-Poissonnière : Angela, à la ramasse ; Pyramid Head la coupe en deux, puis vient pour nous (24 balles) ;
    il s'arrête net, James sort du brouillard ; plus haut dans la rue, un passage de lumière blanche… et Maria */
@@ -567,11 +593,8 @@ function rueFinale(now, moi) { const e = M.shEtape, mp = moi.g.position, nom = p
       geste(() => { musiqueRencontre(false); sirenePH(10000); }), ["moi", "Cette sirène… Non…", 3600], geste(sortir), [null, null, 5200], geste(() => { M.shRegard = null; }), ["moi", "Non… pas lui… pas maintenant."], [null, null, 600]],   /* (la musique de la rencontre s'efface quand la sirène retentit, avant le thème de Pyramid Head) */
       () => { sortir(); pyr.cine = false; pyr.cineCible = null; pyr.lentT = performance.now() + 2500;   /* (il est tout près, maintenant : un instant de répit, le temps de lever l'arme) */ if (vic && !vic.mortT) couperEnDeux(vic, performance.now(), pyr); }, {}); return; }
   // le passage de lumière, plus haut dans la rue
-  if (e >= 12 && !M.L.passage) { const g = new THREE.Group(), [x, z] = RUE_PASSAGE; g.position.set(x, 0, z); M.scene.add(g);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, fog: false, side: THREE.DoubleSide })); pl.position.y = 2.1; pl.rotation.y = Math.PI / 2; g.add(pl);
-    const hal = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFlocon(), color: 0xffffff, transparent: true, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending, opacity: .9 })); hal.renderOrder = 3; hal.scale.set(9, 9, 1);   /* (sans test de profondeur : le halo coupait la porte en travers, un triangle de lumière et un triangle sombre) */ hal.position.y = 2.1; g.add(hal);
-    const lu = new THREE.PointLight(0xffffff, 18, 18, 1.4); lu.userData.sh = true; lu.position.set(-1, 2, 0); g.add(lu); M.L.passage = g; }
-  if (M.L.passage) M.L.passage.children[1].material.opacity = .75 + Math.sin(now / 500) * .15;
+  if (e >= 12 && !M.L.passage && MD.brume) { const [x, z] = RUE_PASSAGE, P = MD.brume.passage(M.scene, x, 0, z, -Math.PI / 2), lu = new THREE.PointLight(0xeaf2ff, 7, 18, 1.2); lu.userData.sh = true; lu.position.set(0, 2, 1.2); P.G.add(lu); P.lu = lu; M.L.passage = P; }
+  if (M.L.passage) { M.L.passage.tic(); M.L.passage.force(.92 + Math.sin(now / 700) * .08); }
   if (e === 12 && Math.hypot(mp.x - RUE_PASSAGE[0], mp.z - RUE_PASSAGE[1]) < 10) { M.shEtape = 13;
     const pm = apparaitreSH(poserPerso(SHN.maria, RUE_PASSAGE[0] - 3, RUE_PASSAGE[1] + 1.5, 0)); noterCarteSH(SHN.maria, 0, 29);
     dialogueSH(SHN.maria, [[null, null, 1600], [SHN.maria, `${nom}… Tu t'en vas ?`], ["moi", "Heather m'attend, de l'autre côté. Je vais la rejoindre."], [SHN.maria, "Non. Tu dois rester ici. Ta place est ici, avec moi… pas là-bas."],
@@ -583,8 +606,8 @@ function jamesFin(pyr) { const moi = moiApo(); if (!moi || !M.L.sh) return; if (
   /* (vaincu, il se dissout dans le brouillard, sous nos yeux ; alors seulement James arrive) */
   pyr.fondu = pyr.fondu || performance.now(); brumeSH({ x: pyr.x, y: 0, z: pyr.z }, 3500);
   const mp = moi.g.position, c0 = new THREE.Vector3(mp.x + (mp.x - pyr.x) * .35 + 1.2, mp.y + 1.9, mp.z + (mp.z - pyr.z) * .35 + 1.2); let u = 0, prec = performance.now(), fini = false;
-  const suite = () => { if (fini) return; fini = true; finCine(); jamesArrive(pyr); }; M.passerBtn = boutonPasser(suite);
-  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; M.camera.position.copy(c0); M.camera.lookAt(pyr.x, 1.5, pyr.z); if (u > 3) suite(); } }; }
+  const suite = () => { if (fini) return; fini = true; M.shRouille = 0; finCine(); jamesArrive(pyr); }; M.passerBtn = boutonPasser(suite);
+  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const k = u * .12; M.camera.position.set(c0.x + (pyr.x - c0.x) * k, c0.y - .95 + u * .1, c0.z + (pyr.z - c0.z) * k); M.camera.lookAt(pyr.x, 1.75, pyr.z); mainSH(u, 1.4); M.shRouille = Math.max(0, .9 - u * .35); if (u > 3) suite(); } }; }   /* (d'en bas : il s'efface, la rouille se retire avec lui) */
 function jamesArrive(pyr) { const moi = moiApo(); if (!moi || !M.L.sh) return; const mp = moi.g.position, nom = prenomSH();
   const pj = apparaitreSH(poserPerso(SHN.james, ...placeEnVue(mp, 3.6, -.9, .4), 0)); noterCarteSH(SHN.james, 0, 29);
   const derriere = () => { const j = M.gens.get(SHN.james); if (j) j.regardeA = new THREE.Vector3(j.g.position.x * 2 - mp.x, 0, j.g.position.z * 2 - mp.z); };   /* (il regarde derrière lui, d'où vient la sirène) */
@@ -601,8 +624,12 @@ function jamesArrive(pyr) { const moi = moiApo(); if (!moi || !M.L.sh) return; c
 function passageFin() { const moi = moiApo(); if (!moi) return; const [x, z] = RUE_PASSAGE; moi.cible = new THREE.Vector3(x, 0, z); moi.chemin = []; moi.info.allure = .5; moi.regardeA = null;
   let u = 0, prec = performance.now(), blanc = null, fini = false; const mp = moi.g.position, dits = new Set(), D = (k, f) => { if (!dits.has(k)) { dits.add(k); f(); } };
   /* (derrière lui, à hauteur d'épaule : il marche vers la lumière ; il entend la voix de sa fille, qui l'appelle) */
-  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const vx = x - mp.x, vz = z - mp.z, vl = Math.hypot(vx, vz) || 1;
-    M.camera.position.set(mp.x - vx / vl * 2.6 + vz / vl * .7, mp.y + 1.75, mp.z - vz / vl * 2.6 - vx / vl * .7); M.camera.lookAt(x, 1.7, z);
+  /* (10.503 : derrière lui, au ras du sol, sa silhouette dans les rayons ; puis de face, la lumière sur son visage, quand il répond ; puis derrière, tout près, jusqu'au blanc) */
+  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; const vx = x - mp.x, vz = z - mp.z, vl = Math.hypot(vx, vz) || 1, fx = vx / vl, fz = vz / vl, C = M.camera, P = M.L.passage; if (P) { P.tic(); P.force(1 + Math.min(1.2, u * .1)); }
+    if (vl > 1.2) M.cine.f = [fx, fz]; const [gx, gz] = M.cine.f || [1, 0];
+    if (u < 4.2) { C.position.set(mp.x - gx * (3.1 - u * .12) + gz * .9, mp.y + .55 + u * .05, mp.z - gz * (3.1 - u * .12) - gx * .9); C.lookAt(mp.x + gx * 3, 1.55, mp.z + gz * 3); }
+    else if (u < 7.3 && vl > 2.4) { C.position.set(mp.x + gx * (1.75 - (u - 4.2) * .08) - gz * .5, mp.y + 1.5, mp.z + gz * (1.75 - (u - 4.2) * .08) + gx * .5); C.lookAt(mp.x, mp.y + 1.46, mp.z); }
+    else { C.position.set(mp.x - gx * (1.7 - Math.min(.7, (u - 7.3) * .16)) + gz * .45, mp.y + 1.62, mp.z - gz * (1.7 - Math.min(.7, (u - 7.3) * .16)) - gx * .45); C.lookAt(mp.x + gx * 4, 1.75, mp.z + gz * 4); } mainSH(u, 1.6);
     if (u > 1.2) D("a", () => bulle("<i>« Papa… ? Papa, c'est toi… ? »</i>", 3000));
     if (u > 4.4) D("b", () => dire(M.moiNum, "Heather… ? HEATHER ! J'arrive !"));
     if (u > 7.4) D("c", () => bulle("<i>« Papa ! Je suis là… viens… »</i>", 3000));
@@ -615,14 +642,17 @@ function cineFinale(blanc) { if (!M) return; const moi = M.gens.get(M.moiNum); i
   const p = moi.g.position; let places = false, u = 0, prec = performance.now(), noir = null, titre = null, fini = false; const dits = new Set(), D = (k, f) => { if (!dits.has(k)) { dits.add(k); f(); } };
   /* (debout autour de lui, qui le regardent : Maria, Lisa, James, Heather) */
   const AUTOUR = [[SHN.maria, .8, -1.35], [SHN.laura, -.85, -1.3], [SHN.james, 1.45, .15], [SHN.heather, -1.4, .35]];
-  const fin = () => { if (fini || !M) return; fini = true; moi.info.mortT = 0; finCine(); for (const [n] of AUTOUR) if (M.gens.get(n)) retirerAncien(n); const G = M.gresil; M.gresil = null; couperGresil(G); grainSH(false); resetSH(); envoyerWS({ t: "radio_fin" });   /* (l'histoire est finie : la radio disparaît du sol) */
+  const fin = () => { if (fini || !M) return; fini = true; M.shRouille = M.shBraise = 0; lampeSH(); moi.info.mortT = 0; finCine(); for (const [n] of AUTOUR) if (M.gens.get(n)) retirerAncien(n); const G = M.gresil; M.gresil = null; couperGresil(G); grainSH(false); resetSH(); envoyerWS({ t: "radio_fin" });   /* (l'histoire est finie : la radio disparaît du sol) */
     const n = noir || voile("background:#000;opacity:1"); n.style.opacity = "1"; if (titre) titre.remove(); changerLieu("fetes", [0, 26.5], 0); setTimeout(() => { n.style.transition = "opacity 2.5s"; n.style.opacity = "0"; setTimeout(() => n.remove(), 2600); }, 700); };
   M.passerBtn = boutonPasser(fin);
-  M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now;
+  M.cine = { nettoyer: () => { M.shRouille = M.shBraise = 0; lampeSH(); }, maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now;
     if (!places) { places = true; for (const [n, dx, dz] of AUTOUR) { if (M.gens.get(n)) retirerAncien(n); const q = poserPerso(n, p.x + dx, p.z + dz, p.y); if (q) fonduSH(q, 1, 1, 10); if (q) { q.cible = null; q.chemin = []; q.regardeA = p; q.regardeVite = true; } } }
     const he = M.gens.get(SHN.heather);
-    if (u < 23 || !he) { M.camera.position.set(p.x - .4, p.y + 2.5, p.z + 2.9); M.camera.lookAt(p.x, p.y + .7, p.z - .3); }   /* (de haut : lui, par terre, et eux, debout autour) */
-    else { const h = he.g.position, ex = h.x - p.x, ez = h.z - p.z, el = Math.hypot(ex, ez) || 1; M.camera.position.set(p.x - ex / el * 1.05 + ez / el * .55, p.y + .6, p.z - ez / el * 1.05 - ex / el * .55); M.camera.lookAt(h.x, p.y + 1.25, h.z); }   /* (au ras du sol, de là où il est couché : elle, penchée sur lui) */
+    /* (10.503) d'en haut, la caméra descend en tournant sur le cercle qu'ils font autour de lui ; à chacun sa phrase, vue du sol, par ses yeux à lui ; et quand sa fille parle du feu, l'air s'embrase */
+    { const qui = u > 3.2 && u < 7.6 ? SHN.maria : u > 7.6 && u < 12.6 ? SHN.laura : u > 13 && u < 17.6 ? SHN.james : u >= 23 ? SHN.heather : null, h = qui && M.gens.get(qui), C = M.camera, tq = u - (qui === SHN.maria ? 3.2 : qui === SHN.laura ? 7.6 : qui === SHN.james ? 13 : 23);
+      if (h) { const hp = h.g.position, ex = hp.x - p.x, ez = hp.z - p.z, el = Math.hypot(ex, ez) || 1, r1 = qui === SHN.heather ? 1.05 - Math.min(.75, tq * .032) : .55 - tq * .03, la = qui === SHN.heather ? .55 - Math.min(.3, tq * .012) : .5; C.position.set(p.x - ex / el * r1 + ez / el * la, p.y + .5 + (qui === SHN.heather ? Math.min(.25, tq * .01) : 0), p.z - ez / el * r1 - ex / el * la); C.lookAt(hp.x, p.y + 1.32, hp.z); mainSH(u, 1.3);
+        const feu = Math.max(0, Math.min(1, (u - 35.5) / 4)) * Math.max(0, Math.min(1, (52 - u) / 4)), fl = 1 + feu * (Math.sin(u * 19) * .18 + Math.sin(u * 7.3) * .2); M.shRouille = feu; M.shBraise = feu; lampeSH(hp.x - ex / el * 1.1 - ez / el * 1.0, p.y + (feu > .1 ? .35 : 1.5), hp.z - ez / el * 1.1 + ex / el * 1.0, feu > .1 ? 0xff7a34 : 0xc8d6e8, (1.7 + feu * 2.6) * fl, 4.5); }
+      else { const k = Math.min(1, u / 21), a = -.14 + k * 1.1, R = 2.95 - k * .35; C.position.set(p.x + Math.sin(a) * R, p.y + 2.55 - k * .25, p.z + Math.cos(a) * R); C.lookAt(p.x, p.y + .65, p.z - .25); mainSH(u, 1.2); lampeSH(p.x, p.y + 1.9, p.z - .3, 0xd6e0ec, 2.6, 4.5); } }
     if (u > 3.4) D("a", () => dire(SHN.maria, `Je te l'avais dit, ${nom}… que tu reviendrais.`));
     if (u > 7.8) D("b", () => dire(SHN.laura, "Le pauvre… Il ne sait toujours pas. Il va revivre cette nuit encore, et encore… éternellement."));
     if (u > 13.2) D("c", () => dire(SHN.james, "Laissez-le. Je suis persuadé qu'un jour, il finira par faire le bon choix."));
@@ -896,7 +926,7 @@ function histoireSH(now) {
     moi.info.allure = .55; moi.cible = new THREE.Vector3(but[0], mp.y, but[1]); moi.chemin = []; envoyerWS({ t: "aller", x: but[0], z: but[1] }); let u = 0, prec = performance.now(), parti = false;
     const go = () => { if (parti) return; parti = true; moi.info.allure = 1; moi.cible = null; moi.chemin = []; finCine(); suite(); };
     M.passerBtn = boutonPasser(() => { mp.x = but[0]; mp.z = but[1]; go(); });
-    M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; M.camera.position.set(d0.x - dS[0] * 2.6 + dS[1] * .7, mp.y + 1.9, d0.z - dS[1] * 2.6 - dS[0] * .7); M.camera.lookAt(mp.x + dS[0] * 2.5, mp.y + 1.2, mp.z + dS[1] * 2.5);
+    M.cine = { maj: now => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; M.camera.position.set(d0.x - dS[0] * 2.6 + dS[1] * .7, mp.y + 1.9, d0.z - dS[1] * 2.6 - dS[0] * .7); M.camera.lookAt(mp.x + dS[0] * 2.5, mp.y + 1.2, mp.z + dS[1] * 2.5); mainSH(u, 1.5);
       if (u > .4 && (!moi.cible || Math.hypot(mp.x - but[0], mp.z - but[1]) < .25 || u > 5)) go(); } }; }
   /* 8. au 6e étage : Alessa — la part sombre de Heather, ce qu'elle a oublié — attend, immobile, au bout du couloir ; on marche jusqu'à elle ;
      tout près, elle parle… puis attaque, son couteau à la main */
@@ -928,7 +958,7 @@ function poserCleSH(x, y, z) { const g = new THREE.Group(), or = new THREE.MeshS
 function sortieCleSH() { if (!M || M.cine) return; const moi = moiApo(); if (!moi) return; moi.cible = null; moi.chemin = [];
   if (M.L.porteEnc) M.L.porteEnc.rotation.y = -1.25; sonBruit(.4, 1200, .5);
   const b = voile("background:#fff;opacity:0;transition:opacity 3s"); requestAnimationFrame(() => b.style.opacity = "1"); bulle("<i>La porte s'ouvre… une lumière blanche…</i>", 3000);
-  const [cx, cz] = M.L.cadenasEnc, t0 = performance.now(); M.cine = { maj: now => { const u = (now - t0) / 1000; M.camera.position.set(cx + 2.2, moi.g.position.y + 1.7, cz + 1.6); M.camera.lookAt(cx - .9, moi.g.position.y + 1.1, cz); } };
+  const [cx, cz] = M.L.cadenasEnc, t0 = performance.now(), PL = MD.brume ? MD.brume.passage(M.scene, cx - .9, 0, cz, Math.PI / 2, { l: 1.6, h: 2.5 }) : null; M.cine = { maj: now => { const u = (now - t0) / 1000; if (PL) { PL.tic(); PL.force(Math.min(1.8, u * .7)); } M.camera.position.set(cx + 2.4 - u * .35, moi.g.position.y + 1.1 + u * .1, cz + 1.6 - u * .3); M.camera.lookAt(cx - .9, moi.g.position.y + 1.25, cz); mainSH(u, 1.3); } };
   setTimeout(() => { if (!M) return; finCine(); const G = M.gresil; M.gresil = null; couperGresil(G); resetSH(); changerLieu("grande", [cx + .6, cz], -Math.PI / 2);
     setTimeout(() => { b.style.transition = "opacity 2.5s"; b.style.opacity = "0"; setTimeout(() => b.remove(), 2600); }, 400); M.ctx.surInfo && M.ctx.surInfo("🏆 Tu es sorti vivant de Silent Hill ! Te revoilà en 1990."); }, 3300); }
 function peuplerSH(now) {
@@ -966,16 +996,20 @@ function cineRadio() {
   M.musReveil = new Audio("sons/sh-reveil.mp3"); M.musReveil.preload = "auto"; M.musReveil.load();
   grainSH(true);
   const sc = M.scene; if (!sc.fog) sc.fog = new THREE.Fog(0xd9d8d4, 30, 200);
-  const fin = () => { if (fini || !M) return; fini = true; finCine(); if (titre) { const t2 = titre; setTimeout(() => t2.remove(), 350); } try { radioA.pause(); } catch (e) {} if (M.sireneA && M.sireneA.paused) M.sireneA.play().catch(() => {});
+  const fin = () => { if (fini || !M) return; fini = true; ranger(); finCine(); if (titre) { const t2 = titre; setTimeout(() => t2.remove(), 350); } try { radioA.pause(); } catch (e) {} if (M.sireneA && M.sireneA.paused) M.sireneA.play().catch(() => {});
     if (!blanc) blanc = voile("background:#d9d8d4;opacity:1");
     if (universOccupe("sh-fetes")) { try { M.sireneA && M.sireneA.pause(); } catch (e) {} grainSH(false); M.cineSeul = null; M.muetFete = 1; const q = moi.g.position; changerLieu(M.lieu, [q.x, q.z]); setTimeout(() => blanc && blanc.remove(), 400); refusUnivers("sh-fetes"); return; }   /* (quelqu'un est entré entre-temps : on reste ici, le brouillard se lève) */
     M.shReveil = true; changerLieu("sh-fetes", [0, 26.5], 0); setTimeout(() => blanc && blanc.remove(), 400); };
   M.passerBtn = boutonPasser(fin);
   bulle("<i>…kkssshhhh… kssshh…</i>", 2600);
-  const c0 = M.camera.position.clone(), p = moi.g.position;
+  const c0 = M.camera.position.clone(), p = moi.g.position; let air = null; const toile = M.rendu.domElement, ap = new THREE.Vector3(), t1 = { p: performance.now() }; chargerMonde("brume").then(B => { if (B && !fini && M && M.scene === sc) { air = B.air(sc, { ext: false }); air.etat.dens = 0; } }).catch(() => {});
+  const ranger = () => { toile.style.filter = ""; if (air) { air.fin(); air = null; } };
   M.cineSeul = -999999;   // (pendant la radio et le titre, personne d’autre ne parle : les gendarmes se taisent)
-  M.cine = { t0, maj: (now) => { if (fini) return; const u = (now - t0) / 1000;
-    M.camera.position.copy(c0).add(new THREE.Vector3((Math.random() - .5), (Math.random() - .5), 0).multiplyScalar(Math.min(.12, u * .02))); M.camera.lookAt(p.x, p.y + 1.2, p.z);
+  M.cine = { t0, nettoyer: () => { fini = true; ranger(); }, maj: (now) => { if (fini) return; const u = (now - t0) / 1000;
+    /* (10.503 : la caméra glisse vers nous et penche peu à peu ; les couleurs s'en vont, les lampes hésitent ; dans la chaleur du bar, de la cendre se met à tomber, et la brume rampe sur le parquet) */
+    { const e = Math.min(1, u / 11), k = e * e * (3 - 2 * e); ap.set(p.x, p.y + 1.45, p.z).sub(c0); const d = ap.length(), C = M.camera; C.position.copy(c0).addScaledVector(ap, Math.max(0, d - 1.7) / d * k); C.position.x += (Math.random() - .5) * Math.min(.035, u * .006); C.position.y += (Math.random() - .5) * Math.min(.035, u * .006); C.lookAt(p.x, p.y + 1.15 + k * .3, p.z); C.rotateZ(k * .13 + Math.sin(u * .9) * .012);
+      const h = Math.sin(u * 37) * Math.sin(u * 13.7), br = u < .6 ? 1 : 1 - (h > .72 ? .5 : 0) * Math.min(1, u / 3) - k * .22; toile.style.filter = `saturate(${(1 - k * .95).toFixed(2)}) brightness(${br.toFixed(2)}) contrast(${(1 + k * .1).toFixed(2)})`;
+      if (air) { const dt = Math.min(.05, Math.max(0, now - t1.p) / 1000); air.etat.dens = Math.min(2.2, u * .3); air.etat.chute = .3; air.maj(dt, p.y, sc.fog.color); } t1.p = now; }
     if (M.grainEl) M.grainEl.style.opacity = String(Math.min(.35, .025 + u * .04));
     M.muetFete = Math.max(0, 1 - Math.max(0, u - .8) / 2.2);   /* (la musique de la fête et le brouhaha baissent vite, jusqu'au silence) */
     if (u > 4 && !sirene) { sirene = true; M.sireneA.currentTime = 0; M.sireneA.volume = 0; M.sireneA.play().catch(() => {}); }
@@ -1000,15 +1034,20 @@ function cineReveil(essai = 0, noir = null) {
   const p = moi.g.position, t0 = performance.now(); requestAnimationFrame(() => { noir.style.opacity = "0"; }); setTimeout(() => noir.remove(), 4200);
   /* Maria, debout près de nous, nous regarde ; elle parle ; elle sort par la porte du bar, et le brouillard l'avale. Alors seulement, on se relève */
   const PORTE = [0, 23.1]; let maria = null, dit = false, part = false, leve = false, ou = false, fini = false, u = 0, prec = t0;
-  const fin = () => { if (fini || !M) return; fini = true; moi.info.mortT = 0; if (M.gens.get(SHN.maria)) retirerAncien(SHN.maria); if (!M.shEtape) M.shEtape = 1; finCine(); placerCamera(true);
+  const pau = MD.brume ? MD.brume.paupieres() : null;
+  const fin = () => { if (fini || !M) return; fini = true; if (pau) pau.fin(); lampeSH(); moi.info.mortT = 0; if (M.gens.get(SHN.maria)) retirerAncien(SHN.maria); if (!M.shEtape) M.shEtape = 1; finCine(); placerCamera(true);
     M.ctx.surInfo && M.ctx.surInfo("📻 La radio grésille, sur le comptoir. Prends-la : elle grésillera plus fort quand un monstre approche. Pour rentrer, il suffira de l'éteindre."); };
   M.passerBtn = boutonPasser(fin);
-  M.cine = { t0, maj: (now) => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now;
+  M.cine = { t0, nettoyer: () => { if (pau) pau.fin(); lampeSH(); }, maj: (now) => { u += Math.min(.05, Math.max(0, now - prec) / 1000); prec = now; if (pau) pau.maj(u);
     if (!maria) { maria = poserPerso(SHN.maria, p.x + .75, p.z - 1.35, p.y); if (maria) { maria.cible = null; noterCarteSH(SHN.maria, 0, 0); } }
     const q = M.gens.get(SHN.maria), cible = u < 10 && q ? q.g.position : p;
     /* (allongé : la caméra en hauteur, de côté — on voit notre bonhomme par terre et Maria debout ; puis on suit Maria vers la porte ; puis on se relève) */
-    if (u < 10.5) { M.camera.position.set(p.x - .6, p.y + 1.9, p.z + 1.8); if (u < 6.6 || !q) M.camera.lookAt(q ? (p.x + q.g.position.x) / 2 : p.x, p.y + .55, q ? (p.z + q.g.position.z) / 2 : p.z); else M.camera.lookAt(q.g.position.x, p.y + .9, q.g.position.z); }
-    else { const h = .35 + Math.min(1, (u - 10.5) / 1.5) * 1.25; M.camera.position.set(p.x + .9, p.y + h, p.z + 1.4); M.camera.lookAt(p.x, p.y + .9, p.z - .5); }
+    /* (10.503 : les yeux s'ouvrent — elle, debout, vue du sol ; puis de haut, eux deux ; puis au ras du parquet, derrière lui, elle qui s'éloigne vers la porte et le brouillard) */
+    { const C = M.camera, Q = q && q.g.position, ex = Q ? Q.x - p.x : 0, ez = Q ? Q.z - p.z : -1, el = Math.hypot(ex, ez) || 1;
+      if (u < 4.6 && Q) { C.position.set(p.x + ex / el * .1 + .12, p.y + .34 + u * .015, p.z + ez / el * .1); C.lookAt(Q.x, p.y + 1.28, Q.z); mainSH(u, 2.2 - Math.min(1.4, u * .4)); lampeSH(Q.x + 1.0, p.y + 1.45, Q.z + .75, 0xd2deee, 1.7, 4); }
+      else if (u < 6.6) { const k = u - 4.6; C.position.set(p.x - 1.0 + k * .12, p.y + 2.1 - k * .2, p.z + 1.7); C.lookAt(Q ? (p.x + Q.x) / 2 : p.x, p.y + .6, Q ? (p.z + Q.z) / 2 : p.z); mainSH(u, 1.2); }
+      else if (u < 10.5) { const k = u - 6.6; const gx = PORTE[0] - p.x, gz = PORTE[1] - p.z, gl = Math.hypot(gx, gz) || 1; C.position.set(p.x - gx / gl * (1.75 - k * .1) + gz / gl * .55, p.y + .95 - k * .05, p.z - gz / gl * (1.75 - k * .1) - gx / gl * .55); C.lookAt(Q ? Q.x : PORTE[0], p.y + .85, Q ? Q.z : PORTE[1]); mainSH(u); lampeSH(PORTE[0], p.y + 2.1, PORTE[1] - .9, 0xdfe8f2, 9, 6); }
+      else { const k0 = Math.min(1, (u - 10.5) / 1.9), k = k0 * k0 * (3 - 2 * k0), a = .57 + k * .45 + (u - 10.5) * .02; C.position.set(p.x + Math.sin(a) * 1.66, p.y + .35 + k * 1.25, p.z + Math.cos(a) * 1.66); C.lookAt(p.x, p.y + .35 + k * .95, p.z - .4 * (1 - k)); mainSH(u, 1.2); lampeSH(p.x + 1.1, p.y + 1.75, p.z + .7, 0xd2deee, 1.8, 4); } }
     if (u > 3 && !dit && q) { dit = true; dire(SHN.maria, `Nous nous reverrons très vite, ${prenomSH()}…`); }
     if (u > 6.6 && !part && q) { part = true; q.info.allure = .45; q.cible = new THREE.Vector3(PORTE[0], q.g.position.y, PORTE[1]); q.chemin = [new THREE.Vector3(PORTE[0], q.g.position.y, PORTE[1] - 1.2)]; evanouirSH(SHN.maria, null, 1500); }
     if (u > 10.5 && !leve) { leve = true; moi.info.mortT = 0; }
@@ -1017,4 +1056,4 @@ function cineReveil(essai = 0, noir = null) {
 }
 // on éteint la radio, au comptoir : retour dans la vraie caserne, au même bar
 
-({ silentHill, cineRadio, tirerSH, monstresSHVises, monstreSHPres, sortieCleSH, montrerPhotoSH, cineReveil, cineFinale, cineReveilBas, apparaitreSH, couperEnDeux, evanouirSH, infirmiereFetes, jamesFin, creerBeteSH, poserPerso, passageFin, montrerCleMess });
+({ silentHill, cineRadio, tirerSH, monstresSHVises, monstreSHPres, sortieCleSH, montrerPhotoSH, cineReveil, cineFinale, cineReveilBas, cineSireneBas, apparaitreSH, couperEnDeux, evanouirSH, infirmiereFetes, jamesFin, creerBeteSH, poserPerso, passageFin, montrerCleMess });
