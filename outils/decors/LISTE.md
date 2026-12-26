@@ -122,10 +122,11 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] Halloween dans la cour et la soirée costumée (10.499 : public/halloween.js, citrouilles.py)
 - [x] L'arrivée, la main de lumière (10.500 : public/arrivee.js)
 - [x] Le poste : la revue des gendarmes et « Le nouveau » (10.501 : public/gendarmes.js)
+- [x] Resident Evil : arrivée, séparation, toit, Lisa, C4, Nemesis, évacuation ; le vrai feu partout (10.502 : public/brasier.js — flammes, fumée, braises, explosions, fumigène, faisceaux)
 - [ ] Les autres scènes de matrice.js (environ 30)
 - [x] Montmartre (10.496) : le manège, le vieux monsieur aux moineaux, le portrait au fusain, le lâcher de lanternes, le vélo magique, le funiculaire ; la place des Vosges (10.491)
 - [x] À Notre-Dame, le banc volant du vieux monsieur et de Jeanne, et la dame aux lanternes (10.497)
 - [x] Champs-Élysées (1)
 - [x] Nautilus (5), avec Atlantide et Titanic
-- [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Resident Evil (4), Ghostbusters (5), Le Corbier (2 et plus)
+- [ ] Hill Valley (4), Kingston Falls (9), Santa Carla (5), Silent Hill (12), Ghostbusters (5), Le Corbier (2 et plus)
 - [x] Le métro (10.489) : la station voûtée et ses six affiches, le couloir de sortie, le tunnel, la rame MF 67 dedans et dehors (première classe jaune au milieu), le croisement, sept plans
