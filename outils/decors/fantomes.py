@@ -125,6 +125,8 @@ for n, c, r, m in (('pnoir', '#1b1c21', .55, .1), ('pack', '#474a51', .5, .15), 
 exec(_GE[_GE.index("def _tuyau("):_GE.index("def _houppe(")].replace("G.objet('buste')", "G.objet(N('pk_sac'))").replace("G.objet('canon')", "G.objet(N('pk_lance'))"))
 def tout(loin):
     global LOIN
-    LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.; glouton(); [gbras(q) for q in S2]; gtorse(); gfoulard(); gtete(); [gbrasg(q) for q in S2]; [gjambe(q) for q in S2]; piege(); _sac(); _lance(.18)
+    LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.; piege()   # (26/12 : le glouton et le géant gardent leurs images d'origine dans le jeu ; leurs sculptures restent ici, sans servir)
+    if 'monstres' in sys.argv: glouton(); [gbras(q) for q in S2]; gtorse(); gfoulard(); gtete(); [gbrasg(q) for q in S2]; [gjambe(q) for q in S2]
+    _sac(); _lance(.18)
 tout(False); tout(True)
 if __name__ == '__main__': finition('fantomes', sols={n: None for n in G.objs if not n.startswith('pg')}, r_l=.03, clair=.12)

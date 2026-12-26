@@ -138,3 +138,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Ghostbusters : tout améliorer, personnages compris.
 - Gizmo et les Gremlins : seulement si la nouvelle version est vraiment meilleure (la montrer avant de remplacer).
 - Les gendarmes de Saint-Tropez, au poste : ne pas toucher aux personnages.
+
+## Consigne du 26/12 (la plus récente)
+- Ghostbusters : Bouffe-tout et le géant Chamallow gardent leur ALLURE D'AVANT (images d'origine) ; le reste de la 10.504 est gardé.
+- Les autres jeux du vidéo-club : améliorer SEULEMENT les effets (lumières, fumées, étincelles, flammes…), jamais le physique des choses ni des gens (donc plus de Gizmo ni de Gremlins à resculpter).
+- Le Corbier : à refaire maintenant, avec des images avant / après.
