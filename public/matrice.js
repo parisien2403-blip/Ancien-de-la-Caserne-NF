@@ -6313,10 +6313,12 @@ const cielNuit = () => toileCielNuit || (toileCielNuit = toile(256, 512, (x, w, 
    la niche ouverte (son lambrequin chantourné), l'abattant mouluré, et une grande porte ; en bas, deux portes, trois tiroirs, une porte.
    Les ferrures en fer noir : entrées de serrure ouvragées, boutons, poignées de tiroir. (g : son groupe ; l'avant vers +z, posé au sol) */
 let texChene = null;
+/* (10.532) les anciennes images de l'appartement : elles ne servent plus que si les meubles sculptés manquent ; sinon une teinte unie, rien à télécharger */
+const imageAppart = (f, c) => { if (!(MD.cuit && MD.cuit.appart)) return new THREE.TextureLoader().load("images/appart/" + f); const k = document.createElement("canvas"); k.width = k.height = 4; const x = k.getContext("2d"); x.fillStyle = c; x.fillRect(0, 0, 4, 4); return new THREE.CanvasTexture(k); };
 /* l'atelier du chêne (le bois du buffet, ses moulures, ses portes à chapeau de gendarme, ses ferrures) : partagé par les meubles de l'appartement */
 function outilsChene(g) {
   // le bois : le vrai chêne du buffet, pris sur la photo (sa teinte, son fil) ; les moulures plus foncées ; les ferrures en fer noir
-  const ch = texChene || (texChene = (() => { const t = new THREE.TextureLoader().load("images/appart/chene.webp"); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })());
+  const ch = texChene || (texChene = (() => { const t = imageAppart("chene.webp", "#7a4a26"); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })());
   const bois = new THREE.MeshStandardMaterial({ map: ch, roughness: .5, emissive: 0x24140a, emissiveIntensity: .3 }), moul = new THREE.MeshStandardMaterial({ map: ch, color: 0x8c6a52, roughness: .42 }),
     creux = new THREE.MeshStandardMaterial({ map: ch, color: 0x6a5446, roughness: .7 }), fer = new THREE.MeshStandardMaterial({ color: 0x1a1614, roughness: .4, metalness: .55 }),
     verre = new THREE.MeshStandardMaterial({ color: 0xd4dee2, roughness: .03, metalness: .1, transparent: true, opacity: .16, depthWrite: false }), plomb = new THREE.MeshStandardMaterial({ color: 0x9a9c98, roughness: .3, metalness: .6 }),
@@ -6459,7 +6461,7 @@ function construireAppart(A, L, scene) {
       for (const t of (tr || []).filter(t => t.y0 < .05).sort((p, q) => p.c - q.c)) { fin(u, t.c - t.w / 2); u = t.c + t.w / 2; } fin(u, a); };
     plinthe("z", x0 + E / 2, z0, z1, trous.x0, 1); plinthe("z", x1 - E / 2, z0, z1, trous.x1, -1); plinthe("x", z0 + E / 2, x0 + E, x1 - E, trous.z0, 1); plinthe("x", z1 - E / 2, x0 + E, x1 - E, trous.z1, -1); };
   const porte = (c, w = .85) => ({ c, w, y0: 0, h: 2.1, porte: true }), fen = (c, w, y0, h) => ({ c, w, y0, h });
-  const papierPeint = (f, lx, ly, eclat = .16, teinte = 0xffffff) => { const tp = typeof f === "string" ? new THREE.TextureLoader().load(f) : new THREE.CanvasTexture(f); tp.colorSpace = THREE.SRGBColorSpace; tp.wrapS = tp.wrapT = THREE.RepeatWrapping; tp.anisotropy = 8;   // (un papier peint : son image, la taille réelle d'un raccord, en mètres)
+  const papierPeint = (f, lx, ly, eclat = .16, teinte = 0xffffff) => { const tp = typeof f === "string" ? imageAppart(f, "#e2d6bc") : new THREE.CanvasTexture(f); tp.colorSpace = THREE.SRGBColorSpace; tp.wrapS = tp.wrapT = THREE.RepeatWrapping; tp.anisotropy = 8;   // (un papier peint : son image, la taille réelle d'un raccord, en mètres)
     return (lg, hh, u0, y0) => { const t = tp.clone(); t.repeat.set(lg / lx, hh / ly); t.offset.set(u0 / lx, y0 / ly); t.needsUpdate = true; return A.mat({ map: t, color: teinte, roughness: .85, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: eclat }); }; };   // (un léger éclat : ses vraies couleurs, même dans la pénombre)
   // ---------- le plan (les portes : sur la grille des chemins, tous les 35 cm) ----------
   const XC = 1;                          // le couloir : 2 m de large, de x = −1 à x = 1
@@ -6473,7 +6475,7 @@ function construireAppart(A, L, scene) {
   piece(-XC, XC, Z_FOND, Z_BOUT, null, {
     x0: [porte(P.ch1), porte(P.ch2), { ...porte(P.wc, .75), y0: H4 }, { ...porte(P.salon, .9), y0: H4 }, { ...porte(P.salon2, .9), y0: H4 }],
     x1: [porte(P.ch3), porte(P.sdb, .8), { c: (ZM1 + ZC[2]) / 2, w: ZC[2] - ZM1 - .02, y0: H4, h: 2.25 }, { ...porte(P.cuisine, .85), y0: H4 }, { ...porte(P.entree, .9), y0: H4 }],
-    z0: [porte(0, .8)], y: 0 }, papierPeint("images/appart/tapisserie-couloir.webp", .5, .5, .08));   /* (le papier peint du couloir : marron clair et gris, à bandes) */
+    z0: [porte(0, .8)], y: 0 }, papierPeint("tapisserie-couloir.webp", .5, .5, .08));   /* (le papier peint du couloir : marron clair et gris, à bandes) */
   sol(-XC, XC, Z_FOND, ZM0, 0, "carreaux"); sol(-XC, XC, ZM1, Z_BOUT, H4, "carreaux");
   { const marche = matSol.fonce(XC * 2, .35), nez = A.mat({ color: 0x2a140a, roughness: .25 });   // (en bois vernis, comme le parquet des chambres)
     for (let k = 0; k < 4; k++) { const z1 = ZM1 - k * (ZM1 - ZM0) / 4, z0 = z1 - (ZM1 - ZM0) / 4, y = H4 - k * H4 / 4;   // (marche k : son dessus à y, sa contremarche en z0)
@@ -6481,19 +6483,19 @@ function construireAppart(A, L, scene) {
       A.ajoute(new THREE.BoxGeometry(XC * 2 - .2, .03, .04), nez, 0, y - .015, z0 + .02, false); } }
   // en bas : les chambres, la salle de bain, le placard
   piece(XG, -XC, ZC[0], 0, "fonce", { x1: [porte(P.ch1)], x0: [fen(-1.9, FW, FY, FH)] }, papierPeint(texNuagesZ || (texNuagesZ = toileNuages()), .7, .7, .22));   /* (bleu ciel, semé de petits nuages) */                       // la première chambre
-  piece(XG, -XC, Z2, ZC[0], "fonce", { x1: [porte(P.ch2)], x0: [fen(-6.1, FW, FY, FH)] }, papierPeint("images/appart/tapisserie-chambre2.webp", .365, .181));   // (le papier peint à petites fleurs : un raccord de 36,5 × 18,1 cm)                  // la deuxième chambre
+  piece(XG, -XC, Z2, ZC[0], "fonce", { x1: [porte(P.ch2)], x0: [fen(-6.1, FW, FY, FH)] }, papierPeint("tapisserie-chambre2.webp", .365, .181));   // (le papier peint à petites fleurs : un raccord de 36,5 × 18,1 cm)                  // la deuxième chambre
   piece(XC, XD, ZD, 0, "fonce", { x0: [porte(P.ch3)], x1: [fen(-1.9, FW, FY, FH)] });                        // la troisième chambre
   piece(XC, XB, ZC[1], ZD, "carreaux", { x0: [porte(P.sdb, .8)], x1: [fen((ZD + ZC[1]) / 2, .5, 1.75, .45)] }); // la salle de bain (la lucarne au-dessus de la douche)
   piece(-.8, .8, Z_FOND - 1.8, Z_FOND, "fonce", { z1: [porte(0, .8)] });                                            // le placard, profond
   // en haut : le renfoncement des manteaux, la cuisine ; les toilettes, les deux salons (côte à côte, leurs portes voisines)
   piece(XC, 1.9, ZM1, ZC[2], "carreaux", { x0: [{ c: (ZM1 + ZC[2]) / 2, w: ZC[2] - ZM1 - .02, y0: 0, h: 2.25 }] });
-  piece(XC, XD, ZC[3], ZC[4], "damier", { x0: [porte(P.cuisine, .85)], x1: [fen(P.cuisine, 1.6, .8, 1.55)] }, papierPeint("images/appart/tapisserie-cuisine.webp", .45, .45));   /* (le papier peint de la cuisine, d'après la photo : les cafetières sur leur console, l'assiette, le rouleau et la fourchette, les bouquets) */
+  piece(XC, XD, ZC[3], ZC[4], "damier", { x0: [porte(P.cuisine, .85)], x1: [fen(P.cuisine, 1.6, .8, 1.55)] }, papierPeint("tapisserie-cuisine.webp", .45, .45));   /* (le papier peint de la cuisine, d'après la photo : les cafetières sur leur console, l'assiette, le rouleau et la fourchette, les bouquets) */
   piece(XW, -XC, WZ[0], WZ[1], "carreaux", { x1: [porte(P.wc, .75)], x0: [fen((WZ[0] + WZ[1]) / 2, .45, 1.75, .45)] }); // les toilettes (une lucarne au fond)
   const SZ0 = ZC[3] + 1.5;   // (le premier salon : son mur du fond, 1,50 m plus près de l'entrée)
   piece(XS, -XC, SZ0, ZC[5], "fonce", { x1: [porte(P.salon, .9)], x0: [fen(6.8, 1.9, .5, 2.1)] });            // le salon, face à la porte d'entrée
   const BAY = 12.15;
   /* le papier peint du second salon (d'après la photo : rayures beige et taupe, le grain de la toile) ; un morceau fait 1,06 m de large (4 rayures) sur 1,45 m de haut */
-  const papier = papierPeint("images/appart/tapisserie-salon2.webp", 1.06, 1.45);
+  const papier = papierPeint("tapisserie-salon2.webp", 1.06, 1.45);
   const NX = XS + .3 + .45, NW = .9, NH = 2.1, NP = .3;   // (le renfoncement du second salon : à 30 cm du mur de gauche, large comme une porte)
   piece(XS, -XC, ZC[6], ZC[7], "fonce", { peint: true, x1: [porte(P.salon2, .9)], x0: [{ c: BAY, w: 2.6, y0: 0, h: 2.45 }], z0: [{ c: NX, w: NW, y0: 0, h: NH }] }, papier);  // le second salon, à côté
   if (!PEINT) { const zf = ZC[6] + E - NP, z1 = ZC[6] + E, y = H4, pp = (w, h, x, yy, z, ry, rx = 0) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), papier(w, h, 0, yy - y)); o.position.set(x, yy, z); o.rotation.set(rx, ry, 0); scene.add(o); return o; };
@@ -6556,7 +6558,7 @@ function construireAppart(A, L, scene) {
     const pe = A.mat({ color: 0xf2eee4, roughness: .45 });   // (peinte en blanc)
     const bb = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
     bb(.05, 2.08, .88, pe, 0, 1.04, 0);
-    { const pp = new THREE.Mesh(new THREE.PlaneGeometry(.88, 2.08), papierPeint("images/appart/tapisserie-couloir.webp", .5, .5, .08)(.88, 2.08, 0, 0)); pp.rotation.y = -Math.PI / 2; pp.position.set(-.027, 1.04, 0); g.add(pp); }   // (tapissée côté couloir, comme les murs)
+    { const pp = new THREE.Mesh(new THREE.PlaneGeometry(.88, 2.08), papierPeint("tapisserie-couloir.webp", .5, .5, .08)(.88, 2.08, 0, 0)); pp.rotation.y = -Math.PI / 2; pp.position.set(-.027, 1.04, 0); g.add(pp); }   // (tapissée côté couloir, comme les murs)
     bb(.03, .03, .03, laiton, -.04, 1.55, 0); bb(.03, .22, .06, laiton, -.04, 1.0, -.34); bb(.12, .025, .025, laiton, -.08, 1.0, -.34).rotation.y = Math.PI / 2; bb(.03, .08, .1, laiton, -.04, 1.3, -.34); }
   // ---------- les fenêtres : à l'ancienne, deux battants à petits bois ; dehors, le ciel et les façades d'en face ----------
   const vitre = new THREE.MeshStandardMaterial({ color: 0xdfeaf2, transparent: true, opacity: .18, roughness: .05, metalness: .1, depthWrite: false }), depoli = A.mat({ color: 0xe8eef0, roughness: .3, emissive: 0xc8d4dc, emissiveIntensity: .5 });
@@ -6605,8 +6607,8 @@ function construireAppart(A, L, scene) {
      Prise dans le jeu, dans les six directions autour de ce point (de jour, de nuit), elle entoure l'appartement comme un décor sans bord : le ciel du jeu compris */
   let vueCour = null;
   { const cube = k => { const t = new THREE.CubeTextureLoader().load([0, 1, 2, 3, 4, 5].map(i => `images/appart/cour/${k}${i}.webp`)); t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const cJ = cube("j"); let cN = null, cH = null, cHN = null;
-    vueCour = n => { const h = !!(M && M.hiver); L.hiverCiel = h; scene.background = h ? (n ? (cHN = cHN || cube("hn")) : (cH = cH || cube("h"))) : n ? (cN = cN || cube("n")) : cJ; }; }   // (9.98, l'hiver : la cour sous la neige, la bataille de boules de neige)
+    const NOUV = PEINT && PEINT.appart, cJ = NOUV ? null : cube("j"); let cN = null, cH = null, cHN = null;
+    vueCour = n => { const h = !!(M && M.hiver); L.hiverCiel = h; if (NOUV) { scene.background = new THREE.Color(h ? (n ? 0x0a1230 : 0xc8d2da) : n ? 0x0a1230 : 0x8fc0e8); return; } scene.background = h ? (n ? (cHN = cHN || cube("hn")) : (cH = cH || cube("h"))) : n ? (cN = cN || cube("n")) : cJ; }; }   // (9.98, l'hiver : la cour sous la neige, la bataille de boules de neige)
   // dehors, côté rue (les salons, les chambres 1 et 2, les toilettes) : on est au cinquième étage ; en face, de vieux immeubles parisiens et leurs toits mansardés
   const rue = vueSurRue(A, scene, XS - .9, H4);
   L.setNuit = n => { L.nuit = n; rue.setNuit(n); vueCour(n); };   // (par les fenêtres : le jour, la nuit, comme le réglage de la caserne)
@@ -6865,7 +6867,7 @@ function construireAppart(A, L, scene) {
     const coin = new THREE.Mesh(new THREE.BoxGeometry(.3, .02, .22), A.mat({ map: laine, roughness: .95 })); coin.position.set(.32, .04, -.26); coin.rotation.y = .5; g.add(coin);   // (le coin replié)
     const ombre = new THREE.Mesh(new THREE.CircleGeometry(.3, 24), new THREE.MeshBasicMaterial({ color: 0x1a0a04, transparent: true, opacity: .35, depthWrite: false })); ombre.rotation.x = -Math.PI / 2; ombre.scale.set(1, .6, 1); ombre.position.set(0, .05, .02); g.add(ombre);
     // le chien, tourné vers la porte de la cuisine
-    const tc = new THREE.TextureLoader().load("images/appart/chien.webp"); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = 8;
+    const tc = imageAppart("chien.webp", "#8a6a48"); tc.colorSpace = THREE.SRGBColorSpace; tc.anisotropy = 8;
     const peau = A.mat({ map: tc, alphaTest: .45, transparent: false, side: THREE.DoubleSide, roughness: .9, emissive: 0xffffff, emissiveMap: tc, emissiveIntensity: .22 });
     const W = .74, V = .39, hH = W * 488 / 401 * (1 - V), hB = W * 488 / 401 * V * 1.4, chien = new THREE.Group(); chien.position.set(.02, .052, -.08); chien.rotation.y = -Math.PI / 2 - .35; g.add(chien);
     const carte = (v0, v1, h) => { const gg = new THREE.PlaneGeometry(W, h), uv = gg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, v0 + uv.getY(i) * (v1 - v0)); return new THREE.Mesh(gg, peau); };
@@ -6883,7 +6885,7 @@ function construireAppart(A, L, scene) {
     // le matelas sous le couvre-lit
     b(W - .02, .2, L - .07, A.mat({ color: 0x5ab8c8, roughness: .9 }), 0, .4, L / 2);
     // le couvre-lit : du tissu crème à bouquets de roses, piqué ; il couvre le dessus, retombe des deux côtés, gonfle sur le traversin
-    const fleurs = new THREE.TextureLoader().load("images/appart/tapisserie-cuisine.webp"); fleurs.colorSpace = THREE.SRGBColorSpace; fleurs.wrapS = fleurs.wrapT = THREE.RepeatWrapping; fleurs.anisotropy = 8;
+    const fleurs = imageAppart("tapisserie-cuisine.webp", "#e8dcc2"); fleurs.colorSpace = THREE.SRGBColorSpace; fleurs.wrapS = fleurs.wrapT = THREE.RepeatWrapping; fleurs.anisotropy = 8;
     const tissu = (rx, ry) => { const t = fleurs.clone(); t.repeat.set(rx, ry); t.needsUpdate = true; return A.mat({ map: t, roughness: .95, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .08 }); };
     const yd = .51, lc = L - .1;
     const dessus = new THREE.PlaneGeometry(W + .09, lc, 30, 40), pd = dessus.attributes.position;

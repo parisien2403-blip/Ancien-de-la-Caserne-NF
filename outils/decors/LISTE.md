@@ -175,3 +175,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - (règle) laissez-passer 2, 3, 4 et 11 : on garde leurs personnages, pas d’avatar sculpté.
 - 10.530 · Place des Vosges : les deux passages voûtés des pavillons du Roi et de la Reine sont ouverts (le mur de brique retiré), vantaux de chêne rabattus, et derrière chacun une rue pavée vers 1900 montée dans `public/vosges.js` avec les pièces de `vosges/vosges` (rue de Birague, rue de Béarn) ; on y marche sur 25 m.
 - 10.531 · Le flipper « Viking » (la partie en plein écran, `public/flipper.js`) : la table entièrement peinte à la main (plus de photo), lampes, boucliers, batteurs et bille en relief, étincelles et points qui s'envolent ; règles inchangées.
+- 10.532 · Appartement : les anciennes images (papiers peints, chêne, chien, vieille vue sur cour) ne se téléchargent plus ; elles ne servent que si les meubles sculptés manquent.
