@@ -12476,6 +12476,7 @@ const pastille = (t, fond, txt, rond) => `<span style="display:inline-block;min-
 let GIROU = null;   // (le numéro et la destination à afficher sur le prochain bus fabriqué)
 function busCaserne(scene, modele, x, z, rot) { const giro = GIROU; GIROU = null;
   if (modele === "ratp" && MD.bus && MD.bus.pret()) { const g = MD.bus.faire(giro || LIGNES_BUS[M && M.lieu]); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; }   /* (10.493 : le Renault SC10 sculpté) */
+  if (modele === "gendarmerie" && AUTOS()) { const g = MD.autos.creer(scene, "acar", null, { garee: true, gend: true }); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; }   /* (10.535 : le car sculpté) */
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
   const gn = modele === "gendarmerie", L = gn ? 10.6 : 11, W = 2.5, H = gn ? 3.05 : 2.95, Y0 = .35, P = 60;
   const add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.castShadow = true; g.add(o); return o; };

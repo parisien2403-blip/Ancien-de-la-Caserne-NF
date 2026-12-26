@@ -292,10 +292,18 @@ def gend(nom, q):
     else: ecrit('GENDARMERIE', lambda u, w, e=0: (lambda x: (x, u, float(a.H(x, u/.7))+.006))(1.30-w), .10, 'abn', .007)
     x = .55 if v else .02; z = float(a.fZR(x, 0))-.004; lathe(x, 0, z, [(.075, 0), (.078, .018), (.066, .026)], 'ano', F3(20, 12, 8), L=9); lathe(x, 0, z, [(.064, .024), (.062, .10), (.048, .135), (.02, .148), (0, .150)], 'agy', F3(22, 14, 8), L=9)
     a.plus = 0
-MODELES = dict(ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), a505=(Q505, .312, .185, .185, enj_chrome))
+MODELES = dict(acar=(dict(AV=2.95, AR=-2.62, voie=1.19, R=.5), .5, .28, 0, None), ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), a505=(Q505, .312, .185, .185, enj_chrome))
+# ------------------------------------------------------------------ le car de la gendarmerie, bâti avec les outils de l'autobus
+mat('cav', '#142c56', .25, .4)
+_S = open(_I+'/bus.py').read(); _S = _S[:_S.index("def caisse():")]+_S[_S.index("def roue():"):_S.index("def porte(nom")]
+for a_, b_ in (("'vert'", "'car'"), ("'vertf'", "'cav'"), ("'creme'", "'abn'"), ("N('roue')", "'x'")): _S = _S.replace(a_, b_)
+BUS = dict(__file__=_I+'/bus.py', __name__='bus'); exec(_S, BUS); BUS.update(G=G, ecrit=ecrit); exec(open(_I+'/car_gend.py').read(), BUS)
+def car():
+    global A; BUS.update(LOIN=LOIN, FIN_=not LOIN and not MOB); ecrit.__globals__['LOIN'] = LOIN; A = NS(nom='acar'); BUS['car_caisse'](); A = NS(nom='acar', roue=1); BUS['roue'](); G.objs.pop('x', 0); G.objs.pop('x_l', 0); A = None
 def tout(loin):
     global LOIN; LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.
     for n, (q, R, l, J, e) in MODELES.items():
+        if n == 'acar': (not SEUL or n in SEUL) and car(); continue
         if not SEUL or n in SEUL: auto(n, q); n in ('ar4', 'avan') and gend(n, q); roue(n, R, l, J, e)
 SEUL = [q for q in os.environ.get('AUTO', '').split(',') if q]
 def vue(chemin, noms, teintes, cam, cible, fov, res=(1300, 800)):   # un vrai petit studio : laque, chrome, vitres claires
