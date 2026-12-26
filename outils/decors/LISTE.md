@@ -143,3 +143,8 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Ghostbusters : Bouffe-tout et le géant Chamallow gardent leur ALLURE D'AVANT (images d'origine) ; le reste de la 10.504 est gardé.
 - Les autres jeux du vidéo-club : améliorer SEULEMENT les effets (lumières, fumées, étincelles, flammes…), jamais le physique des choses ni des gens (donc plus de Gizmo ni de Gremlins à resculpter).
 - Le Corbier : à refaire maintenant, avec des images avant / après.
+  - [x] 1. le paysage (10.506) : cimes.js, cimes.c/py, alpage.py
+  - [ ] 2. la résidence et ses boutiques
+  - [ ] 3. les tours, le Yéti, l’office, la piscine, les remontées, la scène, l’accrobranche, le mobilier
+  - [ ] 4. la galerie
+  - [ ] 5. les cinématiques (petit train, parapente, télésiège)
