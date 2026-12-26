@@ -23,6 +23,10 @@ def special(p, h):   # les monuments sculptés à part
     if abs(dx*.861+dz*.508) < 24 and -16 < dx*.508-dz*.861 < 84: return True
     return p.centroid.distance(Point(-.6, 36.5)) < 4 or p.area < 45 and p.distance(Point(5, 38)) < 6
 B = [b for b in B if not special(*b)]
+_t = STRtree([b[0] for b in B])
+def veranda(i):   # les vérandas des cafés et les avancées basses, minces, collées à un vrai immeuble : pas des maisons (la terrasse les remplace)
+    p, h = B[i]; return h <= 12 and p.area < 260 and p.buffer(-2.3).is_empty and any(B[j][1] > h+4 and B[j][0].buffer(.4).intersection(p.boundary).length > .22*p.length for j in _t.query(p.buffer(.5)) if j != i)
+_v = [i for i in range(len(B)) if veranda(i)]; print(len(_v), 'vérandas'); B = [b for i, b in enumerate(B) if i not in set(_v)]
 r1 = lambda x: round(x, 2)
 U = unary_union([p.buffer(.2, join_style=2) for p, h in B]).buffer(-.2, join_style=2); BLOCS = [g for g in U.geoms if g.area > 40]; TB = STRtree(BLOCS); UP = prep(U)
 RU, NOMS = [], []
@@ -104,6 +108,8 @@ for i in range(math.floor(x0/DAL), math.ceil(x1/DAL)):
     for j in range(math.floor(z0/DAL), math.ceil(z1/DAL)):
         b = box(i*DAL, j*DAL, (i+1)*DAL, (j+1)*DAL); c, t = CHA.intersection(b).simplify(.08), TRO.intersection(b).simplify(.08)
         if c.area+t.area > 1: dalles.append([i, j, trous(c), trous(t)])
+_g = lambda u, v: (317.2+u*math.cos(-.6765)+v*math.sin(-.6765), -141.8-u*math.sin(-.6765)+v*math.cos(-.6765))   # (repère de la gare du Nord)
+paves = trous(CHA.intersection(Polygon([_g(-88, -4), _g(88, -4), _g(88, 26), _g(20, 30), _g(-6, 46), _g(-30, 40), _g(-88, 30)])).simplify(.08))   # la place de la gare, en pavés
 bords = [[v for x, z in r.simplify(.08).coords for v in (r1(x), r1(z))] for p in geoms(CHA) for r in [p.exterior, *p.interiors]]
 ARC = [(-25.5, -4.9), (-23.7, -13.2), (-20.3, -18.2), (-15.2, -21.4), (-8.9, -22.4), (-6.8, -22.4)]   # le mur du rond-point haut
 JAR = [(-33.9, -6.3), (-32.6, -15.7), (-30.7, -23.5), (-30.9, -30.6), (-34.2, -37.8), (-35, -42.5), (-34, -47.4), (-30.8, -52.4), (-26.2, -55.7), (-20.3, -57.5), (-14.2, -57.5), (-8.4, -57.1), (-6.8, -48.6)]   # le mur des jardins
@@ -204,7 +210,7 @@ def square():
     lam = [[r2(cx+a*9.6), r2(cz+b*9.6)] for a, b in ((-1, -.1), (1, .1), (.1, 1), (-.25, -1))]+[[X0+7.2, Z1-7.2], [X1-7.2, Z1-7.2], [X0+7.2, Z0+7.2], [-368.2, Z0+7.2]]
     return dict(tour=ligne(TOUR.exterior), herbe=[ligne(g.simplify(.03).exterior) for g in pel+MA], massifs=[ligne(g.simplify(.03).exterior) for g in MA], grille=GR, portes=[[r2(p[0]), r2(p[1]), round(math.atan2(n[0], n[1]), 4)] for p, n in ent], buissons=bu, arbres=AR, arceaux=arc, bancs=ban, lampes=lam, kiosque=[-354.8, -60.2], monument=[cx, cz], jeux=[-356.5, -34.8])
 SQUARE = square()
-R_ = dict(fac=fac, corps=CO, coins=coins, dalles=dalles, bords=bords, libre=trous(LIBRE.simplify(.06)), zebres=zeb, feux=feux, garees=gar, reverberes=rev, arbres=arb, mobilier=mob, tours=tours, reseau=res, noms=noms, bouts=bouts, eglise=EGLISE, square=SQUARE)
+R_ = dict(fac=fac, corps=CO, coins=coins, dalles=dalles, bords=bords, paves=paves, libre=trous(LIBRE.simplify(.06)), zebres=zeb, feux=feux, garees=gar, reverberes=rev, arbres=arb, mobilier=mob, tours=tours, reseau=res, noms=noms, bouts=bouts, eglise=EGLISE, square=SQUARE)
 b = gzip.compress(json.dumps(R_, separators=(',', ':'), ensure_ascii=False).encode(), 9); open(SORTIE, 'wb').write(b)
 print({k: len(v) for k, v in R_.items()}, 'travées', sum(max(1, round(f[3]/2.625)) for f in fac), len(b)//1024, 'Ko', 'zone', [round(v) for v in SOL.bounds])
 if len(sys.argv) > 3:
