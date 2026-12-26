@@ -157,3 +157,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 
 - [x] 10.517 : galerie du Corbier, contenu sculpté de toutes les vitrines (même dessin, mêmes couleurs) et accessoires : présentoirs et cartes postales, ardoises, chevalets, poubelle, chat, placards, R.I.A., porte de service, salon de thé, gâteaux.
 - Consigne (utilisateur) : au Corbier, chaque magasin côté terrasse se traverse : on entre par la galerie et on sort directement dehors, et l'inverse.
+
+- [x] 10.518 : les quinze magasins côté terrasse qui touchent la galerie se traversent (porte sur la galerie, porte sur la terrasse, elles s'ouvrent à l'approche) ; « vitres » (contre la boulangerie) seulement par dehors. Fresque et petit tableau repeints.

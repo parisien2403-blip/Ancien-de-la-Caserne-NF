@@ -298,9 +298,23 @@ def accessoires():
     lathe(0, 0, .435, [(.17, 0), (.185, .008), (.185, .026), (.16, .032), (0, .024)], 'noy', F_(22, 9), L=1.4); [tube([(s*.13, -.12, .44), (s*.165, -.17, 0)], [.017, .012], 'noyf', F_(7, 4), L=1.4) for s in S2]
     tube([(-.165, .19, 0), (-.145, .15, .44), (-.155, .185, .72), (-.10, .205, .87), (0, .212, .905), (.10, .205, .87), (.155, .185, .72), (.145, .15, .44), (.165, .19, 0)], .015, 'noyf', F_(7, 4), L=1.4); LOIN or tube([(-.085, .155, .45), (-.09, .19, .70), (0, .205, .81), (.09, .19, .70), (.085, .155, .45)], .010, 'noyf', 6, L=1.4); LOIN or lathe(0, 0, .22, [(.150, 0), (.156, .008), (.150, .016)], 'noyf', 20, L=1.4, ferme=False)
     L0((0, -1.2, 1.6, .7, .4), (0, 1.2, 1.6, .7, .4))
+def portes_():   # (10.518) les portes des magasins qui se traversent : côté terrasse le bâti d'origine et son battant, côté galerie un battant vitré
+    w = .475; a = w-.075; G.objet(N('p_pob')); [lz(*sorted((s*w, s*(w-.07))), -.09, .07, 0, 2.56, 'melf', .012, L=1.4) for s in S2]; lz(-w, w, -.09, .07, 2.14, 2.22, 'melf', .01, L=9); lz(-w, w, -.14, .10, 0, .035, 'ac', .01, L=9); L0((0, -1.4, 2.4, .8, .4), (0, 1.4, 2.4, .8, .4))
+    G.objet(N('verre_g_pob')); lz(-w+.07, w-.07, -.016, -.008, 2.22, 2.55, 'toi_', 0, L=9)
+    G.objet(N('p_pov'))
+    for r in (0, pi):
+        with G.at(a, 0, 0, rz=r):
+            [lz(*sorted((s*a, s*(a-.085))), -.034, 0, 0, 2.09, 'mel', .010, L=1.4) for s in S2]; lz(-a+.085, a-.085, -.034, 0, 0, .74, 'mel', .010, L=9); lz(-a+.085, a-.085, -.034, 0, 1.99, 2.09, 'mel', .010, L=9); G.add([(.20, -.036, .38), (0, -.036, .62), (-.20, -.036, .38), (0, -.036, .14), (0, -.074, .38)], [np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]])], 'melc', L=9, ang=12, dehors=True)
+            h = (a-.045)*(1 if r == 0 else -1); tube([(h, -.03, .88), (h, -.10, .91), (h, -.10, 1.28), (h, -.03, 1.31)], .013, 'laiton', F_(7, 4), L=9); LOIN or (lz(-.16, .16, -.012, -.006, 1.46, 1.64, 'blc', .002, L=9), lettres('OUVERT', 0, -.012, 1.525, .045, .004, 'verta', 'LiberationSans-Bold.ttf'))
+    L0((.4, -1.4, 2.2, .8, .4), (.4, 1.4, 2.2, .8, .4))
+    G.objet(N('verre_g_pov')); lz(.08, .72, -.004, .004, .74, 1.99, 'toi_', 0, L=9)
+    G.objet(N('i_g_vtl')); [lz(*q, -.026, .026, *z, 'vw', .006, L=9) for q, z in (((0, .075), (0, 2.28)), ((.925, 1), (0, 2.28)), ((.075, .925), (0, .24)), ((.075, .925), (2.18, 2.28)))]; [lz(.075, .925, s*.020-.006, s*.020+.006, .236, .250, 'vg', .002) for s in S2]
+    for s in S2: tube([(.86, s*.025, .86), (.86, s*.075, .88), (.86, s*.075, 1.30), (.86, s*.025, 1.32)], .014, 'vg', F_(8, 4), L=9)
+    L0((.5, -1.4, 2.2, .8, .4), (.5, 1.4, 2.2, .8, .4))
+    G.objet(N('verre_g_vtl')); lz(.075, .925, -.004, .004, .24, 2.18, 'toi_', 0, L=9)
 def tout(loin):
     global LOIN, R_, NR
-    LOIN = loin; R_ = np.random.default_rng(5); NR = np.random.default_rng(84); sculpt.FIN = .5 if (loin or MOB) else 1.; murs(); passdedans(); porte_(); vitrines(); gateaux(); etalages(); accessoires()
+    LOIN = loin; R_ = np.random.default_rng(5); NR = np.random.default_rng(84); sculpt.FIN = .5 if (loin or MOB) else 1.; murs(); passdedans(); porte_(); vitrines(); gateaux(); etalages(); accessoires(); portes_()
 tout(False); tout(True)
 _u = {q for o in G.objs.values() for p in o for q in p if isinstance(q, str)}; [MAT.pop(k) for k in list(MAT) if k not in _u and len(_u) > 20]
 VU = [n for n in G.objs if n.startswith(('verre', 'p_gvit', 'zz'))]
