@@ -11,6 +11,7 @@ function construireCorbier(A, L, scene) {
   /* (10.509) la promenade sculptée (corbier_promenade.py) : les tours, les bâtiments orange, le mobilier ; ETE : ce qu'on rentre l'hiver */
   /* (10.510) la piscine et son parc de loisirs, resculptés : même principe, un troisième carnet */
   const RQ = RS && MD.sculpte.a("corbier/promenade") && MD.sculpte.a("corbier/piscine") ? [] : null; let ETQ = false; const PQ = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RQ.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? 0x010101 : col, ETQ]); };
+  const RB = RQ && MD.sculpte.a("corbier/bout") ? [] : null; let BX = 0, BZ = 0; const PB = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RB.push([n, x + BX, y, z + BZ, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? 0x6c6c6c : col, false]); };   // (10.513 : le bout de la station ; BX, BZ : le décalage du morceau en cours)
   const RO = RQ && MD.sculpte.a("corbier/pre") ? [] : null; const PO = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RO.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? (n === "verre_gof" ? 0x6c6c6c : 0x010101) : col, false]); };   // (10.512 : le pré, l'office, les remontées)
   const RY = RQ && MD.sculpte.a("corbier/yeti") ? [] : null; const PY = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RY.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? (n === "verre_cfen" ? 0x6c6c6c : 0x010101) : col, false]); };   // (10.511 : les terrasses, le Yéti, le chalet)
   const RM = RS && MD.sculpte.a("corbier/promenade") ? [] : null; let ETE = false; const PM = (n, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, col) => { RM.push([n, x, y, z, ry, sx, sy, sz, col === undefined && n.startsWith("verre") ? 0x010101 : col, ETE]); };
@@ -880,8 +881,8 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
     L.solsPlus.push(sol(-8, 8, cz - 4.2, cz + 4.2, mat({ map: sT, roughness: 1 }), .02));
     const ligne = (w, d, x, z) => box(w, .012, d, blanc, x, .03, z);
     for (const s2 of [-1, 1]) { ligne(13.4, .05, 0, cz + s2 * 3.05); ligne(13.4, .05, 0, cz + s2 * 2.59); ligne(.05, 6.1, s2 * 6.7, cz); ligne(.05, 6.1, s2 * 5.94, cz); ligne(.05, 6.1, s2 * 1.98, cz); ligne((6.7 - 1.98), .05, s2 * (1.98 + 6.7) / 2, cz); }
-    const poteau2 = mat({ color: 0x2a5a3a, metalness: .4, roughness: .5 }); for (const s2 of [-1, 1]) { cyl(.025, .03, 1.55, poteau2, 0, .78, cz + s2 * 3.1, 8); OB.push([0, cz + s2 * 3.1, .15]); }
-    box(.02, .72, 6.2, mat({ color: 0x1a1a1a, transparent: true, opacity: .45, depthWrite: false }), 0, 1.16, cz); box(.03, .05, 6.2, blanc, 0, 1.53, cz);  L.badFin(); }
+    const poteau2 = mat({ color: 0x2a5a3a, metalness: .4, roughness: .5 }); if (RB) PB("p_filb", 0, 0, cz); for (const s2 of [-1, 1]) { if (!RB) cyl(.025, .03, 1.55, poteau2, 0, .78, cz + s2 * 3.1, 8); OB.push([0, cz + s2 * 3.1, .15]); }
+    if (!RB) { box(.02, .72, 6.2, mat({ color: 0x1a1a1a, transparent: true, opacity: .45, depthWrite: false }), 0, 1.16, cz); box(.03, .05, 6.2, blanc, 0, 1.53, cz); }  L.badFin(); }
   /* (10.111, d'après les photos de la promenade) les arbres et la végétation : les épicéas et mélèzes du talus, au bout côté Yéti et au bout côté piscine, les buissons le long des chemins */
   for (const [x, z, h] of [[-48, 24, 13], [-44, 27, 11], [-70, 28, 14], [72, 22, 12], [78, 26, 14], [86, 20, 11], [-20, 52, 12], [10, 56, 10]]) sapin(x, z, h, al() < .35 ? melezeM : sapinM);
   for (let k = 0; k < (PETIT ? 10 : 26); k++) { const x = -60 + al() * 140, z = 22 + al() * 22; if (Math.abs(x - 30) < 14 && z < 34) continue; if (Math.abs(x) < 10 && z > 17.5 && z < 29) continue; buisson(x, z, .7 + al() * .7); }
@@ -1033,7 +1034,8 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
     const vitreN = mat({ color: 0x2a3036, roughness: .1, metalness: .3, transparent: true, opacity: .6 }), verreR = mat({ color: 0xdcecf0, roughness: .05, transparent: true, opacity: .3, depthWrite: false });
     const XF = 158;   // (le bout)
     sapin(83.9, 4.6, 15, melezeM);
-    const n0B = scene.children.length, o0B = OB.length, r0B = RS ? RS.length : 0, m0B = RM ? RM.length : 0; let rBar = 1e9, mBar = 1e9;   // (10.124 : tout ce qui suit est décalé de 12 m, pour l'escalier et la passerelle)
+    const n0B = scene.children.length, o0B = OB.length, r0B = RS ? RS.length : 0, m0B = RM ? RM.length : 0; let rBar = 1e9, mBar = 1e9; BX = 22; BZ = -3.5;   // (10.124 : tout ce qui suit est décalé de 12 m, pour l'escalier et la passerelle)
+    const lisse = (xa, za, xb, zb, pas) => { const L2 = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L2 / pas)), a = -Math.atan2(zb - za, xb - xa); for (let k = 0; k < n; k++) { const t = (k + .5) / n; PB("p_barr", xa + (xb - xa) * t, 0, za + (zb - za) * t, a, L2 / n / 2.2); } PB("p_bart", xb, 0, zb); };   // (la barrière de rondins, d'un point à l'autre)
     // la grande tour blanche
     { const x0 = 86, x1 = 110, cx = (x0 + x1) / 2, W = x1 - x0, N = 11, H0 = 3.4, HE = 3, HT = H0 + N * HE;
       const coteT = tT(128, 256, (c, w, h) => { c.fillStyle = "#7a4a34"; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { c.fillStyle = `rgba(${x % 8 ? "255,220,190" : "40,20,10"},.08)`; c.fillRect(x, 0, 2, h); } for (let y = 20; y < h; y += 23) { c.fillStyle = "#ece6da"; c.fillRect(w * .35, y, w * .65, 3); } }, 1, 1);
@@ -1041,7 +1043,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
       if (RM) tourP(x0, x1, -12.1, -1.1, H0, N, HE, [0x8a5a3c, 0x9a6644, 0x7a4c32], 0); else box(W, HT - H0, 11, facT, cx, H0 + (HT - H0) / 2, -6.6); box(W, H0, 7.6, mat({ map: coteT }), cx, H0 / 2, -8.3);   // (10.154 : le rez-de-chaussée creux, pour les boutiques) box(W + .6, 1.4, 12, mat({ color: 0x8a4a2a, roughness: .7 }), cx, HT + .5, -6.4);
       const etT = vraie(tT(1024, 128, (c, w, h) => { c.fillStyle = "#ece6da"; c.fillRect(0, 0, w, h); c.fillStyle = "#d8d0c2"; c.fillRect(0, 0, w, 30); for (let x = 0; x < w; x += 146) { const k = (x / 146) % 3; c.fillStyle = ["#3a4048", "#4a4c52", "#6a4a36"][k]; c.fillRect(x + 18, 40, 110, h - 40); c.fillStyle = "rgba(240,236,228,.85)"; if (k !== 2) for (let m = 0; m < 3; m++) c.fillRect(x + 22 + m * 36, 46, 28, h - 52); c.fillStyle = "#5a2a1a"; for (let m = 0; m < 4; m++) c.fillRect(x + 18 + m * 36, 40, 3, h - 40); } }, 1, N), "images/corbier-sol/facade-blanche.jpg", [6, 3]);
       void etT;
-      for (let k = 0; k <= N; k++) { const y = H0 + k * HE, zb = k ? .4 : 2.4; if (!k) box(W, .4, 3.5, creme, cx, y, .7); void zb; }   // (10.122 : le premier balcon fait porche, en porte-à-faux, sans poteaux)
+      for (let k = 0; k <= N; k++) { const y = H0 + k * HE, zb = k ? .4 : 2.4; if (!k) { if (RB) for (let i = 0; i < 10; i++) { PB("p_porc", x0 + (i + .5) * W / 10, y, .7, 0, W / 24); PB("lum_porc", x0 + (i + .5) * W / 10, y, .7); } else box(W, .4, 3.5, creme, cx, y, .7); } void zb; }   // (10.122 : le premier balcon fait porche, en porte-à-faux, sans poteaux)
       void brunC; void verreR;
       // en bas, de la droite vers la gauche : Interhome, La Fine Bouche (deux vitrines), Location, La Godille, Vente, Chauvin Immobilier
       /* (10.154) au pied de la tour, des boutiques soignées : produits du terroir, vêtements de randonnée, chaussures de marche, comptoir savoyard (la scène est retournée : listées de l'ouest à l'est d'origine) */
@@ -1051,7 +1053,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
           enseigne(a + .15, b - .15, Z, txT(1024, 96, fond, coul, nom, 46, `bold @ ${nom === nom.toUpperCase() ? sans : serif}`), .52, 2.92, .1, .2);
           store(a + .1, b - .1, Z, txT(256, 32, "#f4f4f2", "#000", "", 10, `@ ${sans}`, { raye: 16 }), sc, .9, 2.6, .12); } }
       void store;
-      for (let x = 86.3; x < 89.6; x += .5) box(.05, .9, .05, mat({ color: 0x8a4a2a }), x, H0 + .6, .3);   // (le balcon de bois au-dessus d'Interhome)
+      if (!RB) for (let x = 86.3; x < 89.6; x += .5) box(.05, .9, .05, mat({ color: 0x8a4a2a }), x, H0 + .6, .3);   // (le balcon de bois au-dessus d'Interhome)
       for (const x of [90.6, 100.2]) jardiniere(x, 1.4); }
     // la tour sombre en bois, en retrait, derrière les bâtiments bas : le bois brun, les loggias aux plafonds crème
     const tourS = vraie(tT(256, 512, (c, w, h) => { c.fillStyle = "#6a4a30"; c.fillRect(0, 0, w, h); for (let y = 6; y < h; y += 24) for (let x = 6; x < w; x += 42) { c.fillStyle = "#e0c890"; c.fillRect(x, y, 36, 8); c.fillStyle = "#2a2a2e"; c.fillRect(x, y + 8, 36, 10); c.fillStyle = "rgba(220,230,235,.5)"; c.fillRect(x, y + 14, 36, 4); } }, 2, 3), "images/corbier-sol/tour-front.jpg?v=2", [10.8, 2.8]);
@@ -1067,7 +1069,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
           poteau(a, Z); poteau(b, Z); vitrine(a, b, Z, { soub: "blanc", portes: [[a + .8, .9, mat({ color: 0xf2f2ee, roughness: .6 })]], pas: 1.3 }); interieur(a, b, Z, /LOC|rental|SKI/i.test(t) ? "skis" : "habits");
           enseigne(a + .2, b - .2, Z, txT(1024, 80, f, co, t, 44, `bold @ ${sans}`), .42, 2.85, .06, .18); }
         if (enseignes[0][1] === "SPORT 2000") { const r = tT(128, 128, (c, w, h) => { c.fillStyle = "#c8202a"; c.beginPath(); c.arc(64, 64, 60, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "bold 24px Arial"; c.textAlign = "center"; c.fillText("SPORT", 64, 58); c.fillText("2000", 64, 88); });
-          add(new THREE.CircleGeometry(.45, 24), mat({ map: r }), x0 + .5, 2.3, Z + .35); store(x0 + 1.4, x0 + 4.4, Z, txT(256, 32, "#a81a1e", "#fff", "", 10, `@ ${sans}`, { raye: 16 }), 0xa81a1e, 1.1, 2.6, .14); } }
+          if (!RB) add(new THREE.CircleGeometry(.45, 24), mat({ map: r }), x0 + .5, 2.3, Z + .35); store(x0 + 1.4, x0 + 4.4, Z, txT(256, 32, "#a81a1e", "#fff", "", 10, `@ ${sans}`, { raye: 16 }), 0xa81a1e, 1.1, 2.6, .14); } }
       if (RM) { const n = Math.max(2, Math.round(W / 3.5)), w = W / n; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * w; PM("dx", x, 0, 0, 0, w / 3.5, 1, 1, 0xc8764a); PM("b_dx" + (i * 5 + (x0 | 0)) % 2, x, 0, 0, 0, w / 3.5); PM("verre_dx", x, 0, 0, 0, w / 3.5); OB.push([x + w / 2, 2.2, .3]); } box(.22, 3.2, .22, blancP, x0 + .11, 1.6, 2.2); OB.push([x0 + .11, 2.2, .3]);
         for (const x of [x0 + .05, x1 - .05]) { box(.1, 1.15, 3.9, orange, x, 4.05, .38); box(.1, 1.08, 1.9, orange, x, 5.96, -1.2); } return; }
       const n = Math.max(2, Math.round(W / 3.4)); for (let k = 0; k <= n; k++) { const x = x0 + .2 + k * (W - .4) / n; box(.22, 3.2, .22, blancP, x, 1.6, 2.2); OB.push([x, 2.2, .3]); }
@@ -1087,21 +1089,21 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
       const sT = tT(1024, 160, (c, w, h) => { c.fillStyle = "#7a4426"; c.fillRect(0, 0, w, h); c.fillStyle = "#b8784a"; c.fillRect(0, 0, w, 40); c.fillStyle = "#f2e8d8"; c.font = `italic bold 30px ${serif}`; c.fillText("Bar - Restaurant   LA BOUILLE   Spécialités savoyardes", 20, 30);
         for (let x = 30; x < w; x += 150) { c.fillStyle = "#5a3018"; c.fillRect(x, 50, 120, h - 50); c.fillStyle = "#3a3a3e"; c.fillRect(x + 10, 60, 100, h - 70); } });
       void sT; { const Z = -1.58;   /* (10.158) à gauche du bar, l'entrée du cinéma : sa porte, son enseigne en drapeau */
-        { const cT = txT(256, 80, "#b81a1e", "#ffffff", "CINÉMA", 56, `bold @ ${sans}`); for (const r of [0, Math.PI]) add(new THREE.PlaneGeometry(1.4, .44), lum(mat({ map: cT, emissive: 0xffffff, emissiveMap: cT, emissiveIntensity: .3 }), .3, 1.4), x0 + .5, 2.5, Z + .8, r + Math.PI / 2); box(.06, .06, .8, boisF, x0 + .5, 2.75, Z + .4); }
+        if (RB) { PB("p_drap", x0 + .5, 2.62, Z + .05); PB("lum_drap", x0 + .5, 2.62, Z + .05); PB("p_ardm", x0 + 5.3, .95, Z + .22); } else { const cT = txT(256, 80, "#b81a1e", "#ffffff", "CINÉMA", 56, `bold @ ${sans}`); for (const r of [0, Math.PI]) add(new THREE.PlaneGeometry(1.4, .44), lum(mat({ map: cT, emissive: 0xffffff, emissiveMap: cT, emissiveIntensity: .3 }), .3, 1.4), x0 + .5, 2.5, Z + .8, r + Math.PI / 2); box(.06, .06, .8, boisF, x0 + .5, 2.75, Z + .4); }
         poteau(x0, Z); poteau(x1, Z); bandeau(x0, x1, Z); vitrine(x0, x1, Z, { soub: "bois", portes: [[x0 + 2.0, .95], [x1 - 1.4, .95]], pas: 1.2 }); interieur(x0, x1, Z, "tables");
         enseigne(x0 + .3, x1 - .3, Z, txT(1024, 80, "#8a4a26", "#f4e8d0", "Bar - Restaurant   LA BOUILLE   Spécialités savoyardes", 40, `italic bold @ ${serif}`), .5, 3.05, .08, .16);
-        for (const [u, t] of [[x0 + 4.2, "RACLETTE · FONDUE"], [x0 + 6.4, "TARTIFLETTE"]]) add(new THREE.PlaneGeometry(1.0, .35), mat({ map: txT(256, 64, "#1a1c1e", "#f4f2ea", t, 26, `bold @ ${sans}`) }), u, 2.25, Z + .1); }
+        if (!RB) for (const [u, t] of [[x0 + 4.2, "RACLETTE · FONDUE"], [x0 + 6.4, "TARTIFLETTE"]]) add(new THREE.PlaneGeometry(1.0, .35), mat({ map: txT(256, 64, "#1a1c1e", "#f4f2ea", t, 26, `bold @ ${sans}`) }), u, 2.25, Z + .1); }
       if (RM) { const n = Math.max(2, Math.round(W / 3.5)), w = W / n; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * w; PM("dxb", x, 0, 0, 0, w / 3.5, 1, 1, 0xc8764a); PM("b_dxb" + i % 2, x, 0, 0, 0, w / 3.5); } }
       if (!RM) box(W, .9, 1.4, orange, cx, 4.2, -.9);
       for (let x = RM ? 1e9 : x0 + .4; x < x1; x += .45) box(.3, .9, .04, mat({ color: 0x8a5a38 }), x, 4.95, -.25);   // (la balustrade découpée du balcon)
       if (!RM) { add(new THREE.PlaneGeometry(W, 3), vitreN, cx, 6.6, -1.58); box(W + .3, .9, 2.2, orange, cx, 8.65, -1.3); }
       // la terrasse de planches, sa balustrade, l'enseigne « Le Sinoze, pub restaurant »
       const d = add(new THREE.PlaneGeometry(W, 6), mat({ map: deckT, roughness: .8 }), cx, .12, 1.4); d.rotation.x = -Math.PI / 2;
-      for (let x = x0; x < x1; x += .3) box(.22, .9, .04, mat({ color: 0x6a4a32 }), x, .55, 4.4);
+      if (RB) { const n = 7, l = W / n; for (let i = 0; i < n; i++) PB("p_balt", x0 + (i + .5) * l, 0, 4.4, 0, l / 2.3); let k = 0; for (const tx of [x0 + 2.6, x0 + 5.6, x0 + 8.8, x0 + 12]) for (const tz of [.6, 2.7]) { PM("p_tbl", tx, .12, tz, 0, .9, 1, .9); for (const sg of [-1, 1]) { PM("p_chx", tx + sg * .62, .12, tz, sg < 0 ? Math.PI / 2 : -Math.PI / 2, 1, 1, 1, [0x7a4a28, 0xb02a24][k++ % 2]); } OB.push([tx, tz, .9]); } ETE = true; for (const tx of [x0 + 4.1, x0 + 10.4]) PM("p_para", tx, .12, 1.7, .2, 1, 1, 1, 0xb02a24); ETE = false; } else for (let x = x0; x < x1; x += .3) box(.22, .9, .04, mat({ color: 0x6a4a32 }), x, .55, 4.4);
       /* (10.156, d'après la photo) le coin fermé : le mur de bout du rez-de-chaussée, la balustrade découpée qui tourne sur le côté, l'escalier de bois qui monte à la terrasse le long du côté, sa rampe */
       /* (10.159, d'après la photo) le flanc du bâtiment, au bout : un mur plein, et sur ce mur un restaurant — sa vitrine, sa porte, son enseigne, ses tables dehors */
       { const Zm = -6.5, W2 = 9, cz = Zm + W2 / 2 + 2, mur = mat({ map: planches("#8a4a2c", "255,190,150"), roughness: .8 });
-        box(.4, 8.2, 10.1, mur, x1 + .2, 4.1, -.45);
+        if (RB) { const r = -Math.PI / 2; PB("p_flan", x1 + .24, 0, -.45, r); PB("p_cine", x1 - .02, 0, 1.5, r); PB("lum_cine", x1 - .02, 0, 1.5, r); for (const n of ["p_refu", "lum_refu", "b_ssref", "verre_gref"]) PB(n, x1, 0, 8.7, r); } else { box(.4, 8.2, 10.1, mur, x1 + .2, 4.1, -.45);
         /* (10.167) sur ce mur, face à la promenade : le petit cinéma — son fronton lumineux « CINÉMA », ses portes, les affiches des films du vidéo-club */
         { const zc3 = 1.5, W3 = 5.6, ci = tT(1024, 128, (c, w, h) => { c.fillStyle = "#1a1416"; c.fillRect(0, 0, w, h); c.strokeStyle = "#f0c040"; c.lineWidth = 6; c.strokeRect(6, 6, w - 12, h - 12); for (let x = 20; x < w; x += 28) { c.fillStyle = "#ffe8a0"; c.beginPath(); c.arc(x, 16, 5, 0, 7); c.fill(); c.beginPath(); c.arc(x, h - 16, 5, 0, 7); c.fill(); } c.fillStyle = "#e82a2a"; c.font = `bold 66px ${sans}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("★ CINÉMA ★", w / 2, h / 2 + 4); });
           add(new THREE.PlaneGeometry(W3, .8), lum(mat({ map: ci, emissive: 0xffffff, emissiveMap: ci, emissiveIntensity: .45 }), .45, 1.6), x1 - .04, 3.55, zc3, -Math.PI / 2);
@@ -1115,30 +1117,30 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
             if (porte) { c.fillStyle = "#c8dce4"; c.fillRect(x + 14, 86, 122, 90); } else { c.fillStyle = "rgba(60,30,15,.6)"; for (let k = 0; k < 3; k++) { c.fillRect(x + 12 + k * 46, 200, 30, 5); c.fillRect(x + 25 + k * 46, 205, 4, 40); } c.fillStyle = "rgba(255,230,180,.7)"; c.beginPath(); c.arc(x + 75, 100, 10, 0, 7); c.fill(); }
             c.fillStyle = "rgba(255,255,255,.15)"; c.fillRect(x + 6, 76, 20, h - 90); } });
         add(new THREE.PlaneGeometry(7.8, 3.3), lum(mat({ map: fT, emissive: 0xffffff, emissiveMap: fT, emissiveIntensity: .2 }), .2, .7), x1 - .02, 1.65, 8.7, -Math.PI / 2); void cz; void W2;
-        box(.9, .1, 7.8, mat({ color: 0x2a3a2e, roughness: .7 }), x1 - .45, 3.35, 8.7);   // (l'auvent)
-        for (const tz of [6.3, 8.7, 11.1]) { const tx = x1 - 2.0; box(.75, .05, .75, mat({ color: 0x6a4a2e }), tx, .74, tz); box(.05, .72, .05, mat({ color: 0x2a2a2a }), tx, .37, tz); for (const sz of [-.55, .55]) box(.42, .45, .42, mat({ color: 0x3a2a1e }), tx, .23, tz + sz); OB.push([tx, tz, .9]); }
+        box(.9, .1, 7.8, mat({ color: 0x2a3a2e, roughness: .7 }), x1 - .45, 3.35, 8.7); }
+        for (const tz of [6.3, 8.7, 11.1]) { const tx = x1 - 2.0; if (RB) { PM("p_tbl", tx, .06, tz); for (const sz of [-1, 1]) PM("p_chx", tx, .06, tz + sz * .62, sz < 0 ? 0 : Math.PI, 1, 1, 1, 0x7a4a28); OB.push([tx, tz, .9]); continue; } box(.75, .05, .75, mat({ color: 0x6a4a2e }), tx, .74, tz); box(.05, .72, .05, mat({ color: 0x2a2a2a }), tx, .37, tz); for (const sz of [-.55, .55]) box(.42, .45, .42, mat({ color: 0x3a2a1e }), tx, .23, tz + sz); OB.push([tx, tz, .9]); }
         for (let z = -5.5; z <= 12.8; z += .5) OB.push([x1 + .3, z, .4]);
       /* (10.161) devant le restaurant : un carré de plancher, fermé d'une barrière de bois (l'entrée au milieu) */
       { const xa = x1 - 5.2, xb = x1, za = 4.8, zb = 12.6, rd = mat({ color: 0x8a6a48, roughness: .85 });
         const d = add(new THREE.PlaneGeometry(xb - xa, zb - za), mat({ map: deckT, roughness: .8 }), (xa + xb) / 2, .06, (za + zb) / 2); d.rotation.x = -Math.PI / 2; box(xb - xa, .12, .15, mat({ color: 0x6a3a22 }), (xa + xb) / 2, .06, zb);
-        const cote = (x0b, z0b, x1b, z1b) => { const L3 = Math.hypot(x1b - x0b, z1b - z0b), n = Math.max(1, Math.round(L3 / 1.6)), a = Math.atan2(z1b - z0b, x1b - x0b);
+        const cote = (x0b, z0b, x1b, z1b) => { const L3 = Math.hypot(x1b - x0b, z1b - z0b), n = Math.max(1, Math.round(L3 / 1.6)), a = Math.atan2(z1b - z0b, x1b - x0b); if (RB) lisse(x0b, z0b, x1b, z1b, 1.8); else {
           for (let k = 0; k <= n; k++) { const x = x0b + (x1b - x0b) * k / n, z = z0b + (z1b - z0b) * k / n; cyl(.07, .08, 1.0, rd, x, .5, z, 6); }
-          for (const y of [.45, .85]) box(L3, .08, .08, rd, (x0b + x1b) / 2, y, (z0b + z1b) / 2, -a);
+          for (const y of [.45, .85]) box(L3, .08, .08, rd, (x0b + x1b) / 2, y, (z0b + z1b) / 2, -a); }
           for (let t = 0; t <= L3; t += .45) OB.push([x0b + (x1b - x0b) * t / L3, z0b + (z1b - z0b) * t / L3, .25]); };
-        cote(xa, za, xa, 7.8); cote(xa, 9.6, xa, zb); cote(xa, zb, xb, zb); cote(xa, za, xb - .1, za); } } box(W, .1, .12, mat({ color: 0x5a3a26 }), cx, 1.02, 4.4); box(W, .1, .12, mat({ color: 0x5a3a26 }), cx, .2, 4.4);
+        cote(xa, za, xa, 7.8); cote(xa, 9.6, xa, zb); cote(xa, zb, xb, zb); cote(xa, za, xb - .1, za); } } if (!RB) { box(W, .1, .12, mat({ color: 0x5a3a26 }), cx, 1.02, 4.4); box(W, .1, .12, mat({ color: 0x5a3a26 }), cx, .2, 4.4); }
       const pT = tT(512, 192, (c, w, h) => { c.fillStyle = "#f2f0ec"; c.fillRect(0, 0, w, h); c.strokeStyle = "#7a5a3a"; c.lineWidth = 10; c.beginPath(); c.arc(80, 96, 60, 0, 7); c.stroke(); c.fillStyle = "#3a2a1e"; c.font = `italic bold 76px ${serif}`; c.fillText("Sino", 160, 110); c.fillStyle = "#3a9ad8"; c.fillText("Ze", 320, 110); c.fillStyle = "#555"; c.font = `24px ${sans}`; c.fillText("PUB   RESTAURANT", 170, 160); });
-      add(new THREE.PlaneGeometry(3.4, 1.3), mat({ map: pT }), x0 + 3, 1.4, 4.47);
-      { const vC = mat({ color: 0x4a6a5a, roughness: .5 }); for (let k = 0; k < 3; k++) for (let q = 0; q < 6; q++) box(.46, .04, .44, vC, x0 + 6 + k * .6, .5 + q * .12, 2.6); OB.push([x0 + 6.6, 2.6, 1.2]); } }
+      if (RB) PB("p_sino", x0 + 3.4, .62, 4.56); else add(new THREE.PlaneGeometry(3.4, 1.3), mat({ map: pT }), x0 + 3, 1.4, 4.47);
+      if (!RB) { const vC = mat({ color: 0x4a6a5a, roughness: .5 }); for (let k = 0; k < 3; k++) for (let q = 0; q < 6; q++) box(.46, .04, .44, vC, x0 + 6 + k * .6, .5 + q * .12, 2.6); OB.push([x0 + 6.6, 2.6, 1.2]); } }
     // le sol devant : les dalles ; au bout, les barrières de bois (deux lisses sur des poteaux)
     L.solsPlus.push(sol(82.5, XF + 8, 2.5, 16.5, mat({ map: terreT, roughness: 1 }), .016), sol(XF, XF + 8, -1, 2.5, mat({ map: terreT, roughness: 1 }), .012), sol(82.5, 86, -1, 2.5, mat({ map: deckT, roughness: .8 }), .03), sol(86, XF, -1, 2.5, mat({ map: terreT, roughness: 1 }), .014)); box(86 - 82.5, .1, .2, boisC, (82.5 + 86) / 2, .05, 2.5);   /* (10.127 : à partir de la tour, le plancher seulement sous les balcons ; devant, la terre) */   // (10.154 : le plancher de la largeur des autres ; au-delà, le gravier)
     if (RS) rBar = RS.length; if (RM) mBar = RM.length;
     const nBar = scene.children.length, oBar = OB.length, solsB = new Set(L.solsPlus);
-    const rond = mat({ color: 0x8a6a48, roughness: .85 });
-    const barriere = (xa, za, xb, zb) => { const L2 = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L2 / 2.2)), a = Math.atan2(zb - za, xb - xa);
+    BZ = 0; const rond = mat({ color: 0x8a6a48, roughness: .85 });
+    const barriere = (xa, za, xb, zb) => { const L2 = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L2 / 2.2)), a = Math.atan2(zb - za, xb - xa); if (RB) { lisse(xa, za, xb, zb, 2.2); for (let k = 0; k <= n; k++) OB.push([xa + (xb - xa) * k / n, za + (zb - za) * k / n, .25]); return; }
       for (let k = 0; k <= n; k++) { const x = xa + (xb - xa) * k / n, z = za + (zb - za) * k / n; cyl(.08, .09, 1.1, rond, x, .55, z, 6); OB.push([x, z, .25]); }
       for (const y of [.45, .9]) { const l = cyl(.05, .05, L2, rond, (xa + xb) / 2, y, (za + zb) / 2, 6); l.rotation.z = Math.PI / 2; l.rotation.y = -a; } };
     barriere(XF + 7.8, -.9, XF + 7.8, 16.4); barriere(96, 16.4, XF + 7.8, 16.4);   // (10.159 : repoussée derrière le restaurant du flanc)
-    if (RS) for (const [j, q] of (RM || []).entries()) if (j >= m0B) { q[1] += 22; if (j < mBar) q[3] -= 3.5; }
+    BX = 0; if (RS) for (const [j, q] of (RM || []).entries()) if (j >= m0B) { q[1] += 22; if (j < mBar) q[3] -= 3.5; }
     if (RS) for (const [i, q] of RS.entries()) if (i >= r0B) { q[1] += 22; if (i < rBar) q[3] -= 3.5; }
     for (const o of scene.children.slice(n0B)) o.position.x += 22; for (const o of OB.slice(o0B)) o[0] += 22;
     for (const o of scene.children.slice(n0B, nBar)) if (!solsB.has(o)) o.position.z -= 3.5; for (const o of OB.slice(o0B, oBar)) o[1] -= 3.5;   // (10.126 : toute la rangée de gauche reculée de 3,5 m)
@@ -1153,8 +1155,8 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
           for (let i = 0; i < 4000; i++) { c.fillStyle = ["#6a5640", "#a08a6a", "#5a7a30", "#7a9a40", "#4a3a28"][i % 5]; c.fillRect(al() * w, al() * h, 2, 2 + (i % 5 > 1 && i % 5 < 4 ? 3 : 0)); } }, 3, 2), "images/corbier-sol/sousbois.jpg", 4);
         L.solsPlus.push(sol(95, 108, -1, 7.6, mat({ map: tH, roughness: 1 }), .03));
         epicea(102, 0, 5.2, 24, .8); OB.push([102, 5.2, 1.2]);
-        const tb = mat({ color: 0x8a6440, roughness: .8 }), tx = 98, tz = 5.2; box(2.0, .07, .8, tb, tx, .76, tz); for (const sz of [-.75, .75]) box(2.0, .05, .3, tb, tx, .45, tz + sz);
-        for (const sx of [-.8, .8]) for (const sg of [-1, 1]) { const p2 = box(.08, .9, .08, tb, tx + sx, .42, tz + sg * .45); p2.rotation.x = sg * .5; } OB.push([tx, tz, 1.1]); }
+        if (RB) { PM("p_piq", 98, .03, 5.4, .12); PM("p_piq", 104.6, .03, 1.6, 1.3); OB.push([98, 5.4, 1.1], [104.6, 1.6, 1.1]); } else { const tb = mat({ color: 0x8a6440, roughness: .8 }), tx = 98, tz = 5.2; box(2.0, .07, .8, tb, tx, .76, tz); for (const sz of [-.75, .75]) box(2.0, .05, .3, tb, tx, .45, tz + sz);
+        for (const sx of [-.8, .8]) for (const sg of [-1, 1]) { const p2 = box(.08, .9, .08, tb, tx + sx, .42, tz + sg * .45); p2.rotation.x = sg * .5; } OB.push([tx, tz, 1.1]); } }
       L.solsPlus.push(sol(100, 124, 7.6, 16.5, mat({ map: terreT, roughness: 1 }), .01));
       // le creux : les talus d'herbe, le bas goudronné
       const hm2 = mat({ map: herbeT, roughness: 1, side: THREE.DoubleSide });
@@ -1163,7 +1165,8 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
       const zA = 5.6, zB = -12, yL = (z) => Math.max(Y0, Math.min(0, Y0 * (zA - z) / (zA - zB))), yF = yL(-1.2);
       const bm2 = betonM.clone(); bm2.side = THREE.DoubleSide;
       const mur = (x, pts) => { const P = []; for (let k = 1; k < pts.length - 1; k++) for (const q of [pts[0], pts[k], pts[k + 1]]) P.push(-x, q[1], q[0]); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); scene.add(new THREE.Mesh(g, bm2)); };
-      talus(84, 96, -1.2, zB, yF, Y0); add(new THREE.PlaneGeometry(12, 8), mat({ color: 0x5a5c60, roughness: .9 }), 90, Y0, -16).rotation.x = -Math.PI / 2;
+      talus(84, 96, -1.2, zB + (RB ? 1.4 : 0), yF - (RB ? .6 : 0), Y0 - (RB ? .02 : 0)); add(new THREE.PlaneGeometry(12, 9.4), mat({ color: 0x5a5c60, roughness: .9 }), 90, Y0, -15.3).rotation.x = -Math.PI / 2;
+      if (RB) PB("gare_esc", 90, 0, 0); else {
       for (const x of [84, 96]) mur(x, [[-1.2, 0], [-20, 0], [-20, Y0], [zB, Y0], [-1.2, yF]]);
       for (const x of [87.6, 92.4]) mur(x, [[zA, 0], [-1.2, 0], [-1.2, yF - .5], [zA, -.5]]);
       for (const [xa, xb] of [[84, 87.6], [92.4, 96]]) box(xb - xa, -yF, .2, betonM, (xa + xb) / 2, yF / 2, -1.2);
@@ -1174,12 +1177,12 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
       const nM = 32; for (let k = 0; k < nM; k++) { const z = zA + (zB - zA) * k / nM, y = Y0 * (k + 1) / nM; box(3.2, .06, .62, ferM, 90, y, z - .3); box(3.2, .3, .04, ferM, 90, y - .15, z - .6); }
       for (const sx of [-1.65, 1.65]) { const L2 = Math.hypot(zB - zA, Y0), lm = box(.08, .3, L2, ferM, 90 + sx, Y0 / 2 - .1, (zA + zB) / 2); lm.rotation.x = Math.atan2(-Y0, zA - zB);
         for (let k = 0; k <= 8; k++) { const z = zA + (zB - zA) * k / 8, y = Y0 * k / 8; cyl(.03, .03, 1, galvaM, 90 + sx, y + .5, z, 5); }
-        const ra = cyl(.035, .035, L2, galvaM, 90 + sx, Y0 / 2 + 1, (zA + zB) / 2, 5); ra.rotation.x = Math.PI / 2 - Math.atan2(-Y0, zA - zB); }
+        const ra = cyl(.035, .035, L2, galvaM, 90 + sx, Y0 / 2 + 1, (zA + zB) / 2, 5); ra.rotation.x = Math.PI / 2 - Math.atan2(-Y0, zA - zB); } }
       // le totem « Le Corbier », le poteau aux panneaux de bois
       const toT = tT(128, 512, (c, w, h) => { c.fillStyle = "#f4f4f2"; c.fillRect(0, 0, w, h); c.strokeStyle = "#2a8aa8"; c.lineWidth = 4; c.beginPath(); c.moveTo(30, 60); c.lineTo(50, 34); c.lineTo(64, 50); c.lineTo(80, 28); c.lineTo(100, 60); c.stroke(); c.fillStyle = "#2a5a7a"; c.font = `italic 18px ${sans}`; c.fillText("le Corbier", 22, 84);
         const L3 = ["Arrêt de bus", "Espace Altas", "Centre équestre", "Promenade raquettes", "Parcours santé", "Ludothèque", "Cinéma"]; L3.forEach((t, k) => { c.fillStyle = "#3a4048"; c.fillRect(10, 104 + k * 50, w - 20, 40); c.fillStyle = "#fff"; c.font = `11px ${sans}`; c.fillText(t, 16, 128 + k * 50); c.fillText(k > 4 ? "←" : "↑", w - 28, 128 + k * 50); }); });
-      box(.7, 2.9, .2, mat({ map: toT }), 93.6, 1.45, 4.2); OB.push([93.6, 4.2, .5]);
-      cyl(.07, .07, 2.8, mat({ color: 0x7a5a3a }), 86.4, 1.4, 3.6, 6); for (const [y, c2, d] of [[2.5, 0x3a6ab8, 1], [2.15, 0xd8b850, -1], [1.8, 0xf2f2ee, 1], [1.45, 0xd8b850, -1]]) box(.9, .2, .05, mat({ color: c2 }), 86.4 + d * .4, y, 3.6); OB.push([86.4, 3.6, .3]);
+      if (RB) { PB("p_tote", 93.7, 0, 5.0); PB("p_pot2", 86.4, 0, 3.6); OB.push([93.7, 5, .6], [86.4, 3.6, .3]); } else { box(.7, 2.9, .2, mat({ map: toT }), 93.6, 1.45, 4.2); OB.push([93.6, 4.2, .5]);
+      cyl(.07, .07, 2.8, mat({ color: 0x7a5a3a }), 86.4, 1.4, 3.6, 6); for (const [y, c2, d] of [[2.5, 0x3a6ab8, 1], [2.15, 0xd8b850, -1], [1.8, 0xf2f2ee, 1], [1.45, 0xd8b850, -1]]) box(.9, .2, .05, mat({ color: c2 }), 86.4 + d * .4, y, 3.6); OB.push([86.4, 3.6, .3]); }
       // les arbres
       bouleau(83.3, -7.5, 11); sapin(97, -15.5, 14, melezeM); if (CI) bouleau(83.4, -11.5, 8.5, 1); else { const rx = mat({ color: 0xd8862a, roughness: .9 }), vx = mat({ color: 0x6a8a2a, roughness: .9 }); cyl(.15, .22, 6, mat({ color: 0x6a5a4a }), 83.4, 3, -11.5, 7); for (let k = 0; k < 7; k++) add(new THREE.IcosahedronGeometry(1.3 + al(), 1), k % 2 ? rx : vx, 83.6 + al() * 1.6, 5 + al() * 3, -11.5 + (al() - .5) * 2.4); }
       barriere(83.8, -4.7, 83.8, -14); barriere(96.2, -4.7, 96.2, -12); jardiniere(84.8, -.7);   // (la barrière de bois au bord du creux, ses géraniums)
@@ -1187,15 +1190,16 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
          des balcons de la tour (reculée), qu'elle ferme : on y entre par des portes battantes, depuis le porche */
       { const xa = 82.4, xb = 108, cx = (xa + xb) / 2, W = xb - xa, zc = -2.8, yP = 0, bardT2 = tT(256, 64, (c, w, h) => { c.fillStyle = "#8a6a52"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) for (let x = (y / 8 % 2) * 6; x < w; x += 12) { c.fillStyle = ["#9a7a60", "#7a5a44", "#a88a6e"][(x + y) % 3]; c.fillRect(x, y, 11, 7); } }, 6, 2);
         const murT = tT(512, 64, (c, w, h) => { c.fillStyle = "#7a3e24"; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 6) { c.fillStyle = "rgba(0,0,0,.15)"; c.fillRect(x, 0, 1, h); } for (let x = 20; x < w; x += 64) { c.fillStyle = "#5a2a18"; c.fillRect(x - 3, 10, 46, 34); c.fillStyle = "#8a9aa4"; c.fillRect(x, 13, 40, 28); c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(x + 2, 15, 10, 24); } }, 1, 1);
+        if (RB) { for (let i = 0; i < 8; i++) for (const n of ["p_pas", "p_past"]) PB(n, xa + (i + .5) * W / 8, 0, zc, 0, W / 25.6); for (const x of [85, 95]) for (const sz of [-1.3, 1.3]) PB("p_pasp", x, 0, zc + sz); PB("p_pasb", xb, 0, zc, -Math.PI / 2 + Math.PI); } else {
         box(W, .5, 3.2, betonM, cx, yP + .25, zc);   // (le tablier, mince : dessous, le vide au-dessus de l'escalier)
         for (const sz of [-1.6, 1.6]) add(new THREE.PlaneGeometry(W, 2.3), mat({ map: murT, side: THREE.DoubleSide }), cx, yP + 1.65, zc + sz);
         for (const sg of [-1, 1]) { const t = box(W + .6, .14, 2.4, mat({ map: bardT2, roughness: .9 }), cx - .3, yP + 3.0, zc + sg * 1.0); t.rotation.x = sg * .5; }
         box(W, .3, .3, mat({ color: 0x5a3a26 }), cx, yP + 3.45, zc);
-        for (const x of [85, 95]) for (const sz of [-1.3, 1.3]) { const yT = yL(zc + sz); box(.5, yP - yT, .5, betonM, x, (yP + yT) / 2, zc + sz); }
+        for (const x of [85, 95]) for (const sz of [-1.3, 1.3]) { const yT = yL(zc + sz); box(.5, yP - yT, .5, betonM, x, (yP + yT) / 2, zc + sz); } }
         // le bout, côté tour : le pignon de bois et ses portes battantes, sous le porche
         const pigM = mat({ color: 0x7a3e24 }), cadreM = mat({ color: 0x5a3018, roughness: .7 }), porteM = mat({ map: tT(64, 128, (c, w, h) => { c.fillStyle = "#6a3a1e"; c.fillRect(0, 0, w, h); c.fillStyle = "#9ab8c4"; c.fillRect(8, 10, w - 16, 66); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(12, 14, 10, 58); c.fillStyle = "#4a2612"; c.fillRect(8, 86, w - 16, 30); }), roughness: .6 });
-        for (const sz of [-1, 1]) box(.14, 2.3, .5, pigM, xb, yP + 1.65, zc + sz * 1.35); box(.14, 1.0, 3.2, pigM, xb, yP + 3.1, zc);   // (le pignon, ouvert au milieu)
-        for (const sz of [-1, 1]) box(.12, 2.2, .1, cadreM, xb + .05, yP + 1.6, zc + sz * 1.08); box(.12, .12, 2.3, cadreM, xb + .05, yP + 2.66, zc);
+        if (!RB) for (const sz of [-1, 1]) box(.14, 2.3, .5, pigM, xb, yP + 1.65, zc + sz * 1.35); if (!RB) box(.14, 1.0, 3.2, pigM, xb, yP + 3.1, zc);   // (le pignon, ouvert au milieu)
+        if (!RB) for (const sz of [-1, 1]) box(.12, 2.2, .1, cadreM, xb + .05, yP + 1.6, zc + sz * 1.08); if (!RB) box(.12, .12, 2.3, cadreM, xb + .05, yP + 2.66, zc);
         porteBat(xb + .02, yP + 1.55, zc - 1.05, 0, 1, 1, 1.05, 2.1, porteM, xb, zc); porteBat(xb + .02, yP + 1.55, zc + 1.05, 0, -1, -1, 1.05, 2.1, porteM, xb, zc);
         OB.push([xb, zc - 1.3, .25], [xb, zc + 1.3, .25]); } } }
 
@@ -2031,7 +2035,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
   if (EPI.ram && EPI.pose.length) { const par = new Map(); EPI.pose.forEach((m, i) => { if (!m.parent) return; const c = Math.round(m.position.x / 60) + "," + Math.round(m.position.z / 60) + "," + EPI.geos.indexOf(m.geometry); (par.get(c) || par.set(c, []).get(c)).push(m); });   /* (10.419 : par quartiers, pour n'afficher que ceux qu'on voit) */
     for (const A2 of par.values()) { const im = new THREE.InstancedMesh(EPI.ram[EPI.geos.indexOf(A2[0].geometry)], DECOR.rameaux(), A2.length); A2.forEach((m, i) => { m.updateMatrix(); im.setMatrixAt(i, m.matrix); m.scale.x *= .72; m.scale.z *= .72; }); im.castShadow = false; im.receiveShadow = true; im.userData.decor = true; im.raycast = () => {}; im.computeBoundingSphere(); scene.add(im); } }
   if (RS) { const K = MD.sculpte.bati("corbier/residence", scene); for (const [n, x, y, z, ry, sx, sy, sz, c] of RS) K.P(n, null, -x, y, z, -ry, sx, sy, sz, c); K.fin(); K.nuit(false); const a5 = L.anim, dansG = (c) => c.z < -1 && GAL.y && GAL.y(-c.x, c.z) !== null && c.y < 3.2; void dansG; let nu = null; L.anim = tm => { try { a5 && a5(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) K.nuit(nu = !!L.nuit); K.maj(M.camera); }; L.RES = K; }
-  const RM0 = RM; for (const [lot, RM] of [["corbier/promenade", RM0], ["corbier/piscine", RQ], ["corbier/yeti", RY], ["corbier/pre", RO]]) if (RM) { const gE = new THREE.Group(); gE.userData.anime = true; scene.add(gE); L.ete.push(gE); const KP = [MD.sculpte.bati(lot, scene), MD.sculpte.bati(lot, gE)]; for (const [n, x, y, z, ry, sx, sy, sz, c, e] of RM) KP[e ? 1 : 0].P(n, null, -x, y, z, -ry, sx, sy, sz, c); const a6 = L.anim; let nu = null; for (const k of KP) { k.fin(); k.nuit(false); } L.anim = tm => { try { a6 && a6(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) { nu = !!L.nuit; for (const k of KP) k.nuit(nu); L.eauU.n.value = nu ? 1 : 0; } L.eauU.t.value = performance.now() / 1000 % 3600; for (const k of KP) k.maj(M.camera); }; }
+  const RM0 = RM; for (const [lot, RM] of [["corbier/promenade", RM0], ["corbier/piscine", RQ], ["corbier/yeti", RY], ["corbier/pre", RO], ["corbier/bout", RB]]) if (RM) { const gE = new THREE.Group(); gE.userData.anime = true; scene.add(gE); L.ete.push(gE); const KP = [MD.sculpte.bati(lot, scene), MD.sculpte.bati(lot, gE)]; for (const [n, x, y, z, ry, sx, sy, sz, c, e] of RM) KP[e ? 1 : 0].P(n, null, -x, y, z, -ry, sx, sy, sz, c); const a6 = L.anim; let nu = null; for (const k of KP) { k.fin(); k.nuit(false); } L.anim = tm => { try { a6 && a6(tm); } catch (e) {} if (!M || M.scene !== scene) return; if (nu !== !!L.nuit) { nu = !!L.nuit; for (const k of KP) k.nuit(nu); L.eauU.n.value = nu ? 1 : 0; } L.eauU.t.value = performance.now() / 1000 % 3600; for (const k of KP) k.maj(M.camera); }; }
   if (CI) paysage();
   fusionStatique(scene, L, 0);
   /* (10.506) les cimes, la forêt, les touffes d'herbe ; l'air de la montagne : on voit loin */
