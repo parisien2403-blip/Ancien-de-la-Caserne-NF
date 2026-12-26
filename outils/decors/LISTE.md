@@ -1,4 +1,6 @@
 # Tout refaire : la liste (rien ne doit être oublié)
+
+**Règle (26 décembre) : ne jamais toucher aux posters de films posés par le propriétaire du jeu** (`images/bttf|gb|santacarla/affiche.webp`, `images/apo/affiche-re-1996.webp`, jaquettes `images/videofutur/*`).
 Époque : **Paris, 1990**. Modèle : le vrai lieu. Aucune photo collée. `[x]` = sculpté, éclairé, testé et en ligne.
 
 ## Règle pour chaque lieu : on coche seulement si TOUT y est
@@ -164,4 +166,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] 10.521 : le sable du terrain et le sous-bois peints ; plus aucune photo dans les décors du Corbier (restent les bornes d'arcade).
 - [x] 10.522 : Kingston Falls, les effets seulement : vrai feu (voitures, poubelles, sapin du bar, gremlins), sa lueur sur la neige, étincelles, projecteurs, gyrophares, flocons, guirlandes qui scintillent. Personnages et objets inchangés.
 - [x] 10.523 : Santa Carla et Hill Valley, les effets seulement : bidons en feu, vampires qui explosent, faisceaux et fumée du concert, brume, ampoules ; DeLorean (traînées de feu, arcs électriques), foudre à branches. Personnages inchangés.
-- [x] 10.524 : derniers petits films (`public/petitsfilms.js`) — voyage en car par la vitre (Alpes, A 43, Paris), cassette dans le magnétoscope ; éclairs et fumée de la cabine téléphonique. Reste : la DeLorean à resculpter (demandée le 26 décembre).
+- [x] 10.524 : derniers petits films (`public/petitsfilms.js`) — voyage en car par la vitre (Alpes, A 43, Paris), cassette dans le magnétoscope ; éclairs et fumée de la cabine téléphonique.
+- [x] 10.525 : la DeLorean resculptée (`outils/decors/delorean.py`, `public/delorean.js`) — inox brossé, portes papillon, habitacle, convecteur temporel, évents, bobines ; l'ancienne reste en secours.
