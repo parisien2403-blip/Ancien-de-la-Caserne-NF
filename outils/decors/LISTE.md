@@ -150,5 +150,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
   - [x] 3c. le Yéti et sa véranda, la pergola de la Picoraille, la tonnelle, le chalet de la Fontaine de l'Ours — fait (10.511)
   - [x] 3d. l'office du tourisme, la scène, l'accrobranche, le tapis couvert, les télésièges, les cabanes, le jardin des neiges — fait (10.512)
   - [x] 3e. la passerelle, l'escalier, La Bouille, le cinéma, Le Refuge, le totem, le badminton — fait (10.513)
-  - [ ] 4. la galerie
+  - [x] 4. la galerie — fait (10.514)
   - [ ] 5. les cinématiques (petit train, parapente, télésiège)
