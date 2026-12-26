@@ -99,6 +99,7 @@ murs et pierre · fenêtres et vitres · portes et serrures · balcons, garde-co
 - [x] pâtés de maisons derrière le village, murs de soutènement, lune, lierre
 - [x] boutiques d'angle ouvertes, 86 devantures contrôlées
 - [x] intérieurs propres (10.444) : pharmacie, tabac-presse, chapelier, fleuriste, fromagerie, chocolatier
+- [x] Montmartre (10.529) : les vieilles réclames peintes sur les pignons nus (reclames.py), le plan du quartier au métro Abbesses
 
 ## Les personnages : resculptés un à un (`personnages.py`, modèle : Clopin)
 - [x] Clopin, roi des Truands (10.472) : peau unique sur 18 os, yeux, paupières, mâchoire, plume et cape animés ; `MD.sculpte.personnage("perso/clopin")`
