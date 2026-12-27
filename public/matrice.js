@@ -3841,7 +3841,7 @@ function barriereTravaux(A, scene, z) {
   // deux plots orange
   for (const xc of [-2.9, 2.9]) { A.ajoute(new THREE.ConeGeometry(.17, .55, 16), A.mat({ color: 0xff6a10 }), xc, .3, z + .3); A.ajoute(new THREE.CylinderGeometry(.11, .14, .08, 16), A.mat({ color: 0xf4f2ec }), xc, .34, z + .3, false); }
 }
-const muet = A => ({ ...A, ajoute: (g, m) => new THREE.Mesh(g, m) });   /* (10.450 : l'ancien objet n'est plus posé, sa version sculptée le remplace) */
+const muet = A => ({ ...A, ajoute: (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; } });   /* (10.450 : l'ancien objet n'est plus posé, sa version sculptée le remplace) */
 const sansBoites = A => ({ ...A, ajoute: (g, ...q) => g.type === "BoxGeometry" ? new THREE.Mesh() : A.ajoute(g, ...q) });   /* (10.449 : les anciennes portes et fenêtres en boîtes ne sont plus posées) */
 function troisiemeCour(A, L, scene) { const A0b = A;
   L.c3 = true;
@@ -9681,7 +9681,7 @@ export async function apercuLieu(conteneur, id) {
 }
 
 /* précharger, pendant qu'on est encore sur l'accueil : le moteur 3D, le chargeur de modèles, et notre bonhomme en 3D — à l'entrée dans la caserne, tout est prêt */
-export async function precharger(numero) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l) for (const t of l) await chargerAvatar3D(t.f); else { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); } } catch (e) {} }
+export async function precharger(numero) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l) for (const t of l) if (!t.enfant) await chargerAvatar3D(t.f); else { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); } } catch (e) {} }
 export async function ouvrir(ctx) {
   // ctx : { conteneur, moi, token, admin, urlTete(numero, v), surFil(liste), surPresents(liste), surComptes(c), surInfo(t), surErreur(t), surLieu(id), surToucherAncien(p) }
   if (M) fermer();
@@ -12645,7 +12645,8 @@ function construireScene(id) { const att = [], cibles = [window, document, M && 
   for (const c of cibles) { const p = c.addEventListener; c.addEventListener = function (t, f, o) { att.push(() => c.removeEventListener(t, f, o)); return p.call(c, t, f, o); }; }
   const si = window.setInterval; window.setInterval = (...a) => { const n = si(...a); att.push(() => clearInterval(n)); return n; };
   quitterLieu.add = f => { att.push(() => quitterLieu.delete(f)); return Set.prototype.add.call(quitterLieu, f); };
-  try { const q = construireScene0(id); q.scene.userData.attaches = att; q.L.sculptes = su; return q; } finally { cibles.forEach((c, i) => { if (av[i]) c.addEventListener = av[i]; else delete c.addEventListener; }); if (qp) quitterLieu.add = q0; else delete quitterLieu.add; if (S) S.suivre(sv); ATT.v = at0; window.setInterval = si; } }
+  try { const q = construireScene0(id); for (const o of [q.L.sol, ...(q.L.solsPlus || [])]) if (o && !o.parent) o.updateMatrixWorld(true);   /* (10.568 : un sol qu'on touche du doigt sans le dessiner — jamais posé, il restait debout au milieu de la cour, comme une vitre : on ne pouvait plus aller au fond) */
+    q.scene.userData.attaches = att; q.L.sculptes = su; return q; } finally { cibles.forEach((c, i) => { if (av[i]) c.addEventListener = av[i]; else delete c.addEventListener; }); if (qp) quitterLieu.add = q0; else delete quitterLieu.add; if (S) S.suivre(sv); ATT.v = at0; window.setInterval = si; } }
 function construireScene0(id) {
   const scene = new THREE.Scene(), T = textures();
   scene.background = tex(T.ciel); scene.fog = new THREE.Fog(0xcfe6f7, 70, 160);
@@ -13138,7 +13139,8 @@ async function dessinerCorps(p) {
 /* les personnages en vrai 3D (un modèle animé : repos, marche, course) — pour l'instant, l'administrateur seul ;
    dans les films (Resident Evil, Silent Hill, S.O.S. Fantômes, Santa Carla), assis ou en train de danser : on reste le bonhomme dessiné */
 /* la bibliothèque des personnages 3D : pour chaque membre, ses tenues complètes (un modèle animé chacune : repos, marche, course) */
-export const AVATARS_3D = { 1: [{ id: "blanc", nom: "Moi, sculpté : chemise en jean, tee-shirt gris", f: "avatars/0001.glb?v=5#sculpte" }, { id: "photo", nom: "Mon ancien moi : T-shirt blanc, jean brut", f: "avatars/0001.glb?v=5" }] };   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
+export const AVATARS_3D = { 1: [{ id: "blanc", nom: "Moi, sculpté : chemise en jean, tee-shirt gris", f: "avatars/0001.glb?v=5#sculpte" }, { id: "photo", nom: "Mon ancien moi : T-shirt blanc, jean brut", f: "avatars/0001.glb?v=5" }, { id: "enfant", nom: "👦 Moi enfant : le sweat bordeaux du basketteur", enfant: 130, f: "avatars/0001.glb?v=5#sculpte=garcon1" }],
+  2: [{ id: "enfant", nom: "👦 Moi enfant : le pull bleu, le col à carreaux", enfant: 142, f: "avatars/0001.glb?v=5#sculpte=garcon2" }], 3: [{ id: "enfant", nom: "👦 Moi enfant : le pull crème, le col bleu", enfant: 124, f: "avatars/0001.glb?v=5#sculpte=garcon3" }], 4: [{ id: "enfant", nom: "👧 Moi enfant : le grand pull rose", enfant: 134, f: "avatars/0001.glb?v=5#sculpte=fille4" }] };   /* (10.568) enfant : la taille en cm ; au choix, jamais imposé — les laissez-passer 2, 3 et 4 gardent leur bonhomme tant qu'ils n'ont pas choisi */   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
 const av3Cache = {}; let gltfMod = null;
 // la taille d'un personnage 3D, mesurée sur son squelette (des pieds au sommet du crâne), dans les unités du modèle — la boîte englobante, elle, varie d'un modèle à l'autre (cheveux, armes, sac…)
 function hauteurOs(sc) { sc.updateMatrixWorld(true); const os = {}; sc.traverse(o => { if (o.isBone && !os[o.name]) os[o.name] = o; }); const y = n => os[n] ? os[n].getWorldPosition(new THREE.Vector3()).y : null;
@@ -13183,7 +13185,7 @@ function clipsDS(sc, mix, act, soldat) { sc.updateMatrixWorld(true); const q0 = 
 async function dansesAdmin(f, sc, mix, act) { if (!/avatars\/(0001|re2-mj)/.test(f) || !sc.getObjectByName("Hips")) return; const AD = await chargerAnimsMX("anims/danses-admin.json?v=4"); if (!AD) return;
   for (const n of DANSES_ADMIN) { const k = clipMXcible(AD, "d-" + ({ village: "ymca", breakdance: "break", thriller2: "thriller" }[n] || n), sc); if (k) { k.name = n; act[n] = mix.clipAction(k); } } }
 /* (10.473) notre personnage resculpté (outils/decors/gens.py, joueur) : l'ancien squelette continue de danser, de s'asseoir, de tenir les objets ; la sculpture le suit, os par os */
-async function habillerSculpte(A, chemin) { const S = MD.sculpte || await chargerMonde("sculpte"); if (!S) return; if (!S.a(chemin)) await S.charger(chemin); const sc = A.sc, P = S.personnage(chemin), u = P.userData; sc.updateMatrixWorld(true);
+async function habillerSculpte(A, chemin, K = { chev: .385, pied: .060 }) { const S = MD.sculpte || await chargerMonde("sculpte"); if (!S) return; if (!S.a(chemin)) await S.charger(chemin); const sc = A.sc, P = S.personnage(chemin), u = P.userData; sc.updateMatrixWorld(true);
   const os = {}; sc.traverse(o => { if (o.isBone && !os[o.name]) os[o.name] = o; }); const inv = new THREE.Matrix4(), m = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), sv = new THREE.Vector3();
   const lire = (o, q, p) => { m.multiplyMatrices(inv, o.matrixWorld).decompose(p, q, sv); };
   const LIENS = [["bassin", "Hips", null, null], ["buste", "Spine2", null, "bassin"], ["tete", "Head", null, "buste"], ["bras1", "LeftArm", "LeftForeArm", "buste", "avant1"], ["avant1", "LeftForeArm", "LeftHand", "bras1"], ["bras0", "RightArm", "RightForeArm", "buste", "avant0"], ["avant0", "RightForeArm", "RightHand", "bras0"],
@@ -13193,9 +13195,9 @@ async function habillerSculpte(A, chemin) { const S = MD.sculpte || await charge
   const mes = []; sc.traverse(o => { if (o.isMesh) mes.push(o); }); for (const o of mes) o.visible = false; const B0 = u.os.bassin.position.clone(), e = H0.y / B0.y; P.scale.setScalar(e); sc.add(P); const W = {}; for (const [n] of LIENS) W[n] = new THREE.Quaternion();
   let sk = null; P.traverse(o => { if (o.isSkinnedMesh) { sk = o.skeleton; o.frustumCulled = false; } }); const maj = sk.update.bind(sk);
   sk.update = () => { inv.copy(sc.matrixWorld).invert(); for (const [n, g, , par] of LIENS) { lire(os[g], q1, v1); W[n].copy(q1).multiply(R[n]); const b = u.os[n]; if (par) b.quaternion.copy(W[par]).invert().multiply(W[n]); else { b.quaternion.copy(W[n]); b.position.copy(v1).sub(H0).divideScalar(e).add(B0); } }
-    /* (les pieds au sol : la cheville la plus basse de la sculpture à la hauteur de celle du squelette) */ { let a = 9, b = 9; for (const k of [0, 1]) { lire(os[k ? 'RightFoot' : 'LeftFoot'], q1, v1); a = Math.min(a, (v1.y - F0[k]) / e); const c = u.os['cuisse' + JA[k]], t = u.os['tibia' + JA[k]]; v2.copy(u.os.bassin.position).add(v1.copy(c.position).applyQuaternion(W.bassin)).add(v1.copy(t.position).applyQuaternion(W['cuisse' + JA[k]])).add(v1.set(0, -.385, 0).applyQuaternion(W['tibia' + JA[k]])); b = Math.min(b, v2.y - .060); } u.os.bassin.position.y += a - b; }
+    /* (les pieds au sol : la cheville la plus basse de la sculpture à la hauteur de celle du squelette) */ { let a = 9, b = 9; for (const k of [0, 1]) { lire(os[k ? 'RightFoot' : 'LeftFoot'], q1, v1); a = Math.min(a, (v1.y - F0[k]) / e); const c = u.os['cuisse' + JA[k]], t = u.os['tibia' + JA[k]]; v2.copy(u.os.bassin.position).add(v1.copy(c.position).applyQuaternion(W.bassin)).add(v1.copy(t.position).applyQuaternion(W['cuisse' + JA[k]])).add(v1.set(0, -K.chev, 0).applyQuaternion(W['tibia' + JA[k]])); b = Math.min(b, v2.y - K.pied); } u.os.bassin.position.y += a - b; }
     u.vivre(performance.now()); if (u.apresPose) u.apresPose(); const g = A.girth || 1; P.scale.set(e * g, e, e * g); P.updateMatrixWorld(true); maj(); };
-  A.sculpte = P; A.teinter = (haut, bas2) => { const c = (haut || "") + (bas2 || ""); if (c === A.teinteC) return; A.teinteC = c; u.teindre({ 3: haut, 4: bas2 }); }; }
+  A.sculpte = P; A.kSculpte = e; A.teinter = (haut, bas2) => { const c = (haut || "") + (bas2 || ""); if (c === A.teinteC) return; A.teinteC = c; u.teindre({ 3: haut, 4: bas2 }); }; }
 function chargerAvatar3D(f) {
   if (!av3Cache[f]) av3Cache[f] = (async () => { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); const g = await new gltfMod.GLTFLoader().loadAsync(f);
     const sc = g.scene, bb = new THREE.Box3().setFromObject(sc), mix = new THREE.AnimationMixer(sc), act = {}; for (const c of g.animations) act[c.name] = mix.clipAction(c);
@@ -13227,16 +13229,19 @@ function chargerAvatar3D(f) {
       if (AM) for (const [n, c] of [["idle", homme ? "h-idle" : "f-idle"], ...(homme ? [] : [["run", "f-course"]]), ["mortMX", "h-mort"], ["chuteMX", "h-chute"]]) {   /* (des civils : leur marche et leur course à eux, sans arme ni allure militaire) */ const k = clipMXcible(AM, c, sc); if (k) { k.name = n; act[n] = mix.clipAction(k); } }
       if (act.mortMX) { act.mortMX.setLoop(THREE.LoopOnce); act.mortMX.clampWhenFinished = true; } }
     await dansesAdmin(f, sc, mix, act);
-    const A = { sc, mix, act, U, h: ho || (hb > .5 && hb < 5 ? hb : 1.744) }; if (/#sculpte/.test(f)) await habillerSculpte(A, "perso/joueur").catch(e => console.warn("joueur sculpté", e)); return A; })().catch(e => { console.warn("avatar 3D", e); return null; });   /* (la boîte d'un modèle compressé est fausse : sa vraie taille, 1,74 m) */
+    const A = { sc, mix, act, U, h: ho || (hb > .5 && hb < 5 ? hb : 1.744) }; { const e = f.match(/#sculpte=(\w+)/); if (e) { await habillerSculpte(A, "perso/" + e[1], { chev: .3035, pied: .0533 }); if (!A.sculpte) throw new Error("sculpture absente"); A.enfant = Object.values(AVATARS_3D).flat().find(t => t.f === f).enfant / 100 / (A.kSculpte * 1.58); }   /* (un enfant : à sa vraie taille ; la sculpture fait 1,58 m) */
+      else if (/#sculpte/.test(f)) await habillerSculpte(A, "perso/joueur").catch(e => console.warn("joueur sculpté", e)); } return A; })().catch(e => { console.warn("avatar 3D", e); return null; });   /* (la boîte d'un modèle compressé est fausse : sa vraie taille, 1,74 m) */
   return av3Cache[f]; }
 /* les héros de Resident Evil en vraie 3D (des modèles des jeux, animés : repos, marche, course) : quand on les joue, ou quand ils nous accompagnent */
 const herosSH = h => h >= 69 && h !== 95;   // (les héros de Silent Hill : 69 et au-delà — sauf Jill, 95, de Resident Evil)
 const HEROS_3D = { 23: "avatars/re2-barry.glb?v=4", 25: "avatars/re2-wesker.glb?v=5", 26: "avatars/re2-chris.glb?v=4", 95: "avatars/re2-jill.glb?v=5", 21: "avatars/re2-claire.glb?v=4", 22: "avatars/re-hunk.glb?v=4", 24: "avatars/re2-leon.glb?v=4", 72: "avatars/sh-maria.glb?v=1", 71: "avatars/sh-angela.glb?v=1", 100: "avatars/sh-harry.glb?v=1", 69: "avatars/sh-james.glb?v=1", 73: "avatars/sh-lisa.glb?v=2", 110: "avatars/sh-heather.glb?v=1", 111: "avatars/sh-alessa.glb?v=1" };   // (69 : James, 71 : Angela, 72 : Maria, 73 : Lisa, 110 : Heather, 111 : Alessa, 100 : Harry Mason — celui qu'on joue — dans Silent Hill)
 const MJ_3D = "avatars/re2-mj.glb?v=1";
-const tenueAv3 = info => { if (info.mj) return { id: "mj", f: MJ_3D }; if (info.heros && HEROS_3D[info.heros]) return { id: "heros" + info.heros, f: HEROS_3D[info.heros] }; const l = AVATARS_3D[info.numero]; if (!l) return null; const a = info.av3 || {}; if (a.t === "ancien") return null; return l.find(t => t.id === a.t) || l[0]; };   /* (« ancien » : il a choisi de garder son ancien bonhomme) */
+/* (la sculpture de quelqu'un, pour les films : l'enfant qu'il a choisi, sinon le joueur n° 1) */
+const sculpteDe = info => { const t = (AVATARS_3D[info.numero] || []).find(t => t.enfant && t.id === (info.av3 || {}).t); return t ? "perso/" + t.f.split("=").pop() : info.numero === 1 ? "perso/joueur" : null; };
+const tenueAv3 = info => { if (info.mj) return { id: "mj", f: MJ_3D }; if (info.heros && HEROS_3D[info.heros]) return { id: "heros" + info.heros, f: HEROS_3D[info.heros] }; const l = AVATARS_3D[info.numero]; if (!l) return null; const a = info.av3 || {}; if (a.t === "ancien") return null; return l.find(t => t.id === a.t) || (l[0].enfant ? null : l[0]); };   /* (« ancien » : il a choisi de garder son ancien bonhomme) */
 const av3OK = p => !!(tenueAv3(p.info) && M.L && (p.info.mj ? M.lieu === "fetes" : p.info.heros && HEROS_3D[p.info.heros] ? (herosSH(p.info.heros) ? !!M.L.sh : M.L.apo && !M.L.sh) : !p.info.vrai && !p.info.pnj && !M.L.apo && !M.L.lb && !M.L.sh && !estBttf(M.lieu)));
 // (la taille et le poids : plus grand ou plus petit que 1,75 m ; plus large ou plus mince selon la corpulence — l'indice de masse corporelle, comparé à celui du modèle)
-function corpsAv3(p, A) { const a = p.info.av3 || {}, k = TAILLE_3D * (p.info.heros ? ([71, 72, 73].includes(p.info.heros) ? .96 : [110, 111].includes(p.info.heros) ? .93 : 1) : hauteurDe(p)) / A.h, t = a.taille ? Math.max(.57, Math.min(1.2, a.taille / 175)) : (A.taille0 || 1);   /* (Coraline : une enfant, 1,39 m, si l'on n'a pas choisi sa taille) */
+function corpsAv3(p, A) { if (A.enfant) { A.sc.scale.setScalar(A.enfant * hauteurDe(p)); A.girth = 1; girthAv3(A); return; } const a = p.info.av3 || {}, k = TAILLE_3D * (p.info.heros ? ([71, 72, 73].includes(p.info.heros) ? .96 : [110, 111].includes(p.info.heros) ? .93 : 1) : hauteurDe(p)) / A.h, t = a.taille ? Math.max(.57, Math.min(1.2, a.taille / 175)) : (A.taille0 || 1);   /* (Coraline : une enfant, 1,39 m, si l'on n'a pas choisi sa taille) */
   const l = a.poids ? Math.max(.82, Math.min(1.4, Math.sqrt(a.poids / Math.pow((a.taille || 175) / 100, 2) / 23))) : 1; A.sc.scale.setScalar(k * t); A.girth = l; girthAv3(A); }
 /* le poids : chaque os du tronc et des membres s'élargit autour de lui-même (seulement pour la peau qu'il porte) ; les os enfants n'héritent pas
    de cet élargissement — sinon (avec tout le personnage élargi en largeur) bras et jambes se déformaient en dansant, comme désarticulés */
