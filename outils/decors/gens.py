@@ -1077,4 +1077,5 @@ def chasseur3(): return _chasseur(dict(m=1.10, menton=1.50, joue=1.02, nez=1.10,
 def chasseur4(): return _chasseur(dict(m=1.14, menton=1.50, joue=1.06, nez=.98, nezl=1.36, sourire=1.10), 'WINSTON', 'ras', '#1d1613', 1.10, moustache_, '#7d5239')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py')).read())   # les Parisiens de 1990
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laissez.py')).read())   # les laissez-passer 4 et 1, enfants
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caserne_gens.py')).read())   # les gens de la caserne : gendarmes, barmen, musiciens, danseurs
 if __name__ == '__main__': fabriquer(globals()[NOM])

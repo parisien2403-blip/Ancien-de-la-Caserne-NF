@@ -10121,7 +10121,7 @@ export async function ouvrir(ctx) {
     if (GBm) { GBm.animerGB(dt); if (M.L.gbMess) { GBm.animerSlimer(Math.min(.05, dt), performance.now()); GBm.animerCombatGB(Math.min(.05, dt), performance.now()); } }
     if (GBm && M.gbCombat && M.gbCombat.sp) GBm.animerCombatSP(Math.min(.05, dt), performance.now());
     balayerFigurants(t); if (MD.passants) MD.passants.tic(performance.now()); animerNeige(t); animerPNJ(); animerMaman(); animerEboueurs(); animerGendarme(); animerGendarme2(); animerRondes(); try { animerFille(); } catch (e) {} animerProf(); animerDJ(t); animerBarman(t); animerBarmanSS(t); animerPromeneur(t); animerSonRue(); animerPassants(t); animerPigeons(t); animerHalloween(t); animerServeurs(); animerHwFete(); animerDanseur(); animerMJ(); animerHernandez(); animerBeeGees(); animerVillagePeople(); animerSmith(); animerGroupe(); animerEcran(Math.min(.1, (performance.now() - (M.ecranT || performance.now())) / 1000)); M.ecranT = performance.now(); (MD.bttf && MD.bttf.animerHV(performance.now())); M.L && M.L.parImage && M.L.parImage();
-    for (const p of M.gens.values()) if (p.av3) animerAvatar3D(p, dt); else if (p.corps && (herosSH(p.info.heros) || (p.av3T && !p.av3Rate && performance.now() - p.av3T < 8000))) p.corps.visible = false;   /* (en attendant son modèle 3D : pas l'ancien bonhomme, qui apparaissait puis disparaissait) */   // (Maria, Angela : pas de silhouette plate en attendant son modèle 3D)
+    for (const p of M.gens.values()) if (p.s3) MD.casernegens.animer(p, dt, t); else if (p.av3) animerAvatar3D(p, dt); else if (p.corps && (herosSH(p.info.heros) || (p.av3T && !p.av3Rate && performance.now() - p.av3T < 8000))) p.corps.visible = false;   /* (en attendant son modèle 3D : pas l'ancien bonhomme, qui apparaissait puis disparaissait) */   // (Maria, Angela : pas de silhouette plate en attendant son modèle 3D)
     for (const p of M.gens.values()) if (p.corps && p.corps.droit) { const c = M.camera.position, gp = p.g.position, dx = c.x - gp.x, dz = c.z - gp.z;
       if (p.corps.rotation.order !== "YXZ") p.corps.rotation.order = "YXZ";   // (d'abord tourné vers la caméra, puis penché en arrière autour de son propre axe : dans l'autre ordre, le panneau basculait de côté dès qu'on prenait une direction)
       p.corps.rotation.y = Math.atan2(dx, dz); p.corps.rotation.x = -Math.min(p.info.dj || p.info.barman ? 0 : .3, Math.max(0, Math.atan2(c.y - gp.y - 1, Math.hypot(dx, dz))));
@@ -13113,6 +13113,8 @@ function cielCouchant() { if (CIEL_COUCHANT) return CIEL_COUCHANT; let g0 = 7; c
     for (let i = 0; i < 90; i++) { const x = al() * w, y = h * (.33 + al() * .15), rw = 30 + al() * 110, rh = 3 + al() * 8; for (const dx of [-w, 0, w]) { const gg = c.createRadialGradient(x + dx, y, 1, x + dx, y, rw); gg.addColorStop(0, `rgba(255,${210 + (al() * 30) | 0},${200 + (al() * 30) | 0},${.18 + al() * .22})`); gg.addColorStop(1, "rgba(255,220,210,0)"); c.fillStyle = gg; c.beginPath(); c.ellipse(x + dx, y, rw, rh, 0, 0, 7); c.fill(); } } }));
   CIEL_COUCHANT.mapping = THREE.EquirectangularReflectionMapping; CIEL_COUCHANT.colorSpace = THREE.SRGBColorSpace; return CIEL_COUCHANT; }
 async function dessinerCorps(p) {
+  /* (10.569) les gens de la caserne : sculptés (casernegens.js) ; si la sculpture n'arrive pas, l'ancien bonhomme dessiné */
+  if (p.info.pnj && !p.sans3D && M.L && !M.L.apo && !M.L.sh && !M.L.lb) try { const CG = MD.casernegens || await chargerMonde("casernegens"), nom3 = CG.qui(p.info); if (nom3) { if (!M || M.gens.get(p.info.numero) !== p) return; await CG.dresser(p, nom3); return; } } catch (e) { console.warn("sculpture absente :", p.info.numero, e); p.sans3D = true; if (MD.casernegens) MD.casernegens.oter(p); if (!M || M.gens.get(p.info.numero) !== p) return; }
   const tete = await chargerTete(p.info.numero, p.info.tete_v, p.info.teteUrl);
   if (!M) return;
   const c = dessinerBonhomme({ ...p.info, moi: p.moi, large: true }, tete);
@@ -13505,7 +13507,7 @@ function trierVisibles() {
 }
 function libererPoses(p) { const c = p.posesCache; if (c) for (const k of Object.keys(c)) { c[k].dispose(); delete c[k]; } }
 function retirerAncien(numero) { const p = M && M.gens.get(numero); if (!p) return;
- M.scene.remove(p.g); M.gens.delete(numero); libererPoses(p);
+ M.scene.remove(p.g); M.gens.delete(numero); libererPoses(p); if (p.s3) MD.casernegens.oter(p);
   if (p.corps) { p.corps.geometry.dispose(); p.corps.material.dispose(); } }   // (la mémoire est rendue quand quelqu'un s'en va)
 // le nom de celui qui parle : à Resident Evil, celui de son héros (Chris, Claire, Leon…), pas celui du joueur
 function nomParle(p) { if (M.L && M.L.sh && SH_IDN[p.info.numero]) return SH_NOMS[SH_IDN[p.info.numero]];   /* (à Silent Hill, chacun sous son vrai nom — même si un ancien nom traîne dans les réglages) */

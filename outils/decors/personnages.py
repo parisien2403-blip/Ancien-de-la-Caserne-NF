@@ -12,8 +12,8 @@ from math import sin, cos, pi
 TAG = {}
 @contextmanager
 def os_(b, f=None, teinte=None):   # les morceaux posés ici suivent l'os b ; f(V) -> (os2, poids de l'os2)
-    L = G.objs[G.cur]; k = len(L); yield
-    for i in range(k, len(L)): TAG[(G.cur, i)] = (b, f, teinte)
+    cur = G.cur; L = G.objs[cur]; k = len(L); yield
+    for i in range(k, len(L)): TAG.setdefault((cur, i), (b, f, teinte))   # (un os_ dans un os_ : le plus proche l'emporte)
 def pt(p):   # un point local -> le monde (la pile de repères)
     p = np.asarray(p, float)
     for M, t in reversed(G.st): p = p@M.T+t

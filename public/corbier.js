@@ -2164,7 +2164,7 @@ float eauCa(vec2 p) { float c = 0.; vec2 q = p * 1.25; for (int i = 0; i < 4; i+
     const a15 = L.anim; L.anim = (tm) => { try { a15 && a15(tm); } catch (e) {} if (!M || M.L !== L) return; const t = tm || performance.now(); let p = M.gens.get(CHEF);
       if (!p) { const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(115)) || {}; p = ajouterAncien({ numero: CHEF, nom: P.nom || "Le chef de poste", tenue: P.tenue || "tshirt", couleur: P.couleur || "#6b7a3a", bas: P.bas || "#d8c49a", pieds: P.pieds || "#f4f4f2", short: true, camescope: true, reglage: P.reglage || null,   /* (10.138 : son propre réglage, dans les PNJ de l'administrateur) */
           teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, 115) : "images/pere-tete.png", pnj: true, sansVerre: true, x: ETAPES[0][0], z: ETAPES[0][1] }); if (!p) return; }
-      p.info.danse = "camescope"; const pc = p.corps || p.g; if (cam.parent !== pc) pc.add(cam);
+      p.info.danse = "camescope"; const pc = p.corps || p.g; if (cam.parent !== pc) pc.add(cam); cam.visible = !p.s3;   /* (10.569 : sculpté, il a déjà son caméscope au poing) */
       // le caméscope devant l'œil, tourné là où il filme ; la petite lumière rouge clignote
       const h = (typeof tailleBonhomme === "function" ? tailleBonhomme() : 1.75) * (p.corps ? 1 / (p.corps.scale.y || 1) : 1); cam.position.set(h * .2 / 420 * 200 * .0 + h * 200 / 420 * (16 / 200), h * (420 - 100) / 420, .06);   /* (dans la main, devant l'œil, sur le panneau du bonhomme) */ cam.userData.led.visible = Math.floor(t / 500) % 2 === 0;
       const [ex, ez] = ETAPES[k], g = p.g.position, d = Math.hypot(g.x - ex, g.z - ez);
