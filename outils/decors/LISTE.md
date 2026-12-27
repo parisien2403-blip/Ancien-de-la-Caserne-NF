@@ -203,3 +203,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `halle.py` → `rue/halle.bin` (10.559) : le marché couvert Saint-Quentin (travées de fonte, meulière, briques en losanges, porche, étals, toit de zinc à verrières).
 - `lamartine_f.py` → `rue/lamartine_f.bin` (10.564) : le lycée Lamartine, 121 rue du Faubourg-Poissonnière (hôtel aux persiennes, comble d'ardoise, portail), l'annexe de briques du n° 119, la barrière et le potelet du trottoir ; d'après photos.
 - `lamartine.py` → `rue/lamartine` (10.565) : l'intérieur du lycée Lamartine — passage, véranda, cour pavée, escalier, jardin, grande cour, long bâtiment de briques, préau, buste (lieu `lamartine`, `public/lamartine.js`)
+- `carrefour.py` → `rue/carrefour.bin` (10.567) : le carrefour Poissonnière / La Fayette d’après photos — l’immeuble arrondi du Rallye du Nord (sculpté à plat puis cintré le long de sa courbe), l’immeuble aux arcades, la barrière à croix.
