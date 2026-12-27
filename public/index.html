@@ -2395,7 +2395,7 @@
   // l'appartement de l'escalier Z : l'administrateur, et les badges qu'il y invite (la même liste dans src/index.js)
   const APPART_INVITES = [2, 3, 4, 11], appartOuvert = () => !!(moi && (moi.admin || APPART_INVITES.includes(Number(moi.numero))));   /* (les laissez-passer 02, 03, 04, 0011 : toujours) */   // (les invités : seulement quand l'administrateur l'a ouvert)
   let appartLibre = false;
-  const CASERNE_TRAVAUX = true;   // (la caserne fermée pour travaux : l'administrateur seul y entre)
+  const CASERNE_TRAVAUX = false;   // (la caserne fermée pour travaux : l'administrateur seul y entre)
   async function ouvrirMatrice() {
     if (mxOuverte) return;
     if (!enLigne || !moi || !moi.token || !estValide()) { $("mxVoile").innerHTML = "<span>Connecte-toi pour entrer dans la Matrice.</span>"; $("mxVoile").hidden = false; return; }
@@ -3427,6 +3427,7 @@
 
   /* ===== Version de l'appli et nouveautés (la plus récente en premier) ===== */
   const VERSIONS = [
+  ["10.593", "27 décembre 2026", ["🎉 La caserne rouvre à tout le monde ! Paris 1990 entièrement refait : la caserne, tout le quartier, Montmartre, Notre-Dame, les Champs-Élysées, Le Corbier… Bonne balade !"]],
   ["10.592", "27 décembre 2026", ["Les passants ne se rentrent plus dedans : ils tiennent leur droite et s'évitent. En quittant le Corbier par le petit train, la musique du concert s'arrête. Dans le taxi, on entend la rue."]],
   ["10.591", "27 décembre 2026", ["Les jeux et la caserne sont plus fluides, surtout sur les téléphones : Silent Hill, Resident Evil, Retour vers le futur, la grande cour"]],
   ["10.590", "27 décembre 2026", ["Les jeux du vidéo-club ne se figent plus en pleine partie, et la bataille de boules de neige a ses voix d'enfants et le vrai geste pour lancer"]],
