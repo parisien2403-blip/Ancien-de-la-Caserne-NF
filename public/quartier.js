@@ -373,6 +373,11 @@ function construireQuartier(A, L, scene) { QU_culDeSac(); const S = MD.sculpte, 
   const EG = QU_eglise({ L, scene, ET, eLoc, eMon, TROT, S, KM });
   L.obsQU = OBS; L.luQU = lu;
   L.limites = (x, z) => { const [lx, ly] = eLoc(x, z), e = EG.libre(lx, ly); if (e === false) return false; return !!(lu(x, z) & 1) && !cogne(x, z); };
+  /* (10.571) la caméra ne rentre plus dans les immeubles : du bonhomme vers elle, on s'arrête au premier point qui n'est ni rue ni trottoir (la carte), puis on l'écarte un peu du mur */
+  const bati = (x, z) => { if (lu(x, z) === 0) return true; const T = OBS.get(oCle(x, z)); if (T) for (const o of T) if (o.mur) { const dx = x - o[0], dz = z - o[1]; if (Math.abs(dx * o[2] + dz * o[3]) < o[4] && Math.abs(-dx * o[3] + dz * o[2]) < o[5]) return true; } return false; };
+  L.camBati = bati; L.contraindreCam = (pos, moi) => { const h = moi.g.position; if (bati(h.x, h.z)) return false; const dx = pos.x - h.x, dz = pos.z - h.z, l = Math.hypot(dx, dz); if (l < .05 || pos.y > h.y + 24) return false; const ux = dx / l, uz = dz / l; let d = 0; while (d < l + .4 && !bati(h.x + ux * d, h.z + uz * d)) d += .15; let pris = false;
+    if (d < l + .4) { pris = true; const r = Math.max(.12, Math.min(l, d - .55)), k = r / l; pos.set(h.x + ux * r, h.y + 1.3 + (pos.y - h.y - 1.3) * k, h.z + uz * r); if (r < 1.7) pos.y += (1.7 - r) * 1.0; }
+    let ex = 0, ez = 0; for (let a = 0; a < 8; a++) { const c = Math.cos(a * PI / 4), s = Math.sin(a * PI / 4); if (bati(pos.x + c * .55, pos.z + s * .55)) { ex -= c; ez -= s; } } const e = Math.hypot(ex, ez); if (e > .1 && !bati(pos.x + ex / e * .35, pos.z + ez / e * .35)) { pos.x += ex / e * .35; pos.z += ez / e * .35; } return false; };
   L.hauteur = (x, z) => { const [lx, ly] = eLoc(x, z), h = EG.hauteur(lx, ly); if (h != null) return h; return lu(x, z) & 2 ? 0 : TROT; };
   /* ---------- la matière du sol, par dalles de 120 m ---------- */
   /* le bitume des rues, d'après les vues de rue (Panoramax) : le trottoir gris clair, la chaussée grise ; le grain, les reprises, les fissures, sans raccord */

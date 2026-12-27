@@ -12799,6 +12799,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
   else if (devantMur && M.camera.position.distanceTo(vise) > pos.distanceTo(vise)) { M.camera.position.copy(pos); M.camVise.lerp(vise, .2); }   // (devant un mur : tout de suite, sans traverser le mur)
   else { const k = 1 - Math.pow(M.enCage ? .86 : .94, (M.dtCam || .016) * 60); M.camera.position.lerp(pos, k);   // (dans la cage d'escalier, la caméra suit plus vite : en descendant, on ne sort plus de l'image)
     M.camVise.lerp(vise, k); }   // (le même suivi, quelle que soit la vitesse du téléphone)
+  if (M.L.camBati && moi && M.L.camBati(M.camera.position.x, M.camera.position.z) && !M.L.camBati(pos.x, pos.z)) { M.camera.position.copy(pos); M.camVise.lerp(vise, .35); }   /* (10.571) même pendant le glissement, la caméra ne traverse pas un immeuble */
   // (les planches clouées en travers d'un escalier : entre la caméra et son bonhomme, on ne les voit pas — elles ne bouchent plus la vue)
   if (M.L.masquesCam && moi) { const c = M.camera.position, dp = c.distanceTo(moi.g.position); for (const o of M.L.masquesCam) { const dc = c.distanceTo(o.position); o.visible = !(dc < dp && dc < 3.2); } }
   if (moi && !M.L.interieur && M.toitY != null && M.camera.position.y > M.toitY - .35) M.camera.position.y = Math.max(moi.g.position.y + 1.3, M.toitY - .35);   /* (sous un toit : jamais au-dessus, même pendant le glissement) */
