@@ -2440,6 +2440,8 @@
         surPingPong: () => { infoMatrice("🏓 La table de ping-pong…", 1500);
           import("./pingpong.js?v=" + VERSION).then(f => { MX.jouer("pingpong"); f.ouvrirPingPong({ envoyerScore: score => api("POST", "/api/flipper?jeu=pingpong", { score }), surFerme: () => MX && MX.jouer(null) }); })
             .catch(e => infoMatrice("Le ping-pong n'a pas pu démarrer : " + e.message, 6000)); },
+        surBorne: (jeu, titre) => { import("./bornes.js?v=" + VERSION).then(f => { MX.jouer("borne"); f.ouvrirBorne({ jeu, titre, surFerme: () => MX && MX.jouer(null) }); })
+            .catch(e => infoMatrice("La borne n'a pas pu démarrer : " + e.message, 6000)); },   // (10.596)
         surFlipper: () => { infoMatrice("🎰 Le flipper s'allume…", 2000);
           import("./flipper.js?v=" + VERSION).then(f => { MX.jouer("flipper"); f.ouvrirFlipper({ envoyerScore: score => api("POST", "/api/flipper", { score }), surFerme: () => MX && MX.jouer(null) }); })
             .catch(e => infoMatrice("Le flipper n'a pas pu démarrer : " + e.message, 6000)); },
@@ -3427,6 +3429,7 @@
 
   /* ===== Version de l'appli et nouveautés (la plus récente en premier) ===== */
   const VERSIONS = [
+  ["10.596", "27 décembre 2026", ["Sur les Grands Boulevards, La Tête dans les Nuages est ouverte : une immense salle de jeux, un manège, un piano géant où l'on marche, et dix jeux où l'on joue pour de vrai !"]],
   ["10.595", "27 décembre 2026", ["Le Pizza Hut des Grands Boulevards est ouvert, tout près du Memphis : on entre, on commande sa pizza en caisse et on la mange à table."]],
   ["10.594", "27 décembre 2026", ["Le McDonald's des Grands Boulevards est ouvert, au coin en face du Rex : on entre, on commande son menu, on monte manger à l'étage avec vue sur le Rex."]],
   ["10.593", "27 décembre 2026", ["🎉 La caserne rouvre à tout le monde ! Paris 1990 entièrement refait : la caserne, tout le quartier, Montmartre, Notre-Dame, les Champs-Élysées, Le Corbier… Bonne balade !"]],
