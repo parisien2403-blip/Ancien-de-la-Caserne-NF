@@ -13277,7 +13277,8 @@ function poserAvatar3D(p) { if (!av3OK(p)) return; const T = tenueAv3(p.info); i
     // (Maria, Angela, dans le brouillard sombre de Silent Hill : un peu de sa propre lumière, sinon on ne voyait qu'une ombre noire)
     if (herosSH(p.info.heros) && !A.eclaire) { A.eclaire = true; A.sc.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.map && m.emissive) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .42; m.needsUpdate = true; } }); } }); }
 function animerAvatar3D(p, dt) { const A = p.av3; if (!A) return; if (A.sc.parent !== p.g) { p.av3 = null; return; }
-  if (p.capArr) { p.capArr = false; A.sc.rotation.y = p.g.rotation.y; p.g.rotation.y = 0; }   /* (10.580 : le cap d'arrivée passe au modèle lui-même ; laissé sur le groupe, il s'ajoutait à chaque pas : on marchait à reculons) */
+  if (p.capArr) { p.capArr = false; A.sc.rotation.y = p.g.rotation.y; p.g.rotation.y = 0; }
+  else if (p.moi && p.cible && !M.cine && p.g.rotation.y && !p.installe && !p.siegeV) { A.sc.rotation.y += p.g.rotation.y; p.g.rotation.y = 0; }   /* (10.581 : pareil après le réveil et toutes les cinématiques — on repart toujours droit) */   /* (10.580 : le cap d'arrivée passe au modèle lui-même ; laissé sur le groupe, il s'ajoutait à chaque pas : on marchait à reculons) */
   if (p.coupe3D || p.deguise) { A.sc.visible = false; if (p.corps) p.corps.visible = false; return; }   // (coupée en deux par Pyramid Head : ce sont ses deux moitiés qu'on voit)
   const assis = (Number.isInteger(p.info.assis) && M.L.tabourets && M.L.tabourets[p.info.assis]) || p.siegeV, use =   /* (p.siegeV : assis sur une selle, la Vespa de Montmartre) */ av3OK(p) && (assis || !Number.isInteger(p.info.assis)) && !p.info.mortT && !p.info.joue && (!p.info.slow || p.mains) && !(p.info.danse && /ymca|slow|chant|clavier|guitare|batterie/.test(String(p.info.danse)));
   if (p.info.mortT && p.info.heros && av3OK(p)) { mort3D(p, A, dt); return; }
