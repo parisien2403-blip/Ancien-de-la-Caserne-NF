@@ -7193,7 +7193,7 @@ function construireAppart(A, L, scene) {
   L.couloirAppart = [-XC - .05, XC + .05, Z_FOND - 1.6, Z_BOUT]; L.marchesAppart = [ZM0 - .25, ZM1 + .25];
   L.portesAppart = [[.2, XC + .1, P.entree - .6, P.entree + .6], ...[[P.ch1, -1], [P.ch2, -1], [P.ch3, 1], [P.sdb, 1], [P.wc, -1], [P.salon, -1], [P.salon2, -1], [P.cuisine, 1]].map(([c, g]) => g < 0 ? [-XC - 1.1, -XC + .1, c - .6, c + .6] : [XC - .1, XC + 1.1, c - .6, c + .6])];   // (le couloir, et devant chaque porte : on ne pose rien)
   meublesSalonTele(L, scene, mb, R[10], H4); meublesChambres(L, scene, mb, R[1], R[2], R[3]); meublesInventaire(L, scene, mb, R[10]); meublesInventaire2(L, scene, mb, R[10]); for (const m of L.meublesAppart) if (!m.base) { m.base = { x: m.g.position.x, z: m.g.position.z, ry: m.g.rotation.y }; majBoiteMeuble(m); }   /* (les nouveaux meubles du salon de la télé) */
-  chargerEtatAppart(L);   // (la place de chaque meuble, enregistrée)
+  L.etatAppart = chargerEtatAppart(L);   // (la place de chaque meuble, enregistrée)
   if (PEINT && PEINT.appart) { const mbl = new Set(L.meublesAppart.map(q => q.g)), s = new Set(sols); PEINT.appart(L, scene, scene.children.filter(o => !enfants0.has(o) && !o.isLight && !mbl.has(o) && !s.has(o) && !o.userData.garde)); }   // (10.464 : tout l'appartement, modelé et éclairé dans Blender)
   if (PEINT) PEINT.salon(L, scene);   // (10.419 : le salon de la télé, modelé et éclairé dans Blender ; s'il n'arrive pas, l'ancien reste)
   L.limites = (x, z) => R.some(([a, b, c, d]) => x >= a && x <= b && z >= c && z <= d) && !FIXES.some(([a, b, c, d]) => x > a - MARGE && x < b + MARGE && z > c - MARGE && z < d + MARGE)
@@ -7349,7 +7349,7 @@ function meublesChambres(L, scene, mb, R1, R2, R3) { const M3 = (c, r = .8, o = 
   { const m = nouveau("Bureau de travail et sa chaise", R1); bureau(m.g); caserMeuble(L, m, R1); }
   { const m = nouveau("Grand miroir debout", R1), g = m.g, cadre = M3(0x2a2a2c, .4);   // (le grand miroir rectangulaire, posé debout contre le mur, un peu incliné)
     const p2 = new THREE.Group(); p2.rotation.x = -.1; p2.position.z = .08; g.add(p2); bx(p2, .62, 1.62, .04, cadre, 0, .81, 0); bx(p2, .54, 1.54, .01, miroir, 0, .81, .022); caserMeuble(L, m, R1); }
-  { const m = nouveau("Drapeau du PSG", R1); m.suspendu = true; m.mural = true; texPSG = texPSG || tex(toilePSG()); const d = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: texPSG, roughness: .9, side: THREE.DoubleSide })); d.position.z = .02; m.g.add(d);
+  { const m = nouveau("Drapeau du PSG", R1); m.suspendu = true; m.mural = true; texPSG = texPSG || tex(toilePSG()); const d = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: texPSG, roughness: .9, side: THREE.DoubleSide })); d.position.z = .055; m.g.add(d);
     murMeuble(L, m, R1, "z1", .5, 1.6); }
   // la deuxième chambre : la penderie, le lit à barreaux, deux bergères Louis XVI (velours bordeaux, noyer, pieds cannelés)
   { const m = nouveau("Penderie noire à miroirs", R2); penderie(m.g); caserMeuble(L, m, R2); }
@@ -7437,7 +7437,7 @@ function meublesInventaire(L, scene, mb, rect) { const M3 = (c, r = .8, o = {}) 
    ["Horloge capucine", (g, bo) => { bx(g, .14, .2, .09, M3(0xc9a227, .3, { metalness: .8 }), 0, .1, 0); bx(g, .16, .02, .1, bo, 0, .21, 0); const cl = cy(g, .02, .02, .03, M3(0xc9a227, .3, { metalness: .8 }), 0, .25, 0, 10); void cl; const c = cadran(.05); c.position.set(0, .12, .046); g.add(c); }]]
     .forEach(([nom, f], i) => { const m = nouveau(nom, { surMeuble: true }); f(m.g, M3([0x6a3418, 0x4a2a14, 0x7a4a24][i], .4)); });
   // le drapeau du PSG (un deuxième, dans l'inventaire)
-  { const m = nouveau("Drapeau du PSG (2)", { suspendu: true, mural: true }); texPSG = texPSG || tex(toilePSG()); const d = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: texPSG, roughness: .9, side: THREE.DoubleSide })); d.position.z = .02; m.g.add(d); m.g.position.y = 1.6; }
+  { const m = nouveau("Drapeau du PSG (2)", { suspendu: true, mural: true }); texPSG = texPSG || tex(toilePSG()); const d = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: texPSG, roughness: .9, side: THREE.DoubleSide })); d.position.z = .055; m.g.add(d); m.g.position.y = 1.6; }
 }
 // le Minitel : on se connecte, comme en 1990 — le code du service, le bip du modem, la page d'accueil en mosaïque de couleurs
 function ouvrirMinitel() { if (!M || document.getElementById("minitel")) return; const nom = esc(((M.ctx.moiInfo && M.ctx.moiInfo().nom) || "").toUpperCase());
@@ -9683,12 +9683,11 @@ export async function apercuLieu(conteneur, id) {
 }
 
 /* précharger, pendant qu'on est encore sur l'accueil : le moteur 3D, le chargeur de modèles, et notre bonhomme en 3D — à l'entrée dans la caserne, tout est prêt */
-export async function precharger(numero) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l) for (const t of l) if (!t.enfant) await chargerAvatar3D(t.f); else { gltfMod = gltfMod || await import("./vendor/GLTFLoader.js?v=1"); } } catch (e) {} }
+export async function precharger(numero, choix) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l && choix !== "ancien") await chargerAvatar3D((l.find(t => choix ? t.id === choix : t.enfant) || l[0]).f); } catch (e) {} }
 export async function ouvrir(ctx) {
   // ctx : { conteneur, moi, token, admin, urlTete(numero, v), surFil(liste), surPresents(liste), surComptes(c), surInfo(t), surErreur(t), surLieu(id), surToucherAncien(p) }
   if (M) fermer();
   THREE = THREE || await import(window.CASERNE_THREE || THREE_URL);
-  if (window.CASERNE_CINE_MAIN) chargerMainPince().catch(() => {});   /* (la main géante de l'arrivée : chargée tout de suite, pendant que la caserne se construit) */
   const T = textures();
   // un petit téléphone (peu de mémoire, petite carte graphique : Galaxy A22, A12…) : tout est allégé, sinon le navigateur manque de mémoire et recharge la page
   PETIT = !!(navigator.deviceMemory && navigator.deviceMemory <= 4);
@@ -10108,14 +10107,12 @@ export async function ouvrir(ctx) {
     const fpIci = premiereObligee();   // (10.128 : et dans les intérieurs qui la demandent — la galerie marchande du Corbier)
     if (fpIci && !M.premiere && !M.cine && M.gens.get(M.moiNum)) { premiere(true); M.fpJouffroy = true; }   // (10.96 : à Montmartre aussi, la première personne obligatoire)
     else if (!fpIci && M.fpJouffroy) { M.fpJouffroy = false; if (M.premiere) premiere(false); }
-    if (M.lieu === "appart" && !M.fpAppart && !M.cine && M.gens.get(M.moiNum)) { M.fpAppart = true; if (!M.premiere) { premiere(true); M.fpAuto = true; } }
+    if (M.lieu === "appart" && !M.fpAppart && !M.cine && !window.CASERNE_REVEIL && M.gens.get(M.moiNum)) { M.fpAppart = true; if (!M.premiere) { premiere(true); M.fpAuto = true; } }
     else if (M.lieu !== "appart" && M.fpAppart) { M.fpAppart = false; if (M.fpAuto && M.premiere) premiere(false); M.fpAuto = false; }
-    /* l'arrivée : l'écran « Ouverture des grilles… » reste là jusqu'à ce que la main soit prête — plus d'aperçu de la caserne, ni d'écran noir, avant qu'elle descende */
-    if (window.CASERNE_CINE_MAIN && !M.voileArrivee && !M.mainPartie) { const v = M.voileArrivee = voile("background:linear-gradient(180deg,#5fa8e6,#bfe0f7);opacity:1;transition:opacity .7s;z-index:9;display:grid;place-items:center;color:#1f2a37;font:700 16px Lato,sans-serif;text-align:center");
-      if (v) { v.textContent = "Ouverture des grilles…"; M.voileArriveeT = performance.now(); } }
-    if (M.voileArrivee && !M.cine && (!window.CASERNE_CINE_MAIN || performance.now() - M.voileArriveeT > 20000)) { window.CASERNE_CINE_MAIN = false; const v = M.voileArrivee; M.voileArrivee = null; v.style.opacity = "0"; setTimeout(() => v.remove(), 800); }   /* (pas de main, finalement : on montre le lieu) */
-    if (window.CASERNE_CINE_MAIN && PETIT) window.CASERNE_CINE_MAIN = false;   /* (petit téléphone : pas de main géante à l'arrivée — 3D lourde, au pire moment) */
-    if (window.CASERNE_CINE_MAIN && M.lieu === "grande" && !M.cine && M.gens.get(M.moiNum)) { window.CASERNE_CINE_MAIN = false; M.mainPartie = true; cineMain(); }   // (la main géante qui nous pose dans la cour)
+    /* (10.574) l'arrivée : l'écran noir reste là jusqu'à ce que la chambre soit prête, puis l'on ouvre les yeux dans son lit */
+    if (window.CASERNE_REVEIL && !M.voileArrivee && !M.cine) { const v = M.voileArrivee = voile("background:#000;opacity:1;transition:opacity .4s;z-index:9;display:grid;place-items:center;color:#6b6560;font:italic 16px Lato,sans-serif;text-align:center"); if (v) { v.textContent = "Tu dors encore…"; M.voileArriveeT = performance.now(); } }
+    if (window.CASERNE_REVEIL && M.lieu === "appart" && !M.cine && M.gens.get(M.moiNum)) { window.CASERNE_REVEIL = false; cineReveil().catch(e => { console.warn("réveil", e); if (M) { finCine(); placerCamera(true); } document.querySelectorAll("[data-paup]").forEach(o => o.remove()); }); }
+    else if (M.voileArrivee && !M.cine && (!window.CASERNE_REVEIL || performance.now() - M.voileArriveeT > 20000)) { window.CASERNE_REVEIL = false; const v = M.voileArrivee; M.voileArrivee = null; v.style.opacity = "0"; setTimeout(() => v.remove(), 800); }   /* (pas de réveil, finalement : on montre le lieu) */
     if (M.lieu === "gb-mess" && M.L.tablesMess && !M.L.gbMess && !M.cine && M.gens.get(M.moiNum) && MD.ectos && MD.ectos.pret()) MD.sosfantomes.combatGB();   // (le combat contre Bouffe-tout)
     /* (les affiches des films, au mess : retirées — on part dans les films par le Video Futur) */
     const GBm = MD.sosfantomes;   // (S.O.S. Fantômes : seulement si son fichier est déjà là — sinon, rien de lui à animer)
@@ -10233,45 +10230,44 @@ function chargerMainPince() { return mainPince = mainPince || (async () => { glt
   const bout = pT.getWorldPosition(new THREE.Vector3()).lerp(pI.getWorldPosition(new THREE.Vector3()), .5); mm.position.sub(bout);   // (la pince au centre du groupe)
   mm.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
   const grp = new THREE.Group(); grp.add(mm); return { grp, mix, doigts, ouverte, fermee }; })().catch(e => { console.warn("main", e); mainPince = null; return null; }); }
-export function prechargerMain() { if (THREE) { chargerMainPince(); chargerMonde("arrivee").then(A => A.pret()).catch(() => {}); } }
-async function cineMain() { const moi = M.gens.get(M.moiNum); if (!moi || M.cine) return;
-  const lieu = M.lieu; M.cine = { maj: () => {} };   // (en attendant la main : on ne bouge pas)
-  // un écran noir tant que la main n'est pas prête (chargée, ses matériaux préparés) : on ne voit plus la cour vide d'abord, puis la main qui surgit
-  const noir = M.voileArrivee || voile("background:#000;opacity:1;transition:opacity .7s;z-index:9"), ouvrir = () => { if (!noir) return; noir.style.opacity = "0"; setTimeout(() => noir.remove(), 800); };
-  const film = Promise.race([chargerMonde("arrivee").then(A => A.pret()).then(() => true).catch(e => { console.warn("arrivee.js", e); return false; }), new Promise(r => setTimeout(r, 12000, false))]), H = await chargerMainPince(), beau = await film; if (!M || M.lieu !== lieu || !H) { if (M) M.voileArrivee = null; ouvrir(); if (M) finCine(); return; }
-  for (const t9 = performance.now(); M && M.lieu === lieu && moi.corps && !moi.corps.visible && !moi.av3 && performance.now() - t9 < 14000;) await new Promise(r => setTimeout(r, 80));   /* (10.500 : on attend notre personnage, sinon la main ne tenait personne) */
-  if (!M || M.lieu !== lieu) { if (M) { M.voileArrivee = null; finCine(); } ouvrir(); return; }
-  if (enCage()) { moi.cible = null; moi.chemin = []; moi.g.position.set(CAGE.x, 0, CAGE.z); envoyerWS({ t: "aller", x: CAGE.x, z: CAGE.z }); }   /* (le laissez-passer 003 : la main la dépose dans la cage) */
-  const P = moi.g.position.clone(), yw = moi.g.rotation.y, av = moi.av3;
-  let col = 1.42; if (av) { moi.g.updateMatrixWorld(true); let cou = null; av.sc.traverse(o => { if (!cou && o.isBone && /neck/i.test(o.name)) cou = o; }); if (cou) col = cou.getWorldPosition(new THREE.Vector3()).y - moi.g.position.y + .04; }
-  else if (moi.corps) col = moi.corps.scale.y * .86;
-  const main = H.grp; main.scale.setScalar(6.5); main.rotation.set(0, yw + Math.PI / 2, Math.PI); M.scene.add(main);
-  const D = 6400, HAUT = 34, fx = Math.sin(yw), fz = Math.cos(yw);
-  if (!H.os) { H.os = []; main.traverse(o => { if (o.isBone) H.os.push(o); }); }   // (les os de la main : pour qu'aucun doigt ne passe sous le sol)
-  main.position.set(P.x, P.y + col + HAUT, P.z); H.doigts.forEach((j, i) => j.quaternion.copy(H.fermee[i])); M.camera.position.set(P.x + fz * 4, P.y + 62, P.z - fx * 4 + 10); M.camera.lookAt(P.x, P.y + HAUT * .7, P.z);
-  if (M.rendu && M.rendu.compileAsync) await Promise.race([M.rendu.compileAsync(M.scene, M.camera).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
-  if (!M || M.lieu !== lieu) { ouvrir(); M.scene.remove(main); if (M) finCine(); return; }
-  const vO = new THREE.Vector3(), basOs = () => { main.updateMatrixWorld(true); let b = Infinity; for (const o of H.os) b = Math.min(b, o.getWorldPosition(vO).y); return b; }, dF = main.position.y - basOs();   // (dF : de combien la main fermée descend sous sa pince)
-  if (beau) { M.voileArrivee = null; ouvrir(); MD.arrivee.film({ H, moi, P, yw, col, dF, basOs, lieu, fin: () => { if (!M) return; moi.leve = 0; moi.g.rotation.z = moi.g.rotation.x = 0; M.scene.remove(main); main.visible = true; H.doigts.forEach((j, i) => j.quaternion.copy(H.fermee[i])); finCine(); placerCamera(true); } }); return; }   /* (10.500 : la descente refilmée, à travers les nuages : public/arrivee.js) */
-  const T0 = performance.now(); M.voileArrivee = null; ouvrir();
-  const lisse = u => u * u * (3 - 2 * u), seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-  const cam = M.camera, vise = new THREE.Vector3(), c0 = new THREE.Vector3(), c1 = new THREE.Vector3();
-  let fini = false; const fin = () => { if (fini || !M) return; fini = true; moi.leve = 0; moi.g.rotation.z = 0; moi.g.rotation.x = 0; M.scene.remove(main); H.doigts.forEach((j, i) => j.quaternion.copy(H.fermee[i])); finCine(); placerCamera(true); };
-  M.cine = { maj: now => { if (!M || M.lieu !== lieu) { fin(); return; } const t = (now - T0) / (window.CASERNE_RALENTI || 1); window.CASERNE_CINE_T = t;
-    // la descente : de très haut jusqu'au sol, en ralentissant ; un léger balancement du personnage pendu
-    const uD = lisse(seg(t, 0, 3900)), lv = (1 - uD) * HAUT + (t < 4300 ? 0 : 0);
-    moi.leve = t < 4300 ? lv + .03 : Math.max(0, .03 - (t - 4300) / 400);
-    const bal = t < 4300 ? Math.sin(t / 330) * .16 * (1 - uD * .8) : 0; moi.g.rotation.z = bal; moi.g.rotation.x = Math.sin(t / 470) * .06 * (1 - uD);
-    // la main : elle tient le col, puis ouvre les doigts et remonte en s'écartant
-    const uO = lisse(seg(t, 4250, 4800)); H.doigts.forEach((j, i) => j.quaternion.copy(H.fermee[i]).slerp(H.ouverte[i], uO));
-    const uR = lisse(seg(t, 4700, 6000));
-    main.position.set(P.x - fx * uR * 5, P.y + col + Math.max(lv, 0) + uR * 30, P.z - fz * uR * 5);
-    if (uO > 0) { const plus = main.position.y - basOs() - dF; if (plus > 0) main.position.y += plus * 1.15; }   // (les doigts qui s'ouvrent descendent plus bas que la main fermée : elle se soulève d'autant, aucun ne traverse le sol)
-    // la caméra : vue du ciel sur la caserne, puis elle plonge et se place un peu de côté, à hauteur du personnage
-    const uC = lisse(seg(t, 300, 4200));
-    c0.set(P.x + fz * 4, P.y + 62, P.z - fx * 4 + 10); c1.set(P.x + fz * 4.5 + fx * 8, P.y + 3.2, P.z - fx * 4.5 + fz * 8);
-    cam.position.lerpVectors(c0, c1, uC); vise.set(P.x, P.y + col * .6 + moi.leve * (1 - uC * .5), P.z); cam.lookAt(vise);
-    if (t > D) fin(); } };
+/* (10.574) l'arrivée dans le jeu : on se réveille dans son lit, dans l'appartement de l'escalier Z. Tout est vu par ses yeux : les paupières qui clignent, le plafond flou, un regard vers la chambre, on se redresse,
+   on se lève — puis la vue recule derrière son bonhomme. La chambre et le lit sont cherchés là où les meubles sont vraiment posés (l'aménagement enregistré) :
+   le laissez-passer 1 dans la chambre au drapeau du PSG, les 2, 3 et 4 dans la chambre aux jouets */
+const REVEIL = { 1: ["psg", 0], 2: ["jouets", 0], 3: ["jouets", 1], 4: ["jouets", 2] };
+function litReveil(num) { const L = M.L, [ch, rang] = REVEIL[num] || ["jouets", num % 3], vus = (L.meublesAppart || []).filter(m => !m.range && m.g.visible), R = (L.piecesAppart || []).slice(1), piece = m => { const p = m.g.position; return R.find(([a, b, c, d]) => p.x > a - .4 && p.x < b + .4 && p.z > c - .4 && p.z < d + .4); };
+  const lits = []; for (const m of vus) { const q = SIEGES_APPART.find(([re, t]) => t === "allonge" && re.test(m.nom)); if (!q) continue; const ry = m.g.rotation.y, [lx, lz] = q[3][0], P = { m, piece: piece(m), ry, h: q[2], y: m.g.position.y, x: m.g.position.x + Math.cos(ry) * lx + Math.sin(ry) * lz, z: m.g.position.z - Math.sin(ry) * lx + Math.cos(ry) * lz }; lits.push(P); if (/superposé/.test(m.nom)) lits.push({ ...P, h: 1.52, haut: true }); }
+  let reperes = vus.filter(m => ch === "psg" ? /^Drapeau du PSG/.test(m.nom) : /^Coffre à jouets|^Maison de poupée/.test(m.nom)); const avec = reperes.filter(m => lits.some(l => l.piece && l.piece === piece(m))); if (avec.length) reperes = avec; const rep = reperes[0] || null;
+  const ici = rep ? lits.filter(l => l.piece && l.piece === piece(rep)) : [], l = ici.length ? ici[rang % ici.length] : rep ? lits.sort((a, b) => Math.hypot(a.x - rep.g.position.x, a.z - rep.g.position.z) - Math.hypot(b.x - rep.g.position.x, b.z - rep.g.position.z))[0] : lits[0]; if (!l) return null;
+  l.rep = rep && piece(rep) === l.piece ? rep.g.position.clone().add(new THREE.Vector3(0, /Drapeau/.test(rep.nom) ? 0 : .5, 0)) : null; return l; }
+async function cineReveil() { const moi = M.gens.get(M.moiNum), L = M.L, lieu = M.lieu; if (!moi || M.cine) return; M.cine = { gel: true, maj: () => {} }; M.fpAppart = true;   /* (ici, la vue finit derrière son bonhomme : pas de première personne d'office) */
+  const noir = M.voileArrivee; M.voileArrivee = null; const clair = () => { if (noir) { noir.style.opacity = "0"; setTimeout(() => noir.remove(), 500); } }, attendre = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(ok => setTimeout(ok, ms))]);
+  await attendre(L.etatAppart, 5000); if (!M || M.L !== L) { noir && noir.remove(); return; }
+  for (const t9 = performance.now(); M && M.L === L && moi.corps && !moi.corps.visible && !moi.av3 && performance.now() - t9 < 9000;) await new Promise(ok => setTimeout(ok, 80));
+  const lit = M && M.L === L && litReveil(M.moiNum); if (!lit) { if (M) { finCine(); placerCamera(true); } clair(); return; }
+  /* où l'on se lève : au bord du lit, dans la même chambre, du côté où il y a le plus de place */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), f = [Math.sin(lit.ry), Math.cos(lit.ry)], Pc = lit.piece || [lit.x - 2, lit.x + 2, lit.z - 2, lit.z + 2], dans = (x, z) => x > Pc[0] && x < Pc[1] && z > Pc[2] && z < Pc[3] && L.limites(x, z); let pied = null, bs = -1e9;
+  for (let a = 0; a < 24; a++) for (const d of [.7, .9, 1.1, 1.35, 1.6, 1.9]) { const x = lit.x + Math.cos(a * Math.PI / 12) * d, z = lit.z + Math.sin(a * Math.PI / 12) * d; if (!dans(x, z)) continue; let n = 0; for (let k = 0; k < 12; k++) for (const q of [.3, .6, .9]) if (dans(x + Math.cos(k * .5236) * q, z + Math.sin(k * .5236) * q)) n++; const c = n * .1 - d * 1.2; if (c > bs) { bs = c; pied = [x, z]; } }
+  if (!pied) pied = viserLibre(lit.x + f[0] * 1.3, lit.z + f[1] * 1.3);
+  /* debout, on regarde là où la chambre est la plus dégagée derrière soi (pour la caméra) et devant soi */
+  let cap = 0; bs = -1e9; const ch0 = lit.rep ? [Math.atan2(lit.rep.x - pied[0], lit.rep.z - pied[1])] : null, loin = (a, m) => { let q = 0; while (q < m && pied[0] + Math.sin(a) * q > Pc[0] - .2 && pied[0] + Math.sin(a) * q < Pc[1] + .2 && pied[1] + Math.cos(a) * q > Pc[2] - .2 && pied[1] + Math.cos(a) * q < Pc[3] + .2) q += .1; return q; };
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, li = (() => { let q = .1; while (q < 2.4 && dans(pied[0] + Math.sin(a) * q, pied[1] + Math.cos(a) * q)) q += .1; return q; })(), c = loin(a + Math.PI, 2.6) * 1.2 + loin(a, 3.4) * .9 + li * .6 + (ch0 ? Math.cos(a - ch0[0]) * 3 : 0); if (c > bs) { bs = c; cap = a; } }
+  const sol = L.hauteur(pied[0], pied[1]), g = moi.g, yT = lit.y + lit.h, oeilH = Math.min(1.72, moi.av3 ? 1.6 * (moi.info && moi.info.av3 && moi.info.av3.t === "enfant" ? .75 : 1) : 1.6); g.position.set(pied[0], sol, pied[1]); g.rotation.y = cap; moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: pied[0], z: pied[1] });
+  M.yaw = cap + Math.PI; M.camE = M.camD = null; g.visible = false; placerCamera(true); const camF = M.camera.position.clone(), qF = M.camera.quaternion.clone();
+  const tete = V(lit.x - f[0] * .62, yT + .24, lit.z - f[1] * .62), assis = V(lit.x - f[0] * .22, yT + .72, lit.z - f[1] * .22), bord = V((assis.x + pied[0]) / 2, Math.max(yT + .66, sol + 1.2), (assis.z + pied[1]) / 2), debout = V(pied[0], sol + oeilH, pied[1]); if (lit.haut) assis.y = Math.min(assis.y, (L.plafond || 3) - .3); else if (/superposé/.test(lit.m.nom)) { assis.y = Math.min(assis.y, lit.y + 1.12); }
+  const cx = (Pc[0] + Pc[1]) / 2, cz = (Pc[2] + Pc[3]) / 2, plaf = V(tete.x + f[0] * .55, tete.y + 2, tete.z + f[1] * .55), mil0 = V(cx, yT + .7, cz), derriere = lit.rep && (lit.rep.x - tete.x) * f[0] + (lit.rep.z - tete.z) * f[1] < .8, drap = !lit.rep || derriere ? mil0 : lit.rep, pieds = V(lit.x + f[0] * 2.4, yT + .35, lit.z + f[1] * 2.4), mil = V(cx, sol + 1.1, cz), devant = V(pied[0] + Math.sin(cap) * 3, sol + 1.25, pied[1] + Math.cos(cap) * 3);
+  /* les paupières : deux rideaux de peau sombre, arrondis, et le flou du réveil */
+  const F = M.ctx.conteneur, cv = M.rendu.domElement, pau = document.createElement("div"); pau.dataset.paup = 1; pau.style.cssText = "position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden"; const cils = [0, 1].map(b => { const d = document.createElement("div"); d.style.cssText = `position:absolute;left:-30%;width:160%;height:75%;${b ? "top:50%" : "bottom:50%"};background:radial-gradient(ellipse at 50% ${b ? "0%" : "100%"},#1c0b07 0%,#0a0302 45%,#000 80%);box-shadow:0 0 38px 26px rgba(8,2,1,.92);border-radius:${b ? "50% 50% 0 0/38% 38% 0 0" : "0 0 50% 50%/0 0 38% 38%"}`; pau.appendChild(d); return d; }); F.appendChild(pau);
+  const cle = (T, t) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; const [a, x] = T[i], [b, y] = T[i + 1], u = Math.max(0, Math.min(1, (t - a) / (b - a))); return x + (y - x) * u * u * (3 - 2 * u); }, OUV = [[0, 0], [.9, 0], [1.7, .3], [2.0, .22], [2.5, 0], [2.9, 0], [3.5, .62], [4.0, .5], [4.25, 0], [4.45, 0], [5.0, .95], [5.6, 1], [5.72, 0], [5.8, 0], [5.98, 1], [8.3, 1], [8.42, 0], [8.5, 0], [8.68, 1], [99, 1]], FLOU = [[0, 11], [1.7, 9], [3.5, 5], [5, 2.2], [6.2, .5], [6.8, 0], [99, 0]];
+  const CH = [[0, tete, plaf], [4.3, tete, plaf], [6.0, tete.clone().add(V(0, .04, 0)), drap], [7.0, tete.clone().add(V(0, .05, 0)), drap], [8.5, assis, pieds], [9.6, assis, mil], [11.0, bord, V(pied[0] + (cx - pied[0]) * .5, sol + .5, pied[1] + (cz - pied[1]) * .5)], [12.0, debout, derriere ? lit.rep : devant], [12.9, debout, derriere ? lit.rep : devant], [13.8, debout, devant], [14.0, debout, devant]], FIN = 16, fov0 = M.camera.fov, cam = M.camera, vA = V(), vB = V(), m4 = new THREE.Matrix4(), q1 = new THREE.Quaternion(), haut = V(0, 1, 0);
+  const paup = o => { const k = 52 * o; cils[0].style.transform = `translateY(${-k / .75}%)`; cils[1].style.transform = `translateY(${k / .75}%)`; pau.style.opacity = o > .995 ? "0" : "1"; }; paup(0);
+  if (M.rendu.compileAsync) { cam.position.copy(tete); cam.lookAt(plaf); await attendre(M.rendu.compileAsync(M.scene, cam), 3500); } if (!M || M.L !== L) { pau.remove(); cv.style.filter = ""; noir && noir.remove(); return; }
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); const vol = (M.volumeGeneral != null ? M.volumeGeneral : 1) * .045; for (const [d, h] of [[1.4, 3400], [1.62, 3900], [1.8, 3500], [3.6, 4200], [3.75, 3700], [6.3, 3300], [6.5, 3900], [6.66, 4300], [9.2, 3600], [9.4, 4000]]) { const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + d; o.frequency.setValueAtTime(h, t); o.frequency.exponentialRampToValueAtTime(h * 1.35, t + .05); o.frequency.exponentialRampToValueAtTime(h * .8, t + .13); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .02); v.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .17); } } catch (e) {}   /* (les moineaux de la cour, au matin) */
+  let fini = false, T0 = null; const fin = () => { if (fini) return; fini = true; pau.remove(); cv.style.filter = ""; noir && noir.remove(); try { ac && ac.close(); } catch (e) {} if (!M) return; cam.fov = fov0; cam.up.set(0, 1, 0); cam.updateProjectionMatrix(); g.visible = true; finCine(); if (M.L === L) placerCamera(true); };
+  M.cine = { gel: true, maj: now => { if (!M || M.L !== L) { fin(); return; } if (T0 == null) { T0 = now; clair(); } const t = window.CASERNE_REVEIL_T != null ? window.CASERNE_REVEIL_T : (now - T0) / 1000; paup(cle(OUV, t)); const b = cle(FLOU, t); cv.style.filter = b > .1 ? `blur(${b.toFixed(1)}px) brightness(${(1 + b * .02).toFixed(2)})` : "";
+    let i = 0; while (i < CH.length - 2 && t > CH[i + 1][0]) i++; const [ta, pa, ra] = CH[i], [tb, pb, rb] = CH[i + 1], u0 = Math.max(0, Math.min(1, (t - ta) / (tb - ta))), u = u0 * u0 * (3 - 2 * u0); cam.position.lerpVectors(pa, pb, u); cam.position.y += Math.sin(t * 1.5) * .006;
+    vA.copy(ra).sub(pa).normalize(); vB.copy(rb).sub(pb).normalize(); vA.lerp(vB, u).normalize().add(cam.position); const pen = Math.max(0, 1 - Math.max(0, t - 6.4) / 1.7); cam.up.copy(haut).addScaledVector(V(-f[0], 0, -f[1]), pen * 1.2).normalize(); if (pen > 0) { const c = Math.sin(t * .9) * .03 * pen; cam.up.x += c; } cam.lookAt(vA);
+    if (t > 14) { const k0 = Math.min(1, (t - 14) / 1.9), k = k0 * k0 * (3 - 2 * k0); q1.copy(cam.quaternion); cam.position.copy(debout).lerp(camF, k); cam.quaternion.copy(q1).slerp(qF, k); g.visible = k > .16; g.position.set(pied[0], sol, pied[1]); g.rotation.y = cap; } else g.visible = false; cam.up.set(0, 1, 0);
+    if (t > FIN) fin(); } };
   M.passerBtn = boutonPasser(fin); }
 let texLueur = null, texBrulure = null;
 const lueurGB = () => texLueur || (texLueur = tex(toile(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.25, "rgba(255,230,190,.85)"); g.addColorStop(.6, "rgba(255,140,60,.28)"); g.addColorStop(1, "rgba(255,80,40,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); })));
@@ -13145,7 +13141,7 @@ async function dessinerCorps(p) {
    dans les films (Resident Evil, Silent Hill, S.O.S. Fantômes, Santa Carla), assis ou en train de danser : on reste le bonhomme dessiné */
 /* la bibliothèque des personnages 3D : pour chaque membre, ses tenues complètes (un modèle animé chacune : repos, marche, course) */
 export const AVATARS_3D = { 1: [{ id: "blanc", nom: "Moi, sculpté : chemise en jean, tee-shirt gris", f: "avatars/0001.glb?v=5#sculpte" }, { id: "photo", nom: "Mon ancien moi : T-shirt blanc, jean brut", f: "avatars/0001.glb?v=5" }, { id: "enfant", nom: "👦 Moi enfant : le sweat bordeaux du basketteur", enfant: 130, f: "avatars/0001.glb?v=5#sculpte=garcon1" }],
-  2: [{ id: "enfant", nom: "👦 Moi enfant : le pull bleu, le col à carreaux", enfant: 142, f: "avatars/0001.glb?v=5#sculpte=garcon2" }], 3: [{ id: "enfant", nom: "👦 Moi enfant : le pull crème, le col bleu", enfant: 124, f: "avatars/0001.glb?v=5#sculpte=garcon3" }], 4: [{ id: "enfant", nom: "👧 Moi enfant : le grand pull rose", enfant: 134, f: "avatars/0001.glb?v=5#sculpte=fille4" }] };   /* (10.568) enfant : la taille en cm ; au choix, jamais imposé — les laissez-passer 2, 3 et 4 gardent leur bonhomme tant qu'ils n'ont pas choisi */   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
+  2: [{ id: "enfant", nom: "👦 Moi enfant : le pull bleu, le col à carreaux", enfant: 142, f: "avatars/0001.glb?v=5#sculpte=garcon2" }], 3: [{ id: "enfant", nom: "👦 Moi enfant : le pull crème, le col bleu", enfant: 124, f: "avatars/0001.glb?v=5#sculpte=garcon3" }], 4: [{ id: "enfant", nom: "👧 Moi enfant : le grand pull rose", enfant: 134, f: "avatars/0001.glb?v=5#sculpte=fille4" }] };   /* (10.568) enfant : la taille en cm ; le personnage par défaut des laissez-passer 1 à 4 depuis la 10.574 (le serveur le donne) ; chacun peut en changer */   // (0002 : retour à son bonhomme de base, la tête de sa photo — à sa demande)
 const av3Cache = {}; let gltfMod = null;
 // la taille d'un personnage 3D, mesurée sur son squelette (des pieds au sommet du crâne), dans les unités du modèle — la boîte englobante, elle, varie d'un modèle à l'autre (cheveux, armes, sac…)
 function hauteurOs(sc) { sc.updateMatrixWorld(true); const os = {}; sc.traverse(o => { if (o.isBone && !os[o.name]) os[o.name] = o; }); const y = n => os[n] ? os[n].getWorldPosition(new THREE.Vector3()).y : null;

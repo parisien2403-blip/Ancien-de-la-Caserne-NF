@@ -2389,8 +2389,8 @@
   $("rQualite").onchange = () => { const v = $("rQualite").value; try { if (v === "auto") localStorage.removeItem("caserne-qualite"); else localStorage.setItem("caserne-qualite", v); } catch (e) {} };
   $("mxMicro").oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); if (MX && $("mxMicro").classList.contains("on")) MX.choisirMicro(); };   // (clic droit, ou appui long : choisir le micro)
   $("mxMicro").onclick = async e => { e.stopPropagation(); if (!MX) return; const b = $("mxMicro"); b.disabled = true; try { await MX.micro(!b.classList.contains("on")); } finally { b.disabled = false; } };
-  $("mxEntrer").onclick = () => { window.CASERNE_CINE_MAIN = true;   /* (à l'arrivée dans la cour : la main géante qui nous y pose) */
-    { const sc = $("mxScene"); if (pleinCSS) { if (!sc.classList.contains("plein-css")) { sc.classList.add("plein-css"); document.body.style.overflow = "hidden"; scrollTo(0, 0); } }   /* (d'un seul geste : plein écran tout de suite, puis la main nous dépose) */
+  $("mxEntrer").onclick = () => { window.CASERNE_REVEIL = appartOuvert();   /* (10.574 : on se réveille dans sa chambre, dans l'appartement de l'escalier Z) */
+    { const sc = $("mxScene"); if (pleinCSS) { if (!sc.classList.contains("plein-css")) { sc.classList.add("plein-css"); document.body.style.overflow = "hidden"; scrollTo(0, 0); } }   /* (d'un seul geste : plein écran tout de suite, puis l'on ouvre les yeux) */
       else if (document.fullscreenElement !== sc) (sc.requestFullscreen || sc.webkitRequestFullscreen || (() => {})).call(sc); } $("tab-matrice-porte").classList.remove("mx-ferme"); $("scroll").scrollTop = 0; ouvrirMatrice(); };
   // l'appartement de l'escalier Z : l'administrateur, et les badges qu'il y invite (la même liste dans src/index.js)
   const APPART_INVITES = [2, 3, 4, 11], appartOuvert = () => !!(moi && (moi.admin || APPART_INVITES.includes(Number(moi.numero))));   /* (les laissez-passer 02, 03, 04, 0011 : toujours) */   // (les invités : seulement quand l'administrateur l'a ouvert)
@@ -2400,7 +2400,7 @@
     if (mxOuverte) return;
     if (!enLigne || !moi || !moi.token || !estValide()) { $("mxVoile").innerHTML = "<span>Connecte-toi pour entrer dans la Matrice.</span>"; $("mxVoile").hidden = false; return; }
     if (CASERNE_TRAVAUX && Number(moi.numero) !== 1) { $("mxVoile").innerHTML = "<span>🚧 EN TRAVAUX 🚧<br><br>Durée indéterminée<br><br>La caserne est fermée le temps de refaire tous les décors. Merci de votre patience !</span>"; $("mxVoile").hidden = false; return; }   /* (pendant les travaux : l'administrateur seul — la même règle côté serveur) */
-    mxOuverte = true; $("mxVoile").hidden = false; $("mxVoile").innerHTML = "<span>Ouverture des grilles…</span>";
+    mxOuverte = true; $("mxVoile").hidden = false; $("mxVoile").innerHTML = window.CASERNE_REVEIL ? "<i>Tu dors encore…</i>" : "<span>Ouverture des grilles…</span>";
     try {
       const [m, av, pj, pd] = await Promise.all([chargerMX(), api("GET", "/api/moi/avatar"), api("GET", "/api/pnj").catch(() => null), api("GET", "/api/pnj?id=2").catch(() => null), api("GET", "/api/pnj?id=3").catch(() => null).then(x => { barInfo = x; }), api("GET", "/api/pnj?id=4").catch(() => null).then(x => { danseurInfo = trioInfo[4] = x; }), api("GET", "/api/pnj?id=5").catch(() => null).then(x => { trioInfo[5] = x; }), api("GET", "/api/pnj?id=6").catch(() => null).then(x => { trioInfo[6] = x; }), api("GET", "/api/pnj?id=7").catch(() => null).then(x => { trioInfo[7] = x; }), ...[8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 100, 101, 102, 103, 104, 105, 106, 107, 108, 112, 113, 114, 115].map(n => api("GET", "/api/pnj?id=" + n).catch(() => null).then(x => { trioInfo[n] = x; }))]);
       if (!moi.admin && APPART_INVITES.includes(Number(moi.numero))) { try { appartLibre = !!(await api("GET", "/api/appart")).ouvert; } catch (e) { appartLibre = false; } }
@@ -2408,7 +2408,7 @@
       if (!mxOuverte) return;
       dessinerLieux(m, null, {}); majBoutonsDanse();
       await m.ouvrir({
-        conteneur: $("mxScene"), token: moi.token, urlTete, urlTetePNJ, pnj: () => pnjInfo, surPNJ: p => { pnjInfo = p; }, pnjDJ: () => djInfo, surPNJDJ: p => { djInfo = p; }, pnjBar: () => barInfo, surPNJBar: p => { barInfo = p; }, pnjTrio: id => trioInfo[id], surPNJTrio: p => { trioInfo[p.id] = p; },
+        conteneur: $("mxScene"), lieuDepart: window.CASERNE_REVEIL ? "appart" : "grande", token: moi.token, urlTete, urlTetePNJ, pnj: () => pnjInfo, surPNJ: p => { pnjInfo = p; }, pnjDJ: () => djInfo, surPNJDJ: p => { djInfo = p; }, pnjBar: () => barInfo, surPNJBar: p => { barInfo = p; }, pnjTrio: id => trioInfo[id], surPNJTrio: p => { trioInfo[p.id] = p; },
         surToucherDJ: allerAuDJ,
         surAmbiance: mode => { document.querySelectorAll("[data-ambiance]").forEach(b => b.classList.toggle("on", b.dataset.ambiance === mode)); window.mxCielMode = mode; $("mxCiel").textContent = { auto: "🕒", jour: "☀️", nuit: "🌙" }[mode] || "🕒"; },
         surHiver: on => { window.mxHiverOn = on; $("mxHiverB").classList.toggle("on", on); $("mxHiver").style.opacity = on ? "1" : ".55"; },
@@ -2489,7 +2489,7 @@
         surErreur: t => { $("mxVoile").innerHTML = `<span>${esc(t)}</span>`; $("mxVoile").hidden = false; },
         surToucherAncien: p => menuAncien(m, p),
       });
-      if (!monAvatar.fait) setTimeout(() => garde("Avant de te promener, fais ton bonhomme : ta tête détourée sur le corps de ton choix. Tu pourras le changer quand tu veux.", { titre: "Bienvenue dans la Matrice !", annuler: "Plus tard", ok: "Faire mon bonhomme" }).then(o => o && ouvrirBonhomme()), 900);
+      if (!monAvatar.fait && !(monAvatar.av3 && monAvatar.av3.t !== "ancien")) setTimeout(() => garde("Avant de te promener, fais ton bonhomme : ta tête détourée sur le corps de ton choix. Tu pourras le changer quand tu veux.", { titre: "Bienvenue dans la Matrice !", annuler: "Plus tard", ok: "Faire mon bonhomme" }).then(o => o && ouvrirBonhomme()), 900);
     } catch (e) { mxOuverte = false; $("mxVoile").innerHTML = `<span>La Matrice ne s'ouvre pas : ${esc(e.message)}<br>Vérifie ta connexion internet.</span>`; $("mxVoile").hidden = false; }
   }
   let mxComptes = {}, mxLieu = null, pnjInfo = null, djInfo = null, barInfo = null, danseurInfo = null, trioInfo = {};
@@ -2839,7 +2839,7 @@
   $("mxBonhomme").onclick = () => ouvrirBonhomme();
   /* ===== Mon personnage 3D : la tenue (parmi celles préparées), les couleurs du haut, du bas, des chaussures ===== */
   async function ouvrirPerso3D() { const m = await chargerMX(), liste = m.AVATARS_3D[Number(moi.numero)]; if (!liste) return;
-    const A = (monAvatar && monAvatar.av3) || {}, C = { ...(A.c || {}) }; let t = A.t || (liste[0].enfant ? "ancien" : liste[0].id); const d = document.createElement("div");
+    const A = (monAvatar && monAvatar.av3) || {}, C = { ...(A.c || {}) }; let t = A.t || (liste.find(x => x.enfant) || liste[0]).id; const d = document.createElement("div");
     d.style.cssText = "position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.72);display:grid;place-items:center;padding:14px;box-sizing:border-box";
     const ligne = (k, nom) => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><b style="width:110px">${nom}</b><input type="color" data-c="${k}" value="${C[k] || "#888888"}" style="width:56px;height:36px;border:0;background:none"><label style="font-size:13px"><input type="checkbox" data-o="${k}" ${C[k] ? "" : "checked"}> couleur d'origine</label></div>`;
     d.innerHTML = `<div style="background:#fbf7ef;color:#222;border-radius:16px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:18px 18px 14px;box-sizing:border-box;font:15px 'Lato',sans-serif">
@@ -3257,7 +3257,7 @@
   function fermerConnexion() { ["sheet", "reglages", "partage", "mdpChange", "confid", "probleme", "pinForm", "nouveautes", "escalierForm", "bonhommeForm"].forEach(id => $(id).classList.remove("open")); $("sheetBg").classList.remove("open"); }
   /* la caserne en 3D, préparée en arrière-plan pendant qu'on est sur l'accueil (le jeu, le moteur 3D, notre bonhomme) : à l'entrée, plus d'attente ni de ralenti */
   function prechargerMX() { if (prechargerMX.fait || !moi || !moi.token) return; prechargerMX.fait = true;
-    const go2 = () => chargerMX().then(m => m.precharger && m.precharger(moi.numero)).catch(() => {}); if (window.requestIdleCallback) requestIdleCallback(go2, { timeout: 5000 }); else setTimeout(go2, 1500); }
+    const go2 = () => chargerMX().then(m => m.precharger && m.precharger(moi.numero, monAvatar && monAvatar.av3 && monAvatar.av3.t)).catch(() => {}); if (window.requestIdleCallback) requestIdleCallback(go2, { timeout: 5000 }); else setTimeout(go2, 1500); }
   function entrer(tab = "poste") {
     modeInscription(!moi);
     fermerConnexion(); $("splash").hidden = true; $("attente").hidden = true; $("inside").hidden = false; go(tab);
@@ -3427,6 +3427,7 @@
 
   /* ===== Version de l'appli et nouveautés (la plus récente en premier) ===== */
   const VERSIONS = [
+  ["10.574", "27 décembre 2026", ["🛏️ On se réveille dans sa chambre ! Plus de main à la grille : les yeux s'ouvrent, on découvre la chambre, on se lève, et c'est parti. Le laissez-passer 1 dort dans la chambre au drapeau du PSG, les 2, 3 et 4 dans celle des jouets. 👦👧 Les laissez-passer 1 à 4 jouent maintenant avec leur personnage enfant (on peut en changer dans « Mon personnage 3D »)."]],
   ["10.573", "27 décembre 2026", ["🚦 Les feux tricolores marchent : voitures, bus et taxi s'arrêtent au rouge et ne se traversent plus, les passants s'évitent. 🚇 Nouveau menu du métro et du taxi, plus clair, avec Cadet en premier depuis Poissonnière."]],
   ["10.572", "27 décembre 2026", ["🚇 Le trajet en métro est plus fluide : on se tient bien à la barre, on voit son visage, et on descend sans foncer dans la caméra."]],
   ["10.571", "27 décembre 2026", ["🎥 Dans le quartier, la caméra ne passe plus à travers les immeubles : on voit toujours son personnage, même au pied des façades."]],

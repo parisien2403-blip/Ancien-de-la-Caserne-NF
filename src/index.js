@@ -47,6 +47,7 @@ const etageValide = v => { if (v === null || v === undefined || v === "") return
 const LIEUX_MATRICE = ["notredame", "vosges", "champs", "rue", "quartier", "poste", "rex", "jouffroy", "verdeau", "vincent", "tabac", "memphis", "lamartine", "grande", "fetes", "cave", "etage", "mess", "z-rue", "z-grande", "z-fetes", "z-etage", "z-mess", "sh-rue", "sh-grande", "sh-fetes", "sh-etage", "sh-mess", "bttf-cour", "hv1955", "gb-cour", "gb-mess", "appart", "santacarla", "kingston", "tertre", "corbier"];
 // l'Almanach des sports : les endroits où il peut traîner (jamais deux fois de suite au même)
 const ALMANACH_PLACES = [["grande", -7.6, -8], ["grande", -4.6, 10], ["grande", 7.4, -11], ["grande", 1.4, -35], ["grande", 7.4, 7], ["grande", 4.4, -2], ["grande", -1.6, 13], ["grande", -7.6, 1], ["grande", 7.4, -32], ["grande", 10.4, 10]];   // (dans les cours de la caserne seulement : ni dans les bâtiments, ni dans la rue — tout le monde peut les trouver)
+const REVEIL_APPART = [2, 3, 4];   // (10.574 : eux aussi se réveillent dans leur chambre)
 const APPART_INVITES = [2, 3, 4, 11];   // (les badges invités dans l'appartement de l'escalier Z, en plus de l'administrateur ; la même liste dans index.html)
 const universDe = id => id === "santacarla" ? "lb" : id === "kingston" ? "kf" : /^sh-/.test(id || "") ? "sh" : /^gb-/.test(id || "") ? "gb" : id === "bttf-cour" || id === "hv1955" ? "bttf" : null;   // (les univers : une personne à la fois)
 /* les notifications (Web Push) : chiffrées pour chaque appareil (RFC 8291), signées par la caserne (VAPID, RFC 8292) — la clé de signature est créée par le registre lui-même et ne quitte jamais sa base */
@@ -424,7 +425,7 @@ export class Compteur extends DurableObject {
     if (![1, 2, 3, 4].includes(Number(moi.numero))) throw new Refus("Pas de personnage 3D pour ce laissez-passer", 403);   // (10.568 : 0002, 0003 et 0004 peuvent choisir leur personnage enfant)
     const hx = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null, C = x.couleurs || {};
     const nb = (v, a, z) => Number.isInteger(v) && v >= a && v <= z ? v : null;
-    const a = { t: typeof x.t === "string" && /^[a-z0-9-]{1,30}$/.test(x.t) ? x.t : null, c: { haut: hx(C.haut), bas: hx(C.bas), pieds: hx(C.pieds) }, taille: nb(x.taille, 100, 210), poids: nb(x.poids, 40, 160) };
+    const a = { v: 2, t: typeof x.t === "string" && /^[a-z0-9-]{1,30}$/.test(x.t) ? x.t : null, c: { haut: hx(C.haut), bas: hx(C.bas), pieds: hx(C.pieds) }, taille: nb(x.taille, 100, 210), poids: nb(x.poids, 40, 160) };
     this.sql.exec("UPDATE membres SET av3 = ? WHERE email = ?", JSON.stringify(a), moi.email);
     const p = this.personneMatrice(moi.numero);
     for (const ws of this.ctx.getWebSockets()) { const b = ws.deserializeAttachment(); if (b && b.numero === p.numero) { b.av3 = p.av3; ws.serializeAttachment(b); if (b.lieu) this.diffuser(b.lieu, { t: "avatar", p: this.publicMatrice(b) }); } }
@@ -439,7 +440,7 @@ export class Compteur extends DurableObject {
     const m = this.sql.exec("SELECT numero, prenom, nom, admin, av_tenue, av_couleur, av_tete IS NOT NULL AS a_tete, av_v, av_reglage, av_bas, av_pieds, av3 FROM membres WHERE numero = ?", Number(num)).toArray()[0];
     return { numero: m.numero, nom: m.prenom, initiales: ((m.prenom[0] || "") + (m.nom[0] || "")).toUpperCase(), admin: !!m.admin,
       tenue: m.av_tenue || "civil", couleur: m.av_couleur || "#22324f", bas: m.av_bas || null, pieds: m.av_pieds || null, tete_v: m.a_tete ? (m.av_v || 1) : 0, fait: (m.av_v || 0) > 0, reglage: (() => { try { return JSON.parse(m.av_reglage) || null; } catch (e) { return null; } })(),
-      av3: (() => { try { return JSON.parse(m.av3) || null; } catch (e) { return null; } })() };
+      av3: (() => { let a = null; try { a = JSON.parse(m.av3) || null; } catch (e) {} return [1, 2, 3, 4].includes(Number(m.numero)) && !(a && a.v >= 2) ? { t: "enfant", c: {} } : a; })() };   // (10.574 : 0001 à 0004 jouent par défaut avec leur personnage enfant ; un choix fait depuis dans « Mon personnage 3D » porte v = 2 et l'emporte)
   }
   publicMatrice(a) { return { av3: a.av3 || null, joue: a.joue || null, absent: !!a.absent, vespa: !!a.vespa, numero: a.numero, nom: a.nom, initiales: a.initiales, admin: a.admin, tenue: a.tenue, couleur: a.couleur, bas: a.bas, pieds: a.pieds, tete_v: a.tete_v, reglage: a.reglage, danse: ["disco", "charleston", "madison", "thriller", "saut"].includes(a.danse) ? a.danse : a.danse ? "balance" : false, perso: a.perso || null, assis: Number.isInteger(a.assis) ? a.assis : null, installe: a.installe || null, slow: a.slow || null, x: a.x, z: a.z }; }
   // le slow à deux : on libère les deux danseurs (départ, changement de lieu, « arrêter »)
@@ -528,7 +529,7 @@ export class Compteur extends DurableObject {
     const nb = v => Math.max(-1500, Math.min(1500, Number(v) || 0));   // (le quartier s'étend sur plus d'un kilomètre, de la gare du Nord au boulevard Montmartre)
     // les univers : une seule personne à la fois (l'apocalypse de Resident Evil se joue à plusieurs) ; quelqu'un y est déjà : on refuse
     if (m.t === "entrer" && universDe(m.lieu) && universDe(a.lieu) !== universDe(m.lieu) && this.ctx.getWebSockets().some(w => { const b = w.deserializeAttachment(); return w !== ws && b && b.numero !== a.numero && universDe(b.lieu) === universDe(m.lieu); })) { ws.send(JSON.stringify({ t: "occupe", lieu: m.lieu })); return; }
-    if (m.t === "entrer" && LIEUX_MATRICE.includes(m.lieu) && (m.lieu !== "appart" || a.admin || (APPART_INVITES.includes(Number(a.numero)) && this.appartOuvert()))) {   // (l'appartement de l'escalier Z : l'administrateur, et ses invités)
+    if (m.t === "entrer" && LIEUX_MATRICE.includes(m.lieu) && (m.lieu !== "appart" || a.admin || (APPART_INVITES.includes(Number(a.numero)) && (REVEIL_APPART.includes(Number(a.numero)) || this.appartOuvert())))) {   // (l'appartement de l'escalier Z : l'administrateur, et ses invités)
       const ancien = a.lieu;
       this.finirSlow(ws, a);
       if (a.voix && salleVoix(m.lieu) !== a.salleV) { this.diffuserVoix(a.salleV, { t: "voix", numero: a.numero, on: false }, ws); a.voix = false; a.salleV = null; }   // (on change de monde : le micro se coupe ; on le rallume de l'autre côté)
