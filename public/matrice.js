@@ -8831,7 +8831,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
         const lg = mo === "clio" ? 1.9 : 1.82, la = .86, c = Math.abs(Math.cos(rot)) > .5; VO.push(c ? [x - lg, x + lg, z - la, z + la] : [x - la, x + la, z - lg, z + lg]); };
       if (!sansVoituresSH) for (const z of [.4, 2.7, 5.0]) garer(-5.0, z, Math.PI);   // côté mess : l'une à côté de l'autre, le pare-brise face au mess (on passe encore sur le trottoir, devant)
       if (!sansVoituresSH) for (const z of [.4, 2.7]) garer(5.0, z, 0);
-      if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); } VO.push([3.0, 7.1, -16.5, -14.2]); }   /* (10.537 : les motos de la gendarmerie, en rang) */
+      if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { L.sceneG = scene; for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); VO.push([x - .5, x + .45, -16.5, -14.2]); } }   /* (10.537 : les motos de la gendarmerie, en rang) */
       // côté salle des fêtes, pareil (pas devant sa porte)
       for (const x of [12.2, 9.9, 7.6, 5.3, -12.2, -9.9, -7.6, -5.3]) garer(x, C3.z0 - 1.4 - .6 - 1.9, -Math.PI / 2);   // face aux portes M et N (3e cour), côte à côte
       for (const x of (RU.portesFond || []).slice(1, 4)) garer(x, RU.zA + 1.4 + .6 + 1.9, Math.PI / 2);   // face aux portes B, C, D
@@ -9887,7 +9887,7 @@ export async function ouvrir(ctx) {
           if (p.corps && !p.info.danse && !Number.isInteger(p.info.assis)) p.corps.position.y = Math.abs(Math.sin(p.pasT * 3.4)) * .045 * Math.min(1, p.vit / 1.5);
           if (p.moi && (M.L.interieur || M.L.suivi) && !glisse) { let da = Math.atan2(-d.x, -d.z) - (M.yaw || 0); da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 2.6) M.yaw = (M.yaw || 0) + da * Math.min(1, dt * 2.2); }   // la caméra se tourne d'elle-même dans le sens de la marche if (p.corps) p.corps.position.y = Math.abs(Math.sin(t / 90)) * .06;
           if (p.moi) { const px = p.g.position.x, pz = p.g.position.z;
-            const pt = !lisaVivante() && !M.halloween && M.L.portails.find(q => (q.continu || !modeRE()) && (q.continu || q.large || !q.centre ? q.dans(px, pz) : M.cerclePret && q.dans(q.zc[0], q.zc[1]) && Math.hypot(px - q.centre[0], pz - q.centre[1]) < RAYON_CERCLE * .85)); if (pt && !M.passage) { M.passage = true; if (pt.tabDe) TABAC_DE = pt.tabDe;
+            const pt = !M.conduite && !lisaVivante() && !M.halloween && M.L.portails.find(q => (q.continu || !modeRE()) && (q.continu || q.large || !q.centre ? q.dans(px, pz) : M.cerclePret && q.dans(q.zc[0], q.zc[1]) && Math.hypot(px - q.centre[0], pz - q.centre[1]) < RAYON_CERCLE * .85)); if (pt && !M.passage) { M.passage = true; if (pt.tabDe) TABAC_DE = pt.tabDe;
               if (pt.entreeApo && !estApo(M.lieu) && M.ctx.surAvantApo) { p.cible = null; p.chemin = [];
                 M.ctx.surAvantApo(ok => { if (!M) return; if (ok) { M.apoIntro = true; changerLieu(pt.vers, pt.arrivee, pt.yaw, true); }
                   else { const moi2 = M.gens.get(M.moiNum); if (moi2) { moi2.g.position.x += 2.2; moi2.cible = null; envoyerWS({ t: "aller", x: moi2.g.position.x, z: moi2.g.position.z }); } M.cerclePret = false; M.passage = false; } }); }
@@ -10052,7 +10052,7 @@ export async function ouvrir(ctx) {
         else if (p.dansait) { p.dansait = false; if (p.corps.userData.sy0 != null) { p.corps.scale.y = p.corps.userData.sy0; p.corps.userData.sy0 = null; } p.corps.scale.x = tailleBonhomme() * .476 * 1.6 * hauteurDe(p); p.corps.material.map = p.poses.repos; p.corps.material.needsUpdate = true; p.corps.material.rotation = 0; p.corps.position.x = 0; p.corps.position.y = 0; }
       }
     } catch (e) { signalerErreur(e); } }
-    rendreEcarts(); seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } try { ecarterGens(t); } catch (e) {} tS = performance.now();
+    rendreEcarts(); seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } try { ecarterGens(t); } catch (e) {} if (MD.conduite) try { MD.conduite.tic(t); } catch (e) { console.warn("conduite", e); } tS = performance.now();
     { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.x > 36 && c.x < 52 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else { B.vide(); if (B.rues) B.rues(M.camera); } } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
     if (M.feuHV && M.feuHV.length && !M.cine) animerFeu(M.feuHV, performance.now(), 16000);   // (les traînées de feu de la DeLorean finissent de brûler, puis s'éteignent)
@@ -12754,6 +12754,7 @@ function premierObstacle(ray, loin, liste, ok) { let best = loin, bo = null; con
 function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return;   // (dans le casque, c'est la tête qui place la vue)
 
   if (!M || !M.L) return;
+  if (M.conduite && !M.cine) { M.conduite.camera(M.camera); return; }   /* (10.601 : au volant) */
   if (M.L.camSpeciale && !M.premiere) { try { if (M.L.camSpeciale(M.camera, net)) return; } catch (e) {} }   // (10.261 : un lieu peut placer lui-même la caméra — assis sur le banc du vieux monsieur, le gros plan de face)
   const portrait = M.camera.aspect < 1, c = M.L.cam; let moi = M.moiNum && M.gens.get(M.moiNum);
   /* (10.576) on vient de changer de lieu : tant que le serveur n'a pas répondu, son bonhomme n'est pas encore là — la caméra se met déjà à sa place d'arrivée (avant : elle montrait la cour de la caserne, puis glissait jusqu'à lui) */
@@ -13543,7 +13544,7 @@ function animerCercles(t) {
   if (moi && CAP_ARR && CAP_ARR.vers === M.lieu) { moi.g.rotation.y = CAP_ARR.c; moi.capArr = true; CAP_ARR = null; }   /* (10.554) il entre le regard vers la salle */
   if (moi && !M.cerclePret && !M.cercles.some(c => centrePortail(c.pt) && Math.hypot(moi.g.position.x - c.pt.centre[0], moi.g.position.z - c.pt.centre[1]) < RAYON_CERCLE + .1)) M.cerclePret = true;
   // arrêté sur le cercle d'un passage ouvert (le vestibule) : on franchit la porte tout seul
-  if (moi && M.cerclePret && !moi.cible && !M.passage && !lisaVivante()) for (const c of M.cercles) { const q = c.pt;
+  if (moi && M.cerclePret && !M.conduite && !moi.cible && !M.passage && !lisaVivante()) for (const c of M.cercles) { const q = c.pt;
     if (q.traverse && q.centre && Math.hypot(moi.g.position.x - q.centre[0], moi.g.position.z - q.centre[1]) < RAYON_CERCLE * .85) { allerVers(q.traverse[0], q.traverse[1], true); break; } }
   for (const c of M.cercles) {
     if (!c.g) { const ce = centrePortail(c.pt); if (!ce) continue;
@@ -14572,7 +14573,7 @@ const PORCHE_CHOIX = { poste: { x: -2.5, lx: .9, ligne: 2.55, sens: 1, choix: [[
    quartier: { v82: true, ligne: 2.3, sens: -1, choix: [["🚔 Poste de police", "poste"], ["🏛️ Cour d'honneur", "cour"]] },
   grande: { ligne: 15.3, sens: 1, bande: [15.3, 17.5], choix: [["🚔 Poste de police", "poste"], ["🚪 Sortir de la caserne", "sortir"]] } };
 function majPorcheChoix() { if (!M || !M.L) return; const C = PORCHE_CHOIX[M.lieu], moi = M.moiNum && M.gens.get(M.moiNum), PC = M.porcheC || (M.porcheC = {});
-  if (!C || !moi || M.cine || M.L.apo || modeRE() || M.voyageB || window.__libV) { fermerPorcheChoix(); PC.prev = null; return; }
+  if (!C || !moi || M.cine || M.conduite || M.L.apo || modeRE() || M.voyageB || window.__libV) { fermerPorcheChoix(); PC.prev = null; return; }
   const q0 = moi.g.position, q = C.v82 ? (([x, z]) => ({ x, z }))(local82(q0.x, q0.z)) : q0, av = PC.prev; PC.prev = { x: q.x, z: q.z, lieu: M.lieu };
   if (PC.auto) { const A = PC.auto; if (A.lieu !== M.lieu) { PC.auto = null; return; } const d = Math.hypot(q.x - A.x, q.z - A.z); if (d < .45 || performance.now() > A.fin) { PC.auto = null; changerLieu(A.vers, A.arrivee, A.yaw); } else if (!moi.cible) allerVers(A.x, A.z, true); return; }
   const dans = Math.abs(q.x - (C.x || 0)) < (C.lx || 2.6) && q.z * C.sens > C.ligne * C.sens && q.z * C.sens < (C.ligne + C.sens * 2.2) * C.sens, venait = av && av.lieu === M.lieu && av.z * C.sens <= C.ligne * C.sens + .01;
@@ -16504,6 +16505,7 @@ function manette() {
   else { if (rx && (M.L.interieur || M.L.suivi)) M.yaw = (M.yaw || 0) - rx * dt * 2.4;
   if (ry && M.camE != null) M.camE = Math.max(.04, Math.min(1.35, M.camE + ry * dt * 1.1)); }
   // marcher : droit devant soi, par rapport à la caméra
+  if (M.conduite) { M.conduite.pad(lx, ly, !g.clavier && bt(7), !g.clavier && bt(6)); fin(); return; }   /* (10.601 : au volant) */
   if (lx || ly) { const f = new THREE.Vector3(); M.camera.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
     const d = new THREE.Vector3(f.x * -ly - f.z * lx, 0, f.z * -ly + f.x * lx).normalize();   // (devant : joystick vers le haut ; à droite : vers la droite)
     if (now > MAN.allerT) { MAN.allerT = now + 200; const p = moi.g.position;
@@ -17007,13 +17009,15 @@ function ouvrirSNES(jeu) {   /* (10.127) une borne Super Nintendo : l'émulateur
 function fermerArcade() { if (M && M.ctx.pleinJeu && !M.ctx.estFilm(M.lieu)) M.ctx.pleinJeu(false); window.mxArcadeOn = false; window.mxSilence && window.mxSilence(false); window.mxSonsMaj && window.mxSonsMaj(); if (!M || !M.arcadeEl) return; M.arcadeEl.remove(); M.arcadeEl = null; jouer(null); }
 /* (10.598) les abris et les kiosques à journaux */
 function placeAbri(x, z) { const T = M.L.tabourets, pris = new Set([...M.gens.values()].map(p => p.info.assis)); let m = .62, i = -1; for (const k of M.L.siegesAbri) { const d = Math.hypot(x - T[k][0], z - T[k][1]); if (d < m && !pris.has(k)) { m = d; i = k; } } return i < 0 ? null : { type: "asseoir", i, label: "🪑 S'asseoir sous l'abri" }; }
+function autoGaree(x, z) { if (!MD.autos || !MD.autos.pret || !MD.autos.pret()) return null; if (!MD.conduite) { chargerMonde("conduite").catch(() => {}); return null; } return MD.conduite.offre(x, z); }
 function auKiosque(x, z) { let r = null; M.L.kiosques.forEach((k, i) => { const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz > 900) return; const K = MD.kiosque; if (!K) { chargerMonde("kiosque").catch(() => {}); return; } K.marchand(k, i); const v = dx * Math.sin(k.ry) + dz * Math.cos(k.ry), u = dx * Math.cos(k.ry) - dz * Math.sin(k.ry); if (v > .9 && v < 3.5 && Math.abs(u) < 2.1) r = { type: "lieu", id: "kiosque" + i, label: "🗞️ Acheter un journal", faire: () => MD.kiosque.comptoir() }; }); return r; }
 function chercherAction(t) {
   if (!M || (M.actionT && t - M.actionT < 300)) return; M.actionT = t;
   const moi = M.moiNum && M.gens.get(M.moiNum); let a = null;
   if (moi) {
     const x = moi.g.position.x, z = moi.g.position.z;
-    if (Number.isInteger(moi.info.assis)) a = (M.L.ftEtat && M.L.actionLieu(x, z, moi)) || { type: "lever", label: "🧍 Se relever" };   /* (10.579 : au Free Time, on mange d'abord) */
+    if (M.conduite) a = M.conduite.action();
+    else if (Number.isInteger(moi.info.assis)) a = (M.L.ftEtat && M.L.actionLieu(x, z, moi)) || { type: "lever", label: "🧍 Se relever" };   /* (10.579 : au Free Time, on mange d'abord) */
     else if (moi.info.slow && !moi.info.slowPNJ) a = { type: "finslow", label: "💔 Arrêter le slow" };
     else if (M.cine) a = null;
     else if (M.L.portesRex && M.L.portesRex.some(p => Math.hypot(x - p.x, z - p.z) < 1.1)) { const p = M.L.portesRex.find(p => Math.hypot(x - p.x, z - p.z) < 1.1); a = { type: "rexFilm", cle: p.f.cle, id: p.f.cle, label: `🎬 Entrer dans « ${p.f.titre} »` }; }   // (10.11, le Grand Rex : on entre dans le film par sa porte)
@@ -17031,6 +17035,7 @@ function chercherAction(t) {
     else if (M.L.hv && M.L.delorean && M.L.delorean.visible && Math.hypot(x - M.L.posDelorean[0], z - M.L.posDelorean[1]) < 3) a = { type: "rentrer2026", label: "⚡ Rentrer en 1990 avec Doc" };
     else if (M.L.masqueHW && M.L.masqueHW.visible && !M.halloween && !M.L.apo && !M.L.sh && Math.hypot(x - M.L.masqueHW.position.x, z - M.L.masqueHW.position.z) < 1.1) a = { type: "masqueHW", label: "🎭 Ramasser le masque" };
     else if (M.L.afficheApo && M.L.afficheApo.visible && !M.L.apo && Math.hypot(x - M.L.afficheApo.position.x, z - M.L.afficheApo.position.z) < Math.max(.7, M.L.afficheApo.scale.x * .7)) a = { type: "affiche1996", label: "📰 Ramasser l'affiche" };
+    else if ((M.L.gareesQU || M.lieu === "grande" && M.L.voituresG) && !M.course && !modeRE() && !M.halloween && (a = autoGaree(x, z))) ;   // (10.601 : prendre une voiture, une moto garée)
     else if (M.L.cabineTel && !estApo(M.lieu) && !moi.cible && (!moi.etg || moi.etg.n === 0) && Math.hypot(x - M.L.cabineTel[0], z - M.L.cabineTel[1]) < 1.15) a = { type: "composer", label: "☎️ Composer un numéro" };
     else if (M.L.afficheGB && Math.hypot(x - AFFICHE_GB.x, z - (AFFICHE_GB.z + .7)) < 1.25) a = { type: "gbAffiche", label: "👻 As-tu peur des fantômes ?" };   // (l'affiche du film, au mess)
     else if (M.L.vf82 && Math.hypot(x - M.L.vf82[0], z - M.L.vf82[1]) < 3.6) a = { type: "videoFutur", label: "📼 Louer un film" };
@@ -19061,6 +19066,7 @@ function connecter() {
     else if (m.t === "facadeND") { if (M.L && M.L.facadeRecue) M.L.facadeRecue(m.m); }   /* (10.189) */
     else if (m.t === "absent") { const p = M.gens.get(m.numero); if (p) p.info.absent = !!m.on; }   /* (10.184) */
     else if (m.t === "notes_corbier") { M.notesCorbier = m.notes || []; if (M.L && M.L.majNotes) M.L.majNotes(M.notesCorbier); }   // (10.100 : les notes du Corbier)
+    else if (m.t === "auto") { const p = M.gens.get(m.numero); if (p) { p.info.vehic = m.v || null; if (m.v && !MD.conduite && MD.autos) chargerMonde("conduite").catch(() => {}); } }   // (10.601 : un autre joueur au volant)
     else if (m.t === "vespa") { const p = M.gens.get(m.numero); if (p) p.info.vespa = !!m.on; }   // (10.95 : il roule en Vespa à Montmartre)
     else if (m.t === "danse") { const p = M.gens.get(m.numero); if (p) p.info.danse = styleDanse(m.on); }
     else if (m.t === "pnj" && m.p && (m.p.id >= 12 && m.p.id <= 15 || m.p.id === 17)) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); const ty = { 12: 0, 13: 1, 14: 2, 17: 3, 15: 4 }[m.p.id]; if (M.zTexB) delete M.zTexB[ty];

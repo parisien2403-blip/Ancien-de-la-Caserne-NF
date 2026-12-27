@@ -51,4 +51,4 @@ const AU_flotte = scene => { if (AU_FL.has(scene)) return AU_FL.get(scene); cons
   AU_FL.set(scene, F); return F; };
 /* o.garee : pas de phares ; o.gend : la gendarmerie (4L ou fourgon), bleue, lettres blanches et gyrophare */
 const AU_creer = (scene, modele, couleur, o = {}) => { if (o.gend) couleur = 0x1d3f78; const F = AU_flotte(scene), g = new THREE.Group(); g.userData = { dyn: true, anime: true, perso: true, auto: modele }; if (couleur == null) { const C = AU_C[modele]; couleur = C[Math.floor(Math.random() * C.length)]; } F.V.push({ g, n: modele, D: AU_M[modele], c: new THREE.Color(couleur), s: Math.random() * 6, k: 0, abs: 0, garee: !!o.garee, gend: !!o.gend }); return g; };
-({ pret: () => !!MD.sculpte && MD.sculpte.a(AU_F), creer: AU_creer, M: AU_M, C: AU_C, F: AU_F })
+({ pret: () => !!MD.sculpte && MD.sculpte.a(AU_F), entree: (scene, g) => AU_flotte(scene).V.find(q => q.g === g) || null, creer: AU_creer, M: AU_M, C: AU_C, F: AU_F })

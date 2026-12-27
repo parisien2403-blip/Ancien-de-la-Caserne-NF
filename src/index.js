@@ -442,7 +442,7 @@ export class Compteur extends DurableObject {
       tenue: m.av_tenue || "civil", couleur: m.av_couleur || "#22324f", bas: m.av_bas || null, pieds: m.av_pieds || null, tete_v: m.a_tete ? (m.av_v || 1) : 0, fait: (m.av_v || 0) > 0, reglage: (() => { try { return JSON.parse(m.av_reglage) || null; } catch (e) { return null; } })(),
       av3: (() => { let a = null; try { a = JSON.parse(m.av3) || null; } catch (e) {} return [1, 2, 3, 4].includes(Number(m.numero)) && !(a && a.v >= 2) ? { t: "enfant", c: {} } : a; })() };   // (10.574 : 0001 à 0004 jouent par défaut avec leur personnage enfant ; un choix fait depuis dans « Mon personnage 3D » porte v = 2 et l'emporte)
   }
-  publicMatrice(a) { return { av3: a.av3 || null, joue: a.joue || null, absent: !!a.absent, vespa: !!a.vespa, numero: a.numero, nom: a.nom, initiales: a.initiales, admin: a.admin, tenue: a.tenue, couleur: a.couleur, bas: a.bas, pieds: a.pieds, tete_v: a.tete_v, reglage: a.reglage, danse: ["disco", "charleston", "madison", "thriller", "saut"].includes(a.danse) ? a.danse : a.danse ? "balance" : false, perso: a.perso || null, assis: Number.isInteger(a.assis) ? a.assis : null, installe: a.installe || null, slow: a.slow || null, x: a.x, z: a.z }; }
+  publicMatrice(a) { return { av3: a.av3 || null, joue: a.joue || null, absent: !!a.absent, vespa: !!a.vespa, vehic: a.vehic || null, numero: a.numero, nom: a.nom, initiales: a.initiales, admin: a.admin, tenue: a.tenue, couleur: a.couleur, bas: a.bas, pieds: a.pieds, tete_v: a.tete_v, reglage: a.reglage, danse: ["disco", "charleston", "madison", "thriller", "saut"].includes(a.danse) ? a.danse : a.danse ? "balance" : false, perso: a.perso || null, assis: Number.isInteger(a.assis) ? a.assis : null, installe: a.installe || null, slow: a.slow || null, x: a.x, z: a.z }; }
   // le slow à deux : on libère les deux danseurs (départ, changement de lieu, « arrêter »)
   finirSlow(ws, a) {
     if (!a.slow) return; const autre = a.slow, lieu = a.lieu; a.slow = null; try { ws.serializeAttachment(a); } catch (e) {}
@@ -533,7 +533,7 @@ export class Compteur extends DurableObject {
       const ancien = a.lieu;
       this.finirSlow(ws, a);
       if (a.voix && salleVoix(m.lieu) !== a.salleV) { this.diffuserVoix(a.salleV, { t: "voix", numero: a.numero, on: false }, ws); a.voix = false; a.salleV = null; }   // (on change de monde : le micro se coupe ; on le rallume de l'autre côté)
-      Object.assign(a, { lieu: m.lieu, x: nb(m.x), z: nb(m.z), danse: false, assis: null, installe: null, joue: null, vespa: false, absent: false }); ws.serializeAttachment(a);
+      Object.assign(a, { lieu: m.lieu, x: nb(m.x), z: nb(m.z), danse: false, assis: null, installe: null, joue: null, vespa: false, vehic: null, absent: false }); ws.serializeAttachment(a);
       if (ancien && ancien !== m.lieu) this.diffuser(ancien, { t: "part", numero: a.numero });
       // les messages ne restent qu'une heure
       this.sql.exec("DELETE FROM matrice_dits WHERE cree < ?", new Date(Date.now() - DITS_DUREE).toISOString());
@@ -655,6 +655,9 @@ export class Compteur extends DurableObject {
       if (a.lieu) this.diffuser(a.lieu, { t: "avatar", p: this.publicMatrice(a) }, ws);
     } else if (m.t === "vespa") {   // (10.95) à Montmartre, il monte sur une Vespa (ou en descend) : les autres le voient
       a.vespa = !!m.on && a.lieu === "tertre"; ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "vespa", numero: a.numero, on: a.vespa }, ws);
+    } else if (m.t === "auto") {   // (10.601) il prend une voiture ou une moto garée (ou en descend) : les autres le voient rouler
+      const c = Number(m.c); a.vehic = ["a205", "ar5", "a2cv", "ar4", "avan", "a505", "amob", "amot"].includes(m.n) && ["quartier", "pigalle", "grande"].includes(a.lieu) ? { n: m.n, c: Number.isInteger(c) && c >= 0 && c <= 0xffffff ? c : 0x8a8f96, g: !!m.g } : null;
+      ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "auto", numero: a.numero, v: a.vehic }, ws);
     } else if (m.t === "facadeND") {
       // (10.189) les lumières de la façade de Notre-Dame : les mêmes pour tout le monde (choisies au point zéro) ; sans mode, on demande celles du moment
       const MODES = ["dore", "bleuor", "vitraux", "etoile"];
