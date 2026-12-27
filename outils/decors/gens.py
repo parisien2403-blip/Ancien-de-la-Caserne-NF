@@ -1079,4 +1079,5 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py'
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laissez.py')).read())   # les laissez-passer 4 et 1, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caserne_gens.py')).read())   # les gens de la caserne : gendarmes, barmen, musiciens, danseurs
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'enfants_caserne.py')).read())   # les enfants de la caserne
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_gens.py')).read())   # les artistes de la revue du Moulin Rouge
 if __name__ == '__main__': fabriquer(globals()[NOM])

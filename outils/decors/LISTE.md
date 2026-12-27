@@ -221,3 +221,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - 10.590 : `sons/neige/*.mp3` : cris des enfants à la bataille de boules de neige : voix de synthèse Piper « siwis » (corpus SIWIS, CC-BY 4.0), rendues enfantines
 - 10.595 : `pizzahut.py` → `rue/pizzahut` (façade à véranda, posée sur la façade 2224 du quartier), `pizzahut_in.py` → `rue/pizzahut_in` (la salle ; carte et réglages dans `public/restos.js`), `resto_vue.js` + `resto_vue.py` → `pizzahut-vue-j/n.webp` (ce qu’on voit par les baies)
 - 10.596 : `nuages.py` → `rue/nuages` (la devanture de la Tête dans les Nuages, façade 320, boulevard des Italiens), `nuages_in.py` → `rue/nuages_in` (la salle, le manège, les chevaux) ; ce qui bouge est dans `public/arcade.js`, les dix petits jeux dans `public/bornes.js` ; vues `nuages-vue-j/n.webp` par `resto_vue.js` (-1080.21 309.63 3.0205 1.72 0.4).
+- `quartier/pigalle.py` → `quartier/pigalle.bin` : la place Blanche et le boulevard de Clichy, d'après le plan et les façades de l'IGN (10.597).
+- `moulin.py` → `rue/moulin` : la façade du Moulin Rouge, ses ailes, son porche (10.597).
+- `moulin_in.py` → `rue/moulin_in` : le hall, le bar et la grande salle du Moulin Rouge (10.597).
+- `revue_gens.py` → `perso/cancan`, `perso/meneuse`, `perso/acrobate` : la troupe de la revue, personnages inventés (10.597). La musique et les pas sont dans `public/moulinrouge.js`.
