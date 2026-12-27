@@ -706,9 +706,9 @@ export class Compteur extends DurableObject {
       const s = m.s, n = v => Number.isFinite(Number(v)) ? Math.round(Number(v) * 1000) / 1000 : 0;
       a.installe = s && (s.sorte === "assis" || s.sorte === "allonge") ? { sorte: s.sorte, x: n(s.x), y: n(s.y), z: n(s.z), h: n(s.h), ry: n(s.ry) } : null; ws.serializeAttachment(a);
       this.diffuser(a.lieu, { t: "installe", numero: a.numero, s: a.installe }, ws);
-    } else if (m.t === "assis" && (a.lieu === "fetes" || a.lieu === "cave" || a.lieu === "freetime" || a.lieu === "macdo" || a.lieu === "pizzahut" || a.lieu === "nuages" || a.lieu === "pigalle" || a.lieu === "moulinrouge" || a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs")) {
+    } else if (m.t === "assis" && (a.lieu === "fetes" || a.lieu === "cave" || a.lieu === "freetime" || a.lieu === "macdo" || a.lieu === "pizzahut" || a.lieu === "nuages" || a.lieu === "pigalle" || a.lieu === "moulinrouge" || a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs" || a.lieu === "rex" || a.lieu === "grande" || a.lieu === "notredame")) {
       // assis sur un tabouret du bar (son numéro), ou debout (null)
-      a.assis = Number.isInteger(m.i) && m.i >= 0 && m.i < (a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs" || a.lieu === "pigalle" ? 400 : a.lieu === "macdo" || a.lieu === "pizzahut" || a.lieu === "moulinrouge" ? 60 : 20) ? m.i : null; ws.serializeAttachment(a);
+      a.assis = Number.isInteger(m.i) && m.i >= 0 && m.i < (a.lieu === "corbier" || a.lieu === "tertre" || a.lieu === "quartier" || a.lieu === "rue" || a.lieu === "vosges" || a.lieu === "champs" || a.lieu === "pigalle" || a.lieu === "rex" || a.lieu === "grande" || a.lieu === "notredame" ? 400 : a.lieu === "macdo" || a.lieu === "pizzahut" || a.lieu === "moulinrouge" ? 60 : 20) ? m.i : null; ws.serializeAttachment(a);
       this.diffuser(a.lieu, { t: "assis", numero: a.numero, i: a.assis }, ws);
     } else if (m.t === "slow_demande" && a.lieu && !a.slow) {
       // une invitation à danser un slow, envoyée seulement à la personne choisie
