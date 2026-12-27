@@ -211,3 +211,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 
 - (10.582) rue de Chabrol : `QU_CHAB` (quartier.js) donne chaque façade par son numéro de rue (géocodage data.geopf.fr, photos Panoramax 2026, annuaire de la rue) ; `QU_baies` : le n° 15 ; `QU_PORCHES` : les deux passages sous les immeubles (n° 5 et fond de la cité de Chabrol).
 - 10.583 : `halle_in.py` → `rue/halle_in.bin` : l'intérieur du marché couvert Saint-Quentin (cadres d'étals, stores, poissonnerie, olives, buvette, colonnes, charpente, verrière `mq_cie`, fontaine Wallace, bouts d'îlots) ; la disposition est dans `QU_marche` (quartier.js).
+- 10.584 : `ecole2.py` → `rue/ecole2` : les deux portes (maternelle rouge, élémentaire bleue) et la ronde peinte de l'école Chabrol, 41 rue de Chabrol
