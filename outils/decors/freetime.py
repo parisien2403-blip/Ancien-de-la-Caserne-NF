@@ -41,13 +41,13 @@ def burger(cx, cz, w, y, long=0, m=0):
     quad_(cx-a*.98, cx+a*.98, y-e*2, cz-h*.10, cz+h*.02, ('ist', 'ich_', 'ist')[m]); m < 2 and plat_([(cx-a*.9, cz+h*.03), (cx+a*.1, cz-h*.14), (cx+a*.95, cz+h*.03)], y-e*3, 'ich_' if m == 0 else 'ito'); quad_(cx-a*.9, cx+a*.9, y-e*2, cz-h*.16, cz-h*.10, 'ito'); plat_([(cx-a*.96, cz-h*.16), (cx-a*.80, cz-h*.36), (cx+a*.80, cz-h*.36), (cx+a*.96, cz-h*.16)], y-e, 'ipn')
 def gobelet(cx, cz, w, y): h = w*1.45; plat_([(cx-w*.36, cz-h/2), (cx+w*.36, cz-h/2), (cx+w/2, cz+h/2), (cx-w/2, cz+h/2)], y, 'ibc'); plat_([(cx-w*.40, cz-h*.18), (cx+w*.40, cz-h*.18), (cx+w*.45, cz+h*.18), (cx-w*.45, cz+h*.18)], y-.001, 'iro_'); quad_(cx-w*.55, cx+w*.55, y-.001, cz+h/2, cz+h*.58, 'ibc'); plat_([(cx+w*.05, cz+h*.58), (cx+w*.12, cz+h*.58), (cx+w*.34, cz+h*.98), (cx+w*.27, cz+h*.98)], y-.001, 'iro_')
 def frites(cx, cz, w, y): h = w*1.1; [plat_([(cx+w*u-.05*w, cz), (cx+w*u+.05*w, cz), (cx+w*u*1.35+.05*w, cz+h*(.55+.12*((i*7) % 4)/3)), (cx+w*u*1.35-.05*w, cz+h*(.55+.12*((i*7) % 4)/3))], y, 'ifr') for i, u in enumerate(np.linspace(-.4, .4, F3(8, 6, 3)))]; plat_([(cx-w*.36, cz-h/2), (cx+w*.36, cz-h/2), (cx+w/2, cz+h*.2), (cx-w/2, cz+h*.2)], y-.001, 'ibc'); quad_(cx-w*.42, cx+w*.42, y-.002, cz-h*.25, cz+h*.02, 'iro_')
-def glace(cx, cz, w, y): plat_([(cx-w*.3, cz-w*.7), (cx+w*.3, cz-w*.7), (cx+w*.45, cz), (cx-w*.45, cz)], y, 'iro_'); [ovale(cx, cz+w*(.05+.2*i), w*(.44-.12*i), w*.16, y-.001*i, 'ibc', n=(11, 9, 6)) for i in range(3)]; plat_([(cx-w*.3, cz+w*.16), (cx+w*.1, cz+w*.10), (cx+w*.28, cz+w*.24), (cx, cz+w*.42)], y-.004, 'ito')
+def glace(cx, cz, w, y): plat_([(cx-w*.3, cz-w*.7), (cx+w*.3, cz-w*.7), (cx+w*.45, cz), (cx-w*.45, cz)], y, 'iro_'); [ovale(cx, cz+w*(.05+.2*i), w*(.44-.12*i), w*.16, y-.001*i, 'imd' if i % 2 == 0 else 'imc', n=(11, 9, 6)) for i in range(3)]; plat_([(cx-w*.3, cz+w*.16), (cx+w*.1, cz+w*.10), (cx+w*.28, cz+w*.24), (cx, cz+w*.42)], y-.004, 'ito')
 def affiche(cx, z0, w, h, y, k):   # derrière la vitre : une grande image, son nom, le petit logo
     quad_(cx-w/2, cx+w/2, y, z0, z0+h, 'ibc'); quad_(cx-w/2, cx+w/2, y-.002, z0+h-.17*h, z0+h, 'iro_'); q = y-.004; c = z0+h*.47
-    k = k % 6; burger(cx, c, w*.84, q, 1, 0) if k == 0 else burger(cx, c-.03, w*.74, q, 0, 0) if k == 1 else (frites(cx-w*.2, c-.05, w*.36, q), gobelet(cx+w*.24, c-.02, w*.30, q)) if k == 2 else glace(cx, c-.04, w*.52, q) if k == 3 else (burger(cx-w*.04, c+.12*h, w*.62, q, 1, 1), burger(cx+w*.05, c-.12*h, w*.62, q-.004, 1, 2)) if k == 4 else None
+    k = k % 6; burger(cx, c, w*.92, q, 1, 0) if k == 0 else burger(cx, c-.03, w*.84, q, 0, 0) if k == 1 else (frites(cx-w*.2, c-.05, w*.36, q), gobelet(cx+w*.24, c-.02, w*.30, q)) if k == 2 else glace(cx, c-.04, w*.52, q) if k == 3 else (burger(cx-w*.04, c+.13*h, w*.78, q, 1, 1), burger(cx+w*.05, c-.12*h, w*.78, q-.004, 1, 2)) if k == 4 else None
     if LOIN: return
-    t = ('LONGBURGER', 'BIG FREETIME', 'FRITES & BOISSON', 'SUPER SUNDAE', 'LES PERFECT', '')[k]; t and lettres(t, cx, q, z0+h*.885, h*.055, .001, 'ibc', SAN); logo(cx, z0+h*.09, w*.42, w*.13, q)
-    if k == 5: [lettres(s_, cx, q, z0+h*(.66-.13*i), h*.062, .001, 'ibn', 'LiberationSerif-Regular.ttf') for i, s_ in enumerate(('FREETIME,', 'POUR NOUS', 'LES OMNIVORES.'))]
+    t = ('LONGBURGER', 'BIG FREETIME', 'FRITES & BOISSON', 'SUPER SUNDAE', 'LES PERFECT', '')[k]; t and lettres(t, cx, q, z0+h*.89, h*.055*min(1, 9.5/len(t)), .001, 'ibc', SAN); logo(cx, z0+h*.09, w*.42, w*.13, q)
+    if k == 5: [lettres(s_, cx, q, z0+h*(.66-.12*i), h*.044, .001, 'ibn', 'LiberationSerif-Regular.ttf') for i, s_ in enumerate(('FREETIME,', 'POUR NOUS', 'LES OMNIVORES.'))]
 # ---- la façade
 def pierre(W, baies, porte=0):
     A, B = -W/2, W/2; e = [A]+[v for b in baies for v in b]+[B]
@@ -110,7 +110,7 @@ def salle(W, baies, k0, porte, cote):   # cote : 1 = le coin est à droite, -1 �
         for x in np.arange(A+1.6, b1-1.8, 1.9): lampe_(x, 1.3)
         [bt(x-.30, x+.30, 2.85, 3.12, 1.08, 1.80, 'iac') for x in np.arange(A+2.7, b1-2, 3.2)]
     else:
-        for i, x in enumerate(np.arange((a1 if porte else A)+1.0, (B if porte else B)-.6, 1.95)):   # les tables rondes, les chaises rouges, les plateaux
+        for i, x in enumerate(np.arange((a1 if porte else A)+1.0, B-(.6 if porte else 1.1), 1.95)):   # les tables rondes, les chaises rouges, les plateaux
             y = 1.55+(.35 if i % 2 else 0); lathe(x, y, .03, [(.24, 0), (.22, .03), (.04, .06), (.04, .70), (.40, .72), (.40, .76), (0, .76)], 'ibc', F3(16, 10, 6), L=9)
             for s in S2:
                 q = x+s*.62; bt(q-.19, q+.19, y-.19, y+.19, .45, .49, 'iro_'); bt(*sorted((q+s*.17, q+s*.20)), y-.19, y+.19, .49, .92, 'iro_'); LOIN or [tube([(q+u*.16, y+v*.16, .03), (q+u*.16, y+v*.16, .46)], .011, 'iac', 4, L=9) for u in S2 for v in S2]

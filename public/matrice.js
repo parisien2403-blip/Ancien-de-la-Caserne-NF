@@ -12734,7 +12734,10 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
 
   if (!M || !M.L) return;
   if (M.L.camSpeciale && !M.premiere) { try { if (M.L.camSpeciale(M.camera, net)) return; } catch (e) {} }   // (10.261 : un lieu peut placer lui-même la caméra — assis sur le banc du vieux monsieur, le gros plan de face)
-  const portrait = M.camera.aspect < 1, c = M.L.cam, moi = M.moiNum && M.gens.get(M.moiNum);
+  const portrait = M.camera.aspect < 1, c = M.L.cam; let moi = M.moiNum && M.gens.get(M.moiNum);
+  /* (10.576) on vient de changer de lieu : tant que le serveur n'a pas répondu, son bonhomme n'est pas encore là — la caméra se met déjà à sa place d'arrivée (avant : elle montrait la cour de la caserne, puis glissait jusqu'à lui) */
+  if (moi) { if (M.camLieuVu !== M.L) { M.camLieuVu = M.L; M.camVise = null; } }
+  else if (M.posEntree && M.posEntreeL === M.L) { const [ex, ez] = M.posEntree; let ey = 0; try { ey = M.L.hauteur ? M.L.hauteur(ex, ez) || 0 : 0; } catch (e) {} moi = { g: { position: new THREE.Vector3(ex, ey, ez), visible: false }, info: { numero: M.moiNum || 0 }, leve: 0 }; }
   // à la première personne : la caméra à la place des yeux, notre bonhomme caché (on ne voit pas sa propre tête)
   if (M.premiere && moi) { coupeCage().constant = 1e6; moi.g.visible = false; const sv = moi.siegeV, p = sv ? new THREE.Vector3(moi.g.position.x - Math.sin(sv[2]) * .3, moi.g.position.y - (moi.leve || 0), moi.g.position.z - Math.cos(sv[2]) * .3) : moi.g.position, tbA = Number.isInteger(moi.info.assis) && M.L.tabourets && M.L.tabourets[moi.info.assis], yeux = M.L.hauteurYeux != null ? p.y + M.L.hauteurYeux : sv ? p.y + 1.45 : tbA && tbA[3] != null ? p.y + Math.min(tbA[3], .8) + .72 : p.y + tailleBonhomme() * hauteurDe(moi) * .9,   /* (10.296 : assis, les yeux à hauteur d'un homme assis, pas debout) */   /* (10.180 : M.L.hauteurYeux — dans la peau d'un rat, les yeux au ras du sol) */ cy = Math.cos(M.fpPitch || 0);   /* (sur la Vespa : les yeux d'un homme assis sur la selle, derrière le guidon) */
     M.camera.position.set(p.x, yeux, p.z); M.camera.fov = portrait ? 84 : 72; M.camera.updateProjectionMatrix();
@@ -17271,7 +17274,7 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { i
   M.dPortePrec = 0; M.porteVisee = null; { const cap = id === "kingston" ? (MOBILE ? .9 : 1) : (id === "vosges" || id === "champs" || id === "quartier") && MOBILE ? 1 : MOBILE && estApo(id) && !L.sh ? 1.3 : null; if (cap !== M.capRes) { M.capRes = cap; setTimeout(() => M && M.redim && M.redim(), 0); } }   /* (à l'arrivée, on ne repasse pas aussitôt la porte d'où l'on vient) */
   M.verresBar = new Map(); M.scene = scene; M.L = L; M.repere = repere; M.lieu = id; M.camVise = null; M.passage = false; M.marcheAuto = false; M.yaw = face ? yaw + Math.PI : yaw; M.yawDehors = 0; M.camE = M.camD = null; if (M.premiere) { M.fpYaw = yaw; M.fpPitch = 0; }   /* (à la première personne : on arrive en regardant devant soi) */   // (arrivé par un cercle : la caméra face au bonhomme, pour voir où aller)
   const [x, z] = arrivee || L.depart;
-  M.posEntree = [x, z];
+  M.posEntree = [x, z]; M.posEntreeL = L;
   envoyerWS({ t: "entrer", lieu: id, x, z });
   M.ctx.surLieu && M.ctx.surLieu(id);
   majBoutonsRE();   /* (le GPS et le C4 n'existent qu'à Resident Evil : on les retire en revenant dans la caserne de 1990) */
