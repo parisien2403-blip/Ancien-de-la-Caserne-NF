@@ -6244,7 +6244,7 @@ function construireSousSol(A, L, scene, o = {}) {
    En bas des marches (vers le placard du fond) : à gauche deux chambres, à droite la troisième chambre puis la salle de bain.
    En haut : à droite le renfoncement des manteaux, la cuisine, la porte d'entrée ; à gauche les toilettes, le salon (face à l'entrée),
    et au bout du couloir le second salon, à la fenêtre en bow-window (trois pans, un demi-hexagone). Murs beiges ; parquets foncés laqués. */
-let texAppart = null, PORTE_Z = { arrivee: [8, -60], yaw: Math.PI / 2 };   // (devant la porte Z : posé quand la troisième cour est construite)
+let texAppart = null, PORTE_Z = { arrivee: [28.4, -125.35], yaw: Math.PI / 2 };   /* (10.578 : la vraie place, dès le départ — on se réveille dans l'appartement avant que la cour existe ; l'ancien point par défaut tombait dans un fourgon garé, on y restait coincé) */   // (devant la porte Z : posé quand la troisième cour est construite)
 function texturesAppart() {
   if (texAppart) return texAppart;
   graine = 23;
@@ -7201,7 +7201,7 @@ function construireAppart(A, L, scene) {
   L.hauteur = (x, z) => z >= ZM1 ? H4 : z <= ZM0 ? 0 : Math.abs(x) < XC ? H4 * Math.ceil((z - ZM0) / ((ZM1 - ZM0) / 4)) / 4 : 0;   // (marche par marche)
   L.sol = sols[0]; L.solsPlus = sols.slice(1);
   // la sortie : le cercle dans l'embrasure de la porte d'entrée ; on ressort devant la porte Z, dans la troisième cour
-  L.portails.push({ dans: (x, z) => x > .3 && Math.abs(z - P.entree) < .5, seuil: [XC + .02, P.entree], y: H4, vers: "grande", arrivee: PORTE_Z.arrivee, yaw: PORTE_Z.yaw });
+  L.portails.push({ dans: (x, z) => x > .3 && Math.abs(z - P.entree) < .5, seuil: [XC + .02, P.entree], y: H4, vers: "grande", get arrivee() { return PORTE_Z.arrivee; }, get yaw() { return PORTE_Z.yaw; } });
   L.interieur = true; L.sansPNJ = true; L.sansMusique = true; L.appart = true;
   L.zone = [-7.7, 7.35, -11.2, 15.4]; L.boite = [XS + .1, XB - .1, Z2 + .1, ZC[7] - .1]; L.plafond = HT - .25;
   L.depart = [0, 7.7]; L.cam = { pos: [0, 2.4, 10], vise: [0, 1.2, 0] };
@@ -17282,7 +17282,9 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { i
   M.enCage = false; coupeCage().constant = 1e6;   // (la vue en coupe de la cage d'escalier ne nous suit pas ailleurs)
   M.dPortePrec = 0; M.porteVisee = null; { const cap = id === "kingston" ? (MOBILE ? .9 : 1) : (id === "vosges" || id === "champs" || id === "quartier") && MOBILE ? 1 : MOBILE && estApo(id) && !L.sh ? 1.3 : null; if (cap !== M.capRes) { M.capRes = cap; setTimeout(() => M && M.redim && M.redim(), 0); } }   /* (à l'arrivée, on ne repasse pas aussitôt la porte d'où l'on vient) */
   M.verresBar = new Map(); M.scene = scene; M.L = L; M.repere = repere; M.lieu = id; M.camVise = null; M.passage = false; M.marcheAuto = false; M.yaw = face ? yaw + Math.PI : yaw; M.yawDehors = 0; M.camE = M.camD = null; if (M.premiere) { M.fpYaw = yaw; M.fpPitch = 0; }   /* (à la première personne : on arrive en regardant devant soi) */   // (arrivé par un cercle : la caméra face au bonhomme, pour voir où aller)
-  const [x, z] = arrivee || L.depart;
+  let [x, z] = arrivee || L.depart;
+  /* (10.578) jamais coincé à l'arrivée : si le point tombe dans une voiture, un mur, et que rien n'est libre autour, on se pose à l'endroit libre le plus proche */
+  try { if (L.limites && ![[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => L.limites(x + a, z + b))) for (let k = 1, ok = false; k <= 30 && !ok; k++) for (let a = 0; a < 20; a++) { const u = x + Math.cos(a * Math.PI / 10) * k * .4, w = z + Math.sin(a * Math.PI / 10) * k * .4; if (L.limites(u, w) && L.limites(u + .3, w) && L.limites(u - .3, w) && L.limites(u, w + .3) && L.limites(u, w - .3)) { x = u; z = w; ok = true; break; } } } catch (e) {}
   M.posEntree = [x, z]; M.posEntreeL = L;
   envoyerWS({ t: "entrer", lieu: id, x, z });
   M.ctx.surLieu && M.ctx.surLieu(id);
