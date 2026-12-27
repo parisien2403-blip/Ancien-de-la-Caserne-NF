@@ -49,7 +49,7 @@ def peintres():
 def terrasses():
     G.objet(N('t_ch')); chaise(0, 0, 0, 0); G.objet(N('t_chv')); chaise(0, 0, 0, 0, 'verdure'); G.objet(N('t_chp')); chaisep(0, 0, 0, 0)
     def service():
-        if LOIN: return
+        return   # (10.605 : la vaisselle est posée par le jeu, cafe.js — la table se vide quand on y est servi)
         lathe(.12, .06, .738, [(.055, 0), (.06, .008), (.02, .01)], 'blanc', 10, L=9); lathe(.12, .06, .746, [(.022, 0), (.032, .02), (.034, .05), (.030, .05), (.028, .035), (0, .034)], 'blanc', 10, L=9); lathe(-.13, .08, .738, [(.05, 0), (.055, .03), (.045, .03), (.04, .012), (0, .012)], 'rouge', 10, L=9); carafe(-.02, .14, .738)
         lathe(-.08, -.12, .738, [(.026, 0), (.033, .09), (.030, .09), (.024, .012), (0, .012)], 'miroir', 8, L=9); bx(.02, .10, -.16, -.11, .738, .742, 'creme', .001, L=9)
     G.objet(N('t_tab')); gueridon(0, 0, 0); service()

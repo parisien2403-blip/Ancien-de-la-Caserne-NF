@@ -100,12 +100,8 @@ def flip():   # le flipper : la caisse, la glace inclinée, le fronton lumineux 
         [tube([pf(s*.42, .16, .02), pf(s*.10, .09, .02)], [.016, .008], 'blt', 7, L=9) for s in S2]; [tube([pf(s*.95, .28, .02), pf(s*.52, .17, .02)], .008, 'blt', 6, L=9) for s in S2]; [boule(*pf(-.85+.12*i, .97-.05*abs(math.sin(i)), .02), .010, CL[i % 5], nu=6, nv=4) for i in range(15)]; boule(*pf(.93, .12, .016), .013, 'in3', nu=9, nv=6)
         bx(-f, f, .46, .70, 1.10, 1.78, 'rtb', .01, 9); bx(-f+.03, f-.03, .452, .462, 1.20, 1.72, 'btb', .002, 9); lettres('LUNAPARK', 0, .450, 1.58, .085, .004, 'jtb', SAN, .95); [bx(-.27+c*.29, -.03+c*.29, .449, .455, 1.24, 1.31, 'ntb', .002, 9) for c in range(2)]; [lettres(t, -.15+c*.29, .448, 1.25, .045, .001, 'orl', SAN) for c, t in enumerate(('48 250', '7 310'))]
         roue = [(.0+.13*math.cos(a), .449, 1.45+.10*math.sin(a)) for a in np.linspace(0, 2*pi, 17)]; tube(roue, .006, 'lampe', 5, L=9); [tube([(0, .449, 1.45), roue[i*2]], .003, 'lampe', 4, L=9) for i in range(8)]; [boule(*roue[i*2], .013, CL[i % 5], nu=7, nv=5) for i in range(8)]
-def gueridon(x, y, k=0):   # la table de bistrot, son marbre cerclé de laiton, ce qu'on y a laissé
+def gueridon(x, y, k=0):   # la table de bistrot, son marbre cerclé de laiton, nue : les tasses sont posées par le jeu (cafe.js)
     lathe(x, y, 0, [(.24, 0), (.24, .012), (.10, .035), (.035, .06), (.032, .66), (.10, .69), (.10, .70)], 'fon', F3(22, 13, 8), L=9); lathe(x, y, .70, [(.30, 0), (.315, .004), (.315, .024), (.30, .028)], 'lai', F3(34, 20, 11), L=9); lathe(x, y, .728, [(.302, 0), (0, .001)], 'mbr', F3(34, 20, 11), L=9)
-    if k % 3 == 0: soucoupe(x-.10, y+.10, .729, 1); soucoupe(x+.12, y-.08, .729, 1)
-    elif k % 3 == 1: lathe(x-.08, y-.06, .729, [(.030, 0), (.030, .004), (.036, .13), (.034, .13), (0, .10)], 'jau', F3(14, 9, 6), L=9); lathe(x-.08, y-.06, .859, [(.034, -.03), (.035, 0), (0, .012)], 'blt', F3(14, 9, 6), L=9)
-    else: verre_s(x+.05, y+.08, .729); verre_s(x-.10, y-.06, .729); bx(x-.05, x+.10, y-.20, y-.09, .729, .733, 'gaz', .001, 9)
-    lathe(x+.02, y+.19, .729, [(.05, 0), (.062, .022), (.048, .02), (.04, .006), (0, .006)], ('jtb', 'rtb')[k % 2], F3(16, 10, 6), L=9)
 def banquette(x0, x1, y, s=-1):   # la banquette de moleskine, capitonnée, son dossier et sa main courante de laiton
     bx(x0, x1, *sorted((y, y+s*.50)), .0, .34, 'ch2', .01, .8); n = max(1, round((x1-x0)/.6)); w = (x1-x0)/n
     for i in range(n): a = x0+i*w; bx(a+.004, a+w-.004, *sorted((y, y+s*.54)), .34, .47, 'bro', .035, 9); bx(a+.004, a+w-.004, *sorted((y, y+s*.11)), .50, .98, 'bro', .035, 9); LOIN or [boule(a+w*u, y+s*.115, z, .010, 'cui2', nu=6, nv=4) for u in (.25, .5, .75) for z in (.62, .74, .86)]
