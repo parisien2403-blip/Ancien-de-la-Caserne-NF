@@ -21686,6 +21686,8 @@ function WebGLLights( extensions, capabilities ) {
 
 	function setup( lights, useLegacyLights ) {
 
+		if ( globalThis.__lampesFixes ) globalThis.__lampesFixes( lights );   // (la caserne, 10.590 : un nombre de lampes constant dans chaque jeu — voir matrice.js)
+
 		let r = 0, g = 0, b = 0;
 
 		for ( let i = 0; i < 9; i ++ ) state.probe[ i ].set( 0, 0, 0 );

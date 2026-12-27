@@ -217,3 +217,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - 10.586 : `sons/je-sors-maman.mp3` : voix de synthèse Piper « siwis » (corpus SIWIS, CC-BY 4.0), rendue enfantine
 - 10.587 : `enfants_caserne.py` (lu par gens.py) → `perso/enfca…enfcd` : quatre enfants (bol et pull à bande, tignasse et short, couettes et jupe, carré et pull rayé), cuits par `g9f.sh` (plein, `leger`, `foule`) ; dans le jeu : `gamin3D(k)`
 - 10.587 : `enfants_caserne.py` → aussi `perso/enfche, enfchf` (enfants l’hiver) et `garcon1h, garcon2h, garcon3h, fille4h, joueurh` (la tenue d’hiver des laissez-passer : le nom de la sculpture + « h », voir `versHiver` dans matrice.js)
+- 10.590 : `sons/neige/*.mp3` : cris des enfants à la bataille de boules de neige : voix de synthèse Piper « siwis » (corpus SIWIS, CC-BY 4.0), rendues enfantines
