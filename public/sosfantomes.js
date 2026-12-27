@@ -210,7 +210,7 @@ function cineArriveeGB() { const moi = M.gens.get(M.moiNum), E = M.L.ecto1; if (
   a(() => { M.gbParle = null; if (M.L.ecto1) brumeSH(M.L.ecto1.position.clone().setY(0), 4000); }, 2600);   // (le titre a déjà été joué, devant l'affiche)
   let i = 0, fini = false, clk = 0, prec = performance.now(), plan = 0, fumT = 0; chaufferGB();
   const finir = () => { if (fini) return; fini = true; M.gbParle = null; M.gbGare = true; M.cineSeul = null; sireneGB(false);
-    voile("background:#fff;opacity:0;transition:opacity .8s", 2600).getBoundingClientRect(); setTimeout(() => { if (!M || M.L !== L0) return; finCine(); M.gbChef = false; M.gbActe = 1; changerLieu("gb-mess", [0, LIGNE_GB], 0); }, 900); };
+    voile("background:#05070a;opacity:0;transition:opacity .8s", 2600).getBoundingClientRect(); setTimeout(() => { if (!M || M.L !== L0) return; finCine(); M.gbChef = false; M.gbActe = 1; changerLieu("gb-mess", [0, LIGNE_GB], 0); }, 900); };
   const L0 = M.L; M.passerBtn = boutonPasser(() => { M.cine.maj = () => {}; setTimeout(() => { if (M && M.L === L0) finir(); }, 1200); });   /* (le titre a déjà été joué au Video Futur) */
   M.cine = { maj: now => { if (fini) return; const d = Math.min(50, Math.max(0, now - prec)); clk += d * (M.vite || 1); prec = now; gyroEcto(E, true, now);
     while (i < etapes.length && clk >= etapes[i][0]) { etapes[i][1](); i++; } if (i >= etapes.length) { finir(); return; }
@@ -276,6 +276,19 @@ function sonEffluves(n, touche) { if (!M) return; if (!n && !M.sonEff) return; t
   S.g.gain.setTargetAtTime(vol, t, n > 0 ? .05 : .12);
   if (n > 0) { S.gC.gain.setTargetAtTime((touche ? .9 : .4) + Math.random() * .6, t, .015); S.hp.frequency.setTargetAtTime(1400 + Math.random() * 1600, t, .02); S.o1.frequency.setTargetAtTime(touche ? 78 : 92, t, .1); } }   // (le crépitement change sans arrêt)
 function finCombatGB() { const C = M && M.gbCombat; musiqueGB(false); sonEffluves(0); if (!C) return; if (C.hud) C.hud.remove(); if (C.piegeBtn) C.piegeBtn.remove(); for (const r of C.rayons.values()) r.fin(); M.gbCombat = null; M.gbVisee = null; }
+/* (10.586) ce que touchent les faisceaux : avant, chaque faisceau était comparé, à chaque image, au million et demi de triangles du mess sculpté (d'où les à-coups).
+   Le décor est rangé une fois, par petites tranches pendant l'introduction, dans une grille de cases de 10 cm (le plan de la surface dans chaque case) ; le faisceau n'a plus qu'à la parcourir */
+function grilleGB(C) { const PAS = .1, X0 = -10.6, Y0 = -.1, Z0 = -12.6, NX = 172, NY = 56, NZ = 252, IX = new Int32Array(NX * NY * NZ), P = [0, 0, 0, 0], a = PV3(0, 0, 0), b = PV3(0, 0, 0), c = PV3(0, 0, 0), u = PV3(0, 0, 0), v = PV3(0, 0, 0), n = PV3(0, 0, 0), m4 = new THREE.Matrix4(), mi = new THREE.Matrix4();
+  const met = (x, y, z, d) => { const i = Math.floor((x - X0) / PAS), j = Math.floor((y - Y0) / PAS), k = Math.floor((z - Z0) / PAS); if (i < 0 || j < 0 || k < 0 || i >= NX || j >= NY || k >= NZ) return; const q = (k * NY + j) * NX + i; if (!IX[q]) { IX[q] = P.length / 4; P.push(n.x, n.y, n.z, d); } };
+  function* ranger() { let f = 0; for (const o of C.cibles) { const G = o.geometry, p = G && G.attributes.position; if (!p) continue; o.updateWorldMatrix(true, false); const id = G.index, N = id ? id.count : p.count, K = o.isInstancedMesh ? o.count : 1;
+      for (let w = 0; w < K; w++) { m4.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(w, mi); m4.multiply(mi); }
+        for (let i = 0; i < N; i += 3) { a.fromBufferAttribute(p, id ? id.getX(i) : i).applyMatrix4(m4); b.fromBufferAttribute(p, id ? id.getX(i + 1) : i + 1).applyMatrix4(m4); c.fromBufferAttribute(p, id ? id.getX(i + 2) : i + 2).applyMatrix4(m4); if (!(++f & 1023)) yield;
+          u.subVectors(b, a); v.subVectors(c, a); n.crossVectors(u, v); const ar = n.length(); if (ar < 1e-7) continue; n.divideScalar(ar); const d = n.dot(a), L = Math.max(u.length(), v.length());
+          if (L < PAS) { met((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3, d); continue; }
+          const nu = Math.min(400, Math.ceil(u.length() / .08)), nv = Math.min(400, Math.ceil(v.length() / .08)); for (let q = 0; q <= nu; q++) { for (let s = 0; s <= nv * (1 - q / nu); s++) met(a.x + u.x * q / nu + v.x * s / nv, a.y + u.y * q / nu + v.y * s / nv, a.z + u.z * q / nu + v.z * s / nv, d); if (nu * nv > 4000) yield; } } } } }
+  const it = ranger(), ID = { matrixWorld: new THREE.Matrix4() }; return { fini: false, avancer(ms) { const t = performance.now(); while (!this.fini && performance.now() - t < ms) if (it.next().done) this.fini = true; },
+    lancer(o, d, loin = 40) { for (let t = .25; t < loin; t += .05) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, i = Math.floor((x - X0) / PAS), j = Math.floor((y - Y0) / PAS), k = Math.floor((z - Z0) / PAS); if (i < 0 || j < 0 || k < 0 || i >= NX || j >= NY || k >= NZ) return null; const q = IX[(k * NY + j) * NX + i]; if (!q) continue;
+        const nx = P[q * 4], ny = P[q * 4 + 1], nz = P[q * 4 + 2], e = nx * d.x + ny * d.y + nz * d.z; if (Math.abs(e) < .04) continue; const tp = (P[q * 4 + 3] - nx * o.x - ny * o.y - nz * o.z) / e; if (Math.abs(tp - t) > .13) continue; const s = e > 0 ? -1 : 1; return { point: PV3(o.x + d.x * tp, o.y + d.y * tp, o.z + d.z * tp), face: { normal: PV3(nx * s, ny * s, nz * s) }, object: ID }; } return null; } }; }
 function combatGB() { const L = M.L, moi = M.gens.get(M.moiNum); if (!moi || L.gbMess || M.cine) return; const S = messGB(); if (!S) return; const B = MESS_GB;
   if (M.gbCombat) finCombatGB();
   const C = M.gbCombat = { L, vies: 4, pv: PV_GB, rayons: new Map(), t: 0, attaque: 10, contact: 0, cibles: [], fini: false };
@@ -289,6 +302,7 @@ function combatGB() { const L = M.L, moi = M.gens.get(M.moiNum); if (!moi || L.g
   // ce que les tirs peuvent brûler : la salle, les tables, les chaises, le buffet (pas les gens, ni Bouffe-tout, ni le slime)
   const exclus = new Set(); for (const p of M.gens.values()) p.g.traverse(o => exclus.add(o)); for (const p of M.gbScene.persos) p.g.traverse(o => exclus.add(o)); S.gl.G.traverse(o => exclus.add(o));
   M.scene.traverse(o => { if ((o.isMesh || o.isInstancedMesh) && !exclus.has(o) && !(o.material && o.material.transparent && o.material.depthWrite === false) && o.visible) C.cibles.push(o); });
+  C.grille = grilleGB(C);
   // d'abord, on le regarde tout démolir (la musique part) : le buffet, puis les tables ; ensuite seulement, on tire
   const ti = (x, z) => { const i = L.tablesMess.findIndex(([a, b]) => Math.abs(a - x) < .05 && Math.abs(b - z) < .05); return { x, y: 1.3, z, table: i }; };
   S.pos.set(-1, 2.0, B.Z0 - .8); S.script = [{ x: -1, y: 1.7, z: B.BZ + .7, buffet: true }, ti(-2.6, -7.2), { x: -5, y: 1.6, z: B.BZ + .7, buffet: true }, ti(-7.2, -4.2), ti(3.0, -1.2), { x: B.X1 - .7, y: 2.3, z: -3 }, ti(-2.6, 1.8)];
@@ -308,14 +322,14 @@ function fuiteGB(S) { criSlimer(1.2); const B = MESS_GB, x = B.X0 + 1 + Math.ran
 // il nous fonce dessus : du slime partout, une vie en moins
 function salirGB() { const C = M.gbCombat, S = M.L.gbMess, moi = M.gens.get(M.moiNum); if (!C || C.fini || !S) return; C.vies--; S.rapide = true; S.attaqueEnCours = false;
   MD.ectos.ecran(0, 3600); C.secousse = 1.2;   // (l'écran couvert de slime, qui glisse peu à peu)
-  if (moi) { slimeGB(S, moi.g.position.x, 0, moi.g.position.z - .2, 0, 1, 0, 1.3); moi.englue = 15; M.gbVisee = null; } sonBruit(.5, 300, .4);   // (englué de la tête aux pieds : 15 secondes sans pouvoir tirer)
+  if (moi) { slimeGB(S, moi.g.position.x, 0, moi.g.position.z - .2, 0, 1, 0, 1.3); moi.englue = 5; M.gbVisee = null; } sonBruit(.5, 300, .4);   // (englué de la tête aux pieds : 5 secondes sans pouvoir tirer)
   bulle(C.vies > 0 ? `<b style="color:#b5573c">Ray</b> : Beurk ! Il t'a englué, ${esc(prenomSH())} ! Tu ne peux plus bouger… tiens bon, ça va sécher !` : "<b>Bouffe-tout vous a eus…</b> On se relève, et on recommence !", 4200);
   if (C.vies <= 0) setTimeout(() => { if (M && M.gbCombat === C) { C.vies = 4; C.pv = PV_GB; hudGB(C); } }, 3500);
   hudGB(C); fuiteGB(S); }
 // il a slimé l'un des quatre : couvert de vert, il s'en plaint
-// il a englué l'un des quatre : couvert de slime de la tête aux pieds, il ne peut plus tirer pendant 15 secondes
+// il a englué l'un des quatre : couvert de slime de la tête aux pieds, il ne peut plus tirer pendant 5 secondes
 function salirPersoGB(p) { const C = M.gbCombat, S = M.L.gbMess; if (!C || C.fini || !S) return; S.attaqueEnCours = false;
-  p.englue = 15; p.rafale = 0; p.tire = false; p.viser = null; fxGB().go.jet(p.x, 1.2, p.z - .2, { n: 60, c: 0x4fb814, v: 2.6, vy: 1.2, vie: 1.2, taille: .045, dis: .5 }); slimeGB(S, p.x, 0, p.z - .1, 0, 1, 0, 1.3); sonBruit(.5, 300, .4); p.choc = 1;
+  p.englue = 5; p.rafale = 0; p.tire = false; p.viser = null; fxGB().go.jet(p.x, 1.2, p.z - .2, { n: 60, c: 0x4fb814, v: 2.6, vy: 1.2, vie: 1.2, taille: .045, dis: .5 }); slimeGB(S, p.x, 0, p.z - .1, 0, 1, 0, 1.3); sonBruit(.5, 300, .4); p.choc = 1;
   const r = { venkman: "Il m'a slimé ! Je ne peux plus bouger…", ray: "Beurk ! J'en ai partout, je suis collé !", egon: "Fascinant… et répugnant. Je suis englué.", winston: "Hé ! Pas sur la combinaison ! Je ne peux plus lever la lance !" }[p.cle];
   bulle(`<b style="color:#b5573c">${esc(p.nom)}</b> : ${esc(r)}`, 3600); fuiteGB(S); }
 function vaincuGB(C, S) { C.fini = true; S.fige = new THREE.Vector3(-.6, 1.9, -1.5); S.cible = null; M.gbVisee = null;
@@ -325,6 +339,7 @@ function vaincuGB(C, S) { C.fini = true; S.fige = new THREE.Vector3(-.6, 1.9, -1
   for (const ev of ["pointerdown", "pointerup", "touchstart", "mousedown"]) b.addEventListener(ev, e => e.stopPropagation());
   b.onclick = e => { e.stopPropagation(); b.remove(); C.piegeBtn = null; cinePiegeGB(); }; M.ctx.conteneur.appendChild(b); C.piegeBtn = b; }
 function animerCombatGB(dt, now) { const C = M.gbCombat; if (!C) return; if (C.L !== M.L) { finCombatGB(); return; } const S = M.L.gbMess, moi = M.gens.get(M.moiNum); if (!S || !moi) return; C.t += dt;
+  C.grille.avancer(C.intro > 0 || C.ordre > 0 ? 4 : 9);
   animerFlammes(C, dt); { const e = equiperMoiGB(); if (e) { e.tire = false; e.viser = C.fini && S.capFin ? null : (C.intro > 0 || C.ordre > 2.6 || moi.englue > 0) ? null : e.viser || PV3(0, 1.6, -8); } }
   S.touche = false; for (const p of M.gbScene ? M.gbScene.persos : []) { p.tire = false; p.viser = C.intro > 0 || C.ordre > 2.6 || p.englue > 0 || S.capFin ? null : PV3(p.x * .4 + S.pos.x * .6, S.pos.y, S.pos.z); }   /* (au signal, tous lèvent la lance) */
   if (C.intro > 0 || C.ordre > 0) sonEffluves(0);
@@ -338,13 +353,13 @@ function animerCombatGB(dt, now) { const C = M.gbCombat; if (!C) return; if (C.L
     let B2;
     if (devant && dS < R && !S.capFin) { B2 = cible.clone().add(new THREE.Vector3((Math.random() - .5) * .2, (Math.random() - .5) * .2, 0)); C.touche = true; if (Math.random() < .35) fxGB().go.jet(B2.x, B2.y, B2.z, { n: 3, c: 0x6fd028, v: 2, vy: .6, vie: .9, taille: .03 }); if (!C.fini) C.pv -= degats * dt * (statique ? 1 : .7);
       if (fuit) { C.contact += dt; if (C.contact > .24 && !S.fuiteT) { C.contact = 0; fuiteGB(S); } } }
-    else { const h = ray.intersectObjects(C.cibles, false)[0]; B2 = h ? h.point.clone() : A.clone().addScaledVector(dir, 25);
+    else { const h = C.grille.lancer(A, dir); B2 = h ? h.point.clone() : A.clone().addScaledVector(dir, 25);
       if (h && (!C.brT || C.brT[cle] === undefined || now - C.brT[cle] > 28)) { C.brT = C.brT || {}; C.brT[cle] = now; brulerGB(C, h, dir, cle); } if (fuit) C.contact = 0; }
     rayonGB(C, cle, A, B2); vus.add(cle); return B2; };
   // le nôtre : là où le doigt vise
   if (moi.englue > 0) { moi.englue -= dt; M.gbVisee = null; if (moi.englue <= 0) bulle("Le slime a séché : tu peux tirer de nouveau !", 2400); }
   if (M.gbVisee && !C.fini) { const A = canonMoiGB(moi), e = equiperMoiGB();
-    ray.setFromCamera(new THREE.Vector2(M.gbVisee.x, M.gbVisee.y), M.camera); const P = ray.ray.at(30, new THREE.Vector3()), hS = ray.ray.distanceToPoint(cible) < (statique ? .6 : .28) ? cible.clone() : (ray.intersectObjects(C.cibles, false)[0] || { point: P }).point;
+    ray.setFromCamera(new THREE.Vector2(M.gbVisee.x, M.gbVisee.y), M.camera); const P = ray.ray.at(30, new THREE.Vector3()), hS = ray.ray.distanceToPoint(cible) < (statique ? .6 : .28) ? cible.clone() : (C.grille.lancer(ray.ray.origin, ray.ray.direction) || { point: P }).point;
     if (e) { e.viser = hS.clone(); e.tire = true; } tir("moi", A, hS.clone().sub(A).normalize(), 11, true); }
   // les quatre : des rafales sur lui quand il s'arrête (ils le tiennent tous quand il est à bout)
   for (const p of M.gbScene ? M.gbScene.persos : []) { p.tirT -= dt; const tient = C.fini && !S.capFin;

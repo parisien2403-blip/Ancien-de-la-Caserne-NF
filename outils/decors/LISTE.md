@@ -213,3 +213,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - 10.583 : `halle_in.py` → `rue/halle_in.bin` : l'intérieur du marché couvert Saint-Quentin (cadres d'étals, stores, poissonnerie, olives, buvette, colonnes, charpente, verrière `mq_cie`, fontaine Wallace, bouts d'îlots) ; la disposition est dans `QU_marche` (quartier.js).
 - 10.584 : `ecole2.py` → `rue/ecole2` : les deux portes (maternelle rouge, élémentaire bleue) et la ronde peinte de l'école Chabrol, 41 rue de Chabrol
 - 10.585 : `messageries.py` → `rue/messageries` : l'arche « GARDE REPUBLICAINE » (`ms_pan`) et sa grille (`ms_gri`), l'hôtel aux briques blanches (`ms_hf`, `ms_hp`, `ms_hl`), le n° 18 (`ms_18`, `ms_oe`), l'enseigne « INDIEN », les bornes ; cuire le détail d'abord, puis `16 leger`
+- 10.586 : `chabrol.py` → `rue/chabrol` : l'école Chabrol d'après photo (`e3_*`) et le magasin de jouets (`jo_fac`, `jo_banc`) ; `fleuriste.py` → `rue/fleuriste` : le grand fleuriste de la place Franz-Liszt (`fl_fac`) et ses étalages
+- 10.586 : `sons/je-sors-maman.mp3` : voix de synthèse Piper « siwis » (corpus SIWIS, CC-BY 4.0), rendue enfantine

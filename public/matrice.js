@@ -7978,7 +7978,9 @@ function fetesSculptee(L, scene, avant, o) {
   // la cour d'honneur, par la porte ouverte
   const vue = L.vuePorte = courParLaPorte(scene, "fete", 1, new THREE.Vector3(-6.8, 1.65, 6), -31, -5.99, -10.5, 13.9, 16); vue.maj(false, false);
   const regler = L.setLumiere; L.setLumiere = n => { regler(n); const k = L.lumiere, kb = k < .05 ? .035 : k < .2 ? .12 : k, jour = L.nuit ? 0 : .38, e = Math.max(kb * (L.nuit ? .45 : 1), jour); for (const q of pieces) for (const m of q.material) m.emissiveIntensity = m.userData.l0 * e; o.ambiant.intensity *= .28; if (L.nuit) for (const l of o.lumSalle) l.intensity *= .5; vm.emissiveIntensity = L.nuit ? .05 : .85; vm.color.setHex(L.nuit ? 0x3a4a70 : 0xffffff); };
-  const anim0 = L.anim; L.anim = t => { vue.maj(!!L.nuit, !!(M && M.hiver)); anim0(t); };
+  /* (10.586) la veilleuse : à 0 %, le décor se devinait encore mais les gens devenaient des ombres noires ; elle remonte d'autant que la salle s'éteint (davantage dans le petit bar d'en bas, où les lyres du DJ n'éclairent pas) */
+  const veil = new THREE.AmbientLight(0xffe6c8, 0); scene.add(veil);
+  const anim0 = L.anim; L.anim = t => { vue.maj(!!L.nuit, !!(M && M.hiver)); anim0(t); const m = M && M.gens.get(M.moiNum), bas = !!m && m.g.position.y < -.8, k = Math.min(1, L.lumiere ?? 1); veil.intensity = (1 - k) * (bas ? 1.25 : L.nuit ? .30 : .75); };
 }
 function construirePoste(A, L, scene) {
   const RX = 0, RZ = 0, LX = 8, LZ = 7, HT = 3.3, x0 = RX - LX / 2, x1 = RX + LX / 2, z0 = RZ - LZ / 2, z1 = RZ + LZ / 2, G = new THREE.Group(); scene.add(G);
@@ -9880,7 +9882,7 @@ export async function ouvrir(ctx) {
       const lent = moy > (PETIT ? 45 : 34) && (res <= resMin + .01 || moy > 50); M.lentN = lent ? (M.lentN || 0) + 1 : 0;   /* (très lent — moins de 20 images par seconde — : on n'attend pas que l'image soit au plus bas) */
       if (M.lentN >= 2 && (M.allege || 0) < 3 && qualiteChoisie() !== "haut") { M.lentN = 0; alleger((M.allege || 0) + 1); } } }
     seg("début"); preparerVoisin(); if (!PETIT && !M.jumeauJ && t > (M.prepT || 0)) jumelerPorche(); seg("lieu voisin");   /* (petit téléphone : pas de rue recopiée dans la cour — deux décors entiers en mémoire, il plantait) */ trierLumieres(t); if (PETIT || (MOBILE && modeRE()) || M.allege >= 2) cacherLoin(t);   /* (comme à Silent Hill : ce qui est loin, dans la nuit, n'est pas dessiné) */
-    for (const p of M.gens.values()) {
+    for (const p of M.gens.values()) { try {   /* (10.586 : un personnage en erreur ne fige plus tous les autres, ni nous) */
       p.g.position.y = M.L.hauteur ? M.L.hauteur(p.g.position.x, p.g.position.z, p) : 0; if (p.leve) p.g.position.y += p.leve;   /* (tenu en l'air : la main de l'arrivée) */
       if (M.L.limites && M.L.limites(p.g.position.x, p.g.position.z)) p.dernierOk = [p.g.position.x, p.g.position.z];
       else if (p.moi && modeRE() && M.L.limites && !M.cine) { const v = viserLibre(p.g.position.x, p.g.position.z);   /* (coincé « dans » un obstacle — repoussé par une morsure, une flamme : chaque pas était refusé, on ne bougeait plus du tout) : on se remet sur le point libre le plus proche */
@@ -10091,7 +10093,7 @@ export async function ouvrir(ctx) {
           p.corps.material.rotation = Math.sin(ph * Math.PI) * .13; p.corps.position.x = Math.sin(ph * Math.PI) * .14; if (!p.cible) p.corps.position.y = Math.abs(Math.sin(ph * Math.PI * 2)) * .07; p.dansait = true; }
         else if (p.dansait) { p.dansait = false; if (p.corps.userData.sy0 != null) { p.corps.scale.y = p.corps.userData.sy0; p.corps.userData.sy0 = null; } p.corps.scale.x = tailleBonhomme() * .476 * 1.6 * hauteurDe(p); p.corps.material.map = p.poses.repos; p.corps.material.needsUpdate = true; p.corps.material.rotation = 0; p.corps.position.x = 0; p.corps.position.y = 0; }
       }
-    }
+    } catch (e) { signalerErreur(e); } }
     seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } tS = performance.now();
     { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.x > 36 && c.x < 52 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else { B.vide(); if (B.rues) B.rues(M.camera); } } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
@@ -10117,7 +10119,7 @@ export async function ouvrir(ctx) {
     if (fpIci && !M.premiere && !M.cine && M.gens.get(M.moiNum)) { premiere(true); M.fpJouffroy = true; }   // (10.96 : à Montmartre aussi, la première personne obligatoire)
     else if (!fpIci && M.fpJouffroy) { M.fpJouffroy = false; if (M.premiere) premiere(false); }
     if (M.lieu === "appart" && !M.fpAppart && !M.cine && !window.CASERNE_REVEIL && M.gens.get(M.moiNum)) { M.fpAppart = true; if (!M.premiere) { premiere(true); M.fpAuto = true; } }
-    else if (M.lieu !== "appart" && M.fpAppart) { M.fpAppart = false; if (M.premiere && !fpIci) premiere(false); M.fpAuto = false; }
+    else if (M.lieu !== "appart" && M.fpAppart) { M.fpAppart = false; if (M.premiere && !fpIci) premiere(false); M.fpAuto = false;  jeSorsMaman(); }
     /* (10.574) l'arrivée : l'écran noir reste là jusqu'à ce que la chambre soit prête, puis l'on ouvre les yeux dans son lit */
     if (window.CASERNE_REVEIL && !M.voileArrivee && !M.cine) { const v = M.voileArrivee = voile("background:#000;opacity:1;transition:opacity .4s;z-index:9;display:grid;place-items:center;color:#6b6560;font:italic 16px Lato,sans-serif;text-align:center"); if (v) { v.textContent = "Tu dors encore…"; M.voileArriveeT = performance.now(); } }
     if (window.CASERNE_REVEIL && M.lieu === "appart" && !M.cine && M.gens.get(M.moiNum)) { window.CASERNE_REVEIL = false; cineReveil().catch(e => { console.warn("réveil", e); if (M) { finCine(); placerCamera(true); } document.querySelectorAll("[data-paup]").forEach(o => o.remove()); }); }
@@ -10248,6 +10250,8 @@ function litReveil(num) { const L = M.L, [ch, rang] = REVEIL[num] || ["jouets", 
   let reperes = vus.filter(m => ch === "psg" ? /^Drapeau du PSG/.test(m.nom) : /^Coffre à jouets|^Maison de poupée/.test(m.nom)); const avec = reperes.filter(m => lits.some(l => l.piece && l.piece === piece(m))); if (avec.length) reperes = avec; const rep = reperes[0] || null;
   const ici = rep ? lits.filter(l => l.piece && l.piece === piece(rep)) : [], l = ici.length ? ici[rang % ici.length] : rep ? lits.sort((a, b) => Math.hypot(a.x - rep.g.position.x, a.z - rep.g.position.z) - Math.hypot(b.x - rep.g.position.x, b.z - rep.g.position.z))[0] : lits[0]; if (!l) return null;
   l.rep = rep && piece(rep) === l.piece ? rep.g.position.clone().add(new THREE.Vector3(0, /Drapeau/.test(rep.nom) ? 0 : .5, 0)) : null; return l; }
+/* (10.586) en passant la porte de l'appartement : « Je sors, maman ! », avec une petite voix */
+function jeSorsMaman() { if (!M || M.cine || estApo(M.lieu) || estSH(M.lieu)) return; try { const a = new Audio("sons/je-sors-maman.mp3"); a.volume = Math.min(1, .95 * (M.volumeGeneral ?? 1)); a.play().catch(() => {}); } catch (e) {} const M0 = M; setTimeout(() => { if (M === M0 && M.moiNum) dire(M.moiNum, "Je sors, maman !"); }, 150); }
 async function cineReveil() { const moi = M.gens.get(M.moiNum), L = M.L, lieu = M.lieu; if (!moi || M.cine) return; M.cine = { gel: true, maj: () => {} }; M.fpAppart = false;   /* (10.583 : on se réveille et l'on reste à la première personne, jusqu'à la porte de l'appartement) */
   const noir = M.voileArrivee; M.voileArrivee = null; const clair = () => { if (noir) { noir.style.opacity = "0"; setTimeout(() => noir.remove(), 500); } }, attendre = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise(ok => setTimeout(ok, ms))]);
   await attendre(L.etatAppart, 5000); if (!M || M.L !== L) { noir && noir.remove(); return; }
@@ -12416,7 +12420,7 @@ function louerFilm(f) { if (!M || M.cine) return; if (!f.plusieurs && universOcc
     if (!f.plusieurs && universOccupe(f.lieu)) { d.remove(); refusUnivers(f.lieu); return; }   /* (quelqu'un l'a loué pendant le « PLAY ») */
     setTimeout(() => d.remove(), f.cle === "lb" ? 900 : 300);
     if (f.cle === "lb") cineAfficheLB();
-    else if (f.cle === "gb") chargerMonde("sosfantomes").then(G => { G.titreGB(); G.musiqueGB(true, "gb-arrivee"); voile("background:#fff;opacity:1", 1400); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); }).catch(e => console.warn("sosfantomes", e));
+    else if (f.cle === "gb") chargerMonde("sosfantomes").then(G => { G.titreGB(); G.musiqueGB(true, "gb-arrivee"); rideauGB(); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); }).catch(e => console.warn("sosfantomes", e));
     else if (f.cle === "bttf") { musiqueBttf("sons/bttf/ramasser.mp3"); changerLieu("bttf-cour", [-1.6, 5.2], 0); }
     else if (f.cle === "sh") chargerMonde("silenthill").then(S => S.cineRadio()).catch(e => console.warn("silenthill", e));
     else if (f.cle === "grem") { voile("background:#000;opacity:1", 1800); changerLieu("kingston", [-33.7, -5.8], Math.PI / 2); }   // (Gizmo commence dans un coin du bar, Dorry's Tavern)
@@ -12448,7 +12452,7 @@ function cineSurvolSC() { if (!M) return; const D = 30000; let fini = false, t0 
       if (u >= 1) fin(); }, fov: [55, 70], nettoyer: () => { if (noir) noir.remove(); } }; }
 // on touche « As-tu peur des fantômes ? » : le grand titre, puis l'Ecto-1 entre dans la cour d'honneur
 function cineAfficheGB() { if (!M || M.cine) return; if (universOccupe("gb-cour")) { refusUnivers("gb-cour"); return; } const A = AFFICHE_GB; let fini = false;
-  const fin = () => { if (fini || !M) return; fini = true; voile("background:#fff;opacity:1", 1400); finCine(); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); };
+  const fin = () => { if (fini || !M) return; fini = true; rideauGB(); finCine(); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); };
   M.passerBtn = boutonPasser(fin); chargerMonde("sosfantomes").then(G => { if (!fini) { G.titreGB(); G.musiqueGB(true, "gb-arrivee"); } }).catch(() => {});
   const t0 = performance.now(); M.cine = { maj: now => { const u = Math.min(1, (now - t0) / 4000); M.camera.position.set(A.x + 1.25 - u * .35, A.y + .35, A.z + 2.2 - u * .7); M.camera.lookAt(A.x, A.y, A.z);   /* (de côté : notre bonhomme ne cache pas l'affiche) */ if (now - t0 > 6600) fin(); } }; }
 // (administrateur) poser la plaque ECTO-1 juste à côté de soi
@@ -13869,40 +13873,16 @@ function animerBarman(t) {
 /* --- le danseur Thriller (réglé par l'administrateur) : dès que passe un Thriller, il arrive au milieu de la piste et le danse ; il repart ensuite --- */
 /* --- le barman du sous-sol (le bar des Goonies) : un autre chef de poste, chemise blanche et tablier bleu marine ; dès qu'on s'assoit sur un tabouret, il vient et pose une bière --- */
 const BARMAN_SS = -86, PHRASES_BAR_SS = ["Et une bière, une !", "Bien fraîche, comme il faut.", "Santé, mon grand !", "Elle est pour moi, celle-là.", "Qu'est-ce que je te sers ?", "Tu as vu les Goonies ? La borne est juste là."];
-/* (10.289) ses répliques à lui, avec sa voix (barss-NN) : gourmand, flemmard et au grand cœur */
-const REPL_BARSS = ["Une bière ? Excellent choix. Moi aussi, j'en prendrais bien une… pour vérifier qu'elle est bonne.", "Le règlement dit « pas d'alcool pendant le service ». Heureusement, je ne suis jamais vraiment en service.", "Tu sais ce qui irait bien avec ta bière ? Un beignet. Et avec le beignet ? Un deuxième beignet.",
-  "J'ai essayé le sport une fois. J'ai couru jusqu'au frigo. Record personnel.", "Ici, c'est moi le chef. Enfin, après le chef de poste. Et les gendarmes. Et la cantinière.", "Le baby-foot ? J'étais champion de la caserne ! Bon, j'étais le seul à jouer, mais champion quand même.",
-  "Si le chef de poste passe, je suis en train d'astiquer les verres. Très concentré.", "Ma recette secrète pour la bière bien fraîche : je la mets au frais. Génie, je sais.", "Je ne dors pas derrière le comptoir… je réfléchis les yeux fermés. Très fort.",
-  "Qu'est-ce que je te sers ? Tant que c'est pas trop loin du tonneau, c'est faisable.", "Quelqu'un a mangé le dernier beignet de la boîte. C'est grave. Il y aura une enquête. C'était moi.", "Tu as l'air fatigué, mon grand. Assieds-toi, la tournée du réconfort est pour moi… enfin, pour la caserne.",
-  "La borne des Goonies ? Je l'ai battue une fois. Elle était débranchée, mais ça compte.", "La vie, c'est comme une pression : faut pas trop de mousse, faut pas trop attendre. Ou l'inverse.", "Un régime ? Bien sûr que j'en fais un ! Je mange tout ce que je veux, c'est mon régime.",
-  "Oh, des cacahuètes ! Ça, c'est le meilleur moment de ma journée. Après la sieste. Et le déjeuner.", "On ne s'assoit pas sur ce tabouret-là, c'est le mien ! Il a la forme parfaite… de moi.", "Je suis un artiste de la mousse. Regarde ce faux col : une œuvre d'art.",
-  "Quand je serai grand, je serai… ah non, attends, je suis déjà grand. Bon, barman alors.", "Tu sais quoi ? Ce petit bar, ses habitués, la borne qui clignote… je ne l'échangerais pour rien au monde. Sauf pour un beignet."];
-const DUR_BARSS = {1: 7.0, 2: 8.02, 3: 9.17, 4: 7.81, 5: 7.44, 6: 7.78, 7: 6.24, 8: 6.3, 9: 7.16, 10: 4.57, 11: 7.89, 12: 7.31, 13: 7.24, 14: 7.29, 15: 6.69, 16: 8.07, 17: 6.9, 18: 5.83, 19: 6.77, 20: 10.45};
-let barssDernier = -1, barssFin = 0, barssPaquet = [];
-/* (10.289) il salue chacun par son prénom (laissez-passer 1, 2, 3, 4, 11) : une fois par visite, avant ses répliques habituelles */
-const SALUT_BARSS = { 1: ["Germain", "Ah, Germain ! Mon client préféré ! Je te sers comme d'habitude, ou tu veux me surprendre ?"], 2: ["Olivier", "Tiens, Olivier ! Assieds-toi, la mousse est déjà prête. Enfin, presque."], 3: ["Mélanie", "Mélanie ! Quelle bonne surprise ! Pour toi, je sors même les cacahuètes de luxe."],
-  4: ["Marie", "Bonjour Marie ! Toujours le sourire, hein ? Ça fait plaisir, derrière un comptoir."], 11: ["Marie-Noëlle", "Madame Bouké ! Ma cliente préférée… chut, ne le dis pas aux autres !"] }, DUR_SALUT = { 1: 7.0, 2: 5.8, 3: 6.48, 4: 6.24, 11: 10.68 };
-let barssSalue = new Set();
-/* (10.290) en passant près du bar, il nous salue par notre prénom ; assis au comptoir, il enchaîne ses répliques, 2 secondes entre chacune */
-function bavardBarSS() { const p = M && M.gens.get(BARMAN_SS), moi = M && M.gens.get(M.moiNum); if (!p || !moi || !moi.info) return; const num = Number(moi.info.numero), n0 = M.L.nbTabouretsSalle || 0, T = M.L.tabourets || [];
-  const assis = Number.isInteger(moi.info.assis) && moi.info.assis >= n0 && T[moi.info.assis], d = Math.hypot(moi.g.position.x - p.g.position.x, moi.g.position.z - p.g.position.z), memeEtage = Math.abs(moi.g.position.y - p.g.position.y) < 1.5;
-  if (!assis && (!memeEtage || d > 9)) { if (d > 14 || !memeEtage) barssSalue.delete(num); return; }   /* (on s'éloigne vraiment : à la prochaine visite, il nous resaluera) */
-  if (performance.now() < barssFin) return;
-  if (SALUT_BARSS[num] && !barssSalue.has(num) && (assis || d < 4.5)) { parlerBarSS(""); return; }
-  if (assis) parlerBarSS2(""); }
-function parlerBarSS(repli) { const moi = M && M.gens && M.gens.get(M.moiNum), num = moi && moi.info ? Number(moi.info.numero) : NaN;
-  if (SALUT_BARSS[num] && !barssSalue.has(num) && performance.now() >= barssFin) { barssSalue.add(num); const dv = DUR_SALUT[num] || 0; barssFin = performance.now() + (dv || 5) * 1000 + 2000; if (dv) try { new Audio("sons/voix/barss/salut-" + String(num).padStart(4, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", SALUT_BARSS[num][1], (dv || 5) * 1000 + 300); return; }
-  parlerBarSS2(repli); }
-function parlerBarSS2(repli) { const ok = Object.keys(DUR_BARSS).map(Number); if (!ok.length) { direPNJ(BARMAN_SS, repli); return; } if (performance.now() < barssFin) return; if (!barssPaquet.length) { barssPaquet = ok.slice().sort(() => Math.random() - .5); if (barssPaquet[0] === barssDernier && barssPaquet.length > 1) barssPaquet.push(barssPaquet.shift()); } const k = barssPaquet.shift(); barssDernier = k;   /* (10.290 : toutes les répliques passent une fois avant qu'il recommence — jamais deux fois la même) */
-  const dv = DUR_BARSS[k]; barssFin = performance.now() + dv * 1000 + 2000; try { new Audio("sons/voix/barss/barss-" + String(k).padStart(2, "0") + ".mp3").play().catch(() => {}); } catch (e) {} const p = M.gens.get(BARMAN_SS); sousTitreNom((p && p.info && p.info.nom) || "Le barman", REPL_BARSS[k - 1], dv * 1000 + 300); }
+/* (10.586 : ses répliques enregistrées et ses saluts par le prénom sont retirés ; il sert, avec un mot dans sa bulle) */
+function parlerBarSS(repli) { if (repli) direPNJ(BARMAN_SS, repli); }
 function ajouterBarmanSS() {
   if (!M || !M.L || !M.L.posBarSS || M.gens.has(BARMAN_SS) || M.L.apo || M.L.sh) return;
   const P = (M.ctx.pnjTrio && M.ctx.pnjTrio(97)) || {}, Q = (M.ctx.pnj && M.ctx.pnj()) || {}, B = M.L.posBarSS;   // (sa fiche à lui, réglée par l'administrateur ; sinon, la tête du chef de poste)
-  ajouterAncien({ numero: BARMAN_SS, nom: P.nom || "Le chef de poste", tenue: "barman", couleur: P.couleur || "#ffffff", tablier: "#1b2a4a", bas: P.bas || "#1d1d1f", pieds: P.pieds || Q.pieds, reglage: P.reglage || (P.tete_v ? null : Q.reglage) || null,
+  ajouterAncien({ numero: BARMAN_SS, nom: "Le chef de poste", tenue: "barman", couleur: P.couleur || "#ffffff", tablier: "#1b2a4a", bas: P.bas || "#1d1d1f", pieds: P.pieds || Q.pieds, reglage: P.reglage || (P.tete_v ? null : Q.reglage) || null,
     teteUrl: P.tete_v ? M.ctx.urlTetePNJ(P.tete_v, 97) : Q.tete_v ? M.ctx.urlTetePNJ(Q.tete_v) : "images/pere-tete.png", pnj: true, barman: true, barmanSS: true, x: (B.x0 + B.x1) / 2, z: B.z });
   M.verresBar = M.verresBar || new Map(); }
 function animerBarmanSS(t) {
-  const p = M && M.gens.get(BARMAN_SS), B = M && M.L && M.L.posBarSS; if (!p || !B) return; bavardBarSS();
+  const p = M && M.gens.get(BARMAN_SS), B = M && M.L && M.L.posBarSS; if (!p || !B) return;
   const dt = p.tSS ? Math.min(.1, (t - p.tSS) / 1000) : 0; p.tSS = t; p.cible = null; p.chemin = [];
   const g = p.g.position; g.z = B.z; g.x = Math.max(B.x0, Math.min(B.x1, g.x)); g.y = B.y;   // (toujours derrière son comptoir)
   if (!p.corps || !p.poses) return;
@@ -14720,7 +14700,7 @@ function construireVincent(A, L, scene) {
   L.contraindreCam = (pos, moi) => { const q = moi.g.position, a = Math.abs(q.x), s = Math.sign(q.x) || 1; if (a < 7.4) pos.x = Math.max(-7.1, Math.min(7.1, pos.x)); else pos.x = s * Math.max(9.1, Math.min(16.7, s * pos.x)); if (a >= 7.4 && a < 9.1) pos.x = Math.max(-16.7, Math.min(16.7, pos.x));
     pos.z = Math.max(a < 7.4 ? -44 : -42, Math.min(Math.abs(pos.x) < 2.6 ? -2.2 : -.6, pos.z)); pos.y = Math.min(pos.y, 7.5); return true; };
   L.portails.push({ dans: (x, z) => Math.abs(x) < 1.2 && z > -2.1, vers: "quartier", arrivee: [48.2, -70.2], yaw: 2.61, indice: [0, -2.0] });   // (10.538 : on ressort sur la vraie place Franz-Liszt, en haut du grand escalier)
-  L.interieur = true; L.sansPNJ = true; L.zone = [-17.2, 17.2, -57, 0]; L.boite = [-17.2, 17.2, -57, 0]; L.plafond = 20; L.suivi = { d: 5.2, h: 2.9, av: 6, vy: 2.6 };
+  L.interieur = true; L.sansPNJ = true; L.sansMusique = true;   /* (10.586 : la fête de la caserne ne s'entend plus dans l'église) */ L.zone = [-17.2, 17.2, -57, 0]; L.boite = [-17.2, 17.2, -57, 0]; L.plafond = 20; L.suivi = { d: 5.2, h: 2.9, av: 6, vy: 2.6 };
   L.depart = [0, -4]; L.cam = { pos: [0, 3, -3], vise: [0, 5.5, -46] };
 }
 /* (10.554) le bar-tabac : le comptoir et ses cigarettes, le zinc, la presse, le flipper (on y joue), l'arrière-salle ; on ressort par où l'on est entré */
@@ -16381,7 +16361,9 @@ function manette() {
   const moi = M.gens.get(M.moiNum); if (!moi) { fin(); return; }
   if (M.course) { M.course.pad = g.clavier ? null : g; if (!(M.manMenu && M.manMenu.d.isConnected)) { fin(); return; } }   // (la course de karts : la manette conduit le kart ; le classement de la fin se choisit à la manette)
   if (moi.info.joue) { fin(); return; }   // (on joue à la console, au flipper… : la manette est à eux)
-  const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), tire = bt(7);
+  /* (10.586) la gâchette : certaines manettes (Bluetooth, non « standard ») la donnent comme un axe (au repos à -1, à 1 quand on l'enfonce) et pas comme un bouton */
+  let tireAxe = false; if (g.mapping !== "standard" && !g.clavier) for (let i = 4; i < Math.min(8, g.axes.length); i++) { const v = g.axes[i]; MAN.repos = MAN.repos || {}; if (v < -.8) MAN.repos[i] = true; if (MAN.repos[i] && v > 0) tireAxe = true; }
+  const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), tire = bt(7) || tireAxe, tireGB = tire || bt(0) || bt(2) || bt(4) || bt(5) || bt(6);   // (S.O.S. Fantômes : les quatre gâchettes, A et X tirent)
   if (M.lieu === "kingston" && M.L.tirerFleche && !M.cine && !M.vfMenu && !M.manMenu && (tire || appui(2))) M.L.tirerFleche();   // (Kingston Falls : Gizmo tire — gâchette droite, X, ou Espace au clavier ; une flèche toutes les 0,45 s)
   // une fenêtre de choix (le choix de l'ado, de Silent Hill, « Rejouer »…) : la croix ou le joystick passe d'un bouton à l'autre, A valide, B ferme
   if (M.manMenu && !M.manMenu.d.isConnected) M.manMenu = null;
@@ -16436,12 +16418,12 @@ function manette() {
   if (gb && M.premiere) { const sx = rx || lx, sy = ry || ly;   // (à la première personne : on tourne la tête, on vise au centre ; sans toucher aux joysticks, la vue glisse doucement vers le monstre)
     if (sx || sy) { M.fpYaw = (M.fpYaw || 0) - sx * dt * 1.8; M.fpPitch = Math.max(-1, Math.min(1.3, (M.fpPitch || 0) - sy * dt * 1.3)); }
     else if (M.gbCibleVue) { const p0 = moi.g.position, c0 = M.gbCibleVue, yv = Math.atan2(-(c0.x - p0.x), -(c0.z - p0.z)), pv = Math.atan2(c0.y - 1.5, Math.hypot(c0.x - p0.x, c0.z - p0.z)); let dy = yv - (M.fpYaw || 0); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); M.fpYaw += dy * Math.min(1, dt * 1.2); M.fpPitch += (pv - (M.fpPitch || 0)) * Math.min(1, dt * 1.2); }
-    if (tire) M.gbVisee = { id: "manette", x: 0, y: 0 }; else if (M.gbVisee && M.gbVisee.id === "manette") M.gbVisee = null;
+    if (tireGB) M.gbVisee = { id: "manette", x: 0, y: 0 }; else if (M.gbVisee && M.gbVisee.id === "manette") M.gbVisee = null;
     mireGB(null); fin(); return; }
   if (gb) { const m = MAN.mire = MAN.mire || { x: 0, y: .1 }, sx = rx || lx, sy = ry || ly;
     if (sx || sy) { m.x = Math.max(-.95, Math.min(.95, m.x + sx * dt * 1.3)); m.y = Math.max(-.95, Math.min(.95, m.y - sy * dt * 1.3)); }
     else if (M.gbCibleVue) { const q = M.gbCibleVue.clone().project(M.camera); if (q.z < 1) { m.x += (q.x - m.x) * Math.min(1, dt * 2.5); m.y += (q.y - m.y) * Math.min(1, dt * 2.5); } }
-    if (tire) M.gbVisee = { id: "manette", x: m.x, y: m.y }; else if (M.gbVisee && M.gbVisee.id === "manette") M.gbVisee = null;
+    if (tireGB) M.gbVisee = { id: "manette", x: m.x, y: m.y }; else if (M.gbVisee && M.gbVisee.id === "manette") M.gbVisee = null;
     mireGB(m); fin(); return; }
   mireGB(null); if (M.gbVisee && M.gbVisee.id === "manette") M.gbVisee = null;
   /* Bouffe-tout à bout : le bouton du piège (à l'écran) se lance avec A ; en relief, où les boutons sont cachés, on le dit */
@@ -16466,7 +16448,10 @@ function manette() {
   if (lx || ly) { const f = new THREE.Vector3(); M.camera.getWorldDirection(f); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
     const d = new THREE.Vector3(f.x * -ly - f.z * lx, 0, f.z * -ly + f.x * lx).normalize();   // (devant : joystick vers le haut ; à droite : vers la droite)
     if (now > MAN.allerT) { MAN.allerT = now + 200; const p = moi.g.position;
-      for (const lg of [1.7, 1.1, .6]) { const tx = p.x + d.x * lg, tz = p.z + d.z * lg; if (M.L.limites(tx, tz)) { allerVers(tx, tz, true, p.y); if (M.repere) M.repere.material.opacity = 0; break; } } moi.rapide = bt(5) || bt(10); }   /* (gâchette haute droite, ou le joystick enfoncé : on court) */   /* (à la manette, pas de cercle jaune : il ne sert qu'au doigt) */
+      /* (10.586 : contre un mur ou une table, on glisse le long au lieu de rester planté ; et si l'on est coincé dedans, on en sort) */
+      let parti = false; for (const an of [0, .5, -.5, 1, -1, 1.4, -1.4]) { const c = Math.cos(an), s = Math.sin(an), ex = d.x * c - d.z * s, ez = d.z * c + d.x * s; for (const lg of an ? [1.1, .6, .35] : [1.7, 1.1, .6]) { const tx = p.x + ex * lg, tz = p.z + ez * lg; if (M.L.limites(tx, tz) && (!an || M.L.limites(p.x + ex * lg * .5, p.z + ez * lg * .5))) { allerVers(tx, tz, true, p.y); if (M.repere) M.repere.material.opacity = 0; parti = true; break; } } if (parti) break; }
+      if (!parti && !M.L.limites(p.x, p.z) && !Number.isInteger(moi.info.assis) && !moi.installe) { const v = viserLibre(p.x, p.z); if (M.L.limites(v[0], v[1])) { p.x = v[0]; p.z = v[1]; } }
+      moi.rapide = bt(5) || bt(10); }   /* (gâchette haute droite, ou le joystick enfoncé : on court) */   /* (à la manette, pas de cercle jaune : il ne sert qu'au doigt) */
     MAN.bouge = true; if (M.repere) M.repere.material.opacity = 0; }
   else if (MAN.bouge) { MAN.bouge = false; if (!M.marcheAuto) { moi.cible = null; moi.chemin = []; envoyerWS({ t: "aller", x: moi.g.position.x, z: moi.g.position.z }); } }
   // tirer : le zombie (ou le monstre) le plus proche, devant soi de préférence
@@ -17064,7 +17049,7 @@ export function agir() {
   else if (a.type === "gbAffiche") cineAfficheGB();
   else if (a.type === "lbAffiche") cineAfficheLB();
   else if (a.type === "videoFutur") menuVideoFutur();
-  else if (a.type === "gbCine") { voile("background:#fff;opacity:1;transition:opacity 1s", 1400); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); }
+  else if (a.type === "gbCine") { rideauGB(); changerLieu("gb-cour", [GARE_GB[0] - 5.2, GARE_GB[1] - 1.8], -Math.PI / 2); }
   else if (a.type === "radio") envoyerWS({ t: "radio_prendre" });
   else if (a.type === "radioSortie") sortirSH();
   else if (a.type === "radioSH") { M.shRadio = true; if (M.L.radioSHObj) M.L.radioSHObj.visible = false; sonBruit(.05, 3000, .25); majBoutonCarte(); }   /* (dans la poche de son blouson : c'est elle qui grésille quand un monstre approche) */
@@ -17176,6 +17161,8 @@ function allerVers(x, z, envoyer, y = null) {
     if (!best) { const ox = moi.g.position.x, oz = moi.g.position.z, d = Math.hypot(x - ox, z - oz);
       for (let t = .25; t <= d; t += .25) { const tx = ox + (x - ox) * t / d, tz = oz + (z - oz) * t / d; if (!M.L.limites(tx, tz)) break; best = [tx, tz]; } }
     if (!best) return; [px, pz] = best; }
+  /* (10.586) coincé dans un meuble, une table (en se relevant, en sortant d'un jeu) : on se remet d'abord sur le point libre le plus proche, sinon aucun chemin ne partait */
+  if (!Number.isInteger(moi.info.assis) && !moi.installe && !M.L.limites(moi.g.position.x, moi.g.position.z)) { const v = viserLibre(moi.g.position.x, moi.g.position.z); if (M.L.limites(v[0], v[1]) && Math.hypot(v[0] - moi.g.position.x, v[1] - moi.g.position.z) < 3.2) { moi.g.position.x = v[0]; moi.g.position.z = v[1]; } }
   moi.glisseN = moi.bloqueN = 0; moi.recalcule = false; viser(moi, px, pz); M.repere.position.set(px, .04 + (M.L.hauteur ? M.L.hauteur(px, pz) : 0), pz); M.repere.material.opacity = 1; M.porteVisee = visee;
   if (envoyer) envoyerWS({ t: "aller", x: px, z: pz });
   if (envoyer && moi.info.danse) danser(false);
@@ -17426,6 +17413,10 @@ let musBttf = null;
 function musiqueBttf(src, boucle = false, fondu = 0) { couperMusiqueBttf(fondu); try { const a = new Audio(src); a.loop = boucle; a.volume = .85; a.play().catch(() => {}); musBttf = a; } catch (e) {} }
 function couperMusiqueBttf(ms = 2500) { const a = musBttf; musBttf = null; if (!a) return; if (!ms) { try { a.pause(); } catch (e) {} return; }
   const v0 = a.volume, t0 = performance.now(), f = () => { const k = 1 - (performance.now() - t0) / ms; if (k <= 0) { try { a.pause(); } catch (e) {} return; } a.volume = v0 * k; requestAnimationFrame(f); }; f(); }
+/* (10.586) S.O.S. Fantômes : pendant que la cour se prépare, un écran sombre avec l'emblème et un mot, au lieu d'un écran tout blanc ; il s'ouvre dès que l'Ecto-1 est prête à entrer */
+function rideauGB() { if (!M || M.rideauGB) return; const d = M.rideauGB = document.createElement("div"), M0 = M, t0 = performance.now(); d.style.cssText = "position:absolute;inset:0;z-index:7;background:radial-gradient(circle at 50% 42%,#1c2a1a 0%,#0a0f0b 55%,#020302 100%);display:grid;place-items:center;align-content:center;gap:16px;transition:opacity .7s;opacity:1";
+  d.innerHTML = '<img src="images/gb/titre.webp" alt="" style="width:min(70%,560px)"><div style="font:900 15px Lato,sans-serif;color:#9cff6a;letter-spacing:1px">La sirène approche…</div>'; M.ctx.conteneur.appendChild(d);
+  const oter = () => { clearInterval(v); d.style.opacity = "0"; setTimeout(() => d.remove(), 750); if (M0) M0.rideauGB = null; }, v = setInterval(() => { if (M !== M0 || !M || (M.lieu === "gb-cour" && M.L && M.L.gbIntro && (M.dbgImg || 0) > (d.i ?? (d.i = (M.dbgImg || 0) + 3))) || performance.now() - t0 > 30000) oter(); }, 60); }
 function voile(css, duree) { if (!M) return; const d = document.createElement("div"); d.style.cssText = "position:absolute;inset:0;z-index:8;pointer-events:none;" + css; M.ctx.conteneur.appendChild(d);
   if (duree) setTimeout(() => d.remove(), duree); return d; }
 function vueFace(ms) { const moi = M && M.gens.get(M.moiNum); if (!moi || !M.L.limites) return; const p = moi.g.position; let best = null, bs = -1;
