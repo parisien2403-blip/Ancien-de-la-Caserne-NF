@@ -227,3 +227,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `revue_gens.py` → `perso/cancan`, `perso/meneuse`, `perso/acrobate` : la troupe de la revue, personnages inventés (10.597). La musique et les pas sont dans `public/moulinrouge.js`.
 - [x] kiosque à journaux où l'on achète et lit (10.598) : `public/kiosque.js`, couvertures en grand `outils/decors/presse_lire.py` → `public/decors/presse/`
 - [x] cris de la cour de récré (10.600) : `public/sons/recre.mp3` (son fourni, mis en boucle), le jour, autour des enfants de la caserne
+- 10.602 : autos/avel (vélo de ville), autos/acab (décapotable), autos/acou (voiture de course à néons) — motos.py, autos.py ; panneaux de circulation dessinés dans quartier.js

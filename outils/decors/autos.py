@@ -6,9 +6,9 @@ from types import SimpleNamespace as NS
 _B = dict(a=(0, 1, .8, 1), b=(.8, 1, .8, .5), c=(.8, .5, .8, 0), d=(0, 0, .8, 0), e=(0, .5, 0, 0), f=(0, 1, 0, .5), g=(0, .5, .8, .5))   # les chiffres et les lettres des plaques
 for k_, v_ in {'0': 'abcdef', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd', 'L': 'fed', 'P': 'abefg', 'S': 'afgcd', 'E': 'afged', 'I': '', 'U': 'bcdef', 'O': 'abcdef', 'F': 'afeg', 'G': 'afedc', 'D': 'abcdef', 'R': 'abefg', 'H': 'fbecg'}.items(): TRAITS.setdefault(k_, tuple(_B[q] for q in v_)+({'I': ((.4, 0, .4, 1),), 'R': ((.35, .5, .8, 0),)}.get(k_, ())))
 TRAITS['Z'] = ((0, 1, .8, 1), (.8, 1, 0, 0), (0, 0, .8, 0)); TRAITS['B'] = TRAITS['8']; TRAITS['K'] = ((0, 0, 0, 1), (0, .45, .8, 1), (.25, .6, .8, 0)); TRAITS['X'] = ((0, 0, .8, 1), (0, 1, .8, 0)); TRAITS['A'] = ((0, 0, .4, 1), (.4, 1, .8, 0), (.16, .38, .64, .38)); TRAITS['N'] = ((0, 0, 0, 1), (0, 1, .8, 0), (.8, 0, .8, 1))
-for n, c, r, m in (('car', '#ffffff', .28, 0), ('apl', '#2e3034', .6, 0), ('agr', '#6a6e73', .55, 0), ('ano', '#121316', .7, 0), ('ajt', '#0c0d0f', .8, 0), ('ach', '#dfe3e7', .15, .95), ('aal', '#b4b8bc', .4, .6), ('avi', '#10181c', .05, .1), ('apn', '#1b1b1d', .9, 0), ('aph', '#f3f5f3', .12, .1), ('apb', '#fbfaf2', .4, 0), ('aor', '#e87a14', .3, 0), ('afr', '#b4141a', .25, 0), ('ajn', '#f0b414', .5, 0), ('asi', '#5a5f68', .9, 0), ('asb', '#7a6a58', .9, 0), ('ata', '#26272a', .7, 0), ('ato', '#cfcabf', .9, 0), ('ata2', '#f4f1e6', .4, 0), ('abd', '#1a2f6a', .4, 0)): mat(n, c, .25, r, m)
+for n, c, r, m in (('car', '#ffffff', .28, 0), ('apl', '#2e3034', .6, 0), ('agr', '#6a6e73', .55, 0), ('ano', '#121316', .7, 0), ('ajt', '#0c0d0f', .8, 0), ('ach', '#dfe3e7', .15, .95), ('aal', '#b4b8bc', .4, .6), ('avi', '#10181c', .05, .1), ('apn', '#1b1b1d', .9, 0), ('aph', '#f3f5f3', .12, .1), ('apb', '#fbfaf2', .4, 0), ('aor', '#e87a14', .3, 0), ('afr', '#b4141a', .25, 0), ('ajn', '#f0b414', .5, 0), ('asi', '#5a5f68', .9, 0), ('asb', '#7a6a58', .9, 0), ('ata', '#26272a', .7, 0), ('ato', '#cfcabf', .9, 0), ('ata2', '#f4f1e6', .4, 0), ('abd', '#1a2f6a', .4, 0), ('neo', '#ffffff', .4, 0), ('acp', '#1a1a1e', .95, 0), ('arg', '#a01418', .85, 0)): mat(n, c, .25, r, m)
 _addA = G.add; A = None
-def _tri(V, F, m, *a, **k): s = G; s.cur = N(('verre_' if m == 'avi' else 'm_')+A.nom+('' if m in ('car', 'avi') else 'o' if not getattr(A, 'plus', 0) else 'x')) if not getattr(A, 'roue', 0) else N('m_'+A.nom+'r'); s.objs.setdefault(s.cur, []); _addA(V, F, m, *a, **k)
+def _tri(V, F, m, *a, **k): s = G; s.cur = N('m_'+A.nom+'n') if m == 'neo' else N(('verre_' if m == 'avi' else 'm_')+A.nom+('' if m in ('car', 'avi') else 'o' if not getattr(A, 'plus', 0) else 'x')) if not getattr(A, 'roue', 0) else N('m_'+A.nom+(A.roue if isinstance(A.roue, str) else 'r')); s.objs.setdefault(s.cur, []); _addA(V, F, m, *a, **k)
 G.add = _tri
 def ip(P, d=.05):   # une ligne adoucie
     X, Y = zip(*sorted(P)); return lambda x: sum(float(I_(x+k*d, X, Y)) for k in (-1, -.5, 0, .5, 1))/5
@@ -17,7 +17,7 @@ def B(x0, x1, y0, y1, z0, z1, m, b=.006): bx(*sorted((x0, x1)), *sorted((y0, y1)
 def trait(P, r=.0030, m='ajt', k=3): LOIN or lisr(P, r, m, 4, k)
 def boucle(P, r, m, n=6): LOIN and r < .012 or lisr([*P, P[0]], r, m, F3(n, 4, 3), 1)
 def auto(nom, q):
-    global A; A = a = NS(nom=nom, **q); W, ZT, ZRc, Yr, SEC = ip(a.W, .04), ip(a.ZT, .03), ip(a.ZR, .05), ip(a.YR, .05), ip(a.SEC, .012); ES = ((a.AV, a.R), (a.AR, a.R)); RA = a.RA
+    global A; A = a = NS(nom=nom, **q); W, ZT, ZRc, Yr, SEC = ip(a.W, .04), ip(a.ZT, .03), ip(a.ZR, .05), ip(a.YR, .05), ip(a.SEC, .012); ES = ((a.AV, a.R), (a.AR, a.R)); RA = a.RA; dc = getattr(a, 'decap', 0)   # dc : la décapotable
     def FL(x, z):
         f = 0
         for c, r in ES: d = math.hypot(x-c, (z-r))-RA; f += a.aile*math.exp(-(max(0, d)/.055)**2) if z > r-.12 else 0
@@ -54,22 +54,22 @@ def auto(nom, q):
         X = LS(a.AR+RA+.06, a.AV-RA-.06, 9); nappe([[(x, s*(FL(x, a.bas(x))+d), a.bas(x)+z) for x in X] for d, z in ((.001, .055), (.006, .045), (.004, .0), (-.05, -.02))], a.basm, vers=(0, s, 0), L=9)
         # --- le pavillon : montants et vitres latérales
         t0, t1 = a.vt; e = [xC, *[f for w in reversed(a.vitres) for f in ((lambda w: lambda t: M_(w[2], w[3], (t-t0)/(t1-t0)))(w), (lambda w: lambda t: M_(w[0], w[1], (t-t0)/(t1-t0)))(w))], xA]; g = lambda x, t, d=0: tuple(A_(GL(x, t, d))*(1, s, 1))
-        for q0, q1 in ((0, t0), (t1, 1)): nappe([[g(M_(xC(t), xA(t), u), t) for u in LS(0, 1, F3(24, 14, 8))] for t in LS(q0, q1, 3)], 'car', vers=(0, s, .2), L=.3)
-        for i in range(0, len(e), 2): nappe([[g(M_(e[i](t), e[i+1](t), u), t) for u in LS(0, 1, F3(5, 3, 2))] for t in LS(t0, t1, F3(8, 5, 3))], a.mont if 0 < i < len(e)-2 else 'car', vers=(0, s, .2), L=.3)
-        for w in a.vitres:
+        for q0, q1 in () if dc else ((0, t0), (t1, 1)): nappe([[g(M_(xC(t), xA(t), u), t) for u in LS(0, 1, F3(24, 14, 8))] for t in LS(q0, q1, 3)], 'car', vers=(0, s, .2), L=.3)
+        for i in () if dc else range(0, len(e), 2): nappe([[g(M_(e[i](t), e[i+1](t), u), t) for u in LS(0, 1, F3(5, 3, 2))] for t in LS(t0, t1, F3(8, 5, 3))], a.mont if 0 < i < len(e)-2 else 'car', vers=(0, s, .2), L=.3)
+        for w in () if dc else a.vitres:
             f = lambda u, t, d=0: g(M_(M_(w[2], w[3], t), M_(w[0], w[1], t), u), M_(t0, t1, t), d); nappe([[f(u, t, -.006) for u in LS(0, 1, 7)] for t in T5], 'avi', vers=(0, s, .2), L=9)
             C = [f(u, t, .001) for u, t in [(u, 0) for u in LS(.04, .96, 6)]+[(1, t) for t in LS(.05, .95, 5)]+[(u, 1) for u in LS(.96, .04, 6)]+[(0, t) for t in LS(.95, .05, 5)]]; boucle(C, a.joint, a.jointm); boucle([tuple(A_(p)+(0, s*.004, 0)) for p in C], .0045, a.lis) if a.lis else 0
         # --- la gouttière du toit
-        LOIN or a.gout == 'car' or lisr([g(x, 1, .002) for x in LS(xC(1)+.02, xA(1)-.02, 9)], .0065, a.gout, 5, 2)
+        LOIN or dc or a.gout == 'car' or lisr([g(x, 1, .002) for x in LS(xC(1)+.02, xA(1)-.02, 9)], .0065, a.gout, 5, 2)
     # --- pare-brise, lunette : l'encadrement de tôle, le joint, la vitre
-    for f, (v0, u0, u1), sx in ((PB, a.pb, 1), (PL, a.pl, -1)):
+    for f, (v0, u0, u1), sx in ((PB, a.pb, 1), (PL, a.pl, -1))[:1 if dc else 2]:
         for s in S2: nappe([[f(t, s*v) for v in LS(v0, 1, 4)] for t in LS(0, 1, F3(10, 6, 4))], 'car', vers=(sx, 0, .6), L=.3)
         for q0, q1 in ((0, u0), (u1, 1)): nappe([[f(t, v) for v in LS(-v0, v0, F3(23, 13, 7))] for t in LS(q0, q1, 3)], 'car', vers=(sx, 0, .6), L=.3)
         nappe([[f(t, v, -.006) for v in LS(-v0, v0, F3(21, 11, 6))] for t in LS(u0, u1, F3(7, 5, 3))], 'avi', vers=(sx, 0, .6), L=9)
         C = [f(u0, v, .001) for v in LS(-v0+.02, v0-.02, 13)]+[f(t, v0, .001) for t in LS(u0+.05, u1-.05, 5)]+[f(u1, v, .001) for v in LS(v0-.02, -v0+.02, 13)]+[f(t, -v0, .001) for t in LS(u1-.05, u0+.05, 5)]; boucle(C, a.joint+.002, a.jointm); boucle([tuple(A_(p)+(sx*.004, 0, .004)) for p in C], .005, a.lis) if a.lis else 0
     # --- le toit, le capot, la malle
-    X1 = lambda v: a.w1-a.dw1*abs(v)**2.4; X0 = lambda v: a.l1+a.dl1*abs(v)**2.4; tt = lambda u, v, e=0: (M_(X0(v), X1(v), u), v*Yr(M_(X0(v), X1(v), u)), ZR(M_(X0(v), X1(v), u), v)+e); a.TT = tt; nappe([[tt(u, v) for v in V] for u in LS(0, 1, F3(17, 10, 6))], 'car', vers=(0, 0, 1), L=.3)
-    cap = lambda u, v, e=0: (lambda x: (x, v*FL(x, ZT(x)), H(x, v)+e))(M_(a.w0-a.dw0*abs(v)**2.4, NX(v), u)); mal = lambda u, v, e=0: (lambda x: (x, v*FL(x, ZT(x)), H(x, v)+e))(M_(a.l0+a.dl0*abs(v)**2.4, RX(v), u)); a.cap, a.mal = cap, mal
+    X1 = lambda v: a.w1-a.dw1*abs(v)**2.4; X0 = lambda v: a.l1+a.dl1*abs(v)**2.4; tt = lambda u, v, e=0: (M_(X0(v), X1(v), u), v*Yr(M_(X0(v), X1(v), u)), ZR(M_(X0(v), X1(v), u), v)+e); a.TT = tt; dc or nappe([[tt(u, v) for v in V] for u in LS(0, 1, F3(17, 10, 6))], 'car', vers=(0, 0, 1), L=.3)
+    cap = lambda u, v, e=0: (lambda x: (x, v*FL(x, ZT(x)), H(x, v)+e))(M_(a.w0-a.dw0*abs(v)**2.4, NX(v), u)); mal = lambda u, v, e=0: (lambda x: (x, v*FL(x, ZT(x)), H(x, v)+e))(M_(a.l0+a.dl0*abs(v)**2.4, RX(v), u)); a.cap, a.mal, a.tt_ = cap, mal, tt
     VV = np.unique(np.r_[V, a.vn]); nappe([[cap(u, v) for v in VV] for u in LS(0, 1, F3(20, 12, 7))], 'car', vers=(0, 0, 1), L=.3); nappe([[mal(u, v) for v in V] for u in LS(0, 1, F3(14, 8, 4))], 'car', vers=(0, 0, 1), L=.3)
     # --- la face avant, la face arrière (leurs profils)
     PA = ip(a.PAV, .008); PR = ip(a.PAR, .008); a.FA = lambda y, z, e=0: (NX(y/FL(xf, z))+PA(z)*(1-abs(y/FL(xf, z))**8)+e, y, z); a.FR = lambda y, z, e=0: (RX(y/FL(xr, z))-PR(z)*(1-abs(y/FL(xr, z))**8)-e, y, z)
@@ -92,7 +92,7 @@ def auto(nom, q):
     # essuie-glaces, antenne
     if not LOIN:
         for y0, y1 in ((-.02, .50), (-.56, -.06)): p = [PB(.02, y0/.7, .012), PB(.10, M_(y0, y1, .5)/.72, .014), PB(.16, y1/.74, .012)]; lisr(p, .0055, 'ano', 5, 3)
-        lisr([tt(.93, a.ant), tuple(A_(tt(.93, a.ant))+(-.30, 0, .32))], [.004, .0015], 'ano', 4, 1); boule(*tt(.93, a.ant), .014, 'ano', (1.3, 1, .7), 8, 5)
+        if not dc: lisr([tt(.93, a.ant), tuple(A_(tt(.93, a.ant))+(-.30, 0, .32))], [.004, .0015], 'ano', 4, 1), boule(*tt(.93, a.ant), .014, 'ano', (1.3, 1, .7), 8, 5)
     a.det(a)
 def bande(f, y0, y1, z0, z1, m, e=.003, n=9, k=3, bis=0, vers=(1, 0, 0)):   # une pièce posée sur une face ; bis : le haut décalé
     nappe([[f(M_(y0+bis*t, y1+bis*t, u), M_(z0, z1, t), e) for u in LS(0, 1, n if not LOIN else 3)] for t in LS(0, 1, k)], m, vers=vers, L=9)
@@ -113,14 +113,14 @@ def dedans(a):
         with G.at(xa-.36, .36, zd-.05, ry=-1.12): tube([(.185*math.cos(q), .185*math.sin(q), 0) for q in LS(0, 2*pi, F3(28, 16, 10))], .012, 'ano', F3(7, 5, 4), L=9); [lisr([(0, 0, -.02), (.18*math.cos(q), .18*math.sin(q), 0)], .013, 'ano', 5, 1) for q in (pi/2, -pi/2, pi)]
         B(xa-.23, xa-.10, .20, .54, zd+.0, zd+.055, 'ata', .02); lisr([a.PB(.86, 0, -.04), a.PB(.80, 0, -.07)], .006, 'ano', 5, 1); q = a.PB(.80, 0, -.10); B(q[0]-.015, q[0]+.015, -.11, .11, q[2]-.03, q[2]+.03, 'ano', .012)
     h = a.assise; prof = [(.26, 0), (.27, .10), (.22, .15), (.02, .115), (-.10, .14), (-.17, .32), (-.27, .60), (-.30, .66), (-.34, .66), (-.32, .50), (-.24, .14), (-.20, 0)]
-    for x, L_ in ((a.siege, ((.36, .235), (-.36, .235))), (a.banq, ((0, .60),))):
+    for x, L_ in ((a.siege, ((.36, .235), (-.36, .235))), (a.banq, ((0, .52 if getattr(a, 'decap', 0) else .60),)))[:1 if a.banq is None else 2]:
         for y, w in L_:
             nappe([[(x+px+(.035*abs(u)**4 if pz > .2 else 0), y+u*w*(1-.12*max(0, (pz-.4)/.26)), h+pz+(.03*abs(u)**4 if px > -.05 and pz > .08 else 0)) for u in LS(-1, 1, F3(11, 7, 4))] for px, pz in prof], a.sieg, vers=(0, 0, 1), L=9)
             if not LOIN:
                 for yy in ((y,) if w < .3 else (-.34, .34)): B(x-.36, x-.29, yy-.13, yy+.13, h+.68, h+.82, a.sieg, .03); [lisr([(x-.325, yy+d, h+.62), (x-.325, yy+d, h+.70)], .006, 'ach', 5, 1) for d in (-.05, .05)]
                 if w < .3: [trait([(x+px+.006, y+d, h+pz+.004) for px, pz in prof[2:7]], .004, 'ata') for d in (-.10, .10)]
     if a.plage: x0, x1 = a.plage; nappe([[(x, v*(a.fYb(x)-.05), a.fZT(x)-.02) for v in (-1, 0, 1)] for x in (x0, x1)], 'ata', vers=(0, 0, 1), L=9)
-    nappe([[tuple(A_(a.TT(u, v*.96))-(0, 0, .03)) for v in LS(-1, 1, 7)] for u in LS(.03, .97, 5)], 'ato', vers=(0, 0, -1), L=9)
+    if not getattr(a, 'decap', 0): nappe([[tuple(A_(a.TT(u, v*.96))-(0, 0, .03)) for v in LS(-1, 1, 7)] for u in LS(.03, .97, 5)], 'ato', vers=(0, 0, -1), L=9)
 def roue(nom, R, l, J, enj):   # l'axe : y ; le dehors vers -y ; enj(J, e, n) : l'enjoliveur
     global A; A = NS(nom=nom, roue=1); e = l/2; n = F3(40, 26, 14)
     with G.at(0, 0, 0, rx=pi/2):
@@ -160,6 +160,68 @@ Q205 = dict(R=.283, RA=.335, AV=1.175, AR=-1.245, voie=.70, aile=.016, XF=1.83, 
     w0=.985, w1=.235, dw0=.22, dw1=.09, l0=-1.73, l1=-1.36, dl0=.10, dl1=.05, gp=.018, vt=(.07, .885), vitres=[(.66, .175, -.165, -.20), (-.235, -.265, -.985, -.955), (-1.055, -1.02, -1.48, -1.285)], mont='ano', joint=.0075, jointm='ano', lis=None, gout='ano', pb=(.925, .05, .945), pl=(.86, .10, .93),
     PAV=[(.20, -.02), (.5, .0), (.60, .012), (.69, 0)], PAR=[(.25, 0), (.6, .0), (.88, -.01)], zav=[.22, .40, .52, .60, .66, .69], zar=[.29, .45, .60, .72, .82, .885], sieg='asi', assise=.30, siege=.05, banq=-.78, plage=(-1.66, -1.12),
     portes=[(0, 0, [(.83, .24), (.835, .45), (.80, .70), (.765, .868)]), (0, 0, [(-.20, .24), (-.205, .5), (-.20, .885)]), (0, 0, [(-.885, .56), (-.93, .70), (-1.02, .80), (-1.03, .905)]), (0, 0, [(.83, .24), (.3, .236), (-.2, .236), (-.80, .245)])], poi=(-.08, -.86), poim='ano', zp=.775, bag=(.475, .026, 'apl'), retro=(.60, .10), retrom='ano', ant=.0, det=det_205)
+# ------------------------------------------------------------------ (10.602) la décapotable (la 205 en cabriolet, 1986) : pare-brise, arceau, capote repliée
+def det_cab(a):
+    det_205(a); xa = a.w0-a.dw0; xc = a.l0+a.dl0
+    for s in S2:   # le dessus des portes, la garniture
+        X = LS(xc-.05, xa+.02, 11); nappe([[(x, s*(a.fYb(x)+d), a.fZT(x)+h) for x in X] for d, h in ((.002, .010), (-.02, .018), (-.05, .014), (-.075, -.02))], 'ata', vers=(0, 0, 1), L=9)
+        LOIN or lisr([(x, s*(a.fYb(x)+.004), a.fZT(x)+.014) for x in X], .006, 'ano', 5, 1)
+        LOIN or trait([(x, s*(a.FL(x, .50)+.016), .478) for x in LS(-.80, .75, 7)], .0045, 'afr')
+    # l'arceau
+    P = lambda k: [(-.40, -.60, .90), (-.39, -.59, 1.10), (-.37, -.53, 1.27), (-.36, -.40, 1.325), (-.36, 0, 1.335), (-.36, .40, 1.325), (-.37, .53, 1.27), (-.39, .59, 1.10), (-.40, .60, .90)]
+    lisr(P(0), .034, 'car', F3(12, 8, 6), F3(6, 4, 2)); lisr([(x+.002, y*.985, z-.012) for x, y, z in P(0)], .030, 'ano', 8, 3)
+    # la capote repliée : des plis de toile noire, la housse et ses pressions
+    Z = a.fZT(-1.3); pl = [(-1.62, .012), (-1.60, .06), (-1.54, .095), (-1.49, .075), (-1.44, .115), (-1.38, .090), (-1.33, .130), (-1.27, .100), (-1.21, .125), (-1.15, .085), (-1.11, .03), (-1.10, -.06)]
+    nappe([[(x+.10*abs(v)**3*(1 if x < -1.4 else -.15), v*.665, Z+h*(1-.55*abs(v)**4)) for v in LS(-1, 1, F3(21, 11, 6))] for x, h in pl], 'acp', vers=(0, 0, 1), L=9, double=True)
+    if not LOIN:
+        for x, h in pl[2:10:2]: lisr([(x+.10*abs(v)**3*(1 if x < -1.4 else -.15), v*.655, Z+h*(1-.55*abs(v)**4)+.004) for v in LS(-.97, .97, 15)], .008, 'acp', 5, 1)
+        for v in LS(-.85, .85, 7): boule(-1.605+.10*abs(v)**3, v*.665, Z+.06*(1-.55*abs(v)**4)+.004, .008, 'ach', (1, 1, .7), 8, 5)
+Q205C = dict(Q205, decap=1, poi=(-.30,), portes=[(0, 0, [(.83, .24), (.835, .45), (.80, .70), (.765, .868)]), (0, 0, [(-.43, .24), (-.435, .5), (-.43, .893)]), (0, 0, [(.83, .24), (.3, .236), (-.43, .238)])], plage=None, sieg='arg', banq=-.86, det=det_cab)
+def enj_alu(J, e, n):   # la jante en alliage à cinq branches
+    lathe(0, 0, e, [(J-.010, -.018), (J-.022, -.030), (J-.030, -.075), (J-.030, -.10)], 'aal', n, L=9, ferme=False); lathe(0, 0, e, [(J-.03, -.10), (0, -.10)], 'ajt', n, L=9, ferme=False); lathe(0, 0, e, [(J*.30, -.040), (J*.28, -.014), (J*.12, -.008), (0, -.006)], 'aal', F3(20, 12, 8), L=9, ferme=False)
+    for k in range(5):
+        q = k*2*pi/5; W_ = lambda r: .15 if r > J*.7 else .19 if r > J*.45 else .30; nappe([[(r*math.cos(q+d*W_(r)), r*math.sin(q+d*W_(r)), e+z-.016*abs(d)) for d in (-1, -.5, 0, .5, 1)] for r, z in ((J-.014, -.022), (J*.80, -.024), (J*.55, -.020), (J*.24, -.014))], 'aal', L=9, vers=(0, 0, 1)); LOIN or boule(J*.20*math.cos(q+.63), J*.20*math.sin(q+.63), e-.010, .010, 'ach', (1, 1, .8), 6, 4)
+# ------------------------------------------------------------------ (10.602) la voiture de course des années 80 : basse, en coin, l'aileron, les numéros, les néons sous la caisse
+def det_cou(a):
+    f, r = a.FA, a.FR; X = a.AV+a.RA+.03
+    # le nez : la lame, la grille basse, les phares fins, les antibrouillards jaunes
+    pare_choc(a, 1, [(-.05, .235), (.02, .230), (.075, .205), (.115, .165), (.118, .145), (.05, .130), (-.05, .128)], 'apl', X); bande(f, -.44, .44, .265, .365, 'ajt', .004, 17); LOIN or [bande(f, -.44, .44, z, z+.006, 'apl', .010, 15, 2) for z in (.285, .305, .325, .345)]
+    for s in S2:
+        q = sorted((s*.50, s*.84)); bande(f, *q, .395, .455, 'aph', .008, 9, 3); cadre(f, *q, .390, .460, .006, 'ano', .010); q = sorted((s*.52, s*.74)); bande(f, *q, .280, .350, 'ajn', .010, 6, 3); cadre(f, *q, .276, .354, .006, 'ano', .010)
+        for k in range(0 if LOIN else 6): x = 1.62-.055*k; nappe([[(x+d, s*v*a.FL(x, a.fZT(x)), a.H(x, s*v)+h) for v in (.62, .72, .82)] for d, h in ((0, .002), (-.030, .016), (-.034, .002))], 'ajt', L=9, vers=(1, 0, .5))
+        # la prise d'air du flanc, la jupe, la sortie d'échappement
+        P = lambda x, z, e=0: (x, s*(a.FL(x, z)+e), z); nappe([[P(x+(z-.5)*.25, z, .003) for x in (-.62, -.70, -.78, -.84)] for z in LS(.42, .64, 5)], 'ajt', L=9, vers=(0, s, 0)); boucle([P(-.62+(.42-.5)*.25, .42, .004), P(-.84-.02, .42, .004), P(-.84+.035, .64, .004), P(-.62+.035, .64, .004)], .008, 'car', 6); LOIN or [lisr([P(-.62+(z-.5)*.25, z, .010), P(-.84+(z-.5)*.25, z, .004)], .005, 'apl', 5, 1) for z in (.475, .53, .585)]
+        nappe([[(x, s*(a.FL(x, .2)+d), z) for x in LS(a.AR+a.RA+.05, a.AV-a.RA-.05, 8)] for d, z in ((0, .235), (.045, .195), (.055, .135), (-.03, .125))], 'apl', L=9, vers=(0, s, 0))
+        # le rond blanc et le numéro, les bandes du flanc
+        cx, cz, R = .12, .505, .165; T = LS(0, 2*pi, F3(28, 16, 10)); nappe([[P(cx+R*k*math.cos(t), cz+R*k*math.sin(t), .0035) for t in T] for k in (0, .5, 1)], 'abn' if 'abn' in MAT else 'apb', L=9, vers=(0, s, 0)); LOIN or ecrit('7', lambda u, v, e=0: P(cx-s*u, cz-.075+v, .006), .15, 'ano', .013)
+        for z0, z1 in ((.575, .600), (.612, .622)): nappe([[P(x, z, .0028) for x in LS(.33, a.AV-a.RA-.06, 5)] for z in (z0, z1)], 'apb', L=9, vers=(0, s, 0))
+        # les feux ronds jumelés
+        for y in (.50, .68): x = r(s*y, .60)[0]; nappe([[(x-.012, s*y+k*.062*math.cos(t), .60+k*.062*math.sin(t)) for t in T] for k in (0, 1)], 'afr', L=9, vers=(-1, 0, 0)); boucle([(x-.013, s*y+.064*math.cos(t), .60+.064*math.sin(t)) for t in T[:-1]], .007, 'ano', 6)
+        with G.at(a.XR+.16, s*.24, .235, ry=-pi/2): lathe(0, 0, 0, [(.040, 0), (.044, .03), (.044, .25), (.036, .25), (.034, .04)], 'ach', F3(18, 12, 6), L=9)
+        # les ouïes de la lunette, les pieds et les joues de l'aileron
+        B(-1.90, -1.74, s*.44, s*.465, .84, 1.12, 'ano', .006); nappe([[(x, s*.875, z) for x in (x0, x1)] for x0, x1, z in ((-2.16, -1.78, 1.02), (-2.18, -1.70, 1.12), (-2.20, -1.74, 1.24))], 'car', L=9, double=True)
+    for k in range(0 if LOIN else 6): t = .12+k*.135; nappe([[tuple(A_(a.PL(t+d, v, e))) for v in LS(-.80, .80, 11)] for d, e in ((0, .004), (.06, .045), (.066, .004))], 'ano', L=9, vers=(-1, 0, 1))
+    bande(r, -.80, .80, .515, .690, 'ajt', .004, 21, 2, vers=(-1, 0, 0)); bande(r, -.60, .60, .27, .42, 'apl', .010, 15, 2, vers=(-1, 0, 0)); [LOIN or B(a.XR-.06, a.XR+.14, y-.006, y+.006, .20, .40, 'ano', .003) for y in (-.52, -.36, -.12, 0, .12, .36, .52)]
+    immat(lambda y, z, e=0: r(y, z, .012), .475, 'ajn', '777 GT 75', -1, .24, .040)
+    # l'aileron : un vrai profil, le second plan
+    for x0, z0, c, w in ((-1.72, 1.115, .34, .87), (-2.06, 1.205, .13, .87)): p = [(0, 0), (.10, .032), (.35, .040), (.70, .018), (1, .030), (.70, -.004), (.35, -.012), (.08, -.014), (0, 0)]; nappe([[(x0-c*u, y, z0+h*c/.34) for y in LS(-w, w, 9)] for u, h in p], 'car', L=9, double=True)
+    # les bandes blanches du nez à la queue, le rond du capot, le bouchon, les attaches
+    for F_e, n in ((a.cap, 13), (a.tt_, 9), (a.mal, 9)):
+        for v0, v1 in ((.13, .30), (-.30, -.13)): nappe([[F_e(u, v, .0035) for v in LS(v0, v1, 4)] for u in LS(.015, .985, n)], 'apb', L=9, vers=(0, 0, 1))
+    for v in (-.62, .62): x, y, z = a.cap(.80, v, .004); lathe(x, y, z, [(.022, 0), (.022, .006), (0, .007)], 'ach', 12, L=9)
+    q = a.mal(.30, .62, .003); lathe(*q, [(.055, 0), (.055, .008), (.046, .012), (0, .013)], 'ach', F3(18, 12, 8), L=9)
+    trait([a.cap(.60, v, .001) for v in LS(-.92, .92, 13)])
+    # l'arceau dans l'habitacle
+    lisr([(-.42, -.58, .35), (-.42, -.55, .80), (-.42, -.44, a.fZR(-.42, .5)-.07), (-.42, .44, a.fZR(-.42, .5)-.07), (-.42, .55, .80), (-.42, .58, .35)], .022, 'apb', F3(9, 6, 4), 3); LOIN or lisr([(-.42, .50, .40), (-.42, -.42, a.fZR(-.42, .5)-.09)], .018, 'apb', 7, 1)
+    # les néons : quatre tubes sous la caisse, un liseré dans la calandre
+    for s in S2: lisr([(a.AR+a.RA+.06, s*(a.FL(0, .2)-.03), .118), (a.AV-a.RA-.06, s*(a.FL(0, .2)-.03), .118)], .013, 'neo', F3(8, 5, 4), 2)
+    lisr([(a.XF-.10, y, .122) for y in LS(-.66, .66, 5)], .013, 'neo', F3(8, 5, 4), 1); lisr([(a.XR+.06, y, .150) for y in LS(-.66, .66, 5)], .013, 'neo', F3(8, 5, 4), 1); lisr([f(y, .378, .010) for y in LS(-.46, .46, 9)], .006, 'neo', 5, 1)
+QCOU = dict(R=.315, RA=.355, AV=1.30, AR=-1.28, voie=.80, aile=.034, XF=2.14, bn=.16, dn=.20, pn=6., XR=-2.08, br=.03, dr=.09, pr=10.,
+    W=[(-2.08, .885), (-1.6, .920), (-1.1, .915), (-.4, .885), (.4, .880), (1.0, .900), (1.5, .905), (1.9, .870), (2.14, .82)], SEC=[(.12, .055), (.24, .020), (.40, .003), (.52, .0), (.62, .008), (.74, .040), (.86, .075)], bas=lambda x: float(I_(x, (-2.05, -1.7, 1.75, 2.1), (.22, .145, .135, .16))), basm='apl', arche='car',
+    ZT=[(-2.08, .800), (-1.8, .820), (-1.3, .815), (-.8, .775), (0, .745), (.6, .735), (1.0, .735), (1.3, .715), (1.6, .650), (1.9, .555), (2.14, .470)], ZR=[(-.95, 1.02), (-.6, 1.105), (-.25, 1.135), (.0, 1.13), (.2, 1.09)], YR=[(-.9, .50), (-.4, .535), (.0, .525), (.3, .50)], libre=(), toit=.045, bombe=.022, nerv=lambda x, v: .020*math.exp(-((abs(v)-.78)/.14)**2)*float(I_(x, (.7, 1.2, 1.6, 2.0), (0, 1, 1, 0))), vn=[-.92, -.70, .70, .92],
+    w0=1.00, w1=-.02, dw0=.24, dw1=.09, l0=-1.50, l1=-.78, dl0=.10, dl1=.05, gp=.014, vt=(.07, .87), vitres=[(.60, -.13, -.58, -.56)], mont='car', joint=.0075, jointm='ano', lis=None, gout='car', pb=(.93, .05, .94), pl=(.86, .05, .95),
+    PAV=[(.12, -.03), (.25, .015), (.38, .010), (.47, 0)], PAR=[(.2, 0), (.5, .010), (.80, -.01)], zav=[.14, .24, .33, .40, .44, .47], zar=[.20, .32, .46, .60, .72, .80], sieg='arg', assise=.165, siege=-.02, banq=None, plage=(-1.42, -.62),
+    portes=[(0, 0, [(.80, .16), (.80, .40), (.74, .60), (.70, .735)]), (0, 0, [(-.52, .16), (-.53, .42), (-.56, .765)]), (0, 0, [(.80, .16), (.1, .158), (-.52, .16)])], poi=(-.40,), poim='ano', zp=.68, bag=None, retro=(.66, .12), retrom='car', ant=.0, det=det_cou)
 # ------------------------------------------------------------------ la grande berline, en taxi
 def det_505(a):
     f, r = a.FA, a.FR
@@ -292,15 +354,15 @@ def gend(nom, q):
     else: ecrit('GENDARMERIE', lambda u, w, e=0: (lambda x: (x, u, float(a.H(x, u/.7))+.006))(1.30-w), .10, 'abn', .007)
     x = .55 if v else .02; z = float(a.fZR(x, 0))-.004; lathe(x, 0, z, [(.075, 0), (.078, .018), (.066, .026)], 'ano', F3(20, 12, 8), L=9); lathe(x, 0, z, [(.064, .024), (.062, .10), (.048, .135), (.02, .148), (0, .150)], 'agy', F3(22, 14, 8), L=9)
     a.plus = 0
-SPEC = dict(acar='car_caisse', aben='benne_corps', amot='moto_corps', amob='mob_corps')
-MODELES = dict(amot=(dict(AV=.75, AR=-.73, voie=1, R=.33), .33, 0, 0, None), amob=(dict(AV=.56, AR=-.54, voie=1, R=.3), .3, 0, 0, None), aben=(dict(AV=3.20, AR=-2.05, voie=1.14, R=.5), .5, .28, 0, None), acar=(dict(AV=2.95, AR=-2.62, voie=1.19, R=.5), .5, .28, 0, None), ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), a505=(Q505, .312, .185, .185, enj_chrome))
+SPEC = dict(acar='car_caisse', aben='benne_corps', amot='moto_corps', amob='mob_corps', avel='velo_corps')
+MODELES = dict(avel=(dict(AV=.52, AR=-.50, voie=1, R=.325), .325, 0, 0, None), amot=(dict(AV=.75, AR=-.73, voie=1, R=.33), .33, 0, 0, None), amob=(dict(AV=.56, AR=-.54, voie=1, R=.3), .3, 0, 0, None), aben=(dict(AV=3.20, AR=-2.05, voie=1.14, R=.5), .5, .28, 0, None), acar=(dict(AV=2.95, AR=-2.62, voie=1.19, R=.5), .5, .28, 0, None), ar4=(QR4, .300, .140, .185, enj_chrome), a2cv=(Q2CV, .310, .130, .195, enj_chrome), ar5=(QR5, .272, .160, .165, enj_trous), avan=(QVAN, .325, .190, .190, enj_chrome), a205=(Q205, .283, .165, .170, enj_trous), acab=(Q205C, .283, .165, .175, enj_alu), acou=(QCOU, .315, .240, .205, enj_alu), a505=(Q505, .312, .185, .185, enj_chrome))
 # ------------------------------------------------------------------ le car de la gendarmerie, bâti avec les outils de l'autobus
 mat('cav', '#142c56', .25, .4); mat('cbac', '#2c5a34', .25, .6)
 _S = open(_I+'/bus.py').read(); _S = _S[:_S.index("def caisse():")]+_S[_S.index("def roue():"):_S.index("def porte(nom")]
 for a_, b_ in (("'vert'", "'car'"), ("'vertf'", "'cav'"), ("'creme'", "'abn'"), ("N('roue')", "'x'")): _S = _S.replace(a_, b_)
 BUS = dict(__file__=_I+'/bus.py', __name__='bus'); exec(_S, BUS); BUS.update(G=G, ecrit=ecrit); [exec(open(_I+'/'+f_+'.py').read(), BUS) for f_ in ('car_gend', 'benne', 'motos')]
 def car(n='acar', f='car_caisse'):
-    global A; BUS.update(LOIN=LOIN, FIN_=not LOIN and not MOB); ecrit.__globals__['LOIN'] = LOIN; A = NS(nom=n); BUS[f](); A = NS(nom=n, roue=1); f in ('moto_corps', 'mob_corps') or BUS['roue'](); G.objs.pop('x', 0); G.objs.pop('x_l', 0); A = None
+    global A; BUS.update(LOIN=LOIN, FIN_=not LOIN and not MOB); ecrit.__globals__['LOIN'] = LOIN; A = NS(nom=n); BUS[f](); A = NS(nom=n, roue=1); f in ('moto_corps', 'mob_corps', 'velo_corps') or BUS['roue'](); f == 'velo_corps' and (BUS['velo_roue'](), A.__dict__.update(roue='p'), BUS['velo_pedalier']()); G.objs.pop('x', 0); G.objs.pop('x_l', 0); A = None
 def tout(loin):
     global LOIN; LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.
     for n, (q, R, l, J, e) in MODELES.items():
@@ -316,9 +378,10 @@ def vue(chemin, noms, teintes, cam, cible, fov, res=(1300, 800)):   # un vrai pe
         ms[k, t] = b; return b
     def met(n, t, T): V, N_, U, Mi, F = sculpt._maillage(n); me = bpy.data.meshes.new(n); me.from_pydata(V.tolist(), [], F.tolist()); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool)); me.normals_split_custom_set_from_vertices(N_.tolist()); L = list(sculpt.MAT); mi = Mi[F[:, 0]]; vu = sorted(set(mi.tolist())); [me.materials.append(mt(L[q], t)) for q in vu]; me.polygons.foreach_set('material_index', np.array([vu.index(q) for q in mi.tolist()], 'i4')); o = bpy.data.objects.new(n, me); o.matrix_world = T; sc.collection.objects.link(o)
     for i, (n, t) in enumerate(zip(noms, teintes)):
-        q = MODELES[n][0]; T = mathutils.Matrix.Translation((0, -2.4*i, 0)); [met(p+n+z, t, T) if N(p+n+z) in G.objs or p+n+z in G.objs else None for p, z in (('m_', ''), ('m_', 'o'), ('verre_', ''), *((('m_', 'x'),) if t == '#1d3f78' and n in ('ar4', 'avan') else ()))]
-        for x in (q['AV'], q['AR']) if n not in ('amot', 'amob') else ():
+        q = MODELES[n][0]; T = mathutils.Matrix.Translation((0, -2.4*i, 0)); [met(p+n+z, t, T) if N(p+n+z) in G.objs or p+n+z in G.objs else None for p, z in (('m_', ''), ('m_', 'o'), ('m_', 'n'), ('verre_', ''), *((('m_', 'x'),) if t == '#1d3f78' and n in ('ar4', 'avan') else ()))]
+        for x in (q['AV'], q['AR']) if n not in ('amot', 'amob', 'avel') else ():
             for s in S2: met('m_'+n+'r', t, T @ mathutils.Matrix.Translation((x, s*(q['voie']-MODELES[n][2]/2+.04), q['R'])) @ mathutils.Matrix.Rotation(pi if s > 0 else 0, 4, 'Z'))
+        n == 'avel' and ([met('m_avelr', t, T @ mathutils.Matrix.Translation((x, 0, .325))) for x in (.52, -.50)], met('m_avelp', t, T @ mathutils.Matrix.Translation((-.06, 0, .275))))
     bpy.ops.mesh.primitive_plane_add(size=60); b = bpy.data.materials.new('sol'); b.use_nodes = True; b.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.17, .17, .18, 1); bpy.context.object.data.materials.append(b)
     s = bpy.data.lights.new('s', 'SUN'); s.energy = 3; s.angle = .05; so = bpy.data.objects.new('s', s); so.rotation_euler = (.75, .35, .5); sc.collection.objects.link(so); c = bpy.data.cameras.new('c'); c.angle = math.radians(fov); co = bpy.data.objects.new('c', c); co.location = cam; co.rotation_euler = (mathutils.Vector(cible)-mathutils.Vector(cam)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(co); sc.camera = co
     sc.render.resolution_x, sc.render.resolution_y = res; sc.cycles.samples = 20; sc.cycles.max_bounces = 5; sc.cycles.use_denoising = False; sc.render.image_settings.file_format = 'JPEG'; sc.render.filepath = chemin; bpy.ops.render.render(write_still=True)
@@ -329,4 +392,4 @@ def ecrire(f, objs, extra):   # u = métal, v = poli
     K = A_([(q['metal'], 1-q['rough']) for q in MAT.values()], float); [K.__setitem__((list(MAT).index(k), 0), v) for k, v in (('aph', .30), ('afr', .36), ('ata2', .42), ('agy', .42))]   # .30, .36, .42 : ce qui s'allume le soir
     for D in objs.values(): D['U'] = K[D['M']]
     _ec(f, objs, extra)
-if __name__ == '__main__': finition('autos', sols={n: None for n in G.objs if n.replace('_l', '').endswith('r') or n.startswith('verre')}, r_l=.05, clair=.16)
+if __name__ == '__main__': finition('autos', sols={n: None for n in G.objs if n.replace('_l', '').endswith('r') or n.startswith('m_avelp') or n.startswith('m_acoun') or n.startswith('verre')}, r_l=.05, clair=.16)

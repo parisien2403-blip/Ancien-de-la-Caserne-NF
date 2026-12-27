@@ -8831,7 +8831,8 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
         const lg = mo === "clio" ? 1.9 : 1.82, la = .86, c = Math.abs(Math.cos(rot)) > .5; VO.push(c ? [x - lg, x + lg, z - la, z + la] : [x - la, x + la, z - lg, z + lg]); };
       if (!sansVoituresSH) for (const z of [.4, 2.7, 5.0]) garer(-5.0, z, Math.PI);   // côté mess : l'une à côté de l'autre, le pare-brise face au mess (on passe encore sur le trottoir, devant)
       if (!sansVoituresSH) for (const z of [.4, 2.7]) garer(5.0, z, 0);
-      if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { L.sceneG = scene; for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); VO.push([x - .5, x + .45, -16.5, -14.2]); } }   /* (10.537 : les motos de la gendarmerie, en rang) */
+      if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { L.sceneG = scene; for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); VO.push([x - .5, x + .45, -16.5, -14.2]); }
+        for (const [x, z, c] of [[8.55, -13.2, .1], [8.55, -12.3, .06]]) { const g = MD.autos.creer(scene, "avel", null, { garee: true }); g.position.set(x, haut(x, z), z); g.rotation.y = Math.PI + c; scene.add(g); L.voituresG.push(g); VO.push([x - .85, x + .85, z - .3, z + .3]); } }   /* (10.602 : deux vélos) */   /* (10.537 : les motos de la gendarmerie, en rang) */
       // côté salle des fêtes, pareil (pas devant sa porte)
       for (const x of [12.2, 9.9, 7.6, 5.3, -12.2, -9.9, -7.6, -5.3]) garer(x, C3.z0 - 1.4 - .6 - 1.9, -Math.PI / 2);   // face aux portes M et N (3e cour), côte à côte
       for (const x of (RU.portesFond || []).slice(1, 4)) garer(x, RU.zA + 1.4 + .6 + 1.9, Math.PI / 2);   // face aux portes B, C, D
@@ -13359,7 +13360,8 @@ function animerAvatar3D(p, dt) { const A = p.av3; if (!A) return; if (A.sc.paren
   if (p.roulade) rouler3D(p, A); else if (A.sc.rotation.x) A.sc.rotation.x = 0;   // (la roulade de l'arrivée)
   if (p.installe && p.cible) seLeverAppart(p);   /* (on touche ailleurs : on se lève, et on y va) */
   if (p.installe) { installe3D(p, A); return; }
-  if (assis) { assis3D(p, A, assis); if (p.mangeFT) { A.sc.updateMatrixWorld(true); mains3D(p, A); } return; } A.assisT = null; if (p.info.danse && A.cur === "idle" && !A.act[dn]) danser3D(A, String(p.info.danse === true ? "balance" : p.info.danse), performance.now() / 1000); }
+  if (A.repV && !p.auV) { for (const n in A.repV) os3D(A, n).quaternion.copy(A.repV[n]); A.repV = null; }
+  if (assis) { assis3D(p, A, assis); if (p.auV && MD.conduite) { MD.conduite.pose(p, A); return; } if (p.mangeFT) { A.sc.updateMatrixWorld(true); mains3D(p, A); } return; } A.assisT = null; if (p.info.danse && A.cur === "idle" && !A.act[dn]) danser3D(A, String(p.info.danse === true ? "balance" : p.info.danse), performance.now() / 1000); }
 /* la tête qui se tourne vers quelqu'un (p.teteVers), sans tourner le corps : James vers Maria quand il parle d'elle, Maria vers James */
 function teteAv3(p, A, dt) { const r = p.teteVers, q = p.g.position; let c = 0;
   if (r) { let d = Math.atan2(r.x - q.x, r.z - q.z) - A.sc.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c = Math.max(-1.1, Math.min(1.1, d)); }
