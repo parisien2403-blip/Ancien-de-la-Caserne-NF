@@ -2953,6 +2953,11 @@ function deliDelo(L, scene) {
       e.bs.position.set(e.x, y + 1.75, e.z); if (e.bs.visible && (t > e.bFin || cd > 25)) e.bs.visible = false; } };
   L.deliEtat = () => ({ prison: prison.length, arrives: prison.filter(arrive).length, delivreur: delivreur ? delivreur.k : -1, ratees, tape: !!tape }); L.deliDelo = E; L.deliDeloTout = () => { for (const e of E) if (e.role === "souris" && e.pris < 0 && !e.dehors) prendre(e, null, performance.now()); };   // (pour essayer : tout le monde pris)
   const anim0 = L.anim; L.anim = (t) => { anim0 && anim0(t); anim(t); }; }
+/* (10.600) les cris de la cour de récré : le jour, autour du chat et de la souris, ou de la bataille de boules de neige l'hiver ; plus on est près, plus on les entend ; un silence en douceur en s'éloignant ou en quittant la caserne */
+function sonRecre(L) { const a0 = L.anim; let s = window.__recre, tv = 0, cible = 0; L.anim = tm => { a0 && a0(tm); if (!M || M.L !== L) return;
+    if (tm - tv > 250) { tv = tm; const q = M.moiNum && M.gens.get(M.moiNum), p = q ? q.g.position : M.camera.position; let d = 1e9; if (!L.nuit && !M.cine && !document.hidden && p.y > -2) for (const E of M.hiver ? L.neigeTous || [] : [L.deliDelo || []]) for (const e of E) if (!e.dehors) d = Math.min(d, Math.hypot(e.x - p.x, e.z - p.z)); cible = d > 42 ? 0 : .62 * Math.pow(1 - Math.max(0, d - 6) / 36, 1.6) * (M.volumeGeneral ?? 1); L.recreVol = cible; }
+    if (!s) { if (!cible) return; s = window.__recre = new Audio("sons/recre.mp3"); s.loop = true; s.volume = 0; } if (cible && s.paused) s.play().catch(() => {});
+    const v = s.volume + (cible - s.volume) * .045; s.volume = Math.max(0, Math.min(1, v)); if (!cible && v < .01 && !s.paused) s.pause(); }; }
 function enfantsRollers(L, scene) {
   const zT = C3.z1 - C3.PP, zt0 = zT - C3.NT * C3.PT, zt1 = zt0 - C3.PTr, yT = C3.hp + C3.NT * C3.HT2, cz = (zt0 + zt1) / 2;
   const RX = C3.LT / 2 - 2.2, RZ = (zt0 - zt1) / 2 - 1.6, enf = [];
@@ -9588,7 +9593,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
 
   if (id === "grande" && !copie) ruesDehors(A, L, scene);
   if (id === "grande" && !copie) enfantsRollers(L, scene);
-  if (id === "grande" && !copie) deliDelo(L, scene);
+  if (id === "grande" && !copie) { deliDelo(L, scene); sonRecre(L); }
   if (id === "grande" && !copie) sapinNoel(L, scene, SAPIN[0], SAPIN[1]);
   if (id === "grande" && !copie) guirlandesCour(L, scene);
   if (id === "grande" && !copie) { batailleNeige(L, scene, { x0: -15, x1: 21, z0: -128.1, z1: -118.6, n: PETIT ? 6 : (MOBILE || GPU_MODESTE) ? 10 : 15, voitures: true }); }   // (l'hiver, dans la cour sous les fenêtres de l'appartement Z ; pas sur la terrasse)
@@ -11030,6 +11035,7 @@ const regZ = i => ((M.ctx.pnjTrio && M.ctx.pnjTrio(ZTYPES[i].id)) || {}).reglage
 const sonsCourts = new Set();
 const quartRond = (cx, cz, Rp, Ro) => (x, z) => { const d = Math.hypot(x - cx, z - cz); return d > Rp && d < Ro && (x - cx) + (z - cz) > -1e-3; };   /* (écrit ici : gardé d'une visite à l'autre, il ne retient pas la cour entière) */
 const quitterLieu = new Set();   // (ce qui doit se taire quand on change de lieu : la télé de l'appartement…)
+quitterLieu.add(() => { const s = window.__recre; if (s) try { s.pause(); s.volume = 0; } catch (e) {} });
 quitterLieu.add = f => { const a = M && M.scene && M.scene.userData.attaches; if (a) a.push(() => quitterLieu.delete(f)); return Set.prototype.add.call(quitterLieu, f); };   /* (10.492 : ce qu'une scène ajoute en route s'en va avec son lieu) */
 function sonPos(src, vol) { try { const a = new Audio(src); a.volume = Math.max(0, Math.min(1, vol)); sonsCourts.add(a); a.onended = () => sonsCourts.delete(a); a.play().catch(() => {}); } catch (e) {} }
 function couperSonsApo() { if (M && M.racle) { try { M.racle.src.stop(); } catch (e) {} M.racle = null; } if (M && M.sonPluie) { try { M.sonPluie.src && M.sonPluie.src.stop(); } catch (e) {} M.sonPluie = null; }   /* (la pluie se tait en quittant Resident Evil) */
@@ -12997,7 +13003,7 @@ function noelMess(L, scene, places, Y) {
 /* la bataille de boules de neige : des enfants en bonnet, écharpe et anorak, en deux camps ; ils ramassent la neige (sur le toit des voitures, ou par terre), la tassent, visent, lancent ;
    touché : un nuage de neige, et l'enfant se secoue en riant */
 function batailleNeige(L, scene, Z) {
-  const n = Z.n || 0; if (!n) return; const E = [], boules = [], pouf = [];
+  const n = Z.n || 0; if (!n) return; const E = [], boules = [], pouf = []; (L.neigeTous = L.neigeTous || []).push(E);
   const ANORAKS = ["#c8202a", "#1f4e8c", "#2f8a4a", "#e8a020", "#7a3a9a", "#1e7a8a", "#e85a8a", "#3a3a40", "#f2d24a", "#2a4a7a"];
   const PEAUX = ["#f5d2b6", "#d7a07a", "#8d5a3b", "#e8bd95", "#c78f62", "#f0c9a6"], CHX = ["#5a3a22", "#141010", "#e2c27a", "#a5532a", "#2a1a12"];
   const blanc = new THREE.MeshStandardMaterial({ color: 0xf6f8ff, roughness: .9 }), gb = new THREE.SphereGeometry(.07, 8, 6);
