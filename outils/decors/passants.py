@@ -36,14 +36,14 @@ def bras9(q, ep, m, zc=1.17, large=1., teint=None, bord=None, homme=False):   # 
 def X9(a, sx): return np.sin(np.arctan2(a.ax[1][None, :, None], a.ax[0][:, None, None]-sx)+1)
 def denim(V):   # le jean délavé : plus clair sur les cuisses, les genoux et l'arrière, plus foncé aux coutures
     x = np.abs(V[:, 0])-.080; t = .84+.42*np.exp(-(x/.030)**2)*np.exp(-((V[:, 2]-.62)/.20)**2)*(np.abs(V[:, 1]) > .02)+.16*np.exp(-((V[:, 2]-.45)/.05)**2)+.05*np.sin(V[:, 2]*210+V[:, 0]*90)*np.sin(V[:, 0]*160); return t[:, None]*np.ones(3)
-def jambes9(m, lx=.080, w=1., teint=None, zh=1.045, bas=.055, fin=.056, haut=True, pli=True, revers=None):   # le pantalon : une seule argile par jambe, coupée à mi-cuisse (deux paires d'os)
+def jambes9(m, lx=.080, w=1., teint=None, zh=1.045, bas=.055, fin=.056, haut=True, pli=True, revers=None, fd=.02):   # le pantalon : une seule argile par jambe, coupée à mi-cuisse (deux paires d'os)
     G.objet('jambes'); g = Glaise((-.25, -.21, bas-.03), (.25, .21, zh+.03), P_(.0048, .0070)); g.ell((0, .008, .945), (.143*w, .106*w, .085), .01); g.cone((0, .004, 1.0), (0, .002, zh+.02), .108*w, .112*w, .05); g.ell((0, .060, .880), (.115*w, .062*w, .075), .04)
-    for q in S2: g.cone((q*lx*.94, .004, .87), (q*lx, 0, .62), .078*w, .0615*w, .03); g.cone((q*lx, 0, .62), (q*lx, -.002, .45), .0615*w, .0560*w, .02); g.cone((q*lx, -.002, .45), (q*lx, .010, bas-.02), .0560*w, fin, .02)
+    for q in S2: g.cone((q*lx*.94, .004, .87), (q*lx, 0, .62), .078*w, .0615*w, .03); g.cone((q*lx, 0, .62), (q*lx, -.002, .45), .0615*w, .0560*w, fd); g.cone((q*lx, -.002, .45), (q*lx, .010, bas-.02), .0560*w, fin, fd)
     X, Y, Z = np.meshgrid(*g.ax, indexing='ij', sparse=True); g.D = g.D+(.0017*np.sin(Z*95+Y*20)*(np.exp(-((Z-.45)/.05)**2)+np.exp(-((Z-bas-.05)/.05)**2))+.0020*np.sin(Z*80-np.abs(X)*70)*np.exp(-((Z-.84)/.05)**2) if pli else 0); g.D = np.maximum(np.maximum(g.D, bas-Z), Z-zh).astype('f4'); D = g.D
-    g.D = np.maximum(D, .60-Z).astype('f4')
+    g.D = np.maximum(D+(.0050*sm((.612-Z)/.026) if fd < .01 else 0), (.60 if fd >= .01 else .585)-Z).astype('f4')
     with os_('bassin', lambda V: (np.where(V[:, 0] >= 0, IO['cuisse1'], IO['cuisse0']), sm((.90-V[:, 2])/.13)*np.maximum(sm(np.abs(V[:, 0])/.05+.15), sm((.80-V[:, 2])/.07))), teint): peau(g, m, N_(4200, 1100), 1)
     for q in S2:
-        b_ = 0 if q < 0 else 1; k = Glaise(g.mn, g.mn+(g.n-1)*g.pas, g.pas); k.D = np.maximum(np.maximum(D, Z-.62), -q*X).astype('f4')
+        b_ = 0 if q < 0 else 1; k = Glaise(g.mn, g.mn+(g.n-1)*g.pas, g.pas); k.D = np.maximum(np.maximum(D+(.0050*sm((Z-.598)/.026) if fd < .01 else 0), Z-(.62 if fd >= .01 else .635)), -q*X).astype('f4')
         with os_('cuisse%d' % b_, lambda V, b_=b_: (IO['tibia%d' % b_], sm((.480-V[:, 2])/.085)), teint): peau(k, m, N_(2600, 800), 1)
         if revers:
             with os_('tibia%d' % b_): nappe([[(q*lx+(fin+e)*cos(a), .010+(fin+e)*sin(a), z) for a in np.linspace(0, 2*pi, F_(25, 13))] for z, e in ((bas+.034, .001), (bas+.033, .006), (bas-.002, .006), (bas-.004, -.004))], revers, double=True, vers='dehors')

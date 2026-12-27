@@ -5,7 +5,7 @@ N_ = lambda a, b: int(b*.34) if PS.FOU else b if LEG else a; P_ = lambda a, b: b
 def M_(n, c, ro=.7, me=0, et=1, gr=0): mat(n, c, rough=ro, metal=me); MAT[n].update(et=et, gr=gr)
 for n, c, ro, et, gr in (('peau', '#eec3a0', .62, 0, 1), ('levre', '#c4675c', .45, 0, 1), ('rose', '#b8584e', .5, 0, 1), ('iris0', '#2a1a10', .2, 0, 5), ('iris1', '#6a4322', .2, 0, 5), ('iris2', '#a87a44', .2, 0, 5), ('cheveu', '#5a3820', .5, 0, 2), ('cheveu2', '#74492a', .5, 0, 2), ('sourcil', '#48301e', .7, 0, 2),
     ('noir', '#17171d', .85, 1, 0), ('noir2', '#0e0e13', .85, 1, 0), ('lin', '#f6f1e6', .8, 1, 0), ('lin2', '#e4dccb', .8, 1, 0), ('ton', '#b3121b', .75, 1, 3), ('ton2', '#7c0b13', .75, 1, 3), ('corde', '#8a6238', .7, 1, 0), ('bois', '#5a3320', .5, 0, 0), ('soulier', '#17110e', .35, 0, 0), ('acier', '#c9ccd2', .25, 0, 0), ('verre', '#dfe8ee', .08, 0, 0)): M_(n, c, ro, .5 if n == 'acier' else 0, et, gr)
-VIS = dict(sc=1.02, zc=1.568, crane=1., ecart=.0335, m=1., menton=1., joue=1., nez=1., nezl=1., busque=0., levre=1., bouche=1., sourire=1., oeil=1., ouv=.62, sourcil=1., arc=1., cils=True, age=0., lunettes=False, oreilles=True, homme=False, ouverte=.55, ep=.156, barbe=False, rase=False, arcade=1., sch=0., clos=1.)
+VIS = dict(sc=1.02, zc=1.568, crane=1., ecart=.0335, m=1., menton=1., joue=1., nez=1., nezl=1., busque=0., levre=1., bouche=1., sourire=1., oeil=1., ouv=.62, sourcil=1., arc=1., cils=True, age=0., lunettes=False, oreilles=True, homme=False, ouverte=.55, ep=.156, barbe=False, rase=False, arcade=1., sch=0., clos=1., rond=0., fossette=1.)
 def visage(o):   # -> l'argile du visage, le repère de la tête
     v = {**VIS, **o}; S = v['sc']; TM, TT = np.eye(3)*S, A_([0, -.006, v['zc']]); tl = lambda V: loc(V, TM, TT); h, ag = v['homme'], v['age']; ye, ze, re_ = -.0725, .008, .0192*v['oeil']; ec = v['ecart']; W = v['m']; J = v['joue']; L = v['levre']; bo = .0245*v['bouche']; sr = .0062*v['sourire']
     if h: M_('levre', '#cf8f76', .5, 0, 0, 1)
@@ -18,19 +18,20 @@ def visage(o):   # -> l'argile du visage, le repère de la tête
             g.ell((q*.0360*W, -.0520, -.0290), (.0290*J, .0265, .0270*J), .045)
             ac = v['arcade']; ac and g.meche([(q*.012, -.0850, .033+v['sch']), (q*.032, -.0850, .039+v['sch']), (q*.055, -.067, .028+v['sch'])], [.0040*ac, .0060*ac, .0030*ac] if h else [.0010, .0018, .0010], .022)
         g.ell((0, -.0640, -.0975), (.0170*v['menton'], .0130, .0120), .034)
+        if v['rond']: g.ell((0, -.0250, -.0560), (.0660*W, .0560, .0500*v['rond']), .035)   # la mâchoire ronde des enfants
         for q in S2: g.ell((q*ec, -.1010, ze), (.0230, .0165, .0180), .024, True)
         n, nl = v['nez'], v['nezl']; g.cone((0, -.0780, .022), (0, -.0790-.0215*n, -.0165), .0062*nl, .0070*nl, .015); g.ell((0, -.0805-.0245*n, -.0225-.002*v['busque']), (.0090*nl, .0092, .0082), .010)
         if v['busque']: g.ell((0, -.094, .004), (.0066*nl, .0090*v['busque'], .013), .010)
         for q in S2: g.ell((q*.0098*nl, -.0830-.0125*n, -.0245), (.0062*nl, .0092, .0062), .009); g.ell((q*.0052*nl, -.0820-.0210*n, -.0318), (.0030*nl, .0050, .0026), .004, True)
         # les yeux : le globe sous la peau, la paupière tendue dessus, puis la fente en amande
         w_, hu, hl = .0176*v['oeil'], .0112*v['oeil']*v['ouv']/.62, .0084*v['oeil']; haut = lambda x, q: hu*np.clip(1-((x-q*ec)/w_)**2, 0, 1)**.62+.0016*q*(x-q*ec)/w_; bas_ = lambda x, q: -hl*np.clip(1-((x-q*ec)/w_)**2, 0, 1)**.75+.0016*q*(x-q*ec)/w_
-        for q in S2: g.ell((q*ec, ye, ze), (re_+.0024,)*3, .020); g.meche([(q*(ec-.0175), -.0900, ze+hu*.75+.001), (q*ec, -.0980, ze+hu+.0056), (q*(ec+.0180), -.0830, ze+hu*.6+.002)], [.0005, .0010, .0005], .005, 6, True)
+        for q in S2: g.ell((q*ec, ye, ze), (re_+.0024,)*3, .020); g.meche([(q*(ec-.0175), -.0900, ze+hu*.75+.001), (q*ec, -.0980, ze+hu+.0056), (q*(ec+.0180), -.0830, ze+hu*.6+.002)], [.0005, .0010, .0005], .005 if v.get('pli', 1) else .0030, 6, True)
         X, Y, Z = np.meshgrid(*g.ax, indexing='ij', sparse=True)
         for q in S2: k = np.maximum(np.maximum(Z-ze-haut(X, q), ze+bas_(X, q)-Z), np.maximum(np.abs(X-q*ec)-w_, Y-ye)); g.D = np.maximum(g.D, -k*.9).astype('f4')
         g.ell((0, -.0690, -.061), (.032, .0215, .024), .036)
         zm = lambda x: -.0635+sr*(x/bo)**2; e = v['ouverte']; xs_ = np.linspace(-bo-.012, bo+.012, 41); ys_ = A_([surf(g, x, zm(x))[1] for x in xs_]); ys_ = np.convolve(np.pad(ys_, 3, 'edge'), np.ones(7)/7, 'valid')+.0010; ym = lambda x: float(np.interp(x, xs_, ys_)); SU = lambda x, z, e=0: tuple(surf(g, x, z, e))
         g.ell((0, -.062, -.0640), (bo*.93, .027, .0085), .003, True); g.meche([(x, ym(x)+.0015, zm(x)) for x in np.linspace(-bo, bo, 9)], [.0006, .0030*e, .0040*e, .0030*e, .0006], .002, 6, True); g.meche([(x, ym(x)+.008, zm(x)) for x in np.linspace(-bo*.9, bo*.9, 7)], [.002, .0046, .0052, .0046, .002], .003, 5, True)
-        for q in S2: g.meche([SU(q*(bo+.002), zm(bo)-.004), SU(q*(bo+.0045), zm(bo)+.001), SU(q*(bo+.004), zm(bo)+.007)], [.0004, .0008, .0004], .006, 4, True)
+        for q in S2: g.meche([SU(q*(bo+.002), zm(bo)-.004), SU(q*(bo+.0045), zm(bo)+.001), SU(q*(bo+.004), zm(bo)+.007)], [.0004*v['fossette'], .0008*v['fossette'], .0004*v['fossette']], .001+.005*v['fossette'], 4, True)
         g.meche([SU(0, -.041, .0012), SU(0, -.0500, .0008)], [.0014, .0020], .009, 4, True)
         for q in S2 if v['oreilles'] else (): g.ell((q*.080*c, .010, -.008), (.0080, .0175, .0255), .008); g.ell((q*.0860*c, .004, -.004), (.0048, .0110, .0170), .004, True); g.ell((q*.081*c, .001, -.031), (.0052, .0080, .0085), .005)
         if ag:   # les rides : le sillon du nez à la bouche, les poches, la patte-d'oie, le front
@@ -75,7 +76,7 @@ def visage(o):   # -> l'argile du visage, le repère de la tête
                 boule(0, -.064, -.0735, .0145, 'rose', (1.05, 1.15, .42), F_(14, 9), F_(8, 5))
         with os_('tete', wm): lisr([(x, ym(x)-.0022-.0014*L*fl(x), zm(x)-v['clos']*(.0046*fl(x)*(.7+.3*L)+.0006)) for x in np.linspace(-bo*1.03, bo*1.03, 13)], [.0005, .0026*L, .0041*L, .0043*L, .0041*L, .0026*L, .0005], 'levre', F_(8, 6), F_(4, 2))
         for q in S2:
-            c_ = (q*ec, ye, ze); oeil(q, c_, re_); paupieres(q, c_, re_, math.asin(min(.95, hu/re_))*1.02, 'peau', 'noir' if v['cils'] else 'sourcil', 1.03, False, 1. if v['cils'] else .10 if v['barbe'] else .45)
+            c_ = (q*ec, ye, ze); oeil(q, c_, re_); paupieres(q, c_, re_, math.asin(min(.95, hu/re_))*1.02, 'peau', 'noir' if v['cils'] else 'sourcil', 1.03, False, 1. if v['cils'] else .10 if v['barbe'] else v.get('trait', .45))
             if v['barbe'] and not FOU:
                 Rs = np.random.default_rng(11+int(q))
                 with os_('tete'):
@@ -1075,4 +1076,5 @@ def chasseur2(): return _chasseur(dict(m=1.18, menton=1.45, joue=1.24, nez=.96, 
 def chasseur3(): return _chasseur(dict(m=1.10, menton=1.50, joue=1.02, nez=1.10, nezl=1.10, sourire=1.25), 'VENKMAN', 'folle', '#6b4526', 1.06)
 def chasseur4(): return _chasseur(dict(m=1.14, menton=1.50, joue=1.06, nez=.98, nezl=1.36, sourire=1.10), 'WINSTON', 'ras', '#1d1613', 1.10, moustache_, '#7d5239')
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py')).read())   # les Parisiens de 1990
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laissez.py')).read())   # les laissez-passer 4 et 1, enfants
 if __name__ == '__main__': fabriquer(globals()[NOM])

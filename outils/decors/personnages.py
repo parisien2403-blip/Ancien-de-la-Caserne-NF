@@ -245,6 +245,11 @@ def fabriquer(faire):
         for n in noms:
             scene(); sculpt.poser; import types; U0 = D0[n]; o, D = sculpt.poser(n); c_ = bpy.context.scene.cycles; c_.max_bounces = 2; c_.diffuse_bounces = 1; fond((1, 1, 1), 1.); surface((0, -2.5, 3.2), (0, 0, 1.2), 2.5, 2.5, 60, (1, 1, 1)); c = remplir(D, cuire(o, SPP)); J = np.clip(lisse(D, c, r=.008).mean(1, keepdims=True), .16, 1.3); U0['J'] = np.repeat(J, 3, 1); print(n, np.percentile(J, [2, 50, 98]).round(3), round(time.time()-t0), 's', flush=True)
         if not LEG: pickle.dump(D0, open(TMP, 'wb'))
+    enf = info.pop('enf', None)
+    if enf:   # les proportions d'enfant : chaque hauteur est ramenée à la sienne, les os aussi
+        zf = lambda z: np.interp(z, [q[0] for q in enf], [q[1] for q in enf])
+        for D in D0.values(): D['V'] = np.asarray(D['V'], float).copy(); D['V'][:, 2] = zf(D['V'][:, 2])
+        info['os'] = {k: (q[0], q[1], float(zf(q[2]))) for k, q in info['os'].items()}; info['taille'] = float(zf(info['taille'])); info['cheville'] = float(zf(.445)-zf(.060))
     def fondre(L):
         o = 0; T = []
         for n in L: T.append(D0[n]['T']+o); o += len(D0[n]['V'])
