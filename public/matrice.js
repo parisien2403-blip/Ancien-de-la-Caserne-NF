@@ -3385,7 +3385,6 @@ function ruesDehors0(A, L, scene) {
       VOM.push([xv - .9, xv + .9, z - 1.95, z + 1.95]); }
     DH_.voit = (DH_.voit || []).concat(VOM); L.voituresMess = VOM; }
   // au bout, d'un seul tenant, la rue du Faubourg (le même passage que sous le porche, décalé de 41,35 m)
-  versQuartier(L, [[76, -154.6], [76, -146]], [-148, 240], 2.61);
   L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && x > DH_.XE2 && x < XO && z > DH_.ZP, vers: "rue", continu: [0, -41.35, 0], centre: [(XE + XO) / 2, DH_.ZP + .5], messageries: true });
   /* --- les candélabres --- */
   const fonte = A.mat({ color: 0x1c2226, roughness: .5, metalness: .5 });
@@ -3398,6 +3397,9 @@ function ruesDehors0(A, L, scene) {
   if (HK) ruesSculptees(A, L, scene, KM);
   // les passages de la cour (salle des fêtes, vestibule, étages…) ont été tracés sans limite de côté : jamais depuis les rues (on entrait dans la salle des fêtes en descendant la rue des Messageries)
   for (const pt of L.portails) { if (pt.messageries) continue; const d0 = pt.dans; pt.dans = (x, z) => !DH_.rue(x, z) && d0(x, z); }
+  /* (10.570) aux deux bouts de la rue d'Hauteville, le vrai quartier (après la boucle ci-dessus, qui endort les passages de la cour dans les rues) : à l'est vers la rue de Paradis ; à l'ouest, dès la fin de la caserne, la vraie rue qui monte à la place Franz-Liszt, ouverte tout autour */
+  versQuartier(L, [[76, -154.6], [76, -146]], [-148, 240], 2.61);
+  if (!L.apo) L.portails.push({ large: true, dans: (x, z) => !!L.dehorsOuvert && ((x < -56.5 && z < ZN) || (x < -88 && z < -118)), centre: [-57.5, -149], zc: [-57.5, -149], vers: "quartier", arrivee: [-52, 84], yaw: -.585, droit: true });
   // la carte des passages (pour aller où l'on touche, en contournant les murs) couvre aussi les rues
   if (HK) L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && DH_.svOK() && x < -150.7 && x > -152.5 && Math.abs(z + 149) < 1.7, vers: "vincent", arrivee: [0, -3.7], yaw: 0, indice: [-150.9, -149] });   // (10.462 : le portail de l'église)
   if (L.zone) L.zone = [Math.min(L.zone[0], -153), Math.max(L.zone[1], XO + .2), Math.min(L.zone[2], ZO - DH_.CL - .2), Math.max(L.zone[3], DH_.ZP + 1.4)];
