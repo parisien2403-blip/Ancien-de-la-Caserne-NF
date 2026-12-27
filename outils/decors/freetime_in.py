@@ -141,30 +141,13 @@ def lumieres():   # ce qui brille : les menus, les pavés du plafond, les ampoul
         burger(x-.80, 2.58, .66, q, 1, 1+i % 2) if k < 2 else (burger(x-.80, 2.58, .56, q, 1, 2) if k == 2 else frites(x-.80, 2.58, .30, q))
         if LOIN: continue
         for j, (n, p) in enumerate(L_):
-            z = 3.10-j*.133; m = 'vno' if p else 'vro'; o = len(n)*.0305*.5; lettres(n, x-.33+min(o, .62), y-.005, z, .062 if n[0].isupper() else .05, .0008, 'vro' if n.isupper() else m, SAN, 1. if len(n) < 21 else .85); p and lettres(p, x+1.10, y-.005, z, .064, .0008, 'vro', SAN)
+            z = 3.10-j*.133; m = 'vno' if p else 'vro'; g_ = 1.27 if any(c in 'gjpqyç,' for c in n) else 1.; o = len(n)*(.040 if n.isupper() else .0285)*.5; lettres(n, x-.40+min(o, .66), y-.005, z-(.007 if g_ > 1 else 0), (.054 if n[0].isupper() else .046)*g_, .0008, 'vro' if n.isupper() else m, SAN, 1. if len(n) < 21 else .92); p and lettres(p, x+1.10, y-.005, z, .064, .0008, 'vro', SAN)
     for x in (-5.3, 0, 5.3):
         for y_ in (1.8, 5.5, 9.4): bx(x-.62, x+.62, y_-.32, y_+.32, H_-.035, H_-.006, 'vam', .006, 9)
     [bx(x-.5, x+.5, 13.6, 13.9, H_-.05, H_-.01, 'vbl', .006, 9) for x in (-3, 0, 3)]; [boule(x, y_, 1.99, .055, 'vbl', nu=F3(10, 7, 5), nv=F3(7, 5, 3)) for x, y_ in SUSP]
     lettres('free time', 0, YM-.115, 3.93, .32, .02, 'vbl', FAT, .92)
     with G.at(0, 0, 0): [boule(s*W-s*.12, y_, 2.44, .05, 'vam', nu=8, nv=5) for s in S2 for y_ in (3.5, 5.5)]
-def dehors_f():   # par les vitres : le trottoir, la rue de Dunkerque, la gare du Nord et ses statues
-    carreau(-60, 60, -4, -.16, -.03, 'rtr'); carreau(-60, 60, -20, -4, -.16, 'rch'); carreau(-60, 60, -38, -20, -.03, 'rtr'); [carreau(x-.25, x+.25, -19, -16, -.155, 'rcl') for x in AF(-6, 6.1, 1.)]
-    nappe([[(x, -75, z) for x in np.linspace(-110, 110, 5)] for z in (-.2, 20)], 'rcl', vers=(0, 1, 0), L=99); nappe([[(x, -75, z) for x in np.linspace(-110, 110, 5)] for z in (20, 75)], 'rci', vers=(0, 1, 0), L=99)
-    with G.at(0, -38, 0, rz=pi):   # la façade : le pavillon central, sa grande baie en éventail, les deux ailes, les pilastres jumelés
-        b = lambda *q: bt(*q); arc = lambda cx, r, z0, y, m, n=17: plat_([(cx-r, 0 if z0 is None else 0)]+[(cx+r*math.cos(t), z0+r*math.sin(t)) for t in np.linspace(pi, 0, n)]+[(cx+r, 0)], y, m)
-        b(-46, 46, 0, 4, 0, 11.5, 'rpi'); b(-46.4, 46.4, -.5, 4, 11.5, 12.6, 'rp2'); b(-12, 12, -1.6, 4, 0, 19, 'rpi'); G.add([(-13, -2.0, 19), (13, -2.0, 19), (0, -2.0, 26)], [np.array([[0, 1, 2]])], 'rp2', L=99); G.add([(-10.5, -2.06, 19.6), (10.5, -2.06, 19.6), (0, -2.06, 25)], [np.array([[0, 1, 2]])], 'rpi', L=99); b(-13, 13, -2.1, 4, 18.4, 19.2, 'rp2'); arc(0, 7.2, 8.8, -1.66, 'rp2', 25); arc(0, 6.4, 8.8, -1.70, 'rvi', 25)
-        [G.add([(6.4*math.cos(t)*k+w*math.sin(t), -1.74, 8.8+6.4*math.sin(t)*k-w*math.cos(t)) for k, w in ((.12, -.12), (1, -.12), (1, .12), (.12, .12))], [np.array([[0, 1, 2, 3]])], 'rp2', L=99) for t in np.linspace(.25, pi-.25, 9)]; [quad_(x-.14, x+.14, -1.74, 0, 8.8, 'rp2') for x in np.linspace(-6.4, 6.4, 9)]; quad_(-6.4, 6.4, -1.75, 8.5, 9.1, 'rp2'); ovale(0, 21.7, 1.7, 1.7, -2.12, 'rp3', n=(25, 17, 11)); ovale(0, 21.7, 1.4, 1.4, -2.16, 'rcl', n=(25, 17, 11)); quad_(-.08, .08, -2.2, 21.7, 22.8, 'no1'); quad_(-.7, .05, -2.2, 21.62, 21.78, 'no1')
-        for s in S2:
-            for x in (9.2, 11.): b(*sorted((s*x-.45, s*x+.45)), -2.0, -1.6, 0, 18, 'rp2')
-            for x in (17, 24, 31, 38.5): arc(s*x, 2.5, 6.6, -.06, 'rp2'); arc(s*x, 2.1, 6.6, -.10, 'rvi'); [quad_(s*x+q-.07, s*x+q+.07, -.13, 0, 8.6-abs(q)*.5, 'rp2') for q in (-.8, .8)]; quad_(s*x-2.1, s*x+2.1, -.13, 6.4, 6.7, 'rp2')
-            for x in (13.6, 20.5, 27.5, 34.8, 42.5): b(s*x-.5, s*x+.5, -.6, 0, 0, 11.5, 'rp2'); statue_l(s*x, -.2, 12.6, 1.)
-            statue_l(s*12, -1.4, 19.2, 1.1)
-        statue_l(0, -1.6, 26, 1.35); lettres('NORD', 0, -1.95, 17.2, .85, .05, 'rp3', SER, 1.2) if 0 else None; lettres('CHEMIN DE FER DU NORD', 0, -2.12, 18.55, .5, .02, 'rp3', SER, 1.2) if not LOIN else None
-    for x in (-13, -5.2, 6.5, 15): tube([(x, -4.6, -.1), (x, -4.6, 5.2)], [.10, .05], 'rve', 6, L=9); boule(x, -4.6, 5.45, .30, 'vam', nu=9, nv=6)
-    for x, c in ((-10, 'bl1'), (-4.4, 'fbl'), (8.6, 'ske')):   # quelques voitures garées
-        bx(x-2.0, x+2.0, -6.9, -5.2, .28, .82, c, .12, 9); bx(x-1.1, x+1.25, -6.75, -5.35, .80, 1.36, c, .16, 9); bx(x-1.0, x+1.15, -5.36, -5.32, .88, 1.28, 'rvi', .05, 9); [lathe_y0(x+q*1.25, -5.18, .30, [(.30, 0), (.30, .06), (.16, .07), (0, .06)], 'no1') for q in S2]; [lathe_y0(x+q*1.25, -5.18, .30, [(.30, 0), (.30, -.02), (0, -.02)], 'no1') for q in S2]
-def statue_l(x, y, z, k): lathe(x, y, z, [(.55*k, 0), (.5*k, .3*k), (.42*k, 1.2*k), (.5*k, 1.9*k), (.34*k, 2.4*k), (.12*k, 2.6*k), (.22*k, 2.85*k), (.15*k, 3.1*k), (0, 3.15*k)], 'rp2', F3(10, 7, 5), L=9)
-def resto(): G.objet(N('b_ftS')); sols(); murs_i(); comptoir_f(); cuisine_f(); lampes_f(); divers_f(); G.objet(N('v_ftL')); lumieres(); G.objet(N('v_ftR')); dehors_f()
+def resto(): G.objet(N('b_ftS')); sols(); murs_i(); comptoir_f(); cuisine_f(); lampes_f(); divers_f(); G.objet(N('v_ftL')); lumieres()
 LAMPES['b_ftS'] = [(x, y, 1.80, .55) for x, y in SUSP]+[(x, y, 4.3, 1.) for x in (-5.3, 0, 5.3) for y in (1.8, 5.5, 9.4)]+[(x, YM-1.0, 3.0, .7) for x in (-4, -1.3, 1.3, 4)]+[(x, 13.7, 4.2, .9) for x in (-3, 0, 3)]
 def tout(loin):
     global LOIN, R_, NR
@@ -172,4 +155,4 @@ def tout(loin):
 SANS_FOND = True
 tout(False); [G.objs.__setitem__(n, G.objs.pop(n)) for n in list(G.objs)]
 _U = {e[2] for o in G.objs.values() for e in o}; [MAT.pop(q) for q in list(MAT) if q not in _U]
-if __name__ == '__main__': finition('freetime_in', sols={n: None for n in G.objs}, vu=('v_ftL', 'v_ftR'), r_l=.05, clair=.16)
+if __name__ == '__main__': finition('freetime_in', sols={n: None for n in G.objs}, vu=('v_ftL',), r_l=.05, clair=.16)

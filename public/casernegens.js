@@ -98,7 +98,7 @@ function animer(p, dt, t) { const s = p.s3; if (!s) return; CG_init(); const u =
   const cam = M.camera.position, dc = Math.hypot(cam.x - gp.x, cam.z - gp.z); if (dc > 40 && ((s.saut = (s.saut || 0) + 1) % 3)) return;
   const dx = gp.x - (s.px ?? gp.x), dz = gp.z - (s.pz ?? gp.z); s.px = gp.x; s.pz = gp.z; const vit = Math.min(6, Math.hypot(dx, dz) / Math.max(.004, dt)); s.v += ((vit > 5.9 ? 0 : vit) - s.v) * (1 - Math.exp(-dt * 9));
   let cle = (C.material.map && C.material.map.cle) || "repos"; const now = performance.now(), scene = !!(info.danseur || info.musicien || info.dj), enDanse = !!info.danse && info.danse !== "camescope" && !p.cible, marche = s.v > .22 && !(enDanse && scene);
-  if (p.serv && p.serv.plat && p.serv.plat.visible) cle = "porter"; if (info.numero === PROF) cle = p.salutT && now - p.salutT < 1700 ? "judo" : marche ? "repos" : "tatami";
+  if (p.porteFT || p.serv && p.serv.plat && p.serv.plat.visible) cle = "porter"; if (info.numero === PROF) cle = p.salutT && now - p.salutT < 1700 ? "judo" : marche ? "repos" : "tatami";
   const assis = Number.isInteger(info.assis), E = (CG_POSE[cle] || CG_POSE.repos)(t, p); if (assis) E.assis = 1;
   /* le tour sur soi-même : le panneau s'amincissait, puis montrait son dos ; ici, il tourne vraiment */
   let tour = 0; { const sx = tailleBonhomme() * .476 * 1.6 * hauteurDe(p), r = Math.min(1, Math.abs(C.scale.x) / sx); if (enDanse && (cle === "dos" || r < .97)) { const a = Math.acos((cle === "dos" ? -1 : 1) * r); if (s.a0 == null) s.sensT = 1; if (cle === "dos" && s.a0 != null && a < s.a0 - 1e-4) s.sensT = -1; s.a0 = a; tour = s.sensT > 0 ? a : Math.PI * 2 - a; } else s.a0 = null; if (tour) { E.G = [.40, 1.12, .22]; E.D = [-.40, 1.12, .22]; } }
