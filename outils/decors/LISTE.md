@@ -229,3 +229,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] cris de la cour de récré (10.600) : `public/sons/recre.mp3` (son fourni, mis en boucle), le jour, autour des enfants de la caserne
 - 10.602 : autos/avel (vélo de ville), autos/acab (décapotable), autos/acou (voiture de course à néons) — motos.py, autos.py ; panneaux de circulation dessinés dans quartier.js
 - Cafés à terrasse (10.603) : `public/cafe.js` — la carte, les plats en volume, le serveur ; dessinés dans le code, rien à cuire. La tasse et le verre ne font plus partie de `t_table` (kit haussmann).
+- Les Volcans et la boulangerie d'angle du 107 (10.604) : `volcans.py` → `rue/volcans` (façades d'après les photos de la famille, nappe `t_vo`) ; l'intérieur des boulangeries `boulangerie.py` → `rue/boulangerie` ; `pains.py` (pains et gâteaux partagés) ; `perso/boulangere9`, `perso/boulanger9` (passants.py). Le jeu : `public/pain.js` (carte, sachet, bouchées).

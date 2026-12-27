@@ -207,10 +207,10 @@ def polo9():   # le monsieur en polo rayé, un peu de ventre, le crâne dégarni
     couronne9(v); _teteobj(v, moust9); return os_de(v, ep)
 def mamie9():   # la grand-mère : le chignon gris, le gilet de laine sur le chemisier, la jupe plissée, les lunettes, les gros souliers
     _mats9('#7a5a72', '#4a4a56', '#c9c4bb', collant=('#c9a58c', .6, 0, 0, 0), sourcil=('#a8a298', .7, 0, 0, 0)); v = visage(dict(F9, sc=1.13, m=1.03, joue=1.16, nez=1.06, nezl=1.06, levre=.86, sourire=1.5, arc=1.2, age=1.0, ouv=.52, lunettes=True, sourcil=.8)); ep = .164; cou(v); b = tronc9('blancv', True, ep, 1.06, .35, zbas=.90, hanche=1.02); maille = lambda V: (1+.13*np.sin(V[:, 2]*420)*np.sin(np.arctan2(V[:, 1], V[:, 0])*60))[:, None]*np.ones(3); G.objet('buste')
-    veste9(b, 'ton', .915, lambda z: .012+.16*max(0, z-1.24), .0110, None, maille); col9('blancv', False); boutons9(b, (1.22, 1.14, 1.06, .98), 'laiton', .020, .0145, .0062)
+    veste9(b, 'ton', .915, lambda z: .022+.16*max(0, z-1.24), .0110, None, maille); col9('blancv', False); boutons9(b, (1.22, 1.14, 1.06, .98), 'laiton', .020, .0145, .0062)
     with os_('buste'): boule(0, -.074, 1.430, .0100, 'laiton', (1, .5, 1.2), 10, 6)
     for q in S2: manche9(q, ep, 'ton', .830, .031, 1.02, maille); main_(q, ep)
-    jupe('ton2', 1.02, .40, .140, .205, 22, None, None, amp=.006); jambenue9('collant', .072, .60, 1.05); pied9(.072, 'mocassin', 'soulier'); G.objet('buste'); perm9(v); boucles_o9(v, 'blancv', .004); return os_de(v, ep)
+    jupe('ton2', .945, .40, .146, .205, 22, None, None, amp=.006); jambenue9('collant', .072, .60, 1.05); pied9(.072, 'mocassin', 'soulier'); G.objet('buste'); perm9(v); boucles_o9(v, 'blancv', .004); return os_de(v, ep)
 def papi9():   # le grand-père : la casquette de tweed, la moustache blanche, la veste de velours, le pull sans manches et la cravate
     _mats9('#6a4e34', '#55524c', '#cfcac0', pull='#7a2f34', cravate='#2f4a3a', casq=('#7a6e5c', .9, 0, 1, 0), sourcil=('#b8b2a6', .7, 0, 0, 0)); v = visage(dict(F9, zc=1.586, m=1.10, menton=1.10, joue=1.10, nez=1.24, nezl=1.22, busque=.5, levre=.78, sourire=1.3, homme=True, cils=False, sourcil=2.0, arc=.6, ouv=.52, oeil=.98, age=1.0)); ep = .184; cou(v); b = tronc9('pull', False, ep, 1.08, .4, zbas=.86, hanche=1.02); G.objet('buste')
     with os_('buste'): nappe([[surf(b, x*t, 1.25+.165*t, .0030) for x in np.linspace(-.050, .050, 7)] for t in np.linspace(.04, 1, F_(9, 6))], 'blancv', double=True, vers=(0, -1, 0))
@@ -249,6 +249,27 @@ def serveur9():   # le garçon de café : la chemise blanche, le gilet noir à p
     jambes9('ton2', .084, 1.0, fin=.058); pied9(.084, 'lacets', 'soulier'); G.objet('buste'); n = F_(60, 28)
     with os_('bassin', wB): f = lambda a, t, d=0.: ((.150+.030*t+d+.005*t*sin(a*9))*cos(a), (.118+.034*t+d+.005*t*sin(a*9))*sin(a)+.006, 1.045-.63*t); As = np.linspace(-pi*1.12, pi*.12, n); [nappe([[f(a, t, d) for a in As] for t in np.linspace(0, 1, F_(16, 8))], 'blancv', double=True, vers='dehors') for d in (0,)]; lisr([f(a, .012, .004) for a in np.linspace(0, 2*pi, F_(41, 21))], .0075, 'blancv', 5, 1); [lisr([(q*.008, .128, 1.038), (q*.030, .150, 1.0), (q*.034, .158, .86)], .0060, 'blancv', 5, 4) for q in S2]; nappe([[(.118+.030*u, -.098+.018*u-.006*t, 1.045-.24*t) for u in np.linspace(-1, 1, 5)] for t in np.linspace(0, 1, 6)], 'lin2', double=True)
     cheveux(v, 'court'); _teteobj(v, lambda: moust9(.7)); return os_de(v, ep)
+def _tablier9(b, femme):   # le tablier blanc à bavette, ses bretelles croisées, son nœud dans le dos
+    with os_('buste', wT): nappe([[surf(b, x*(1.0-.16*t), 1.03+.27*t, .0125) for x in np.linspace(-.098, .098, F_(13, 7))] for t in np.linspace(0, 1, F_(11, 6))], 'blancv', double=True, vers=(0, -1, 0)); [lisr([surf(b, q*.080, 1.296, .0135), surf(b, q*.080, 1.36, .0135), (q*.074, .000, 1.442), (q*.055, .085, 1.36), (-q*.020, .122, 1.18), (-q*.045, .120, 1.05)], .0085, 'blancv', 5, 5) for q in S2]
+    n = F_(60, 28); L_ = .46 if femme else .60
+    with os_('bassin', wB):
+        f = lambda a, t, d=0.: ((.156+(.056 if femme else .036)*t+d+.006*t*sin(a*(13 if femme else 9)))*cos(a), (.124+(.060 if femme else .042)*t+d+.006*t*sin(a*(13 if femme else 9)))*sin(a)+.006, 1.050-L_*t); nappe([[f(a, t) for a in np.linspace(-pi*1.10, pi*.10, n)] for t in np.linspace(0, 1, F_(16, 8))], 'blancv', double=True, vers='dehors'); lisr([f(a, .012, .004) for a in np.linspace(0, 2*pi, F_(41, 21))], .0085, 'blancv', 5, 1)
+        [lisr([(q*.008, .134, 1.040), (q*.045, .158, 1.065), (q*.060, .160, 1.03), (q*.012, .140, 1.036)], .0070, 'blancv', 5, 4) for q in S2]; [lisr([(q*.010, .136, 1.036), (q*.030, .158, .98), (q*.036, .166, .84)], .0062, 'blancv', 5, 4) for q in S2]
+        if femme: nappe([[f(a, 1.0+.10*w, .010*w+.007*sin(a*46)) for a in np.linspace(-pi*1.10, pi*.10, F_(150, 60))] for w in (0, 1)], 'blancv', double=True, vers='dehors')
+def boulangere9():   # la boulangère : la blouse rose, le tablier blanc à volant, le serre-tête, la permanente, le sourire
+    _mats9('#d9808e', '#c96f80', '#7a4a26'); v = visage(dict(F9, joue=1.22, nez=.94, nezl=.98, levre=1.12, sourire=1.75, arc=1.25, age=.12)); ep = .170; cou(v); b = tronc9('ton', True, ep, 1.08, zbas=.92, hanche=1.04); G.objet('buste'); col9('blancv', False); _tablier9(b, True)
+    with os_('buste'): boule(0, -.078, 1.428, .0085, 'laiton', (1, .5, 1), 10, 6)
+    for q in S2: bras9(q, ep, 'ton', 1.12, 1.08, None, 'blancv'); main_(q, ep)
+    jupe('ton', 1.04, .50, .138, .182, 9, None, None, amp=.004); jambenue9('collant', .072, .70, 1.02); pied9(.072, 'mocassin', 'blancv'); G.objet('buste'); perm9(v); boucles_o9(v); return os_de(v, ep)
+def boulanger9():   # le boulanger : la veste blanche croisée, le foulard, le pantalon à petits carreaux, le tablier, la toque, la farine
+    _mats9('#f4f2ec', '#7a8796', '#4a3222'); v = visage(dict(F9, zc=1.590, m=1.10, menton=1.14, joue=1.14, nez=1.22, nezl=1.14, levre=.9, sourire=1.6, homme=True, cils=False, sourcil=1.6, arc=1.0, ouv=.56, oeil=1.0)); ep = .190; cou(v); b = tronc9('blancv', False, ep, 1.14, zbas=.98); G.objet('buste'); col9('blancv', False); _tablier9(b, False)
+    with os_('buste', wT): [boule(*surf(b, q*.052, z, .0150), .0065, 'noirv', (1, .5, 1), 8, 5) for q in S2 for z in (1.335,)]; lisr([(.064*cos(a), .010+.061*sin(a), 1.436-.012*max(0, -sin(a))) for a in np.linspace(0, 2*pi, F_(29, 15))], .0115, 'rougev', 8, 1); boule(0, -.070, 1.418, .014, 'rougev', (1, .7, 1), 9, 6)
+    for q in S2: manche9(q, ep, 'blancv', .845, .033, 1.10); main_(q, ep)
+    car = lambda V: 1+.55*((np.floor(V[:, 2]*60)+np.floor(np.arctan2(V[:, 1], V[:, 0]-np.sign(V[:, 0])*.085)*9)) % 2)[:, None]*np.ones(3); jambes9('ton2', .084, 1.06, car, fin=.060); pied9(.084, 'mocassin', 'soulier'); G.objet('buste'); cheveux(v, 'court')
+    def toque():
+        z0 = .050; A_l = np.linspace(0, 2*pi, F_(49, 25)); R = lambda a, z, r: (r*1.0*cos(a), .014+r*1.13*sin(a), z)
+        nappe([[R(a, z0+h, r) for a in A_l] for h, r in ((0, .0915), (.055, .0945), (.062, .092))], 'blancv', double=True, vers='dehors'); nappe([[R(a, z0+h+.004*sin(a*3), r*(1+k*sin(a*14))) for a in A_l] for h, r, k in ((.058, .092, 0), (.078, .112, .03), (.105, .124, .05), (.128, .116, .05), (.142, .080, .04), (.146, .030, 0), (.146, .002, 0))], 'blancv', double=True, vers='dehors')
+    _teteobj(v, lambda: moust9(1.0)); _teteobj(v, toque); return os_de(v, ep)
 def _noeud9(m):
     for q in S2: nappe([[(q*(.004+.036*u), -.0800-.006*sin(pi*u), 1.432+w*(.0065+.0125*u**1.3)) for w in np.linspace(-1, 1, 5)] for u in np.linspace(0, 1, F_(8, 5))], m, double=True)
     boule(0, -.0830, 1.432, .0088, m, (1, .8, 1.05), 10, 7)
