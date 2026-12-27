@@ -228,3 +228,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] kiosque à journaux où l'on achète et lit (10.598) : `public/kiosque.js`, couvertures en grand `outils/decors/presse_lire.py` → `public/decors/presse/`
 - [x] cris de la cour de récré (10.600) : `public/sons/recre.mp3` (son fourni, mis en boucle), le jour, autour des enfants de la caserne
 - 10.602 : autos/avel (vélo de ville), autos/acab (décapotable), autos/acou (voiture de course à néons) — motos.py, autos.py ; panneaux de circulation dessinés dans quartier.js
+- Cafés à terrasse (10.603) : `public/cafe.js` — la carte, les plats en volume, le serveur ; dessinés dans le code, rien à cuire. La tasse et le verre ne font plus partie de `t_table` (kit haussmann).

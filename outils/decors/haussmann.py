@@ -348,7 +348,7 @@ def chaise(x, y, z, a, dossier='rouge'):   # la chaise de bistrot : le rotin cin
 def terrasse():
     G.objet(N('t_chaise')); chaise(0, 0, 0, 0); G.objet(N('t_chaisev')); chaise(0, 0, 0, 0, 'verdure')
     G.objet(N('t_table')); gueridon(0, 0, 0)
-    if not LOIN: lathe(.10, .05, .738, [(.055, 0), (.06, .008), (.02, .01)], 'blanc', 10, L=9); lathe(.10, .05, .746, [(.022, 0), (.032, .02), (.034, .05), (.030, .05), (.028, .035), (0, .034)], 'blanc', 10, L=9); lathe(-.12, .08, .738, [(.040, 0), (.043, .10), (.028, .15), (.034, .19), (.030, .19), (.026, .13), (0, .10)], 'miroir', 10, L=9); lathe(-.03, -.14, .738, [(.055, 0), (.058, .025), (.050, .025), (.048, .010), (0, .010)], 'rouge', 10, L=9)
+    # (10.603 : la tasse et le verre ne sont plus sculptés avec la table : cafe.js les pose, pour que le serveur puisse apporter la commande)
     G.objet(N('t_ecran')); l = 1.1   # le paravent de terrasse : le bois verni, le verre, la jardinière et ses buis
     [bx(x-.035, x+.035, -.035, .035, 0, 1.12, 'chene', .01, L=.9) for x in (-l/2, l/2)]; [bx(-l/2, l/2, -.03, .03, a, b, 'chene', .008, L=.9) for a, b in ((.04, .12), (.46, .52), (1.04, 1.12))]; nappe([[(x, 0, z) for x in (-l/2, l/2)] for z in (.12, .46)], 'chenef', vers=(0, -1, 0)); LOIN or [profil([(c-.21, .17), (c+.21, .17), (c+.21, .42), (c-.21, .42)], [(0, 0), (.006, .02), (.024, .02), (.034, .002)], 'chene', L=9) for c in (-.26, .26)]
     bx(-l/2, l/2, -.40, -.06, .02, .42, 'verdure', .02, L=.9); LOIN or [bx(-l/2+.03+i*.105, -l/2+.115+i*.105, -.415, -.39, .05, .39, 'verdure', .006, L=9) for i in range(10)]

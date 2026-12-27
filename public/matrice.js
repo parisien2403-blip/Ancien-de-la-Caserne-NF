@@ -10053,7 +10053,7 @@ export async function ouvrir(ctx) {
         else if (p.dansait) { p.dansait = false; if (p.corps.userData.sy0 != null) { p.corps.scale.y = p.corps.userData.sy0; p.corps.userData.sy0 = null; } p.corps.scale.x = tailleBonhomme() * .476 * 1.6 * hauteurDe(p); p.corps.material.map = p.poses.repos; p.corps.material.needsUpdate = true; p.corps.material.rotation = 0; p.corps.position.x = 0; p.corps.position.y = 0; }
       }
     } catch (e) { signalerErreur(e); } }
-    rendreEcarts(); seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } try { ecarterGens(t); } catch (e) {} if (MD.conduite) try { MD.conduite.tic(t); } catch (e) { console.warn("conduite", e); } tS = performance.now();
+    rendreEcarts(); seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } try { ecarterGens(t); } catch (e) {} if (MD.conduite) try { MD.conduite.tic(t); } catch (e) { console.warn("conduite", e); } if (MD.cafe) try { MD.cafe.tic(t); } catch (e) { console.warn("cafe", e); } tS = performance.now();
     { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.x > 36 && c.x < 52 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else { B.vide(); if (B.rues) B.rues(M.camera); } } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
     if (M.feuHV && M.feuHV.length && !M.cine) animerFeu(M.feuHV, performance.now(), 16000);   // (les traînées de feu de la DeLorean finissent de brûler, puis s'éteignent)
@@ -17011,6 +17011,8 @@ function ouvrirSNES(jeu) {   /* (10.127) une borne Super Nintendo : l'émulateur
 function fermerArcade() { if (M && M.ctx.pleinJeu && !M.ctx.estFilm(M.lieu)) M.ctx.pleinJeu(false); window.mxArcadeOn = false; window.mxSilence && window.mxSilence(false); window.mxSonsMaj && window.mxSonsMaj(); if (!M || !M.arcadeEl) return; M.arcadeEl.remove(); M.arcadeEl = null; jouer(null); }
 /* (10.598) les abris et les kiosques à journaux */
 function placeAbri(x, z) { const T = M.L.tabourets, pris = new Set([...M.gens.values()].map(p => p.info.assis)); let m = .62, i = -1; for (const k of M.L.siegesAbri) { const d = Math.hypot(x - T[k][0], z - T[k][1]); if (d < m && !pris.has(k)) { m = d; i = k; } } return i < 0 ? null : { type: "asseoir", i, label: "🪑 S'asseoir sous l'abri" }; }
+/* (10.603) assis à la terrasse d'un café : la carte, le serveur, manger */
+function auCafe(moi) { const t = M.L.tabourets && M.L.tabourets[moi.info.assis]; if (!t || !t[4] || !t[4].T) return null; if (!MD.cafe) { chargerMonde("cafe").catch(() => {}); return null; } return MD.cafe.action(moi); }
 function autoGaree(x, z) { if (!MD.autos || !MD.autos.pret || !MD.autos.pret()) return null; if (!MD.conduite) { chargerMonde("conduite").catch(() => {}); return null; } return MD.conduite.offre(x, z); }
 function auKiosque(x, z) { let r = null; M.L.kiosques.forEach((k, i) => { const dx = x - k.x, dz = z - k.z; if (dx * dx + dz * dz > 900) return; const K = MD.kiosque; if (!K) { chargerMonde("kiosque").catch(() => {}); return; } K.marchand(k, i); const v = dx * Math.sin(k.ry) + dz * Math.cos(k.ry), u = dx * Math.cos(k.ry) - dz * Math.sin(k.ry); if (v > .9 && v < 3.5 && Math.abs(u) < 2.1) r = { type: "lieu", id: "kiosque" + i, label: "🗞️ Acheter un journal", faire: () => MD.kiosque.comptoir() }; }); return r; }
 function chercherAction(t) {
@@ -17019,7 +17021,7 @@ function chercherAction(t) {
   if (moi) {
     const x = moi.g.position.x, z = moi.g.position.z;
     if (M.conduite) a = M.conduite.action();
-    else if (Number.isInteger(moi.info.assis)) a = (M.L.ftEtat && M.L.actionLieu(x, z, moi)) || { type: "lever", label: "🧍 Se relever" };   /* (10.579 : au Free Time, on mange d'abord) */
+    else if (Number.isInteger(moi.info.assis)) a = (M.L.ftEtat && M.L.actionLieu(x, z, moi)) || auCafe(moi) || { type: "lever", label: "🧍 Se relever" };   /* (10.579 : au Free Time, on mange d'abord) */
     else if (moi.info.slow && !moi.info.slowPNJ) a = { type: "finslow", label: "💔 Arrêter le slow" };
     else if (M.cine) a = null;
     else if (M.L.portesRex && M.L.portesRex.some(p => Math.hypot(x - p.x, z - p.z) < 1.1)) { const p = M.L.portesRex.find(p => Math.hypot(x - p.x, z - p.z) < 1.1); a = { type: "rexFilm", cle: p.f.cle, id: p.f.cle, label: `🎬 Entrer dans « ${p.f.titre} »` }; }   // (10.11, le Grand Rex : on entre dans le film par sa porte)
@@ -17054,7 +17056,7 @@ function chercherAction(t) {
     else if (M.L.radioSortie && estSH(M.lieu) && !M.shRadio && Math.hypot(x - M.L.radioSortie[0], z - M.L.radioSortie[1]) < 1.4) a = { type: "radioSH", label: "📻 Prendre la radio" };
     else if (!moi.cible) {
       const pris = new Set([...M.gens.values()].filter(p => Number.isInteger(p.info.assis)).map(p => p.info.assis));
-      const i = (M.L.tabourets || []).findIndex(([a2, b], k) => !pris.has(k) && !(M.L.nivPlace && !M.L.nivPlace(k)) && !(M.L.tabPNJ && M.L.tabPNJ.has(k) && estNuit()) && Math.hypot(x - a2, z - b) < (M.L.rayonSiege ? M.L.rayonSiege(k) : M.L.ftEtat ? 1.35 : 1.1));
+      let dS = 9; const i = (M.L.tabourets || []).reduce((g, [a2, b], k) => { const dk = Math.hypot(x - a2, z - b); return dk < dS && !pris.has(k) && !(M.L.nivPlace && !M.L.nivPlace(k)) && !(M.L.tabPNJ && M.L.tabPNJ.has(k) && estNuit()) && Math.hypot(x - a2, z - b) < (M.L.rayonSiege ? M.L.rayonSiege(k) : M.L.ftEtat ? 1.35 : M.L.tabourets[k][4] && M.L.tabourets[k][4].T ? 1.75 : 1.1) && !(M.L.siegeOccupe && M.L.siegeOccupe(k)) ? (dS = dk, k) : g; }, -1);   /* (10.603 : la chaise la plus proche) */
       const ot = M.L.apo && !APO.zombieFin && (M.objets || []).filter(q => q.table && !q.cache && Math.hypot(q.x - x, q.z - z) < 1.3).sort((p, q) => Math.hypot(p.x - x, p.z - z) - Math.hypot(q.x - x, q.z - z))[0];   // (sur le comptoir du bar, monde apocalyptique)
       if (ot) a = { type: "prendre", id: ot.id, label: ot.type === "plante" ? "🌿 Prendre la plante" : "🔫 Prendre les munitions" };
       else if (M.L.borneArcade && Math.hypot(x - M.L.borneArcade[0], z - M.L.borneArcade[1]) < 1.0) a = { type: "arcade", label: "🕹️ Jouer aux Goonies" };
@@ -17093,6 +17095,7 @@ function descendreTabouret(moi) { const p = moi.g.position, L = M.L;
 function asseoir(p, i) {
   const tb = M.L.tabourets && M.L.tabourets[i]; if (!tb) return;
   p.info.assis = i; p.cible = null; p.chemin = []; p.info.danse = false; p.g.position.set(tb[0], 0, tb[1]);
+  if (p.info.numero === M.moiNum && tb[4] && tb[4].T) { const e = tb[4].T.elements, a = Math.atan2(e[8], e[10]), d = tb[2] + Math.PI - a; M.yaw = a + Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(d), Math.cos(d)))); if (!MD.cafe) chargerMonde("cafe").catch(() => {}); }   /* (10.603 : au café, on regarde depuis la rue, jamais depuis le mur) */
 }
 export function agir() {
   const a = M && M.action, moi = M && M.moiNum && M.gens.get(M.moiNum); if (!a || !moi) return;

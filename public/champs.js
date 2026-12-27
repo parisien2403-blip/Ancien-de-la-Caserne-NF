@@ -181,7 +181,7 @@ function construireChamps(A0, L, scene) { const THREE = __T3V();
       for (const zt of [2.1, 3.4]) for (let lx = -W2 + .9; lx < W2 - .6; lx += 1.75) { const p = new THREE.Vector3(lx, 0, zt).applyMatrix4(T); cyl(.3, .3, .04, tableM, p.x, .74 + hT, p.z, 14); cyl(.03, .03, .72, tableM, p.x, .37 + hT, p.z, 6); cyl(.18, .2, .03, tableM, p.x, hT + .02, p.z, 10);
         for (const sx of [-.55, .55]) { const c = new THREE.Vector3(lx + sx, 0, zt).applyMatrix4(T), cap = Math.atan2(p.x - c.x, p.z - c.z), dx = Math.sin(cap), dz = Math.cos(cap);
           box(.4, .05, .4, chM, c.x, .46 + hT, c.z, cap); box(.4, .42, .04, chM, c.x - dx * .19, .7 + hT, c.z - dz * .19, cap); for (const [ex, ez] of [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]]) cyl(.015, .015, .46, tableM, c.x + ex * Math.cos(cap) + ez * Math.sin(cap), .23 + hT, c.z - ex * Math.sin(cap) + ez * Math.cos(cap), 4);
-          (L.tabourets = L.tabourets || []).push([c.x, c.z, cap, .46]); TERR.push([c.x, c.z, cap, T, lx]); } }
+          (L.tabourets = L.tabourets || []).push([c.x, c.z, cap, .46, { n: nom, T, u: lx, d: zt, s: zt < 3 ? 1.32 : 2.75, g: zt < 3 ? 0 : (lx < W2 - 1.4 ? .875 : -.875), p: 0, h: hT + .76 }]); TERR.push([c.x, c.z, cap, T, lx]); } }
       SERV.push({ T, W2, k }); } };
 
   const drapArc = () => new THREE.MeshStandardMaterial({ map: tT(96, 64, (cx, w, h) => { cx.fillStyle = "#1f3f9a"; cx.fillRect(0, 0, w / 3, h); cx.fillStyle = "#f4f2ee"; cx.fillRect(w / 3, 0, w / 3, h); cx.fillStyle = "#d2232a"; cx.fillRect(2 * w / 3, 0, w / 3, h); }), side: THREE.DoubleSide, roughness: .8 });
