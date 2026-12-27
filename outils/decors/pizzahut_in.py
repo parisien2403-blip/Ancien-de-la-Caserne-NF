@@ -60,6 +60,10 @@ def frigo():   # la vitrine réfrigérée des boissons, à droite
         for j in range(5):
             z = .22+j*.355; bx(-.42, .42, -.738, -.722, z-.02, z, 'qme', .003, 9)
             for q in range(F3(9, 7, 4)): x = -.37+q*.74/(F3(9, 7, 4)-1); lathe(x, -.765+.02, z, [(.030, 0), (.031, .15), (.013, .21), (.013, .25), (0, .25)], ('qro', 'qvt', 'or1', 'qeb', 'qja')[(j+q//3) % 5], F3(9, 7, 5), L=9)
+def poubelle_p():   # (10.610) le meuble à plateaux noir et bois : la trappe « MERCI », les plateaux empilés, à droite du comptoir, après le frigo
+    with G.at(W-.02, 10.75, 0, rz=-pi/2):
+        bx(-.50, .50, -.60, 0, .05, 1.14, 'qno', .02, .8); bx(-.54, .54, -.64, 0, 1.14, 1.20, 'qbo', .014, .8); bx(-.42, .42, -.625, -.59, .70, 1.04, 'qme', .012, 9); bx(-.36, .36, -.636, -.615, .75, .99, 'qr2', .010, 9); lettres('MERCI', 0, -.640, .825, .10, .002, 'qbl', SAN); bx(-.42, .42, -.612, -.595, .12, .60, 'qbo', .010, 9); disque(0, .36, .17, -.614); bx(-.42, .42, -.628, -.600, .655, .675, 'qme', .004, 9)
+        [bx(-.44, .02, -.52, -.16, 1.20+k*.022, 1.218+k*.022, ('qr2', 'qno')[k % 2], .006, 9) for k in range(F3(12, 9, 5))]; bx(-.30, .30, -.03, 0, 1.62, 1.90, 'qno', .01, 9); lettres('POUBELLE', 0, -.032, 1.725, .068, .002, 'qor', SAN)
 def buffet():   # le buffet à salades, à gauche : le bac de glace, les saladiers, la vitre bombée
     with G.at(-W+.02, 9.1, 0, rz=pi/2):
         bx(-.78, .78, -.82, 0, 0, .80, 'qno', .02, .8); [cadre(-.70+q*.48, -.28+q*.48, .14, .68, -.82) for q in range(3)]; bx(-.82, .82, -.86, 0, .80, .86, 'qme', .012, .8); bx(-.74, .74, -.78, -.06, .855, .875, 'qve', .002, 9)
@@ -73,7 +77,7 @@ def meubles_p():
         for y in TY:
             table_n(s*5.6, y, 1.34, .80, k); [chaise_x(s*5.6+u*.33, y+q*.70, 0 if q > 0 else pi) for q in S2 for u in S2]; [couverts(s*5.6+u*.31, y+q*.20, 0 if q > 0 else pi) for q in S2 for u in S2]
             table_n(s*2.5, y, .80, .74, k+1); [chaise_x(s*2.5+q*.66, y, -q*pi/2) for q in S2]; [couverts(s*2.5+q*.19, y, -q*pi/2) for q in S2]; k += 1
-    [lampe_p(x, y, 1.98, H_, .29) for x, y in SUSP]; frigo(); buffet()
+    [lampe_p(x, y, 1.98, H_, .29) for x, y in SUSP]; frigo(); buffet(); poubelle_p()
     for x in (-7.4, 7.4): R = np.random.default_rng(int(x*3+60)); plante(x, .45, 0, .26, R, 1.25)
     with G.at(0, YM, 0): lathe_y0(4.55, 0, 4.08, [(.25, 0), (.25, .05), (.225, .06), (.22, .04), (0, .042)], 'qno'); lathe_y0(4.55, -.045, 4.08, [(.215, 0), (0, .001)], 'fbl'); [bx(4.55+.18*math.sin(a)-.008, 4.55+.18*math.sin(a)+.008, -.050, -.046, 4.08+.18*math.cos(a)-.018, 4.08+.18*math.cos(a)+.018, 'no1', .001, 9) for a in AF(12)*pi/6]; tube([(4.55, -.052, 4.08), (4.46, -.052, 4.12)], .009, 'no1', 5, L=9); tube([(4.55, -.053, 4.08), (4.58, -.053, 4.24)], .006, 'no1', 5, L=9)
 MENU = (('LES PIZZAS', (('Cheese Lovers', '34,00'), ('Pepperoni Lovers', '36,00'), ('Bacon Lovers', '37,00'), ('Veggie Lovers', '35,00'), ('Bacon Margherita', '37,00'), ('grande : le double', ''))),
