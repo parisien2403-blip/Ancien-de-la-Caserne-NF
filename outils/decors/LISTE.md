@@ -208,3 +208,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - [x] 10.569 : les gens de la caserne (`outils/decors/caserne_gens.py`, quarante sculptures `perso/…`, moteur `public/casernegens.js`) — gendarmes, chef de poste, barmen, Manu, éboueurs, professeur, Maman, musiciens, chanteurs, danseurs ; visages inventés, aucune photo
 - 10.576 : `freetime.py` (rue/freetime) : le restaurant Free Time au coin Dunkerque / Denain, d'après une photo d'époque et une affiche du menu (tout redessiné) ; police Abril Fatface (licence libre OFL) dans `polices/`.
 - `freetime_in.py` : la salle du Free Time, gare du Nord, 1990 (10.579) → `rue/freetime_in` ; la vue par les vitres est prise dans le jeu par `freetime_vue.js`.
+
+- (10.582) rue de Chabrol : `QU_CHAB` (quartier.js) donne chaque façade par son numéro de rue (géocodage data.geopf.fr, photos Panoramax 2026, annuaire de la rue) ; `QU_baies` : le n° 15 ; `QU_PORCHES` : les deux passages sous les immeubles (n° 5 et fond de la cité de Chabrol).
