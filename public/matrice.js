@@ -3402,6 +3402,8 @@ function ruesDehors0(A, L, scene) {
   versQuartier(L, [[76, -154.6], [76, -146]], [-148, 240], 2.61);
   if (!L.apo) L.portails.push({ large: true, dans: (x, z) => !!L.dehorsOuvert && ((x < -56.5 && z < ZN) || (x < -88 && z < -118)), centre: [-57.5, -149], zc: [-57.5, -149], vers: "quartier", arrivee: [-52, 84], yaw: -.585, droit: true });
   // la carte des passages (pour aller où l'on touche, en contournant les murs) couvre aussi les rues
+  /* (10.580) par l'arche « Garde républicaine », on sort tout de suite dans le vrai quartier : de là, la rue d'Hauteville monte d'un seul tenant jusqu'à la place Franz-Liszt */
+  if (!L.apo) L.portails.push({ large: true, dans: (x, z) => !!L.dehorsOuvert && x > 24 && z < -128 && x - z > DH_.C - 1.4, centre: [33.6, -137.8], zc: [33.6, -137.8], vers: "quartier", arrivee: [-106.72, 162.4], yaw: .203 + Math.PI, droit: true });
   if (HK) L.portails.push({ dans: (x, z) => !!L.dehorsOuvert && DH_.svOK() && x < -150.7 && x > -152.5 && Math.abs(z + 149) < 1.7, vers: "vincent", arrivee: [0, -3.7], yaw: 0, indice: [-150.9, -149] });   // (10.462 : le portail de l'église)
   if (L.zone) L.zone = [Math.min(L.zone[0], -153), Math.max(L.zone[1], XO + .2), Math.min(L.zone[2], ZO - DH_.CL - .2), Math.max(L.zone[3], DH_.ZP + 1.4)];
   /* --- on peut y marcher : les limites, la hauteur, la caméra --- */
@@ -13275,6 +13277,7 @@ function poserAvatar3D(p) { if (!av3OK(p)) return; const T = tenueAv3(p.info); i
     // (Maria, Angela, dans le brouillard sombre de Silent Hill : un peu de sa propre lumière, sinon on ne voyait qu'une ombre noire)
     if (herosSH(p.info.heros) && !A.eclaire) { A.eclaire = true; A.sc.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.map && m.emissive) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .42; m.needsUpdate = true; } }); } }); }
 function animerAvatar3D(p, dt) { const A = p.av3; if (!A) return; if (A.sc.parent !== p.g) { p.av3 = null; return; }
+  if (p.capArr) { p.capArr = false; A.sc.rotation.y = p.g.rotation.y; p.g.rotation.y = 0; }   /* (10.580 : le cap d'arrivée passe au modèle lui-même ; laissé sur le groupe, il s'ajoutait à chaque pas : on marchait à reculons) */
   if (p.coupe3D || p.deguise) { A.sc.visible = false; if (p.corps) p.corps.visible = false; return; }   // (coupée en deux par Pyramid Head : ce sont ses deux moitiés qu'on voit)
   const assis = (Number.isInteger(p.info.assis) && M.L.tabourets && M.L.tabourets[p.info.assis]) || p.siegeV, use =   /* (p.siegeV : assis sur une selle, la Vespa de Montmartre) */ av3OK(p) && (assis || !Number.isInteger(p.info.assis)) && !p.info.mortT && !p.info.joue && (!p.info.slow || p.mains) && !(p.info.danse && /ymca|slow|chant|clavier|guitare|batterie/.test(String(p.info.danse)));
   if (p.info.mortT && p.info.heros && av3OK(p)) { mort3D(p, A, dt); return; }
@@ -13481,7 +13484,7 @@ function animerCercles(t) {
   }
   const moi = M.moiNum && M.gens.get(M.moiNum);
   // arrivé dans un cercle (en entrant dans le lieu) : il faut d'abord en sortir, pour ne pas repartir aussitôt
-  if (moi && CAP_ARR && CAP_ARR.vers === M.lieu) { moi.g.rotation.y = CAP_ARR.c; CAP_ARR = null; }   /* (10.554) il entre le regard vers la salle */
+  if (moi && CAP_ARR && CAP_ARR.vers === M.lieu) { moi.g.rotation.y = CAP_ARR.c; moi.capArr = true; CAP_ARR = null; }   /* (10.554) il entre le regard vers la salle */
   if (moi && !M.cerclePret && !M.cercles.some(c => centrePortail(c.pt) && Math.hypot(moi.g.position.x - c.pt.centre[0], moi.g.position.z - c.pt.centre[1]) < RAYON_CERCLE + .1)) M.cerclePret = true;
   // arrêté sur le cercle d'un passage ouvert (le vestibule) : on franchit la porte tout seul
   if (moi && M.cerclePret && !moi.cible && !M.passage && !lisaVivante()) for (const c of M.cercles) { const q = c.pt;
@@ -17237,7 +17240,10 @@ function passerLieu(id, arrivee, yaw = 0, face = false) { if (!M) return; if (M.
    Les deux façades ont les mêmes mesures : un point de l'ancienne rue (façade à z = -12) se retrouve, tourné, devant la vraie. */
 const VRAI82 = { x: -215.665, z: 37.445, ry: -2.2181 }, au82 = (x, z) => { const s = Math.sin(VRAI82.ry), c = Math.cos(VRAI82.ry); return [VRAI82.x + c * x + s * z, VRAI82.z - s * x + c * z]; }, local82 = (x, z) => { const s = Math.sin(VRAI82.ry), c = Math.cos(VRAI82.ry), a = x - VRAI82.x, b = z - VRAI82.z; return [c * a - s * b, s * a + c * b]; };
 const sortie82 = (arr, yaw) => { const [x, z] = arr || [.8, -5.2], l = z < -7 ? [.5, 6.6] : [x, z + 12]; return [au82(...l), (arr ? yaw : Math.PI) + VRAI82.ry]; };
-function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { if (M && M.busArrive && M.busArrive.vers === "rue") M.busArrive = null; [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; } if (M && M.retourFilm && (universDe(M.lieu) || estApo(M.lieu)) && !universDe(id) && !estApo(id)) { const R = M.retourFilm; M.retourFilm = null; id = R.lieu; arrivee = R.pos; yaw = R.yaw; face = false; if (id === "rue") { [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; } }   // (10.17) le film fini : on revient là où on l'a pris
+function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { if (M && M.busArrive && M.busArrive.vers === "rue") M.busArrive = null; [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; }
+  /* (10.580) l'ancien bout de rue derrière l'arche : c'est le quartier, maintenant (le bus qui y menait dépose au même endroit, dans la vraie rue) */
+  if (id === "grande" && arrivee && (arrivee[1] < DH_.ZN || arrivee[0] - arrivee[1] > DH_.C && arrivee[1] < -100)) { if (M && M.busArrive && M.busArrive.vers === "grande") M.busArrive = null; [arrivee, yaw] = [[-84, 131.5], -.585]; id = "quartier"; }
+  if (M && M.retourFilm && (universDe(M.lieu) || estApo(M.lieu)) && !universDe(id) && !estApo(id)) { const R = M.retourFilm; M.retourFilm = null; id = R.lieu; arrivee = R.pos; yaw = R.yaw; face = false; if (id === "rue") { [arrivee, yaw] = sortie82(arrivee, yaw); id = "quartier"; } }   // (10.17) le film fini : on revient là où on l'a pris
   else if (M && M.retourFilm && !universDe(M.lieu) && !estApo(M.lieu) && !universDe(id) && !estApo(id)) M.retourFilm = null;   // (on n'est jamais entré dans le film)
   if (M && M.lieu === "grande" && id !== "grande" && enCage()) { dire(M.moiNum, "Je ne peux pas sortir… je suis enfermée dans une cage !"); M.passage = false; return; } if (mondesManquants(id).length) {   /* (le code du monde et ses sculptures d'abord) (10.492 : derrière un rideau ; un seul voyage à la fois ; et si le réseau coupe, on reste là, on le dit, on peut réessayer — avant, on restait coincé) */
     if (!M || M.enRoute && M.enRoute.id === id) return; const V = M.enRoute = { id }, ri = M.lieu && M.scene ? rideauLieu(id) : { pret: null }; Promise.all([chargerMondes(id), ri.pret]).then(() => { if (!M || M.enRoute !== V) return; M.enRoute = null; M.pauseRendu = false; changerLieu(id, arrivee, yaw, face); }).catch(e => { console.warn("monde", id, e); if (!M || M.enRoute !== V) return; M.enRoute = null; M.passage = false; M.cerclePret = false; M.busArrive = null; leverRideau(true); M.ctx.surInfo && M.ctx.surInfo("📡 Le réseau a coupé en chemin : on reste ici. Réessaie dans un instant."); }); return; }
