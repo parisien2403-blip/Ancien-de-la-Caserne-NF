@@ -2861,7 +2861,7 @@ function deliDelo(L, scene) {
     const bc = document.createElement("canvas"); bc.width = 512; bc.height = 128; const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
     const bs = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, transparent: true, depthTest: true, depthWrite: false }));   // (cachée par les murs : on ne la voit plus à travers la caserne)
     bs.scale.set(1.9, .475, 1); bs.renderOrder = 9; bs.visible = false; scene.add(bs);
-    E.push({ k, m, o, ph: k, w: 0, bc, bt, bs, bFin: 0, x: 0, z: 0, chem: [], role: k < 2 ? (k ? "garde" : "chasse") : "souris", pris: -1, vit: 2.6 + Math.random() * .6, prochain: 0, dehors: k === 10 }); }   // (le onzième : le copain qui arrive en renfort quand tout le monde est pris)
+    m.userData.seul = true; E.push({ k, m, o, ph: k, w: 0, bc, bt, bs, bFin: 0, x: 0, z: 0, chem: [], role: k < 2 ? (k ? "garde" : "chasse") : "souris", pris: -1, vit: 2.6 + Math.random() * .6, prochain: 0, dehors: k === 10 }); }   // (le onzième : le copain qui arrive en renfort quand tout le monde est pris)
   const renfort = E[10];
   let cand = null, prison = [], tPrec = 0, pret = false, delivreur = null;
   const permis = (x, z) => { try { const d = C3.dojo; if (d && x > d.X0 - 1.5 && x < d.X1 + 1.5 && z > d.Z0 - 1.5 && z < d.Z1 + 1.5) return false;   // (pas dans la salle de judo)
@@ -10038,7 +10038,7 @@ export async function ouvrir(ctx) {
         else if (p.dansait) { p.dansait = false; if (p.corps.userData.sy0 != null) { p.corps.scale.y = p.corps.userData.sy0; p.corps.userData.sy0 = null; } p.corps.scale.x = tailleBonhomme() * .476 * 1.6 * hauteurDe(p); p.corps.material.map = p.poses.repos; p.corps.material.needsUpdate = true; p.corps.material.rotation = 0; p.corps.position.x = 0; p.corps.position.y = 0; }
       }
     } catch (e) { signalerErreur(e); } }
-    seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } tS = performance.now();
+    rendreEcarts(); seg("les gens"); { const t0 = performance.now(); M.animVu = t; if (M.L.anim) M.L.anim(t); dbgLent("anim du lieu", t0); } try { ecarterGens(t); } catch (e) {} tS = performance.now();
     { const B = M.jumeauJ && M.jumeauJ.L.batiments; if (B && B.nuit) { const c = M.camera.position; B.nuit(); if (M.lieu === "grande" ? c.z > -17.5 && Math.abs(c.x) < 24 || c.x > 36 && c.x < 52 || c.y > 14 : c.z < 8 && Math.abs(c.x) < 14 || c.y > 14) B.maj(M.camera); else { B.vide(); if (B.rues) B.rues(M.camera); } } }   /* (10.446 : la rue vue de la cour — dessinée seulement quand on peut la voir) */
     if (M.L.pigeons) M.L.pigeons(t);
     if (M.feuHV && M.feuHV.length && !M.cine) animerFeu(M.feuHV, performance.now(), 16000);   // (les traînées de feu de la DeLorean finissent de brûler, puis s'éteignent)
@@ -10513,6 +10513,26 @@ function allegerImage(R) { const sm = R.shadowMap, n = performance.now(), peu = 
   if (sm.enabled) { if (M.ombreSc !== M.scene || M.cine) { M.ombreSc = M.scene; M.ombreT = 0; } if (sm.autoUpdate) sm.autoUpdate = false; if (n > (M.ombreT || 0)) { sm.needsUpdate = true; M.ombreT = M.cine ? n + 25 : n + (peu ? 110 : 45); } }
   const f = M.scene.fog; if (estSH(M.lieu) && f && f.far) { const v = Math.max(8, f.far + .5); if (Math.abs(v - M.camera.far) > .4) { M.camera.far = v; M.camera.updateProjectionMatrix(); } }
   if ((peu || f && f.far < 65) && n > (M.petitsT || 0)) { M.petitsT = n + 350; petitsLoin(); } }
+/* (10.592) les gens ne se traversent plus : quand deux passants vont se croiser, chacun fait un pas de côté (à droite), celui qui marche plus vite contourne, et ils nous évitent aussi — jamais dans un mur.
+   Leur chemin, lui, ne change pas : l'écart est ajouté après leur mouvement, et retiré avant le suivant. */
+const EC = { sc: null, l: [], t: 0, der: 0 };
+function rendreEcarts() { for (const q of EC.l) if (q.ax || q.az) { q.o.position.x -= q.ax; q.o.position.z -= q.az; q.ax = q.az = 0; } }
+function ecarterGens(t) { const L = M.L, S = M.scene; if (!L || M.cine || M.lieu === "quartier" || M.lieu === "fetes" || L.apo || L.sh || L.gb || L.bttf || L.hv || universDe(M.lieu)) { if (EC.l.length) { EC.l = []; EC.sc = null; } return; }
+  if (EC.sc !== S || t > EC.t) { const vu = new Map(EC.sc === S ? EC.l.map(q => [q.o, q]) : []), J = new Set([...M.gens.values()].map(p => p.g)), l = []; EC.sc = S; EC.t = t + 2500;
+    const voir = (par, prof) => { for (const o of par.children) { if (!o.isGroup || J.has(o)) continue; const u = o.userData; if (u.poser || u.o90 || (u.perso && (u.parts || M.lieu === "rex" && o.children.length > 1))) l.push(vu.get(o) || { o, ax: 0, az: 0, ox: 0, oz: 0, x: o.position.x, z: o.position.z, hx: 0, hz: 0, v: 0, i: l.length }); else if (prof < 4 && o.children.length) voir(o, prof + 1); } }; voir(S, 0); l.forEach((q, i) => { q.i = i; }); EC.l = l; }
+  const dt = Math.min(.1, Math.max(.001, (t - EC.der) / 1000)); EC.der = t; const A = [];
+  for (const q of EC.l) { const p = q.o.position, e = q.o.parent ? q.o.parent.matrixWorld.elements : null; if (!e) continue; const lx = p.x - q.x, lz = p.z - q.z, dx = lx * e[0] + lz * e[8], dz = lx * e[2] + lz * e[10], d = Math.hypot(dx, dz), v = d / dt; q.x = p.x; q.z = p.z; if (d < 1.2) { q.v += (Math.min(v, 5) - q.v) * Math.min(1, dt * 5); if (v > .25) { const k = Math.min(1, dt * 8); q.hx += (dx / d - q.hx) * k; q.hz += (dz / d - q.hz) * k; } } else { q.v = 0; q.ox = q.oz = 0; }
+    q.e = e; q.wx = p.x * e[0] + p.y * e[4] + p.z * e[8] + e[12]; q.wy = p.x * e[1] + p.y * e[5] + p.z * e[9] + e[13]; q.wz = p.x * e[2] + p.y * e[6] + p.z * e[10] + e[14]; const h = Math.hypot(q.hx, q.hz) || 1, u0 = q.ux || 0, w0 = q.uz || 0; q.ux = q.hx / h; q.uz = q.hz / h; if (q.v > .2) q.tour = (q.tour || 0) + (Math.min(4, Math.abs(q.ux * w0 - q.uz * u0) / dt) - (q.tour || 0)) * Math.min(1, dt * .7); if (q.tour > .45) q.danse = t + 9000; if (q.danse > t) { q.va = false; q.marche = false; q.X = q.wx; q.Z = q.wz; q.ox = q.oz = 0; if (q.o.visible) A.push(q); continue; }   /* (une ronde, une danse, un enfant qui tourne : on n'y touche pas) */ q.marche = q.v > .35 && !q.o.userData.seul; q.va = q.va || q.v > .35; q.X = q.wx + q.ox; q.Z = q.wz + q.oz; if (q.o.visible) A.push(q); }
+  for (const p of M.gens.values()) if (p.g && p.g.visible) A.push({ X: p.g.position.x, Z: p.g.position.z, wy: p.g.position.y, marche: false, ux: 0, uz: 0, i: -1 });
+  A.sort((a, b) => a.X - b.X);
+  for (let a = 0; a < A.length; a++) { const q = A[a]; if (!q.o) continue; const ok = (x, z) => { try { return !L.limites || L.limites(q.wx + x, q.wz + z); } catch (e) { return true; } }; let bx = 0, bz = 0;
+    if (!q.marche) { if (q.va && !q.o.userData.seul) for (const s of [-1, 1]) for (let b = a + s; b >= 0 && b < A.length && Math.abs(A[b].X - q.wx) < 1.3; b += s) { const o = A[b]; if (Math.abs(o.wy - q.wy) > 1.2) continue; const dx = q.wx - o.X, dz = q.wz - o.Z, d = Math.hypot(dx, dz); if (d > .62) continue; const an = q.i * 2.4, k = .62 - d; bx += (d > .05 ? dx / d : Math.cos(an)) * k; bz += (d > .05 ? dz / d : Math.sin(an)) * k; }   /* (arrêtés au même endroit : ils se font de la place) */
+      const n = Math.hypot(bx, bz); if (n > .8) { bx *= .8 / n; bz *= .8 / n; } if (n && ok(0, 0) && !ok(bx * 1.2, bz * 1.2)) { bx = ok(-bx, -bz) ? -bx : 0; bz = bx ? -bz : 0; } aller(q, bx, bz, dt * .9); continue; }
+    const N = []; for (const s of [-1, 1]) for (let b = a + s; b >= 0 && b < A.length && Math.abs(A[b].X - q.wx) < 3; b += s) { const o = A[b]; if (Math.abs(o.wy - q.wy) > 1.2) continue; const rx = o.X - q.wx, rz = o.Z - q.wz, f = rx * q.ux + rz * q.uz, c = -rx * q.uz + rz * q.ux; if (f < -.5 || f > 2.5 || Math.abs(c) > 1.6) continue;
+      if (o.marche && o.ux * q.ux + o.uz * q.uz > .5 && (f < -.15 || Math.abs(f) <= .15 && q.i > o.i)) continue; N.push(c, Math.min(1, (2.5 - f) / 1.2) * (f < 0 ? 1 + f / .5 : 1)); }
+    const lane = q.o.userData.voie || 0, libre = ok(0, 0); let but = 0; if (N.length || lane) { const cur = -q.ox * q.uz + q.oz * q.ux; let m = 1e9; for (let v = -1.05; v < 1.06; v += .15) { let k = Math.abs(v - lane) * .3 + Math.abs(v - cur) * .12 - (v > 0 ? .05 : 0); for (let n = 0; n < N.length; n += 2) k += Math.max(0, .66 - Math.abs(N[n] - v)) * N[n + 1] * 3; if (k < m - 1e-6 && (Math.abs(v) < .1 || !libre || ok(-q.uz * v * 1.2, q.ux * v * 1.2))) { m = k; but = v; } } if (Math.abs(but) < .1) but = 0; }   /* (la meilleure place, tous les voisins comptés : la plus proche de sa file — chacun tient sa droite — et jamais dans un mur) */
+    aller(q, -q.uz * but, q.ux * but, dt * 1.5); } }
+const aller = (q, x, z, pas) => { const dx = x - q.ox, dz = z - q.oz, d = Math.hypot(dx, dz), k = d > pas ? pas / d : 1; q.ox += dx * k; q.oz += dz * k; if (Math.abs(q.ox) + Math.abs(q.oz) > .003) { const e = q.e, D = e[0] * e[10] - e[8] * e[2] || 1; q.ax = (q.ox * e[10] - q.oz * e[8]) / D; q.az = (q.oz * e[0] - q.ox * e[2]) / D; q.o.position.x += q.ax; q.o.position.z += q.az; } };
 const calque = (o, cache) => o.traverse(m => { if (!m.isMesh && !m.isSprite) return; if (cache) { if (m.layers.mask === 1) m.layers.mask = 1 << 30; } else if (m.layers.mask === 1 << 30) m.layers.mask = 1; });
 function petitsLoin() { const S = M.scene; let T = S.userData.petits; if (!T || S.userData.petitsN !== S.children.length) { S.userData.petitsN = S.children.length; for (const q of T || []) if (q.gr) { if (q.loin) calque(q.o, false); } else if (q.o.layers.mask === 1 << 30) q.o.layers.mask = 1; T = S.userData.petits = [];
     const joueurs = new Set([...M.gens.values()].map(p => p.g)), F = S.fog && S.fog.far < 65 ? S.fog.far * 1.03 : 0, peu = MOBILE || GPU_MODESTE || PETIT, noye = o => { let ok = true; o.traverse(q => { if (q.isLight || q.isPoints || q.isSkinnedMesh || q.isInstancedMesh || q.userData.anime || q.userData.dyn || q.userData.perso || q.material && [].concat(q.material).some(m => m.fog === false || m.isShaderMaterial)) ok = false; }); return ok; };   /* (F : la nuit de Resident Evil, le brouillard — plus loin, tout a déjà sa couleur) */
@@ -12983,7 +13003,7 @@ function batailleNeige(L, scene, Z) {
     const boule = new THREE.Mesh(gb, blanc); boule.visible = false; P.bras[1].c.add(boule); boule.position.y = -T * .19;
     m.traverse(o => { if (o.isMesh) o.userData.perso = true; });
     const camp = k % 2, [x, z] = placeLibre(camp); m.position.set(x, hY(x, z), z); m.visible = false; scene.add(m);
-    E.push({ k, m, P, T, camp, x, z, etat: "pense", t: 0, but: null, boule, cible: null, vit: 1.6 + Math.random() * .7, ry: camp ? -Math.PI / 2 : Math.PI / 2, rire: 0 }); }
+    m.userData.seul = true; E.push({ k, m, P, T, camp, x, z, etat: "pense", t: 0, but: null, boule, cible: null, vit: 1.6 + Math.random() * .7, ry: camp ? -Math.PI / 2 : Math.PI / 2, rire: 0 }); }
   const bulleC = document.createElement("canvas"); bulleC.width = 512; bulleC.height = 128; const bt = new THREE.CanvasTexture(bulleC); bt.colorSpace = THREE.SRGBColorSpace;
   const bs = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, transparent: true, depthWrite: false })); bs.scale.set(1.8, .45, 1); bs.visible = false; scene.add(bs); let bFin = 0;
   let avant = 0;
@@ -14077,7 +14097,7 @@ function animerPassants(t) {
     for (const P of PASSANTS) { if (M.gens.has(P.num)) retirerAncien(P.num); if (A[P.num]) A[P.num].visible = false; }
     if (!L.march3D) { L.march3D = []; const PS = PASSANTS.filter(P => (P.lieu || "grande") === M.lieu && !P.suit), n = PETIT ? 1 : 2;
       PS.forEach((P, k) => { for (let j = 0; j < n; j++) { const o = P.tete ? P.tete[1] : {}, f = !!o.femme, m = figurant3D({ enfant: !!P.enfant, taille: P.enfant ? 1.15 : f ? 1.63 + (k % 3) * .04 : 1.74 + (k % 4) * .03, peau: o.peau || "#f0c9a6", ch: o.ch || "#3a2a1e", haut: j ? ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a"][(k + 2) % 6] : P.couleur, bas: P.bas || (j ? "#2a2a30" : "#3a3a40"), chaussures: P.pieds || "#1a1a1a", coif: o.coif === "long" ? "long" : o.coif === "carre" ? "carre" : o.coif === "chauve" ? "chauve" : "court", robe: /robe|jupe|tailleur/.test(P.tenue) && f, pantalon: !(/robe|jupe|tailleur/.test(P.tenue) && f) });
-          const [x0, z0, x1, z1] = P.trajet, u = ((k * 37 + j * 51) % 100) / 100; m.position.set(x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u); m.userData.anime = true; M.scene.add(m);
+          const [x0, z0, x1, z1] = P.trajet, u = ((k * 37 + j * 51) % 100) / 100; m.position.set(x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u); m.userData.anime = true; m.userData.voie = .4; M.scene.add(m);
           L.march3D.push({ m, a: [x0, z0], b: [x1, z1], sens: (k + j) % 2 ? 1 : -1, v: (P.enfant ? .9 : 1.05) + (k % 5) * .08, lat: j ? .55 : 0 }); } }); }
     const dt = Math.min(.1, (t - (L.march3DT || t)) / 1000); L.march3DT = t; const vis = !M.sansFigurants;
     for (const W of L.march3D) { const m = W.m; m.visible = vis; if (!vis) continue; const [tx, tz] = W.sens > 0 ? W.b : W.a, dx = tx - m.position.x, dz = tz - m.position.z, d = Math.hypot(dx, dz);
@@ -15352,7 +15372,8 @@ L.feuEtat = (tm) => { const c = (tm / 1000) % 38; return { B: c < 20 ? "vert" : 
     for (const F of FL) { const c = ((tm / 1000 + F.ph) % F.per); const a = c < .09 ? 1 - c / .09 : 0; F.fl.material.opacity = a; if (a > fort) { fort = a; fp = F.fl; } }   // (les flashs, chacun à son rythme)
     if (fp) { fp.getWorldPosition(pf.position); TR.worldToLocal(pf.position); } pf.intensity = fort * 6;
     for (const [k, S] of STARS.entries()) { let p = M.gens.get(S.num); const [n, haut, bas, pieds] = S.d;
-      if (S.arret > 0) S.arret -= dt; else { S.u += dt * S.v / LG; if (((S.u * 7 + k) | 0) !== ((S.u * 7 - dt * S.v / LG * 7 + k) | 0)) S.arret = 2.5 + (k % 3); }   // (ils avancent doucement, s'arrêtent poser pour les photographes)
+      const plein = STARS.some((o, j) => { if (j === k || o.cote !== S.cote) return false; const e = (((o.u - S.u) % 1) + 1) % 1; return e < .17 && (e > .001 || j < k); });   /* (10.592 : chacun son tour — on laisse un mètre à celui de devant) */
+      if (S.arret > 0) S.arret -= dt; else if (!plein) { S.u += dt * S.v / LG; if (((S.u * 7 + k) | 0) !== ((S.u * 7 - dt * S.v / LG * 7 + k) | 0)) S.arret = 2.5 + (k % 3); }   // (ils avancent doucement, s'arrêtent poser pour les photographes)
       if (S.u >= 1) { S.u -= 1; if (p) { retirerAncien(S.num); p = null; } }   // (arrivés à la porte, ils entrent ; d'autres arrivent au bout du tapis)
       const [x, z] = loc(S.cote, LG / 2 - .3 - S.u * (LG - .6));
       if (!p) { ajouterAncien({ numero: S.num, nom: n[0].toUpperCase() + n.slice(1), tenue: "costume", couleur: haut, bas, pieds, teteUrl: `images/santacarla/${n}-tete.webp`, reglage: { devant: true, ...(["sam", "edgar", "alan"].includes(n) ? { k: 1.3, dy: 6 } : {}) }, pnj: true, x, z }); p = M.gens.get(S.num); if (!p) continue; p.info.allure = .5; }
@@ -15713,7 +15734,7 @@ const TERR = []; const terrasse = (x0, z0, nx, nz, dx, dz) => { for (let i = 0; 
     { const PR = [NO, SO, [[12, -9.4], [100, -9.4]], [[12, 9.4], [100, 9.4]], [[-7, -12], [-7, -100]], [[5.4, -12], [5.4, -100]], [[-4.6, 12], [-4.6, 100]], [[4.6, 12], [4.6, 100]]],
         PE = ["#f0c9a6", "#c78f62", "#e8bd95", "#8d5a3b", "#f6d6bc", "#6a4028"], HA = ["#2a3a5a", "#7a2a3a", "#3a3a40", "#e8e2d6", "#5a4636", "#2f5a4a", "#c8a040", "#1a1a1c", "#8a2a2a", "#4a5a7a"];
       for (let k = 0, nW = PETIT ? 8 : (MOBILE || GPU_MODESTE) ? 16 : 44; k < nW; k++) { const f = k % 2 === 1, R = PR[k % PR.length], m = figurant3D({ taille: f ? 1.62 + (k % 3) * .04 : 1.72 + (k % 4) * .04, peau: PE[k % 6], ch: ["#2a1a12", "#5a3a22", "#141010", "#8a8a8a", "#e2c27a", "#a5532a"][k % 6], haut: HA[k % 10], bas: ["#26324e", "#2a2a30", "#3a3028", "#1a1a1c"][k % 4], chaussures: ["#1a1a1a", "#3a2418", "#f2f2f2"][k % 3], coif: f ? (k % 3 ? "long" : "court") : k % 5 ? "court" : "chauve", pantalon: !f || k % 3 === 0, robe: f && k % 3 !== 0, parle: k % 4 === 0 });
-        const i0 = (k * 7) % R.length, nx = R[Math.min(i0 + 1, R.length - 1)], a0 = R[i0], u = ((k * 37) % 100) / 100; m.position.set(a0[0] + (nx[0] - a0[0]) * u, .12, a0[1] + (nx[1] - a0[1]) * u); m.userData.poser("marche", 0); scene.add(m);
+        const i0 = (k * 7) % R.length, nx = R[Math.min(i0 + 1, R.length - 1)], a0 = R[i0], u = ((k * 37) % 100) / 100; m.position.set(a0[0] + (nx[0] - a0[0]) * u, .12, a0[1] + (nx[1] - a0[1]) * u); m.userData.poser("marche", 0); m.userData.voie = .4; scene.add(m);
         MARCH.push({ m, R, i: Math.min(i0 + 1, R.length - 1), sens: 1, v: 1.05 + (k % 5) * .1 }); } }
     const choix = [];   // (10.48) plus de passants en avatar dessiné sur les Grands Boulevards : seulement les promeneurs en volume, comme la file du cinéma   // (10.20 : moins sur téléphone)   // (10.19) plus de passants ; ni poussette ni grand-mère au caddie, au Rex
     L.passRex = choix.map((P, k) => ({ P, num: k < 20 ? -170 - k : -220 - k, route: k < 4 ? TOUR.map(([x, z]) => [x + (k % 2 ? .6 : -.6), z + (k > 1 ? .6 : -.6)]) : LEGS[(k - 4) % LEGS.length], boucle: k < 4, i: k < 4 ? k : 0, sens: 1 }));
@@ -16083,13 +16104,13 @@ function animerPigeons(t) {
 }
 function animerSonRue() {
   if (!M || !M.L) { if (sonRue) sonRue.pause(); return; } const moi = M.moiNum && M.gens.get(M.moiNum), p = moi && moi.g.position;
-  const dehors = !!p && (!M.cine || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || M.lieu === "quartier" || (M.lieu === "champs" && !M.hiver) || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
+  const dehors = !!p && (!M.cine || M.L.taxiRoule || (M.L.busL && M.L.busL.phase !== "rien")) && !M.L.apo && !M.L.sh && (M.lieu === "rue" || M.lieu === "rex" || M.lieu === "quartier" || (M.lieu === "champs" && !M.hiver) || (M.lieu === "grande" && typeof DH_ !== "undefined" && (DH_.rue(p.x, p.z) || (M.L.busL && M.L.busL.phase !== "rien"))));   // (10.12 : aussi pendant le trajet en bus, et au carrefour du Grand Rex)
   const cible = dehors && !M.halloween ? Math.min(1, (M.rueVol ?? .5) * 1.4) : 0;   // (10.19 : un peu plus fort, quel que soit le réglage de la table de mixage)
   if (!sonRue) { if (!cible) return; sonRue = new Audio("sons/ville-paris.mp3"); sonRue.loop = true; sonRue.volume = 0; }
   if (cible > 0 && sonRue.paused) sonRue.play().catch(() => {});
   sonRue.volume = Math.max(0, Math.min(1, sonRue.volume + (cible - sonRue.volume) * .04));
   if (!cible && sonRue.volume < .01 && !sonRue.paused) sonRue.pause(); }
-quitterLieu.add((id) => { if (sonRue && id !== "rue" && id !== "grande" && id !== "rex") { sonRue.pause(); sonRue.volume = 0; } });
+quitterLieu.add((id) => { if (sonRue && id !== "rue" && id !== "quartier" && id !== "grande" && id !== "rex") { sonRue.pause(); sonRue.volume = 0; } });
 const DANSEUR = -4, ZOMBIE = -5, MARIEE = -6;
 function animerDanseur() {
   if (!M || !M.L || M.lieu !== "fetes" || !M.L.pisteCentre) return;
