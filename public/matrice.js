@@ -10122,6 +10122,7 @@ export async function ouvrir(ctx) {
     if (!M.cine && M.armeGB) M.armeGB.visible = false;
     try { fusionVivante(performance.now()); } catch (e) { if (M) M.fusV = { fini: true, err: String(e) }; }
     seg("cinématique"); const prog0 = rendu.info.programs ? rendu.info.programs.length : 0, tex0 = rendu.info.memory.textures; if (M.trace1) trace("avant 1re image " + M.lieu);
+    if (!rendu.xr.isPresenting) allegerImage(rendu);
     if (rendu.xr.isPresenting && M.vr && M.vr.cam) { if (M.porteRE) M.porteRE.maj(performance.now()); suivreVR(); try { rendreVR(rendu); } catch (e) { signalerErreurVR(e); if (M.vr.th) finCinemaVR(M.vr); rendu.xr.enabled = true; rendu.setRenderTarget(null); rendu.render(M.scene, M.vr.cam); } }
     else if (M.pauseRendu) {}   /* (une vidéo plein écran passe : on ne dessine pas la scène derrière, la vidéo reste fluide) */
     else if (M.porteRE) { M.porteRE.maj(performance.now()); if (M.porteRE) rendu.render(M.porteRE.sc, M.porteRE.cam); }   /* (la porte qui s'ouvre, à la place du jeu) */
@@ -10504,6 +10505,22 @@ function cacherLoin(t) {
   const cam = M.camera.position, v = new THREE.Vector3(), f = M.scene.fog, lim = f && f.far ? Math.min(55, f.far + 3) : 55;   // (dans le brouillard — Silent Hill — on n'y voit pas si loin : encore moins)
   for (const q of M.loin) { const loin = q.g.localToWorld(v.copy(q.c)).distanceTo(cam) - q.r > lim;
     if (loin && q.g.visible) { q.g.visible = false; q.cache = true; q.g.userData.loinCache = true; } else if (!loin && (q.cache || q.g.userData.loinCache)) { q.cache = false; q.g.userData.loinCache = false; q.g.visible = true; } } }
+/* (10.591) moins de travail par image, sans rien changer à ce qu'on voit :
+   — les ombres portées ne sont recalculées que quelques fois par seconde (à Hill Valley, elles demandaient deux mille dessins à chaque image) ;
+   — à Silent Hill, on ne dessine plus ce que le brouillard cache entièrement ;
+   — sur téléphone et carte modeste, les petits objets isolés (poignées, plaques, pots…) ne sont plus dessinés de loin, où ils font moins d'un point ou deux à l'écran */
+function allegerImage(R) { const sm = R.shadowMap, n = performance.now(), peu = MOBILE || GPU_MODESTE || PETIT;
+  if (sm.enabled) { if (M.ombreSc !== M.scene || M.cine) { M.ombreSc = M.scene; M.ombreT = 0; } if (sm.autoUpdate) sm.autoUpdate = false; if (n > (M.ombreT || 0)) { sm.needsUpdate = true; M.ombreT = M.cine ? n + 25 : n + (peu ? 110 : 45); } }
+  const f = M.scene.fog; if (estSH(M.lieu) && f && f.far) { const v = Math.max(8, f.far + .5); if (Math.abs(v - M.camera.far) > .4) { M.camera.far = v; M.camera.updateProjectionMatrix(); } }
+  if ((peu || f && f.far < 65) && n > (M.petitsT || 0)) { M.petitsT = n + 350; petitsLoin(); } }
+const calque = (o, cache) => o.traverse(m => { if (!m.isMesh && !m.isSprite) return; if (cache) { if (m.layers.mask === 1) m.layers.mask = 1 << 30; } else if (m.layers.mask === 1 << 30) m.layers.mask = 1; });
+function petitsLoin() { const S = M.scene; let T = S.userData.petits; if (!T || S.userData.petitsN !== S.children.length) { S.userData.petitsN = S.children.length; for (const q of T || []) if (q.gr) { if (q.loin) calque(q.o, false); } else if (q.o.layers.mask === 1 << 30) q.o.layers.mask = 1; T = S.userData.petits = [];
+    const joueurs = new Set([...M.gens.values()].map(p => p.g)), F = S.fog && S.fog.far < 65 ? S.fog.far * 1.03 : 0, peu = MOBILE || GPU_MODESTE || PETIT, noye = o => { let ok = true; o.traverse(q => { if (q.isLight || q.isPoints || q.isSkinnedMesh || q.isInstancedMesh || q.userData.anime || q.userData.dyn || q.userData.perso || q.material && [].concat(q.material).some(m => m.fog === false || m.isShaderMaterial)) ok = false; }); return ok; };   /* (F : la nuit de Resident Evil, le brouillard — plus loin, tout a déjà sa couleur) */
+    for (const o of S.children) { if (peu && o.isGroup && !joueurs.has(o) && (o.userData.ailes || o.userData.o90)) { T.push({ o, gr: true, loin: false, d: o.userData.ailes ? 38 : 75 }); continue; }   /* (un pigeon à plus de quarante mètres, un passant tout au bout de la rue : sept à vingt dessins chacun, pour rien) */
+      if (F && o.isGroup && !joueurs.has(o) && o.children.length && o.visible && noye(o)) { const b = new THREE.Box3().setFromObject(o); if (b.isEmpty()) continue; const s = b.getBoundingSphere(new THREE.Sphere()); if (s.radius < 5 || b.max.y < 7) T.push({ o, gr: true, loin: false, fixe: s.center.clone(), d: F + s.radius }); continue; }
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.layers.mask !== 1 || !o.geometry || !o.geometry.attributes.position || o.children.length) continue; const u = o.userData; if (u.perso || u.anime || u.dyn || u.coucheJ != null) continue;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere, r = b.radius * o.matrixWorld.getMaxScaleOnAxis(); if (!(r > 0)) continue; const dF = F && r < 5 && noye(o) ? F + r : 1e9, dP = peu && r < .9 ? Math.max(24, r * 75) : 1e9; if (dF < 1e9 || dP < 1e9) T.push({ o, c: b.center, r, d: Math.min(dF, dP) }); } }
+  const c = M.camera.position, v = petitsLoin.v || (petitsLoin.v = new THREE.Vector3()); for (const q of T) { const o = q.o; if (q.gr) { const l = (q.fixe || o.position).distanceTo(c) > q.d + (q.loin ? -2 : 0); if (l !== q.loin && o.visible) { q.loin = l; calque(o, l); } continue; } const loin = v.copy(q.c).applyMatrix4(o.matrixWorld).distanceTo(c) > q.d; if (loin ? o.layers.mask === 1 : o.layers.mask === 1 << 30) o.layers.mask = loin ? 1 << 30 : 1; } }
 function trierLumieres(t) {
   if (!M || !M.scene || !M.camera || t < (M.lampesT || 0)) return; M.lampesT = t + 250;
   const re = modeRE();   /* (Resident Evil, comme Silent Hill : peu de lumières à la fois — elles en avaient treize, et chaque point de l'image était calculé treize fois) */
@@ -12613,7 +12630,7 @@ function construireScene(id) { const att = [], cibles = [window, document, M && 
   const si = window.setInterval; window.setInterval = (...a) => { const n = si(...a); att.push(() => clearInterval(n)); return n; };
   quitterLieu.add = f => { att.push(() => quitterLieu.delete(f)); return Set.prototype.add.call(quitterLieu, f); };
   try { const q = construireScene0(id); for (const o of [q.L.sol, ...(q.L.solsPlus || [])]) if (o && !o.parent) o.updateMatrixWorld(true);   /* (10.568 : un sol qu'on touche du doigt sans le dessiner — jamais posé, il restait debout au milieu de la cour, comme une vitre : on ne pouvait plus aller au fond) */
-    q.scene.userData.attaches = att; q.L.sculptes = su; q.scene.userData.apoPost = estApo(id); fixerLampes(q.scene, id); return q; } finally { cibles.forEach((c, i) => { if (av[i]) c.addEventListener = av[i]; else delete c.addEventListener; }); if (qp) quitterLieu.add = q0; else delete quitterLieu.add; if (S) S.suivre(sv); ATT.v = at0; window.setInterval = si; } }
+    q.scene.userData.attaches = att; q.L.sculptes = su; q.scene.userData.apoPost = estApo(id); { const pe = o => { if (o.userData.perso || o.userData.poser || o.userData.anime || o.isSkinnedMesh) return; if (o.isMesh && o.castShadow && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < .22) o.castShadow = false; } o.children.forEach(pe); }; pe(q.scene); }   /* (10.591 : une poignée de porte n'a pas besoin d'ombre portée) */ fixerLampes(q.scene, id); return q; } finally { cibles.forEach((c, i) => { if (av[i]) c.addEventListener = av[i]; else delete c.addEventListener; }); if (qp) quitterLieu.add = q0; else delete quitterLieu.add; if (S) S.suivre(sv); ATT.v = at0; window.setInterval = si; } }
 function construireScene0(id) {
   const scene = new THREE.Scene(), T = textures();
   scene.background = tex(T.ciel); scene.fog = new THREE.Fog(0xcfe6f7, 70, 160);
