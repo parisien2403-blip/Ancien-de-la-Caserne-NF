@@ -9683,7 +9683,12 @@ export async function apercuLieu(conteneur, id) {
 }
 
 /* précharger, pendant qu'on est encore sur l'accueil : le moteur 3D, le chargeur de modèles, et notre bonhomme en 3D — à l'entrée dans la caserne, tout est prêt */
-export async function precharger(numero, choix) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l && choix !== "ancien") await chargerAvatar3D((l.find(t => choix ? t.id === choix : t.enfant) || l[0]).f); } catch (e) {} }
+/* (10.577) les cartes voisines se téléchargent en douceur pendant qu'on joue, et restent sur l'appareil (sw.js) : au passage de la porte, il ne reste plus qu'à les construire.
+   Jamais sur le forfait du téléphone ni avec l'économiseur de données */
+const PREVU = new Set(); let LISTE_PREVOIR = null;
+async function prevoir(ids) { try { const sw = navigator.serviceWorker && navigator.serviceWorker.controller, c = navigator.connection; if (!sw || c && (c.saveData || c.type === "cellular" || /2g|3g/.test(c.effectiveType || ""))) return; ids = ids.filter(i => i && !PREVU.has(i)); if (!ids.length) return;
+  LISTE_PREVOIR = LISTE_PREVOIR || await fetch("prevoir.json").then(r => r.ok ? r.json() : {}); const P = LISTE_PREVOIR[PETIT || MOBILE || GPU_MODESTE ? "leger" : "fin"] || {}, f = new Set(); for (const i of ids) { PREVU.add(i); for (const u of P[i] || []) f.add(LISTE_PREVOIR.fichiers[u]); } if (f.size) sw.postMessage({ t: "prevoir", f: [...f] }); } catch (e) {} }
+export async function precharger(numero, choix) { try { THREE = THREE || await import(window.CASERNE_THREE || THREE_URL); const l = AVATARS_3D[Number(numero)]; if (l && choix !== "ancien") await chargerAvatar3D((l.find(t => choix ? t.id === choix : t.enfant) || l[0]).f); } catch (e) {} if (MOBILE) prevoir(["appart", "grande", "quartier"]); }
 export async function ouvrir(ctx) {
   // ctx : { conteneur, moi, token, admin, urlTete(numero, v), surFil(liste), surPresents(liste), surComptes(c), surInfo(t), surErreur(t), surLieu(id), surToucherAncien(p) }
   if (M) fermer();
@@ -17110,11 +17115,11 @@ function itineraire0(L, x0, z0, x1, z1) {
   if (ligneLibre(L, x0, z0, x1, z1) || !L.zone) return [[x1, z1]];
   const P = .35, [ax, bx, az, bz] = L.zone, nx = Math.ceil((bx - ax) / P) + 1, nz = Math.ceil((bz - az) / P) + 1;
   const cle = typeof estAdmin === "function" && estAdmin() ? "grilleAdmin" : "grille";   // (les chantiers : l'administrateur a sa propre carte des passages)
-  if (!L[cle]) { L[cle] = new Uint8Array(nx * nz); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) L[cle][j * nx + i] = largeLibre(L, ax + i * P, az + j * P) ? 1 : 0; }
-  const G = L[cle], cx = i => ax + i * P, cz = j => az + j * P;
+  if (!L[cle] || L[cle].length !== nx * nz) L[cle] = new Uint8Array(nx * nz);   /* (10.577 : la carte des passages se remplit au fur et à mesure du chemin cherché — 0 pas encore vu, 1 libre, 2 bouché ; avant, tout le lieu d'un coup : plus d'une seconde figée à chaque arrivée sur un petit appareil) */
+  const GR = L[cle], libre = k => (GR[k] || (GR[k] = largeLibre(L, ax + (k % nx) * P, az + ((k / nx) | 0) * P) ? 1 : 2)) === 1, cx = i => ax + i * P, cz = j => az + j * P;
   const proche = (x, z) => { let best = -1, bd = 1e9; const i0 = Math.round((x - ax) / P), j0 = Math.round((z - az) / P);
     for (let r = 0; r < 12 && best < 0; r++) for (let i = i0 - r; i <= i0 + r; i++) for (let j = j0 - r; j <= j0 + r; j++) {
-      if (i < 0 || j < 0 || i >= nx || j >= nz || !G[j * nx + i]) continue; const dd = Math.hypot(cx(i) - x, cz(j) - z); if (dd < bd) { bd = dd; best = j * nx + i; } }
+      if (i < 0 || j < 0 || i >= nx || j >= nz || !libre(j * nx + i)) continue; const dd = Math.hypot(cx(i) - x, cz(j) - z); if (dd < bd) { bd = dd; best = j * nx + i; } }
     return best; };
   const s = proche(x0, z0), g = proche(x1, z1); if (s < 0 || g < 0) return [[x1, z1]];
   // A* (tas binaire)
@@ -17125,7 +17130,7 @@ function itineraire0(L, x0, z0, x1, z1) {
   cout[s] = 0; pousser(s, h(s));
   while (tas.length) { const [, k] = tirer(); if (ferme[k]) continue; ferme[k] = 1; if (k === g) break; const i = k % nx, j = (k / nx) | 0;   // (chaque case n'est explorée qu'une fois : avant, les arrondis la faisaient repartir sans fin sur les longs trajets)
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
-      const n = b * nx + a; if (!G[n]) continue; if (di && dj && (!G[j * nx + a] || !G[b * nx + i])) continue;
+      const n = b * nx + a; if (ferme[n] || !libre(n)) continue; if (di && dj && (!libre(j * nx + a) || !libre(b * nx + i))) continue;
       const c = cout[k] + (di && dj ? 1.414 : 1); if (c < cout[n]) { cout[n] = c; de[n] = k; pousser(n, c + h(n)); } } }
   if (de[g] < 0 && g !== s) return [];   // pas de chemin : on ne bouge pas
   const pts = []; for (let k = g; k !== s && k >= 0; k = de[k]) pts.unshift([cx(k % nx), cz((k / nx) | 0)]);
@@ -17217,7 +17222,11 @@ function rideauLieu(id) { if (!M) return { pret: Promise.resolve() }; if (M.rid)
   if (nom) d.children[1].textContent = nom; for (const ev of ["pointerdown", "click", "touchstart", "wheel"]) d.addEventListener(ev, e => e.stopPropagation()); k.appendChild(d); d.getBoundingClientRect(); d.style.opacity = "1";
   const r = M.rid = { d, id, t: performance.now(), pret: new Promise(ok => setTimeout(() => { if (M && M.rid === r) M.pauseRendu = true; requestAnimationFrame(() => ok()); }, 290)) };   /* (le décor qu'on quitte n'est plus dessiné derrière : tout l'appareil se consacre au chargement) */
   return r; }
-function leverRideau(vite) { const r = M && M.rid; if (!r) return; M.pauseRendu = false; const n0 = M.dbgRendu || 0, t0 = performance.now(); let calme = 0, der = t0;
+function leverRideau(vite) { const r = M && M.rid; if (!r) return;
+  /* (10.577) derrière le rideau, la carte graphique prépare d'abord tous ses effets, en tâche de fond ; avant, elle les préparait à la première image, et tout se figeait */
+  if (!vite && !r.prepare && M.scene && M.rendu.compileAsync) { r.prepare = true; M.pauseRendu = true; const sc = M.scene, n0 = M.dbgImg || 0, t0 = performance.now(), regle = () => new Promise(ok => { const f = () => { if (!M || M.rid !== r || M.scene !== sc || (M.dbgImg || 0) - n0 >= 3 && (M.moiNum && M.gens.get(M.moiNum)) || performance.now() - t0 > 2500) return ok(); requestAnimationFrame(f); }; f(); });   /* (d'abord quelques tours sans dessiner : les lampes, l'heure, la caméra et les gens se mettent en place — l'effet préparé dépend du nombre de lampes allumées) */
+    Promise.race([regle().then(() => { if (!M || M.scene !== sc) return; try { placerCamera(true); M.lampesT = 0; trierLumieres(performance.now()); } catch (e) {} return compiler(sc); }), new Promise(k => setTimeout(k, 6000))]).then(() => { if (M && M.rid === r) leverRideau(); else if (M && !M.rid) M.pauseRendu = false; }); return; }
+  M.pauseRendu = false; const n0 = M.dbgRendu || 0, t0 = performance.now(); let calme = 0, der = t0;
   const f = () => { if (!M || M.rid !== r) { r.d.remove(); return; } const now = performance.now(), dt = now - der; der = now; calme = dt < 120 ? calme + 1 : 0; const la = vite || ((M.dbgRendu || 0) - n0 >= 3 && M.moiNum && M.gens.get(M.moiNum) && !(M.prepJ && now - t0 < 4500) && (calme >= 3 || now - t0 > 1500));   /* (la rue et la cour : on attend aussi l'autre côté du porche, qui se construisait sous nos yeux en figeant l'image) */   /* (trois images dessinées, et l'appareil a repris son souffle) */
     if (la || now - t0 > 7000) { M.rid = null; r.d.style.transition = "opacity .55s"; r.d.style.opacity = "0"; r.d.style.pointerEvents = "none"; setTimeout(() => r.d.remove(), 600); } else requestAnimationFrame(f); }; requestAnimationFrame(f); }
 /* on passe une porte, on descend du bus : le rideau tombe d'abord, puis le lieu se construit derrière (le lieu déjà prêt, lui, s'ouvre aussitôt) */
@@ -17296,6 +17305,7 @@ function changerLieu(id, arrivee, yaw = 0, face = false) { if (id === "rue") { i
   setTimeout(() => { if (!M || M.lieu !== id || !MD.sculpte || M.cine || M.preparation || M.enRoute) return; const Q = Object.values(M.prets || {}).filter(q => q && q.L), noms = [id, ...Object.keys(M.prets || {})].flatMap(k => [k, baseLieu(k)]);
     if (!noms.includes("grande")) C3.trotFG = null;
     for (const l of MD.sculpte.menage(noms, M.tArrivee - 4000, [L, ...Q.map(q => q.L)].flatMap(l => [...(l.sculptes || [])]))) { delete MD["sc-" + l]; delete MD_P["sc-" + l]; } }, 3200);
+  setTimeout(() => { if (M && M.lieu === id && M.L === L) prevoir([...new Set([...(L.portails || []), ...(L.raccourcis || [])].filter(q => !q.admin).map(q => q.vers === "rue" ? "quartier" : q.vers).filter(Boolean))].slice(0, 6)); }, 9000);
   if (id === "kingston") musiqueLB("kf"); else if (M.lbMus && M.lbMus.cle === "kf") musiqueLB(null);   /* (le thème des Gremlins — à partir de 7,5 s : le fichier commence là —, en boucle) */
   jumelerPorche();
 }
