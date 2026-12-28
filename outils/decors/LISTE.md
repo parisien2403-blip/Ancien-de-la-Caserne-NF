@@ -240,3 +240,6 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - La télé du tableau de bord (10.614) : `public/conseils.js` (poste sur pied, ou petit poste en bois des années 60 pour la décapotable ; textes à lire, sans voix) ; images fournies par la famille, détourées par `conseils_detourage.py` → `public/images/conseils/`
 - `public/sons/ecto1-klaxon.mp3` : (10.614) le klaxon de l'Ecto-1, son fourni par la famille
 - `public/sons/conseils/p0.mp3` à `p5.mp3` : (10.615) les six répliques du professeur, voix fournies par la famille ; `c0.mp3` à `c9.mp3` : (10.616) celles du gendarme ; ajouter `v0`, `s0`… puis leur nom dans `VOIX` (public/conseils.js)
+- `monstres.py` → `public/decors/chasse/*.bin` : (10.620) les 21 fantômes et monstres de « Paris hanté », créations à nous ; lueur, fumée, slime : `public/spectres.js` ; vignettes du carnet : `public/images/chasse/`
+- `enfants_caserne.py` (`combine9`) → `public/decors/perso/{garcon1c,garcon2c,garcon3c,fille4c,joueurc}*.bin` : (10.620) nos personnages en combinaison de chasse
+- La chasse aux fantômes de l'Ecto-1 (10.620) : `public/chasse.js` (alarme, ordinateur de bord, trajet, aspirateur, capture, carnet), appelée par `public/conduite.js`

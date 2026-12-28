@@ -93,3 +93,52 @@ def garcon2h(): return _doudoune(garcon2, '#3f78b4', '#232b44', '#e08a34', lambd
 def garcon3h(): return _doudoune(garcon3, '#1f7a52', '#3a2c24', '#ead5a8', lambda v: (_sousbonnet9(v), _frange9(v, .030, -.004)))
 def fille4h(): return _doudoune(fille4, '#d8688c', '#3a2a48', '#f2e8e2', lambda v: (_long9(v), _frange9(v, .030), lunettes9(v)), soulier='#7a3a5a')
 def joueurh(): return _doudoune(joueur, '#24406a', '#2c3448', '#b8392e', lambda v: None, False, '#4a2e1c')
+# ---------- (10.619) la combinaison de chasseur de fantômes : une création à nous — bleu nuit, bandes orange et réfléchissantes, l'écusson de la lune prise au filet
+def combine9():
+    _mats9('#24325c', '#24325c', '#5a3820', orange=('#f08a22', .6, 0, 1, 0), refl=('#e4ebee', .25, .3, 0, 0), noirg=('#1b1d24', .5, 0, 0, 0), laitonc=('#c9a04a', .3, .8, 0, 0), lune=('#ffe07a', .4, 0, 0, 0), nuit=('#121a38', .6, 0, 0, 0), soulier=('#20222a', .5, 0, 0, 0)); v = visage(dict(ENF9)); ep = .165; cou(v); b = tronc9('ton', False, ep, 1.10, zbas=.90, hanche=1.04, pli=1.6, n=(11000, 2300))
+    G.objet('buste')
+    with os_('buste', wT):
+        patte9(b, 'noirg', .955, 1.40, .0075, .0036); boule(*surf(b, 0, 1.385, .010), .0085, 'laitonc', (.8, .6, 1.4), 9, 7)
+        for q in S2:   # les bretelles réfléchissantes bordées d'orange
+            for d, m, e in ((.0, 'refl', .0050), (.0165, 'orange', .0042), (-.0165, 'orange', .0042)): nappe([[surf(b, q*(.088+d+u), z, e) for u in ((-.0100, 0, .0100) if m == 'refl' else (-.0072, 0, .0072))] for z in np.linspace(1.00, 1.375, F_(15, 8))], m, double=True, vers=(0, -1, 0))
+        c, z0, R = .088, 1.235, .036   # l'écusson
+        plaque_(b, rond_(c, z0, R, 28), 'orange', .0085); plaque_(b, rond_(c, z0, R*.87, 28), 'nuit', .0100)
+        plaque_(b, [(c-.003+.0205*cos(a), z0+.0205*sin(a)) for a in np.linspace(.75, 2*pi-.75, 17)]+[(c+.0085+.0172*cos(a), z0+.0172*sin(a)) for a in np.linspace(2*pi-1.05, 1.05, 13)], 'lune', .0118, (c-.0165, z0))
+        if not FOU: [lisr([surf(b, c+x, z0+z, .0128) for x, z in P], .0007, 'refl', 4, 1) for P in [[(k*.011-.012, -.026), (k*.011+.012, .026)] for k in (-1, 0, 1)]+[[(k*.011+.012, -.026), (k*.011-.012, .026)] for k in (-1, 0, 1)]]
+        plaque_(b, [(-.122, 1.255), (-.056, 1.255), (-.056, 1.232), (-.122, 1.232)], 'refl', .0090); lisr([surf(b, x, 1.243, .0104) for x in np.linspace(-.114, -.064, 9)], .0016, 'nuit', 4, 1)
+    with os_('buste'): nappe([[((.070+e)*cos(a), .010+(.063+e)*sin(a), z-.030*max(0, -sin(a))**2) for a in np.linspace(-pi/2+.16, 3*pi/2-.16, F_(41, 21))] for z, e in ((1.392, .004), (1.420, .014), (1.446, .016), (1.450, .010), (1.430, .004))], 'orange', double=True, vers='dehors')
+    with os_('bassin'):   # le ceinturon, ses étuis
+        T = lambda a, z, e: ((.156+e)*cos(a), .010+(.121+e)*sin(a), z)
+        nappe([[T(a, z, e) for a in np.linspace(0, 2*pi, F_(49, 25))] for z, e in ((1.000, .000), (.998, .0075), (.957, .0085), (.955, .000))], 'noirg', double=True, vers='dehors'); lisr([(-.022, -.123, .995), (.022, -.123, .995), (.022, -.123, .960), (-.022, -.123, .960), (-.022, -.123, .995)], .0034, 'laitonc', 6, 1)
+        for a in (-2.45, -.70, .10, 3.05): p = T(a, .955, .018); boule(p[0], p[1], .955, .030, 'noirg', (.95 if abs(sin(a)) > .5 else .55, .55 if abs(sin(a)) > .5 else .95, 1.15), 14, 10); q_ = T(a, .966, .036); boule(q_[0], q_[1], .966, .0052, 'laitonc', (1, 1, 1), 8, 6)
+    for q in S2:
+        manche9(q, ep, 'ton', .830, .035, 1.16, bord='orange'); b_ = 0 if q < 0 else 1; sx = q*ep
+        with os_('avant%d' % b_):
+            for z, r, m in ((.965, .0465, 'refl'), (.985, .0475, 'orange'), (.945, .0455, 'orange')): nappe([[(sx+(r+e)*cos(a), .002+(r+e)*sin(a), z+d) for a in np.linspace(0, 2*pi, F_(29, 15))] for d, e in ((.0095, 0), (.0085, .0030), (-.0085, .0030), (-.0095, 0))], m, double=True, vers='dehors')
+        G.objet('main%d' % b_); h = Glaise((sx-.06, -.09, .63), (sx+.06, .06, .87), P_(.0028, .0044)); h.cone((sx, 0, .85), (sx, 0, .795), .029, .0265, .02); h.ell((sx, -.004, .752), (.020, .038, .044), .014)
+        for i, (y, l) in enumerate(((-.030, .050), (-.0105, .058), (.0095, .054), (.028, .042))): h.cone((sx, y, .722), (sx-q*.008, y*1.06, .722-l*.6), .0110, .0105, .004); h.cone((sx-q*.008, y*1.06, .722-l*.6), (sx-q*.022, y*1.04, .722-l), .0105, .0090, .004)
+        h.cone((sx-q*.006, -.034, .770), (sx-q*.018, -.054, .722), .0135, .0108, .010)
+        with os_('avant%d' % b_): peau(h, 'orange', N_(3000, 800), 1); lisr([(sx+.0300*cos(a), .030*sin(a), .846) for a in np.linspace(0, 2*pi, F_(25, 13))], .0060, 'noirg', 6, 1)
+    jambes9('ton2', .082, 1.0, fin=.058, bas=.13, zh=.98); G.objet('jambes')
+    for q in S2:
+        x = q*.082; b_ = 0 if q < 0 else 1
+        with os_('tibia%d' % b_):
+            for z, r, m in ((.300, .0590, 'refl'), (.322, .0592, 'orange'), (.278, .0590, 'orange')): nappe([[(x+(r+e)*cos(a), .006+(r+e)*sin(a), z+d) for a in np.linspace(0, 2*pi, F_(33, 17))] for d, e in ((.0105, 0), (.0095, .0032), (-.0095, .0032), (-.0105, 0))], m, double=True, vers='dehors')
+        f = Glaise((x-.08, -.21, -.004), (x+.08, .11, .24), P_(.0040, .0062)); f.cone((x, .012, .20), (x, .012, .06), .064, .054, .02); f.cone((x, .010, .058), (q*.092, -.100, .040), .045, .041, .03); f.ell((q*.093, -.112, .038), (.043, .052, .036), .02); f.D = np.maximum(f.D, .003-f.ax[2][None, None]).astype('f4')
+        with os_('tibia%d' % b_):
+            peau(f, 'soulier', N_(2600, 700), 1); lisr([(x+.067*cos(a), .012+.067*sin(a), .198) for a in np.linspace(0, 2*pi, F_(25, 13))], .0085, 'orange', 6, 1)
+            if not FOU: [lisr([(x-.026, -.046-.012*i, .150-.024*i), (x, -.056-.014*i, .154-.024*i), (x+.026, -.046-.012*i, .150-.024*i)], .0030, 'refl', 5, 3) for i in range(4)]
+    G.objet('buste'); cheveux(v, 'court'); return os_de(v, ep)
+def _combi(fn, coiffe, enfant=True):
+    G0 = globals(); face, C = _tete_de(fn); a, b, m = G0['cheveux'], G0['visage'], G0['_mats9']
+    def mats(t, t2, c, **k): m(t, t2, c, **k); [M_(n, *l) for n, l in C.items()]
+    G0['visage'] = lambda d: b(face); G0['cheveux'] = lambda v, g: coiffe(v); G0['_mats9'] = mats
+    try: r = combine9()
+    finally: G0['cheveux'], G0['visage'], G0['_mats9'] = a, b, m
+    return enfant_(r) if enfant else r
+def garcon1c(): return _combi(garcon1, lambda v: bol9(v))
+
+def garcon2c(): return _combi(garcon2, lambda v: raie9(v))
+def garcon3c(): return _combi(garcon3, lambda v: bol9(v, .012, -.026))
+def fille4c(): return _combi(fille4, lambda v: (carre9(v), lunettes9(v)))
+def joueurc(): return _combi(joueur, lambda v: None, False)
