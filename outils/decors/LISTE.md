@@ -250,3 +250,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - Les poubelles de la chasse (10.628) : `public/poubelles.js` (sculptées dans le jeu : trois bacs verts et 21 détritus ; le fantôme les fouille, puis les jette pendant le scan).
 - Le cri des passants (10.629) : `public/sons/cri-peur.mp3`, son fourni par la famille (Freesound 874452, sadiquecat), joué par `chasse.js` avec des hauteurs différentes.
 - `hante.py` → `rue/hante` : l'appartement hanté (escalier C, 1979), six lumières séparées, objets mobiles `o_*` ; `hante_peint.py` → les papiers peints `matieres/h79*` ; `hantee.py` (par `gens.py`) → `perso/hantee`, la Dame aux coquelicots.
+- La voix de la télé (appartement hanté) : `public/sons/hante-tele.mp3`, voix fournie par la famille, passée au filtre « vieux poste ».
