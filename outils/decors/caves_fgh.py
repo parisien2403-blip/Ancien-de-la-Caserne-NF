@@ -247,7 +247,7 @@ def escaliers():
             for i in range(n):   # les marches de béton
                 x, z = .12+i*.28, (i+1)*hm; X = np.linspace(-C+TM, C-TM, F3(11, 7, 4)); u = [.009*math.exp(-(t/.28)**2) for t in X]; nappe([[(x, t, z-hm) for t in X], [(x-.02, t, z-.03-w) for t, w in zip(X, u)], [(x-.025, t, z-.008-w) for t, w in zip(X, u)], [(x-.012, t, z-w) for t, w in zip(X, u)], [(x+.29, t, z-w*.6) for t, w in zip(X, u)]], 'kpl', vers=(-1, 0, 1), L=9, ang=40) if 0 else nappe([[(x, t, z-hm) for t in X], [(x-.02, t, z-.03-w) for t, w in zip(X, u)], [(x-.025, t, z-.008-w) for t, w in zip(X, u)], [(x-.012, t, z-w) for t, w in zip(X, u)], [(x+.29, t, z-w*.6) for t, w in zip(X, u)]], 'kpl', vers=(-1, 0, 1), L=9)
             G.add([(.12+n*.28, -C+TM, n*hm), (5*C, -C+TM, n*hm), (5*C, C-TM, n*hm), (.12+n*.28, C-TM, n*hm)], [np.array([[0, 1, 2, 3]])], 'kpl', L=9)
-            G.add([(0, -C, HC), (0, C, HC), (0, C, HE), (0, -C, HE)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kp0', L=9); G.add([(0, -C, HE), (5*C, -C, HE), (5*C, C, HE), (0, C, HE)], [np.array([[3, 2, 1, 0]])], 'kp0', L=9)
+            G.add([(0, -C, HC), (0, C, HC), (0, C, HE), (0, -C, HE)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kp0', L=9); G.add([(0, -C, HE), (5*C, -C, HE), (5*C, C, HE), (0, C, HE)], [np.array([[3, 2, 1, 0], [0, 1, 2, 3]])], 'kp0', L=9)
             tube([(.1, C-TM-.06, 1.0), (1.75, C-TM-.06, 2.0), (3.2, C-TM-.06, 2.0)], .020, 'kbo', 8, L=9)   # la main courante
         ax, c, v, w = {(1, 0): ('x', r[2], a[1], -1), (-1, 0): ('x', r[0], a[1], 1), (0, -1): ('y', r[1], a[0], 1)}[d]   # en haut, la porte qui donne dans la cage d'escalier
         with G.at(0, 0, 1.05): porte(ax, c, v, 'c', nom, w)
