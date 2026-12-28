@@ -512,6 +512,10 @@ export class Compteur extends DurableObject {
       if (a.appelle) { a.appelle = null; ws.serializeAttachment(a); }
       this.envoyerAppel(m.a, { t: "a_fin", de: a.numero, id: m.id }); return; }
   }
+  autoPropre(m, lieu) { const c = Number(m.c); return ["a205", "ar5", "a2cv", "ar4", "avan", "a505", "amob", "amot", "avel", "acab", "acou", "adlo", "aecto", "abug"].includes(m.n) && (["quartier", "pigalle", "grande"].includes(lieu) || m.n === "adlo" && ["notredame", "tertre", "champs"].includes(lieu)) ? { n: m.n, c: Number.isInteger(c) && c >= 0 && c <= 0xffffff ? c : 0x8a8f96, g: !!m.g, ...(m.s ? { s: 1 } : {}), ...(Number.isFinite(m.r) ? { r: Math.round(m.r % 6.2832 * 100) / 100 } : {}), ...(Number(m.a) > 0 ? { a: Math.min(90, Math.round(Number(m.a) * 10) / 10) } : {}) } : null; }
+  // (10.617) les voitures garées par les joueurs : cinq minutes, vues de tous, et que l'on peut se voler
+  async gares() { const t = Date.now(), G = (await this.ctx.storage.get("gares")) || []; return G.filter(g => g.fin > t); }
+  gareVue(g) { return { id: g.id, de: g.de, nom: g.nom, lieu: g.lieu, n: g.n, c: g.c, g: g.g, x: g.x, z: g.z, ax: g.ax, reste: Math.max(0, g.fin - Date.now()) }; }
   presents(lieu, sauf) {
     return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([ws, a]) => a && a.lieu === lieu && ws !== sauf);
   }
@@ -540,6 +544,7 @@ export class Compteur extends DurableObject {
       const dits = this.sql.exec("SELECT id, numero, nom, texte, cree FROM matrice_dits WHERE lieu = ? ORDER BY id DESC LIMIT 20", m.lieu).toArray().reverse();
       ws.send(JSON.stringify({ t: "etat", lieu: m.lieu, moi: a.numero, gens: this.presents(m.lieu, ws).map(([, b]) => this.publicMatrice(b)), dits }));
       this.diffuser(m.lieu, { t: "arrive", p: this.publicMatrice(a) }, ws);
+      { const G = (await this.gares()).filter(g => g.lieu === m.lieu); if (G.length) ws.send(JSON.stringify({ t: "gares", lieu: m.lieu, l: G.map(g => this.gareVue(g)) })); }
       // la caserne de l'apocalypse : l'un des joueurs présents fait vivre les zombies pour tout le monde (le « chef »)
       if (ancien && ancien !== m.lieu && ancien.startsWith("z-")) { this.diffuser(ancien, { t: "z_chef", numero: this.chefDe(ancien) }); if (!m.lieu.startsWith("z-")) await this.videApo(); }
       if (m.lieu.startsWith("z-")) { const c = { t: "z_chef", numero: this.chefDe(m.lieu) }; this.diffuser(m.lieu, c); ws.send(JSON.stringify(c));
@@ -656,8 +661,22 @@ export class Compteur extends DurableObject {
     } else if (m.t === "vespa") {   // (10.95) à Montmartre, il monte sur une Vespa (ou en descend) : les autres le voient
       a.vespa = !!m.on && a.lieu === "tertre"; ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "vespa", numero: a.numero, on: a.vespa }, ws);
     } else if (m.t === "auto") {   // (10.601) il prend une voiture ou une moto garée (ou en descend) : les autres le voient rouler
-      const c = Number(m.c); a.vehic = ["a205", "ar5", "a2cv", "ar4", "avan", "a505", "amob", "amot", "avel", "acab", "acou", "adlo", "aecto", "abug"].includes(m.n) && (["quartier", "pigalle", "grande"].includes(a.lieu) || m.n === "adlo" && ["notredame", "tertre", "champs"].includes(a.lieu)) ? { n: m.n, c: Number.isInteger(c) && c >= 0 && c <= 0xffffff ? c : 0x8a8f96, g: !!m.g, ...(m.s ? { s: 1 } : {}), ...(Number(m.a) > 0 ? { a: Math.min(90, Math.round(Number(m.a) * 10) / 10) } : {}) } : null;
+      a.vehic = this.autoPropre(m, a.lieu);
       ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "auto", numero: a.numero, v: a.vehic }, ws);
+    } else if (m.t === "gare") {   // (10.617) il se gare (ou reprend sa voiture garée, sans m.n) : les autres la voient à sa place
+      const id = Number(m.id); if (!Number.isInteger(id) || !a.lieu) return; let G = await this.gares(); const moi = g => String(g.de) === String(a.numero), v = m.n ? this.autoPropre(m, a.lieu) : null, vieux = G.find(g => moi(g) && g.id === id);
+      G = G.filter(g => g !== vieux); if (vieux && !v) this.diffuser(vieux.lieu, { t: "gare", de: vieux.de, id, v: null }, ws);
+      if (v) { const g = { id, de: a.numero, nom: String(a.nom || "Quelqu'un").slice(0, 40), lieu: a.lieu, n: v.n, c: v.c, g: v.g, x: nb(m.x), z: nb(m.z), ax: Math.max(-1000, Math.min(1000, Number(m.ax) || 0)), fin: Date.now() + 300000 }; G.push(g);
+        const M4 = G.filter(moi); if (M4.length > 4) { const o = M4[0]; G = G.filter(q => q !== o); this.diffuser(o.lieu, { t: "gare", de: o.de, id: o.id, v: null }, ws); }
+        this.diffuser(a.lieu, { t: "gare", de: a.numero, id, v: this.gareVue(g) }, ws); }
+      await this.ctx.storage.put("gares", G.slice(-60));
+    } else if (m.t === "voler") {   // (10.617) voler la voiture d'un autre : garée (m.id) ou au volant, à l'arrêt ; le premier arrivé l'emporte
+      const non = r => ws.send(JSON.stringify({ t: "volok", v: null, r })), pres = (x, z) => Math.hypot(x - a.x, z - a.z) < 30; if (!a.lieu || a.vehic) return non("loin");
+      if (m.id != null) { const G = await this.gares(), g = G.find(q => String(q.de) === String(m.de) && q.id === Number(m.id) && q.lieu === a.lieu); if (!g || !pres(g.x, g.z)) return non("partie");
+        await this.ctx.storage.put("gares", G.filter(q => q !== g)); a.volT = Date.now(); ws.serializeAttachment(a); ws.send(JSON.stringify({ t: "volok", v: this.gareVue(g) }));
+        const t = JSON.stringify({ t: "gare", de: g.de, id: g.id, v: null, par: a.nom }); for (const w of this.ctx.getWebSockets()) { const b = w.deserializeAttachment(); if (w !== ws && b && !b.appel && (b.lieu === g.lieu || String(b.numero) === String(g.de))) { try { w.send(t); } catch (e) {} } } return; }
+      const q = this.presents(a.lieu, ws).find(([, b]) => String(b.numero) === String(m.de)); if (!q || !q[1].vehic || q[1].vehic.a > .3 || !pres(q[1].x, q[1].z)) return non("partie"); const [w, b] = q; if (Date.now() - (b.volT || 0) < 10000) return non("protege");
+      const v = b.vehic; b.vehic = null; w.serializeAttachment(b); a.volT = Date.now(); ws.serializeAttachment(a); ws.send(JSON.stringify({ t: "volok", v: { n: v.n, c: v.c, g: v.g }, de: b.numero, nom: b.nom })); w.send(JSON.stringify({ t: "vole", par: a.nom })); this.diffuser(a.lieu, { t: "auto", numero: b.numero, v: null }, w);
     } else if (m.t === "facadeND") {
       // (10.189) les lumières de la façade de Notre-Dame : les mêmes pour tout le monde (choisies au point zéro) ; sans mode, on demande celles du moment
       const MODES = ["dore", "bleuor", "vitraux", "etoile"];

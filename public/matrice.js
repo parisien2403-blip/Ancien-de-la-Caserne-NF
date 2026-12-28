@@ -19097,6 +19097,7 @@ function connecter() {
     else if (m.t === "absent") { const p = M.gens.get(m.numero); if (p) p.info.absent = !!m.on; }   /* (10.184) */
     else if (m.t === "notes_corbier") { M.notesCorbier = m.notes || []; if (M.L && M.L.majNotes) M.L.majNotes(M.notesCorbier); }   // (10.100 : les notes du Corbier)
     else if (m.t === "auto") { const p = M.gens.get(m.numero); if (p) { p.info.vehic = m.v || null; if (m.v) for (const k of ["autos", "conduite"]) if (!MD[k]) chargerMonde(k).catch(() => {}); } }   // (10.601 : un autre joueur au volant)
+    else if (m.t === "gares" || m.t === "gare" || m.t === "vole" || m.t === "volok") Promise.all(["autos", "conduite"].map(k => MD[k] || chargerMonde(k))).then(() => MD.conduite.recu(m)).catch(e => console.warn("conduite", e));   // (10.617 : les voitures garées des autres, et les vols)
     else if (m.t === "vespa") { const p = M.gens.get(m.numero); if (p) p.info.vespa = !!m.on; }   // (10.95 : il roule en Vespa à Montmartre)
     else if (m.t === "danse") { const p = M.gens.get(m.numero); if (p) p.info.danse = styleDanse(m.on); }
     else if (m.t === "pnj" && m.p && (m.p.id >= 12 && m.p.id <= 15 || m.p.id === 17)) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); const ty = { 12: 0, 13: 1, 14: 2, 17: 3, 15: 4 }[m.p.id]; if (M.zTexB) delete M.zTexB[ty];
