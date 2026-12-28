@@ -1,21 +1,21 @@
-# L'appartement hanté, premier étage de l'escalier C : deux chambres, salon, cuisine, couloir, une salle de bains fermée, et la chambre du fond ; meublé comme en 1979
+# L'appartement hanté, premier étage de l'escalier C : trois chambres (les parents, le frère, les sœurs), salon, cuisine, couloir, la douche, les toilettes, et la chambre du fond ; meublé comme en 1979
 #   python hante.py <dossier> [échantillons] [leger|compte]     Repère : x vers l'est, y vers le nord, z en haut. b_* : les pièces ; o_* : ce qui bouge (chacun autour de son pivot)
-#   Six lumières séparées par sommet : J = (la lune, le salon, le couloir), L = (la cuisine, la chambre du fond et le palier, les parents, l'enfant)
+#   Six lumières séparées par sommet : J = (la lune, le salon, le couloir), L = (la cuisine, la douche et les toilettes, le frère, la chambre du fond et le palier ; les parents ; les sœurs)
 import os; exec(open(os.path.dirname(os.path.abspath(__file__))+'/commun.py').read())
 _a = open(ICI+'/appart_commun.py').read(); LEGER = MOB; Q0 = 1.; fi = lambda a, b: b if MOB else a
 exec(_a[_a.index('def anneau('):_a.index("MOUL = [(0, 0)")])
 sin, cos = math.sin, math.cos; V3 = lambda q: np.asarray(q, float); RG = np.random.default_rng(79); H = 2.55; W_ = []
 def M(n, c, tex=None, ech=1.): mat(n, c, refl=.1, rough=.9, tex=tex, ech=ech)
-for n, c, t, e in (('psal', '#ffffff', 'h79sal', .62), ('ppar', '#ffffff', 'h79par', .80), ('penf', '#ffffff', 'h79enf', .85), ('pcui', '#ffffff', 'h79cui', .60), ('pcou', '#ffffff', 'h79cou', .62), ('pfon', '#ffffff', 'h79fon', .80), ('scar', '#ffffff', 'h79car', .75), ('smoq', '#ffffff', 'h79moq', .70), ('sver', '#b8c06a', 'h79moq', .70), ('sble', '#7fa0c8', 'h79moq', .70),
+for n, c, t, e in (('psal', '#ffffff', 'h79sal', .62), ('ppar', '#ffffff', 'h79par', .80), ('penf', '#ffffff', 'h79enf', .85), ('pcui', '#ffffff', 'h79cui', .60), ('pcou', '#ffffff', 'h79cou', .62), ('pfon', '#ffffff', 'h79fon', .80), ('pfre', '#ffffff', 'h79fre', .44), ('pbla', '#ffffff', 'h79bla', 1.1), ('drp', '#ffffff', 'h79drp', .95), ('aff', '#ffffff', 'h79aff', 1), ('rid', '#e8ecea', 'h79bla', .9), ('fonte', '#e4ddcb', 'h79ema', .5), ('fonter', '#b9ab90', 'h79ema', .5), ('scar', '#ffffff', 'h79car', .75), ('smoq', '#ffffff', 'h79moq', .70), ('sver', '#b8c06a', 'h79moq', .70), ('sble', '#7fa0c8', 'h79moq', .70),
     ('plaf', '#cfc4a4', 'platre', 1.4), ('plat', '#c9bd9c', 'platre', 1.2), ('boisb', '#d8cba8', None, 1), ('boisb2', '#bcae8a', None, 1), ('teck', '#a4632c', 'veine', .9), ('teck2', '#7a431c', 'veine', .9), ('noy', '#5c3318', 'veine', .9), ('noy2', '#3c2010', 'veine', .9), ('pin', '#d49a50', 'veine', .9), ('pin2', '#b57c38', 'veine', .9), ('parq', '#9a6430', 'veine', 1.1), ('parq2', '#865224', 'veine', 1.1), ('parq3', '#a87238', 'veine', 1.1),
     ('vel', '#7a4a1e', None, 1), ('vel2', '#6a3d17', None, 1), ('ora', '#d9601a', None, 1), ('ora2', '#b04a12', None, 1), ('jau', '#d8a02c', None, 1), ('ver', '#7d8a34', None, 1), ('ver2', '#56621f', None, 1), ('brun', '#4a2c18', None, 1), ('cre', '#e6d9b6', None, 1), ('cre2', '#cbbd97', None, 1), ('bla', '#ece6d4', None, 1), ('bla2', '#cfc8b4', None, 1), ('noir', '#17140f', None, 1), ('gris', '#6b675e', None, 1), ('chr', '#a9aaa6', None, 1), ('chr2', '#6f706c', None, 1), ('lai', '#a77f34', None, 1), ('fum', '#2c211a', None, 1),
     ('fgr', '#d8c88a', None, 1), ('fgr2', '#c4b274', None, 1), ('rou', '#b3231a', None, 1), ('rou2', '#7d1710', None, 1), ('ble', '#2f5f96', None, 1), ('ble2', '#7ea6c4', None, 1), ('ros', '#c98a80', None, 1), ('ros2', '#7e4a48', None, 1), ('sat', '#a9763c', None, 1), ('sat2', '#8d5e2b', None, 1), ('dra', '#d9d2be', None, 1), ('dra2', '#b9b19a', None, 1), ('sale', '#a89c7c', None, 1), ('sale2', '#8c7f60', None, 1), ('fer', '#2e2a28', None, 1), ('rui', '#6a3a22', None, 1), ('cord', '#9a8258', None, 1),
     ('pea', '#e3b48f', None, 1), ('pep', '#dccbb0', None, 1), ('jou', '#d67a6a', None, 1), ('chv', '#8a6638', None, 1), ('oei', '#f4f2ec', None, 1), ('oeb', '#2a5a8a', None, 1), ('morte', '#8f9284', None, 1), ('morte2', '#5b5a50', None, 1), ('our', '#9a6430', None, 1), ('our2', '#d2aa74', None, 1), ('lap', '#c9c0b2', None, 1), ('lap2', '#d49a94', None, 1), ('buis', '#4f5a2a', None, 1), ('chri', '#c9b68a', None, 1), ('abj', '#e88a3a', None, 1), ('abj2', '#e8cf9a', None, 1), ('amp', '#fff0c8', None, 1), ('pap', '#ddd2b2', None, 1), ('kra', '#8a6a42', None, 1), ('lin1', '#c8a878', None, 1), ('pla', '#7a5a38', 'veine', .9), ('vit', '#0c1018', None, 1)): M(n, c, t, e)
 # ------------------------------------------------------------------ le plan
-PI = dict(sal=(0, 0, 4.4, 3.6), par=(4.5, 0, 8.0, 3.6), cou=(0, 3.7, 9.6, 4.9), cui=(0, 5.0, 3.0, 8.2), enf=(5.0, 5.0, 8.4, 8.2), fon=(9.7, 2.4, 13.4, 6.2))
+PI = dict(sal=(0, 0, 4.4, 3.6), par=(4.5, 0, 7.5, 3.6), fre=(7.6, 0, 10.6, 3.6), cou=(0, 3.7, 10.6, 4.9), cui=(0, 5.0, 3.0, 8.2), enf=(5.6, 5.0, 8.4, 8.2), wc=(3.1, 5.0, 4.0, 6.5), bai=(4.1, 5.0, 5.5, 7.6), fon=(10.7, 2.4, 14.4, 6.2))
 HP = 2.06
-OUV = [('sal', 'cou', 'y', 3.6, 1.45, 3.15, 2.12), ('par', 'cou', 'y', 3.6, 5.00, 5.82, HP), ('cou', 'cui', 'y', 4.9, 1.10, 1.92, HP), ('cou', 'enf', 'y', 4.9, 5.50, 6.32, HP), ('cou', 'fon', 'x', 9.6, 3.90, 4.72, HP)]
-FEN = [('sal', 'S', 1.15, 1.2), ('sal', 'S', 3.25, 1.2), ('par', 'S', 6.9, 1.2), ('cui', 'N', 1.5, 1.1), ('enf', 'N', 6.7, 1.1), ('fon', 'E', 4.3, 1.1)]; Z0F, Z1F = .92, 2.22
+OUV = [('sal', 'cou', 'y', 3.6, 1.45, 3.15, 2.12), ('par', 'cou', 'y', 3.6, 5.00, 5.82, HP), ('cou', 'cui', 'y', 4.9, 1.10, 1.92, HP), ('cou', 'enf', 'y', 4.9, 5.72, 6.54, HP), ('cou', 'wc', 'y', 4.9, 3.14, 3.96, HP), ('cou', 'bai', 'y', 4.9, 4.25, 5.07, HP), ('fre', 'cou', 'y', 3.6, 7.72, 8.54, HP), ('cou', 'fon', 'x', 10.6, 3.90, 4.72, HP)]
+FEN = [('sal', 'S', 1.15, 1.2), ('sal', 'S', 3.25, 1.2), ('par', 'S', 5.2, 1.1), ('cui', 'N', 1.5, 1.1), ('enf', 'N', 6.9, 1.1), ('fon', 'E', 4.3, 1.1), ('fre', 'S', 9.1, 1.1), ('bai', 'N', 5.2, .44)]; Z0F, Z1F = .92, 2.22
 def pan(p, d, l, m, trous=(), h=H, L=.15):   # un mur : la pièce est à gauche de d ; trous : [(a, b, z0, z1)]
     p, d = V3((*p, 0)), V3((*d, 0)); n = V3((-d[1], d[0], 0)); X = sorted({0, l, *[t for q in trous for t in q[:2]]}); Z = sorted({0, h, *[t for q in trous for t in q[2:]]})
     for a, b in zip(X, X[1:]):
@@ -34,7 +34,7 @@ def piece(k, mur, sol, plat='boisb'):
         if ax == 'y': cote = 'N' if k == a else 'S'
         else: cote = 'E' if k == a else 'O'
         p, d, l = C[cote]; f = lambda t: (t-p[0])*d[0] if ax == 'y' else (t-p[1])*d[1]; q = sorted((f(u), f(v))); T[cote].append((*q, 0, h))
-    if k == 'cou': T['N'].append((9.6-4.4, 9.6-3.6, 0, HP)); T['O'].append((4.9-4.73, 4.9-3.87, 0, HP))
+    if k == 'cou': T['O'].append((4.9-4.73, 4.9-3.87, 0, HP))
     for a, c, x, w in FEN:
         if a == k: p, d, l = C[c]; t = (x-p[0])*d[0]+(x-p[1])*d[1] if c in 'SN' else 0; t = (x-p[0])*d[0] if c in 'SN' else (x-p[1])*d[1]; T[c].append((t-w/2, t+w/2, Z0F, Z1F))
     for c, (p, d, l) in C.items(): pan(p, d, l, mur, T[c])
@@ -67,15 +67,16 @@ def porte(w, h=HP, m='boisb', m2='boisb2', vitre=0, sale=0):   # le vantail ; le
         y0, y1 = sorted((s*.019, s*.024)); bx(w-.072, w-.034, y0, y1, .90, 1.10, 'lai', .002); boule(w-.053, s*.024, .945, .006, 'noir', (1, .4, 1.6), 8, 5); lisr([(w-.053, s*.024, 1.05), (w-.053, s*.052, 1.05), (w-.070, s*.060, 1.05), (w-.150, s*.058, 1.046)], [.009, .0085, .0085, .007], 'lai', 8, 4)
     for z in (.25, h-.25): lathe(-.006, 0, z-.05, [(.008, 0), (.008, .10), (.004, .108)], 'lai', 10)
 def lits(x0, x1, y0, y1, z0, z1, m, m2=None, **k): galbe(x0, x1, y0, y1, z0, z1, m, **k)
-def fenetre(x, y, rz, w, ri='ora', ri2='ora2', voile=1, planches=0):   # vue de dedans : la pièce vers -y (repère local), la vitre derrière
+def fenetre(x, y, rz, w, ri='ora', ri2='ora2', voile=1, planches=0, rid=1, fo='fonte'):   # vue de dedans : la pièce vers -y (repère local), la vitre derrière
     with G.at(x, y, 0, rz=rz):
-        a = w/2; ep = .16
+        a = w/2; ep = .16; radiateur(w-.40 if rid else w-.04, fo)
         for s in S2: nappe([[(s*a, 0, Z0F), (s*a, ep, Z0F)], [(s*a, 0, Z1F), (s*a, ep, Z1F)]], 'boisb', vers=(-s, 0, 0))
         nappe([[(-a, 0, Z1F), (a, 0, Z1F)], [(-a, ep, Z1F), (a, ep, Z1F)]], 'boisb', vers=(0, 0, -1)); bx(-a-.05, a+.05, -.05, ep, Z0F-.035, Z0F, 'boisb', .006)
         for s in S2:
             c = s*a/2; b0, b1 = sorted((s*.012, s*(a-.01)))
             for x0, x1, z0, z1 in ((b0, b0+.045, Z0F, Z1F), (b1-.045, b1, Z0F, Z1F), (b0, b1, Z0F, Z0F+.06), (b0, b1, Z1F-.05, Z1F), (b0, b1, Z0F+.86, Z0F+.885)): bx(x0, x1, .10, .138, z0, z1, 'boisb', .004, L=.3)
         bx(-.016, .016, .085, .10, Z0F, Z1F, 'boisb2', .004); boule(0, .075, Z0F+.52, .020, 'lai', (1, .8, 1.3), 10, 6); tube([(0, .092, Z0F+.02), (0, .092, Z1F-.02)], .005, 'lai', 6)
+        if not rid: return
         r = -.075; tube([(-a-.24, r, Z1F+.17), (a+.24, r, Z1F+.17)], .013, 'lai', 10); [boule(s*(a+.25), r, Z1F+.17, .024, 'lai', nu=10, nv=7) for s in S2]
         n = fi(64, 30)
         for s in S2:   # les doubles rideaux, retenus par une embrasse
@@ -387,12 +388,12 @@ def cle_():   # la clé : l'anneau, la tige, le panneton, et son étiquette de b
     anneau(0, .030, .006, .014, .0032, 'lai', 'z', 26, 7, (1.15, 1)); tournage((0, .016, .006), (0, -.050, .006), [(.0052, 0), (.0034, .06), (.0032, .94), (.0040, 1)], 'lai', 10); bx(-.0015, .0015, -.047, -.028, -.0, .0, 'lai', .0001) if 0 else bx(.002, .016, -.048, -.032, .0042, .0078, 'lai', .0005); bx(.006, .009, -.048, -.040, .0040, .0080, 'noir', .0002); lisr([(-.012, .036, .006), (-.030, .050, .004), (-.045, .044, .004)], .0011, 'cord', 4, 4)
     with G.at(-.062, .036, .001, rz=.5): bx(-.022, .022, -.012, .012, 0, .005, 'pin', .003); [bx(-.012, -.004, -.006+.010*k, -.004+.010*k, .005, .0054, 'rou2', .0001) for k in (0, 1)]; bx(-.013, -.011, -.006, .006, .005, .0054, 'rou2', .0001); bx(.006, .008, -.006, .006, .005, .0054, 'rou2', .0001)
 exec(open(ICI+'/hante_meubles.py').read())   # les meubles galbés : ils remplacent ceux d'au-dessus
-KITS = dict(porte=lambda: porte(.80), porte_e=porte_e, porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f)
-SALLES = ('cou', 'sal', 'par', 'cui', 'enf', 'fon'); BIG = {'h79sal': .22, 'h79par': .42, 'h79enf': .55, 'h79cui': .45, 'h79cou': .14, 'h79fon': .12, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
-LUMS = [[('surf', x) for x in range(6)], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((11.6, 4.3, 1.95), 15, .05), ((-1.35, 4.0, 2.2), 17, .09)], [((7.83, .42, .80), 8, .07), ((7.83, 2.86, .80), 8, .07), ((6.15, 1.85, 1.72), 12, .10)], [((6.35, 6.45, 1.90), 20, .15), ((5.2, 7.02, 1.02), 3, .05)]]
+KITS = dict(porte=lambda: porte(.80), porte_e=porte_e, porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f, rid_f=rid_f, rid_o=rid_o, chaine=chaine)
+BIG = {'h79sal': .62, 'h79par': .68, 'h79enf': .58, 'h79fre': .60, 'h79bla': .80, 'h79drp': .22, 'h79aff': .20, 'h79cui': .66, 'h79cou': .62, 'h79fon': .42, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
+LUMS = [[('surf', x) for x in range(len(FEN))], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((12.6, 4.3, 1.95), 15, .05), ((-1.35, 4.0, 2.2), 17, .09), ((9.1, 1.75, 1.72), 17, .10), ((10.30, .27, 1.36), 6, .05), ((9.42, 3.35, .99), 3, .05), ((5.33, 6.10, 1.98), 9, .05), ((3.55, 5.55, 2.22), 6, .05)], [((7.33, .27, .80), 8, .07), ((7.33, 2.47, .80), 8, .07), ((6.0, 1.75, 1.72), 12, .10)], [((6.9, 5.95, 1.90), 18, .15)]]
 if __name__ == '__main__':
     t1 = time.time(); sculpt.FIN = .5 if MOB else 1.
-    couloir(); palier(); salon(); parents(); cuisine(); enfant(); fond_()
+    couloir(); palier(); salon(); parents(); cuisine(); enfant(); frere(); douche(); toilettes(); fond_()
     for n, f in KITS.items(): G.objet('o_'+n); f()
     NO = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NO}; print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t1), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
