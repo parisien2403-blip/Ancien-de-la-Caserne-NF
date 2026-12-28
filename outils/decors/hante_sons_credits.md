@@ -1,6 +1,6 @@
 # Bruits de l'appartement hanté : sources
 
-Extraits du jeu de données ESC-50 (K. J. Piczak), uniquement des clips marqués CC0, retravaillés par `outils/decors/hante_sons.py`. Téléphone, clé, lampe, télé, jouet, boîte à musique : fabriqués (l'air de la boîte à musique est à nous).
+Extraits du jeu de données ESC-50 (K. J. Piczak), uniquement des clips marqués CC0, retravaillés par `outils/decors/hante_sons.py`. Clé, lampe, télé, jouet, boîte à musique : fabriqués (l'air de la boîte à musique est à nous).
 
 - 1-103999-A | Wood_Knocks_2.aif | Freesound 103999 | RutgerMuller | CC0
 - 1-223162-A | wooden panel footstep 3 | Freesound 223162 | Yoyodaman234 | CC0
@@ -48,3 +48,10 @@ Extraits du jeu de données ESC-50 (K. J. Piczak), uniquement des clips marqués
 - 5-256512-A | Knock on the door 2 | Freesound 256512 | HunteR4708 | CC0
 - 5-261464-A | Werewolf breathing and sniffing  | Freesound 261464 | kd_jack | CC0
 - 5-51149-A | Footsteps Wooden Stairs Squeaking 1.wav | Freesound 51149 | RutgerMuller | CC0
+- 3-146965-A | catHowling2.wav | Freesound 146965 | Zabuhailo | CC0
+- 3-146964-A | catHowling1.wav | Freesound 146964 | Zabuhailo | CC0
+- 3-146972-A | catAttack.wav | Freesound 146972 | Zabuhailo | CC0
+- 3-151557-B | Snoring | Freesound 151557 | Erik Pritzens | CC0
+- 5-233312-A | Man Snoring | Freesound 233312 | trentbh | CC0
+- 3-139958-A | Clock.Windup.Bell.Antique.wav | Freesound 139958 | jessepash | CC0
+- 3-132340-A | Old alarm clock (ticking and ringing) | Freesound 132340 | PlayPauseAndRewind | CC0

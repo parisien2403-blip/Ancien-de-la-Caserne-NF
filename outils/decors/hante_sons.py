@@ -36,10 +36,13 @@ def coups(x, seuil=.28, ecart=.16):   # les instants où ça frappe
 def grince():
     A, G, S_, C, B = lire('1-51805-A'), lire('1-51805-G'), lire('3-94355-A'), lire('4-132839-A'), lire('5-173568-A')
     for i, (x, r) in enumerate(((co(A, .42, 2.2), .86), (co(S_, .28, 2.55), .74), (co(C, 0, 2.7, .05, .5), .80), (co(B, .05, .92), .82), (co(G, .05, 2.45), .62))): y = ph(vit(x, r), 90); y = nor(y)+.35*nor(pb(vit(x, r*.5)[:len(y)] if len(vit(x, r*.5)) >= len(y) else np.pad(vit(x, r*.5), (0, len(y)-len(vit(x, r*.5)))), 700)); ecr(f'grince{i+1}', fin(echo(nor(pb(y, 7500)), COULOIR, .34)))
-def claque():
-    D, E_ = lire('2-118625-A'), lire('2-118624-A'); K = lire('1-51805-D')
-    for i, (x, r) in enumerate(((D, .84), (E_, .92))):
-        c = coups(x, .5, .22); b = co(x, c[-1]/SR, min(5, c[-1]/SR+.55), .001, .2); y = mix(1.1, (nor(vit(b, r)), 0, 1.), (nor(bp(vit(b, r), 260, 1500)), 0, .85), (nor(ph(vit(b, r), 900)), 0, .55), (sub(.55, 105, 40), .002, .6), (nor(bruit(.05)*np.exp(-T(.05)*90)), 0, .30), (nor(co(K, .3, .75)), .10, .06)); ecr(f'claque{i+1}', fin(echo(dur(nor(y), 1.7), COULOIR, .36)))
+def claque():   # une vraie porte lourde qu'on claque : l'air chassé, le battant et son cadre, le pêne, la cloison qui vibre, puis toute la cage d'escalier
+    H, D = lire('4-261068-A'), lire('2-118624-A'); ch, cd = coups(H, .3, .10), coups(D, .4, .12);
+    for i, (r, o_) in enumerate(((.80, 0), (.70, 3))):
+        h = lambda k, q: nor(vit(co(H, ch[k % len(ch)]/SR, ch[k % len(ch)]/SR+.17, .0005, .09), q)); b = nor(vit(co(D, cd[i]/SR, cd[i]/SR+.20, .0005, .10), r))
+        air = bp(bruit(.16), 180, 1100)*np.linspace(0, 1, int(.16*SR))**3; vib = np.zeros(int(.5*SR)); [vib.__setitem__(slice(int(u*SR), int(u*SR)+400), R.normal(size=400)*np.exp(-np.arange(400)/70)*np.exp(-u*9)) for u in np.cumsum(R.uniform(.014, .030, 16))]
+        y = mix(1.2, (nor(air), 0, .16), (b, .16, .9), (h(o_, r), .16, 1.), (h(o_+1, r*.82), .163, .8), (nor(ph(h(o_+2, 1.15), 1400)), .16, .55), (nor(bp(vib, 700, 3600)), .175, .20), (h(o_+2, 1.25), .235, .20), (sub(.30, 120, 62, 9), .16, .42))
+        y = ph(y, 45); ecr(f'claque{i+1}', fin(mix(3.2, (echo(dur(nor(y), 1.15), COULOIR, .24), 0, 1), (echo(nor(y), LOIN, 1.), .03, .30))), .96, 112)
 def coup():
     A, B, C = lire('5-256512-A'), lire('4-261068-A'), lire('3-180147-A')
     for i, (x, n, r) in enumerate(((A, 0, .72), (B, 0, .78), (C, 2, .66), (A, 3, .60))): c = coups(x)[n]/SR; b = nor(vit(co(x, c, min(5, c+.42), .001, .2), r)); ecr(f'coup{i+1}', fin(echo(dur(mix(.9, (b, 0, .8), (nor(bp(b, 220, 1800)), 0, .75), (sub(.7, 96, 36), 0, .7)), 1.9), LOIN, .30)))
@@ -68,12 +71,12 @@ def craque():
 def ha():
     A, B, C = lire('1-30709-A'), lire('2-54962-A'), lire('3-112557-B')
     for i, (x, r) in enumerate(((co(A, 2.0, 3.1, .10, .3), .80), (co(B, .05, 1.35, .06, .5), .84), (co(A, 0, 1.0, .1, .3), .74), (co(C, .02, 1.75, .05, .3), .86))): y = nor(vit(ph(x, 140), r)); rv = echo(y[::-1], COULOIR, 1.)[::-1]; ecr(f'ha{i+1}', fin(echo(nor(mix(len(rv)/SR, (nor(rv), 0, .28), (y, len(COULOIR)/SR, 1.)))[int((len(COULOIR)/SR-.40)*SR):], PIECE, .22)))
-def rale():   # un souffle de femme ralenti ; les cordes vocales claquent une à une, de travers
-    for i, (n, a, b, r, f0) in enumerate((('2-54961-A', .55, 2.3, .62, 34), ('5-261464-A', 0, 1.7, .72, 27), ('1-30709-C', 1.0, 1.9, .46, 40))):
-        x = nor(vit(co(lire(n), a, b, .08, .4), r)); t = np.arange(len(x))/SR; q = np.zeros(len(x)); u = 0.
-        while u < len(x)/SR-.01: q[int(u*SR)] = R.uniform(.45, 1); u += 1/(f0*(1.25-.55*u/(len(x)/SR))*R.uniform(.72, 1.32))
-        g = np.exp(-T(.05)*95); ex = sg.fftconvolve(q, g)[:len(x)]; v = sum(bp(sg.fftconvolve(q, R.normal(size=60)*np.exp(-np.arange(60)/14))[:len(x)], f*.86, f*1.16, 1)*k for f, k in ((430, 1), (980, .8), (2350, .45), (3300, .25))); env = np.minimum(1, t/.25)*np.minimum(1, (t[-1]-t)/.5)
-        ecr(f'rale{i+1}', fin(echo(dur(nor((x*(.18+ex)*1.1+.55*nor(v)*env)), 1.4), PIECE, .26)))
+def rale():   # elle : une plainte (des cris de chat très ralentis, la vieille astuce de cinéma), un ronflement de gorge, un souffle tout près
+    A, B, C = lire('3-146965-A'), lire('3-146972-A'), lire('3-146964-A'); G1, G2 = lire('3-151557-B'), lire('5-233312-A'); S1, S2 = lire('2-54961-A'), lire('1-30709-C')
+    for i, (p, r, g, rg, h, rh, vp, vg) in enumerate(((co(A, .75, 3.4, .25, .9), .60, co(G1, 1.45, 3.0, .15, .4), .80, co(S1, .55, 2.3, .1, .4), .70, .62, .85), (co(C, .78, 3.4, .2, 1.), .50, co(G2, 3.2, 4.35, .10, .25), .62, co(S2, 1., 1.9, .1, .3), .50, .85, .60), (co(B, .75, 3.3, .2, .9), .44, co(G1, 1.45, 3.0, .15, .4), .58, co(S1, .55, 2.3, .1, .4), .55, .50, 1.))):
+        n = int(3.7*SR); t = np.arange(n)/SR; w = 1+.03*np.interp(t, np.linspace(0, 3.7, 30), R.normal(size=30)); f = lambda x, q: np.interp(np.cumsum(w*q), np.arange(len(x)), x, right=0)
+        pl = nor(bp(f(p, r), 110, 3400)); pl2 = nor(bp(f(p, r*.944), 110, 2600)); go = nor(bp(f(g, rg), 70, 3000)); so = nor(ph(f(h, rh), 500))
+        y = mix(3.9, (pl, .10, vp), (pl2, .16, vp*.45), (go, 0, vg), (so, 0, .42))*np.interp(np.arange(int(3.9*SR))/SR, (0, .3, 2.6, 3.65, 3.9), (0, 1, 1, 0, 0)); ecr(f'rale{i+1}', fin(echo(dur(nor(y), 1.35), PIECE, .24)), .95, 112)
 def sursaut():   # tout d'un coup : l'impact, les cordes frottées qui dérapent, le bois qui hurle
     G = lire('1-51805-G'); D = lire('5-256512-A'); c = coups(D)[0]/SR
     for i, base in enumerate((311., 277., 349.)):
@@ -91,10 +94,8 @@ def cle():
 def fouille():
     L = lire('3-94342-A'); K = lire('3-103401-A')
     for i, (a, b, z) in enumerate(((.05, 1.1, .3), (2.7, 3.7, 1.9))): ecr(f'fouille{i+1}', fin(echo(mix(1.5, (nor(bp(co(L, a, b, .04, .3), 500, 6500)), 0, .8), (nor(vit(co(K, z, z+.55, .02, .2), .9)), .35, .35), (sub(.09, 160, 80), .85, .4)), PIECE, .24)), q=72)
-def telephone():   # le vieux poste gris à cadran : le marteau entre deux timbres de laiton
-    o = np.zeros(int(4.2*SR)); f1, f2 = (1218, 2470, 3560, 5190), (1392, 2810, 4120, 5890)
-    for k in range(int(1.55*25*2)): i = int((k/50+R.uniform(-.0012, .0012)+.002)*SR); h = modes(1.5, f1 if k % 2 else f2, (.9, .5, .34, .2), (3.6, 5.2, 8, 12))*R.uniform(.7, 1); h[:200] += .5*R.normal(size=200)*np.exp(-np.arange(200)/40); n = min(len(h), len(o)-i); o[i:i+n] += h[:n]
-    ecr('telephone', fin(echo(dur(nor(o), 1.5), COULOIR, .30)))
+def telephone():   # le poste à cadran : un vrai mécanisme à deux timbres de laiton. Une sonnerie = 1,5 s, puis la cloche qui meurt
+    x = ph(lire('3-139958-A'), 420); c = co(x, .62, 3.3, .004, .5); d = lire('3-132340-A'); k = co(ph(d, 420), .3, 1.84, .004, .02); y = mix(3.2, (nor(c), 0, .8), (nor(vit(c, 1.122)), .021, .50), (nor(k), 0, .10)); ecr('telephone', fin(echo(nor(pb(y, 8500)), COULOIR, .14)), .9, 112)
 def tele():
     d = 6.; n = bruit(d+.5); t = T(d+.5); F = lire('4-143118-A'); x = ph(n, 1600)*.55+bp(n, 300, 900)*.25; x *= 1+.35*np.sin(PI2*50*t)+.25*np.interp(t, np.linspace(0, d+.5, 60), R.normal(size=60)); x = nor(x)*.55; cr = np.zeros(len(t)); cr[R.integers(0, len(t), 90)] = R.uniform(-1, 1, 90); x += bp(sg.fftconvolve(cr, np.exp(-np.arange(400)/60))[:len(t)], 400, 5000)*1.4; m = int(.5*SR); w = np.linspace(0, 1, m); y = x[:int(d*SR)].copy(); y[:m] = y[:m]*np.sqrt(w)+x[-m:]*np.sqrt(1-w); ecr('neige', np.concatenate([y, y[:SR]]), .6, 72)   # une boucle de 6 s, et une seconde de rab
     b = co(lire('2-118624-A'), .02, .20, .001, .1); z = T(1.3); ecr('eteint', fin(echo(mix(1.6, (nor(vit(b, 1.5)), 0, .8), (sub(.35, 90, 40), 0, .6), (np.sin(PI2*np.cumsum(300+9200*np.exp(-z*5))/SR)*np.exp(-z*4.2), .02, .16), (nor(ph(bruit(.5), 2500)*np.exp(-T(.5)*11)), .02, .22)), PIECE, .2)))
