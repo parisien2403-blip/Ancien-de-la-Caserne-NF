@@ -2911,7 +2911,7 @@ function deliDelo(L, scene) {
   const anim = (t) => { const vu = !(L.nuit || L.apo || L.sh || L.gb || L.bttf) && !!M && M.L === L && !M.hiver;   /* (l'hiver : la bataille de boules de neige à la place) */
     for (const e of E) e.m.visible = e.o.visible = vu && !!cand && !e.dehors; if (!vu) { for (const e of E) e.bs.visible = false; tPrec = 0; return; }
     if (!cand) { cand = []; for (let x = -40; x <= 48; x += 1.5) for (let z = -140; z <= -19; z += 1.5) if (permis(x, z)) cand.push([x, z]); if (cand.length < 20) { cand = null; return; } astar(MUR[0] - 3, MUR[1], MUR[0] - 3, MUR[1] + 2); const c2 = cand.filter(([x, z]) => { const [i, j] = cellule(x, z); return grille[j * GN + i]; }); if (c2.length > 20) cand = c2; reset(true); }
-    const dt = tPrec ? Math.min(.1, (t - tPrec) / 1000) : 0; tPrec = t; if (!dt) return; budget = 1;
+    const dt = tPrec ? Math.min(.1, (t - tPrec) / 1000) : 0; tPrec = t; if (!dt) return; budget = 1; if (L.jeuChat) { budget = 2; L.jeuChat(t, dt); } else {   /* (10.621 : on joue à chat avec eux — chat.js) */
     const chasse = E.find(e => e.role === "chasse"), garde = E.find(e => e.role === "garde"), libres = E.filter(e => e.role === "souris" && e.pris < 0 && !e.dehors && !e.part), libresC = libres.filter(e => e !== renfort);
     // la main tapée : le temps du geste, puis la chaîne se défait
     if (tape && t > tape.t + 420) liberer(t);
@@ -2938,7 +2938,7 @@ function deliDelo(L, scene) {
         continue; }
       if ((dc < 6 || (s.fuite || 0) > t) && t > s.prochain) { chemin(s, ...loin(s, chat)); s.prochain = t + 1200; if (Math.random() < .15 && s.bFin < t) bulle(s, hasardDD(PHRASES_DD.nargue), t); }
       else if (!s.chem.length && t > s.prochain) { chemin(s, ...loin(s, null)); s.prochain = t + 1500 + Math.random() * 3000; }
-      avance(s, dt, (s.fuite || 0) > t ? 3.7 : dc < 6 ? s.vit + .5 : s.vit * .6); }
+      avance(s, dt, (s.fuite || 0) > t ? 3.7 : dc < 6 ? s.vit + .5 : s.vit * .6); } }
     // l'affichage
     const cam = M.camera;
     /* (personne ne se rentre dedans : deux enfants trop près s'écartent, sans passer dans un mur ; et nous, on les pousse) */
@@ -2954,8 +2954,12 @@ function deliDelo(L, scene) {
       if (e.geste) { const G = e.geste, k = (t - G.t0) / G.dur; if (k >= 1) e.geste = null; else if (k >= 0) { const P = e.m.userData.parts, b = Math.sin(k * Math.PI); if (G.type === "touche") { P.bras[1].e.rotation.set(-1.75 * b, 0, .1); P.bras[1].c.rotation.x = -.15; P.buste.rotation.x = .3 * b; } else { const i = e.pris >= 0 ? (Math.cos(e.m.rotation.y) > 0 ? 0 : 1) : 1; if (e.pris < 0) { tourner3D(e.m, Math.atan2(e.vx || 0, e.vz || 1), 1); P.bras[i].e.rotation.set(-2.3 + .75 * Math.min(1, k * 2.4), 0, .05); P.bras[i].c.rotation.x = -.1; P.buste.rotation.x = .12; } else { P.bras[i].e.rotation.set(-.1, 0, (i ? 1 : -1) * (1.3 + .5 * b)); P.buste.rotation.z = (i ? 1 : -1) * -.06 * b; } } } }
       e.marche = false;
       e.bs.position.set(e.x, y + 1.75, e.z); if (e.bs.visible && (t > e.bFin || cd > 25)) e.bs.visible = false; } };
+  /* (10.621) jouer à chat avec eux : le rond doré dans la cour, ou un enfant tout près de nous */
+  L.deliOutils = { E, permis, chemin, avance, bulle, geste, pret: () => !!cand, cand: () => cand, reset: () => { reset(false); tape = null; treve = 0; if (!renfort.dehors) { renfort.dehors = true; renfort.part = false; } } };
+  const RJ = [5, -68]; let rj = null; const ronde = t => { const on = !L.nuit && !M.hiver && !L.jeuChat && !!cand && !(L.apo || L.sh || L.gb || L.bttf); if (!rj) { if (!cand) return; for (let k = 0; k < 40 && !permis(RJ[0], RJ[1]); k++) { const c = cand.reduce((a, b) => Math.hypot(b[0] - RJ[0], b[1] - RJ[1]) < Math.hypot(a[0] - RJ[0], a[1] - RJ[1]) ? b : a); RJ[0] = c[0]; RJ[1] = c[1]; } rj = new THREE.Mesh(new THREE.CylinderGeometry(.66, .62, .9, 28, 1, true), new THREE.MeshBasicMaterial({ map: lueurRond(), color: 0xffc93a, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); rj.position.set(RJ[0], (L.hauteur ? L.hauteur(RJ[0], RJ[1]) : 0) + .46, RJ[1]); rj.renderOrder = 4; rj.raycast = () => {}; scene.add(rj); } rj.visible = on; if (on) rj.material.opacity = .62 + Math.sin(t / 420) * .2; };
+  L.jouerChat = (x, z, y = 0, enf) => { if (Math.abs(y - (L.hauteur ? L.hauteur(x, z) : 0)) > .8) return null; if (L.jeuChat || L.nuit || M.hiver || !cand || L.apo || L.sh || L.gb || L.bttf || !rj) return null; if (enf ? !E.some(e => !e.dehors && Math.hypot(e.x - x, e.z - z) < 1.9) : Math.hypot(x - RJ[0], z - RJ[1]) > 1.1) return null; return { type: "lieu", id: "jouerChat", label: "🐈 Jouer à chat", faire: () => chargerMonde("chat").then(c => M && M.L === L && c.regles(L)).catch(e => console.warn("chat", e)) }; };
   L.deliEtat = () => ({ prison: prison.length, arrives: prison.filter(arrive).length, delivreur: delivreur ? delivreur.k : -1, ratees, tape: !!tape }); L.deliDelo = E; L.deliDeloTout = () => { for (const e of E) if (e.role === "souris" && e.pris < 0 && !e.dehors) prendre(e, null, performance.now()); };   // (pour essayer : tout le monde pris)
-  const anim0 = L.anim; L.anim = (t) => { anim0 && anim0(t); anim(t); }; }
+  const anim0 = L.anim; L.anim = (t) => { anim0 && anim0(t); anim(t); if (M && M.L === L) ronde(t); }; }
 /* (10.600) les cris de la cour de récré : le jour, autour du chat et de la souris, ou de la bataille de boules de neige l'hiver ; plus on est près, plus on les entend ; un silence en douceur en s'éloignant ou en quittant la caserne */
 function sonRecre(L) { const a0 = L.anim; let s = window.__recre, tv = 0, cible = 0; L.anim = tm => { a0 && a0(tm); if (!M || M.L !== L) return;
     if (tm - tv > 250) { tv = tm; const q = M.moiNum && M.gens.get(M.moiNum), p = q ? q.g.position : M.camera.position; let d = 1e9; if (!L.nuit && !M.cine && !document.hidden && p.y > -2) for (const E of M.hiver ? L.neigeTous || [] : [L.deliDelo || []]) for (const e of E) if (!e.dehors) d = Math.min(d, Math.hypot(e.x - p.x, e.z - p.z)); cible = d > 42 ? 0 : .62 * Math.pow(1 - Math.max(0, d - 6) / 36, 1.6) * (M.volumeGeneral ?? 1); L.recreVol = cible; }
@@ -17058,6 +17062,7 @@ function chercherAction(t) {
     else if (metroProche(x, z)) a = M.lieu === "corbier" ? { type: "car", label: "🚌 Prendre le car" } : { type: "metro", label: "🚇 Prendre le métro" };   // (10.53) les bouches de métro
     else if (M.L.siegesAbri && (a = placeAbri(x, z))) ;   // (10.598 : la banquette de l'abribus)
     else if (M.L.kiosques && !M.L.apo && (a = auKiosque(x, z))) ;
+    else if (M.L.jouerChat && !M.course && (a = M.L.jouerChat(x, z, moi.g.position.y))) ;   // (10.621 : jouer à chat avec les enfants)
     else if (M.L.arretsB && M.L.arretsB.some(B => Math.hypot(x - B.C.ax, z - B.C.az) < 2.4)) { const B = M.L.arretsB.find(B => Math.hypot(x - B.C.ax, z - B.C.az) < 2.4); a = B.phase === "rien" ? { type: "lieu", id: "bus" + B.C.ax, label: "🚌 Prendre le bus", faire: () => choixBus(B) } : null; }
     else if (M.L.busL && Math.hypot(x - M.L.busL.C.ax, z - M.L.busL.C.az) < 2.4 && !M.L.apo && !M.L.sh) a = M.L.busL.phase === "rien" ? { type: "bus", label: M.L.busL.C.train ? "🚂 Prendre le petit train" : "🚌 Prendre le bus" } : null;   // (10.07, l'arrêt de bus)
     else if (M.hiver && M.lieu === "grande" && M.L.neigeB && !M.L.nuit && (M.bouleMain ? M.L.neigeB.cible(x, z) : M.L.neigeB.proche(x, z))) a = M.bouleMain ? { type: "neigeLancer", label: `❄️ Lancer (${M.boulesN || 1})` } : { type: "neigeRamasser", label: M.L.neigeB.surAuto(x, z) ? "❄️ Ramasser la neige sur la voiture" : "❄️ Ramasser de la neige" };   // (10.01, l'hiver : la neige des voitures)
@@ -17106,6 +17111,7 @@ function chercherAction(t) {
         if (best) a = { type: "slow", numero: best.info.numero, label: `💞 Danser un slow avec ${best.info.nom}` }; }
     }
   }
+  if (!a && moi && M.L && M.L.jouerChat && !M.cine && !M.conduite && !M.course) a = M.L.jouerChat(moi.g.position.x, moi.g.position.z, moi.g.position.y, true);   /* (10.621 : un enfant tout près, et rien d'autre à faire) */
   if (!a && moi && MD.pain) a = MD.pain.action(moi);   /* (10.604 : le sachet de la boulangerie, quand il n'y a rien d'autre à faire) */
   if (a && M.L && M.L.sh && /^(console|babyfoot|flechettes|tir|pingpong|flipper|asseoir|hifi|jukebox|borne|arcade)$/.test(a.type)) a = null;   // (à Silent Hill, aucun jeu, aucune distraction : on n'est pas là pour s'amuser)
   if (a && M.L && M.L.filtreAction && !M.L.filtreAction(a)) a = null;   // (10.187 : le lieu peut tout bloquer, ex. Notre-Dame en rat : seul le pigeon)
