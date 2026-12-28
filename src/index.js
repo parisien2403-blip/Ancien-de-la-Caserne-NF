@@ -617,6 +617,12 @@ export class Compteur extends DurableObject {
       if (!["k_annonce", "k_rejoint", "k_pos", "k_obj", "k_fin", "k_part"].includes(m.t)) return;
       const t = JSON.stringify({ ...m, de: a.numero }); if (t.length > 2000) return;
       for (const [w] of this.presents(a.lieu, ws)) { try { w.send(t); } catch (e) {} }
+    } else if (typeof m.t === "string" && m.t.startsWith("c_") && a.lieu === "caves") {
+      // (10.626) le chat-cave à plusieurs : la salle d'attente, les cachettes, le chat, qui est trouvé… relayés à ceux qui sont dans les caves ; l'invitation part aussi dans la cour
+      if (m.t === "c_appel") { if (Date.now() - (a.tAppel || 0) < 60000) return; a.tAppel = Date.now(); ws.serializeAttachment(a); this.diffuser("grande", { t: "c_appel", nom: a.nom }); return; }
+      if (!["c_salon", "c_rejoint", "c_go", "c_jeu", "c_cache", "c_sort", "c_bruit", "c_cap", "c_chat", "c_dit", "c_ouvre", "c_tr", "c_th", "c_bouge", "c_fin", "c_quitte"].includes(m.t)) return;
+      const t = JSON.stringify({ ...m, de: a.numero }); if (t.length > 2000) return;
+      for (const [w] of this.presents(a.lieu, ws)) { try { w.send(t); } catch (e) {} }
     } else if (m.t === "radio_prendre") {   // (tout le monde peut la ramasser)
       // la radio rouge : le premier qui la ramasse part seul à Silent Hill ; elle réapparaît aussitôt ailleurs, pour les autres
       const r = await this.radio(); if (r.lieu !== a.lieu) return;

@@ -17215,6 +17215,7 @@ function itineraire(L, x0, z0, x1, z1) { const t0i = performance.now(); try { re
 function dbgLent(nom, t0) { if (!M) return; const d = performance.now() - t0; if (d > 120 && (!M.dbgLent || d > M.dbgLent.d || performance.now() - M.dbgLent.t > 15000)) M.dbgLent = { nom, d, t: performance.now() }; }
 if (typeof PerformanceObserver !== "undefined") try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (M && e.duration > 200) M.dbgLong = { d: e.duration, t: performance.now() }; }).observe({ entryTypes: ["longtask"] }); } catch (e) {}
 function itineraire0(L, x0, z0, x1, z1) {
+  if (L.cheminLieu) return L.cheminLieu(x0, z0, x1, z1);   /* (10.626 : les caves ont leur plan exact, avec le milieu de chaque porte) */
   /* (le point touché est hors d'atteinte — au bout d'une rue, sur une façade, sur le Sacré-Cœur au loin : on vise le dernier endroit libre sur la ligne, en revenant vers soi ; sinon on partait tout droit et l'on se cognait au premier obstacle, sans plus bouger) */
   if (L.zone && L.limites && !L.limites(x1, z1)) { const [za, zb, zc, zd] = L.zone; let tx = Math.max(za, Math.min(zb, x1)), tz = Math.max(zc, Math.min(zd, z1)); const d = Math.hypot(tx - x0, tz - z0), n = Math.ceil(d / .25);
     for (let i = 0; i <= n; i++) { const u = i / Math.max(1, n), x = tx + (x0 - tx) * u, z = tz + (z0 - tz) * u; if (L.limites(x, z)) { x1 = x; z1 = z; break; } } }
@@ -19107,6 +19108,7 @@ function connecter() {
     else if (m.t === "z_mord") { if (m.numero === M.moiNum) { if (Number.isInteger(m.eq)) blesserEquipier(m.eq, m.d === 2 ? 2 : 1, +m.x || 0, +m.z || 0); else subirMorsure(+m.x || 0, +m.z || 0, m.d === 2 ? 2 : 1); } }
     else if (m.t === "z_equipe" && Array.isArray(m.l)) recevoirEquipe(m.de, m.l.slice(0, 2));
     else if (m.t === "z_zombi") { const p = M.gens.get(m.de); if (p) { p.info.mortT = m.on ? performance.now() : 0; if (m.on) flaqueMort(p); } }
+    else if (typeof m.t === "string" && m.t.startsWith("c_")) { if (m.t === "c_appel") { if (M.lieu !== "caves") ctx.surInfo && ctx.surInfo(`🐈 ${m.nom} prépare un chat-cave ! Descends par la porte F, G ou H pour jouer avec.`); } else if (MD.caves && MD.caves.recu) MD.caves.recu(m); }   // (10.626 : le chat-cave à plusieurs)
     else if (m.t === "z_fumi") chargerMonde("residentevil").then(R => R.surFumi(m)).catch(() => {});
     else if (m.t === "z_evac") chargerMonde("residentevil").then(R => R.surEvac(m)).catch(() => {});
     else if (m.t === "z_ramasse") { const o = (M.objets || []).find(q => q.id === m.id); if (o) { o.cache = performance.now() + 45000; o.sp.visible = false; } }
