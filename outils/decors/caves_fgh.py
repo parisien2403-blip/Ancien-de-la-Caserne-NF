@@ -13,11 +13,16 @@ COUL = [(0, -7, 2, 13), (0, 11, 6, 13), (4, 11, 6, 26), (4, 24, 22, 26), (20, 20
 ESC = [('F', (2, -2, 7, 0), (1, 0)), ('G', (-1, 24, 4, 26), (-1, 0)), ('H', (35, 15, 37, 20), (0, -1))]   # six marches de béton à chaque fois ; F et H arrivent par le côté : le couloir continue après, avec encore des portes
 HE = 3.30   # le plafond au-dessus des marches
 # les pièces : le rectangle, la porte (sens du mur, sa place, le milieu), son état : c fermée au cadenas, o entrouverte, g grande ouverte, a arrachée ; ce qu'il y a dedans
-PIECES = [((-4, 1, 0, 4), ('x', 0, 2.5), 'g', 'cartons'), ((-4, 5, 0, 8), ('x', 0, 6.5), 'c', ''), ((-4, 9, 0, 12), ('x', 0, 10.5), 'o', 'matelas'), ((2, 1, 5, 4), ('x', 2, 2.5), 'c', ''), ((2, 5, 5, 8), ('x', 2, 6.5), 'g', 'etagere'),
-    ((1, 14, 4, 17), ('x', 4, 15.5), 'c', ''), ((1, 18, 4, 21), ('x', 4, 19.5), 'a', 'meubles'), ((6, 12, 9, 15), ('x', 6, 13.5), 'c', ''), ((6, 19, 9, 22), ('x', 6, 20.5), 'o', 'cartons'), ((10, 15, 13, 18), ('x', 10, 17), 'g', 'charbon'),
-    ((10, 21, 13, 24), ('y', 24, 11.5), 'c', ''), ((14, 21, 17, 24), ('y', 24, 15.5), 'g', 'matelas'), ((5, 26, 8, 29), ('y', 26, 6.5), 'o', 'meubles'), ((9, 26, 12, 29), ('y', 26, 10.5), 'c', ''), ((15, 26, 18, 29), ('y', 26, 16.5), 'g', 'etagere'), ((19, 26, 22, 29), ('y', 26, 20.5), 'c', ''), ((12, 30, 15, 33), ('y', 30, 13), 'a', 'meubles'),
-    ((22, 23, 25, 26), ('x', 22, 24.5), 'o', 'cartons'), ((23, 17, 26, 20), ('y', 20, 24.5), 'c', ''), ((27, 17, 30, 20), ('y', 20, 28.5), 'g', 'matelas'), ((31, 17, 34, 20), ('y', 20, 32.5), 'o', 'etagere'), ((27, 22, 30, 25), ('y', 22, 28.5), 'c', ''), ((31, 22, 34, 25), ('y', 22, 32.5), 'g', 'cartons'),
-    ((-4, -6, 0, -3), ('x', 0, -4.5), 'o', 'cartons'), ((2, -6, 5, -3), ('x', 2, -4.5), 'c', ''), ((-1, -10, 2, -7), ('y', -7, 1), 'g', 'meubles'), ((38, 17, 41, 20), ('y', 20, 39.5), 'c', ''), ((38, 22, 41, 25), ('y', 22, 39.5), 'o', 'matelas'), ((42, 20, 45, 23), ('x', 42, 21), 'g', 'etagere')]
+PIECES = [((-4, 1, 0, 4), ('x', 0, 2.5), 'g', ('matelas', 'carton', 0)), ((-4, 5, 0, 8), ('x', 0, 6.5), 'g', ('bache', 'planche', 1)), ((-4, 9, 0, 12), ('x', 0, 10.5), 'g', ('planche', 'rideau', 2)),
+    ((2, 1, 5, 4), ('x', 2, 2.5), 'c', ()), ((2, 5, 5, 8), ('x', 2, 6.5), 'g', ('carton', 'tonneau', 3)), ((1, 14, 4, 17), ('x', 4, 15.5), 'g', ('tonneau', 'malle', 0)),
+    ((1, 18, 4, 21), ('x', 4, 19.5), 'a', ('rideau', 'armoire', 1)), ((6, 12, 9, 15), ('x', 6, 13.5), 'c', ()), ((6, 19, 9, 22), ('x', 6, 20.5), 'g', ('armoire', 'bache', 2)),
+    ((10, 15, 13, 18), ('x', 10, 17), 'g', ('malle', 'matelas', 3)), ((10, 21, 13, 24), ('y', 24, 11.5), 'g', ('matelas', 'bache', 0)), ((14, 21, 17, 24), ('y', 24, 15.5), 'g', ('bache', 'matelas', 1)),
+    ((5, 26, 8, 29), ('y', 26, 6.5), 'g', ('planche', 'carton', 2)), ((9, 26, 12, 29), ('y', 26, 10.5), 'c', ()), ((15, 26, 18, 29), ('y', 26, 16.5), 'g', ('carton', 'planche', 3)),
+    ((19, 26, 22, 29), ('y', 26, 20.5), 'c', ()), ((12, 30, 15, 33), ('y', 30, 13), 'a', ('tonneau', 'rideau', 0)), ((22, 23, 25, 26), ('x', 22, 24.5), 'g', ('rideau', 'tonneau', 1)),
+    ((23, 17, 26, 20), ('y', 20, 24.5), 'c', ()), ((27, 17, 30, 20), ('y', 20, 28.5), 'g', ('armoire', 'malle', 2)), ((31, 17, 34, 20), ('y', 20, 32.5), 'g', ('malle', 'armoire', 3)),
+    ((27, 22, 30, 25), ('y', 22, 28.5), 'g', ('matelas', 'malle', 0)), ((31, 22, 34, 25), ('y', 22, 32.5), 'g', ('bache', 'armoire', 1)), ((-4, -6, 0, -3), ('x', 0, -4.5), 'g', ('planche', 'bache', 2)),
+    ((2, -6, 5, -3), ('x', 2, -4.5), 'c', ()), ((-1, -10, 2, -7), ('y', -7, 1), 'g', ('carton', 'matelas', 3)), ((38, 17, 41, 20), ('y', 20, 39.5), 'g', ('tonneau', 'carton', 0)),
+    ((38, 22, 41, 25), ('y', 22, 39.5), 'g', ('rideau', 'planche', 1)), ((42, 20, 45, 23), ('x', 42, 21), 'g', ('armoire', 'rideau', 2))]   # ce qu'il y a dedans : la cachette du fond à gauche, celle de droite, le fatras
 LP, HP = .86, 1.92   # la porte
 LUM = [(1, 1.2, 1), (1, 7.5, 1), (1, 12, .55), (5, 13.2, 1), (5, 20.5, 1), (5.2, 25, .5), (11.5, 25, 1), (17.5, 25, .8), (21, 23, 1), (26.5, 21, 1), (33, 21, 1), (8.6, 17, .7), (13, 28.6, .8), (1, -4.6, .7), (39.6, 21, .7)]   # les ampoules du couloir
 BRUIT = [(RG.uniform(-1, 1, 3)*k, RG.uniform(0, 7), 1/k**.8) for k in (.9, 1.7, 2.6, 4.1, 6.5, 9, 13) for _ in range(4)]
@@ -27,7 +32,7 @@ def q4(p, m): Q.setdefault(m, []).append(p)
 def vider(): [G.add(np.array(P).reshape(-1, 3), [np.arange(4*len(P)).reshape(-1, 4)], m, L=9) for m, P in Q.items() if P]; Q.clear()
 BQ = ('kb1', 'kb2', 'kb3', 'kb1', 'kb4', 'kb2', 'kb5')
 def paroi(p, d, l, h, trous=(), sale=.5, s0=0):   # un pan de mur : la pièce est à droite de d ; briques posées une à une, cassées ou manquantes, et le vieil enduit qui tombe par plaques ; trous : [(a, b, haut)]
-    p, d = V3(p), V3(d); n = V3((d[1], -d[0], 0.)); D = V3((d[0], d[1], 0.)); O = V3((p[0], p[1], 0.)); P = lambda u, z, e=0.: O+D*u+n*e+V3((0, 0, z)); lb, hb = (.225, .073) if not MOB else (.45, .146); R = RG
+    p, d = V3(p), V3(d); n = V3((d[1], -d[0], 0.)); D = V3((d[0], d[1], 0.)); O = V3((p[0], p[1], 0.)); P = lambda u, z, e=0.: O+D*u+n*e+V3((0, 0, z)); lb, hb = (.225, .073); R = RG
     dans = lambda a, b, z0, z1: any(b > t0+.001 and a < t1-.001 and z0 < t2-.001 for t0, t1, t2 in trous)
     X = sorted({0, l, *[t for q in trous for t in q[:2]]}); Z = sorted({0, h, *[q[2] for q in trous]})
     for a, b in zip(X, X[1:]):
@@ -199,45 +204,69 @@ def carton(x, y, z, w, d, h, a=0, ouvert=0, m='kc1'):
         if ouvert: [G.add([(-w/2, s*d/2, h), (w/2, s*d/2, h), (w/2-.01, s*(d/2+.10), h+.13), (-w/2+.01, s*(d/2+.10), h+.13)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kk2', L=9) for s in S2]; [G.add([(s*w/2, -d/2, h), (s*w/2, d/2, h), (s*(w/2+.13), d/2-.01, h+.05), (s*(w/2+.13), -d/2+.01, h+.05)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kk3', L=9) for s in S2]; bx(-w/2+.01, w/2-.01, -d/2+.01, d/2-.01, h-.001, h+.002, 'ktr', .001, 9)
         else: LOIN or bx(-w/2+.004, w/2-.004, -.002, .002, h, h+.002, 'kk3', .0005, 9)
 def bocal(x, y, z, r, h, m): lathe(x, y, z, [(r*.9, 0), (r, .01), (r, h*.78), (r*.72, h*.9), (r*.72, h)], m, F3(10, 7, 5), L=9); lathe(x, y, z+h, [(r*.8, 0), (r*.8, .014), (0, .016)], 'kru', F3(10, 7, 5), L=9)
-def pile(k):
-    e = lambda a: RG.uniform(-a, a)
-    if k == 'cartons':
-        carton(-.48, .52, 0, .52, .42, .40, e(.1)); carton(-.50, .50, .40, .44, .38, .34, e(.2), 0, 'kk2'); carton(-.45, .53, .74, .36, .30, .26, e(.3), 1); carton(.12, .55, 0, .46, .40, .46, e(.1), 0, 'kk2'); carton(.14, .53, .46, .40, .34, .28, e(.3), 1); carton(.58, .10, 0, .40, .50, .34, e(.2), 1); carton(-.56, -.05, 0, .40, .36, .30, e(.4), 0, 'kk3')
-        with G.at(.62, .62, 0, rx=-.12): bx(-.02, .02, -.02, .02, 0, 1.35, 'kbo', .004, 9); lathe(0, 0, 0, [(.0, 0), (.10, 0), (.07, .12), (.02, .16)], 'kad', 12, L=9)
-        [bx(.02+i*.004, .24, -.35, -.05, .001+i*.022, .021+i*.022, ('kpp', 'kk2', 'ktx', 'kpp')[i % 4], .002, 9) for i in range(6)]   # une pile de vieux journaux
-    if k == 'matelas':
-        with G.at(-.10, .60, .02, rx=-.20):   # le matelas rayé, debout contre le mur, affaissé
-            V = [[(u*.44+.03*math.sin(v*3), -.075*w_+.05*math.sin(u*2.2+v*2)*.5-.08*(1-v)**2, .02+v*1.72-.05*u*u) for u in np.linspace(-1, 1, 15)] for v in np.linspace(0, 1, 12) for w_ in (1,)]; W_ = [[(p[0], p[1]+.15, p[2]) for p in r] for r in V]; nappe(V, 'kma', vers=(0, -1, 0), L=9); nappe(W_, 'kma', vers=(0, 1, 0), L=9)
-            [nappe([[V[i][j], V[i+1][j]] , [W_[i][j], W_[i+1][j]]], 'kms', L=9, double=True) for i in range(11) for j in (0, 14)]; nappe([V[-1], W_[-1]], 'kms', L=9, double=True)
-            LOIN or [nappe([[(p[0]*1+q, p[1]-.003, p[2]) for p in (r[j],) for q in (-.012, .012)] for r in V], 'kmr', L=9, double=True) for j in range(1, 14, 2)]
-        with G.at(.52, .30, 0, rz=.25):   # le sommier de fer rouillé
-            [bx(a, b, -.01, .01, c, d, 'kru', .003, 9) for a, b, c, d in ((-.02, .01, 0, 1.2), (.60, .63, 0, 1.2), (0, .61, 1.17, 1.2), (0, .61, .30, .33))] if 0 else 0; [lisr([(-.18+i*.09, .25, 0), (-.18+i*.09, .33, 1.05)], .007, 'kru', 6, 1) for i in range(5)]; lisr([(-.20, .25, .02), (-.20, .33, 1.08), (.20, .33, 1.08), (.20, .25, .02)], .013, 'kru', 7, 1)
-        carton(-.58, -.20, 0, .38, .44, .32, .2, 1, 'kk2'); lathe(.55, -.35, 0, [(.13, 0), (.15, .30), (.158, .30), (.138, 0)], 'kmi', 16, L=9); tube([(.40+.0, -.35, .30), (.47, -.35, .42), (.63, -.35, .42), (.70, -.35, .30)], .004, 'kfo', 5, L=9)
-    if k == 'etagere':
-        for x in (-.62, .10):
-            [bx(x+a, x+a+.035, .40+b, .435+b, 0, 1.72, 'kbo', .004, 9) for a in (0, .64) for b in (0, .30)]; [bx(x-.01, x+.685, .39, .745, z, z+.022, 'kb6', .004, 9) for z in (.18, .62, 1.06, 1.50)]
-        for i in range(F3(26, 14, 8)):
-            x, z = (-.55 if i % 2 else .17)+RG.random()*.55, (.202, .642, 1.082, 1.522)[int(RG.random()*4)]; r = RG.random(); y = .50+RG.random()*.16
-            bocal(x, y, z, .040, .14+.03*RG.random(), ('kv2', 'kve', 'kem')[int(RG.random()*3)]) if r < .5 else lathe(x, y, z, [(.036, 0), (.036, .17), (.014, .22), (.014, .29)], 'kve', 10, L=9) if r < .8 else lathe(x, y, z, [(.05, 0), (.052, .13), (.047, .13), (.045, .01)], 'kru', 12, L=9)
-        carton(-.30, .56, 1.082, .30, .24, .20, .1, 0, 'kk2'); carton(.45, .56, .642, .32, .24, .24, -.1, 0); bx(-.60, -.30, -.25, .10, 0, .28, 'kb7', .01, 9); [lathe(-.55+i*.10, -.18+j*.12, .06, [(.034, 0), (.034, .17), (.013, .22), (.013, .29), (0, .29)], ('kve', 'kci')[(i+j) % 2], 9, L=9) for i in range(3) for j in range(3)]
-    if k == 'meubles':
-        with G.at(-.38, .54, 0, rz=.06):   # l'armoire à glace, une porte de travers
-            bx(-.38, .38, -.22, .22, .08, 1.70, 'kar', .012, 9); bx(-.42, .42, -.26, .24, 1.68, 1.75, 'ka2', .015, 9); bx(-.41, .41, -.25, .23, .02, .10, 'ka2', .012, 9); [bx(s*.19-.17, s*.19+.17, -.235, -.215, .14, 1.62, 'ka2', .008, 9) for s in (-1,)]; bx(-.31, -.07, -.240, -.232, .30, 1.50, 'kmi', .004, 9); bx(.02, .37, -.222, -.215, .14, 1.62, 'ktr', .002, 9)
-            with G.at(.37, -.225, 0, rz=.55): bx(-.35, 0, -.02, 0, .14, 1.62, 'kar', .008, 9); bx(-.29, -.06, -.026, -.018, .30, 1.50, 'ka2', .004, 9)
-        def ch(x, y, z, a, b=0):   # la chaise de paille crevée
-            with G.at(x, y, z, rz=a, rx=b): [bx(q*.18-.016, q*.18+.016, r*.17-.016, r*.17+.016, 0, .44 if r < 0 else .92, 'kbo', .005, 9) for q in S2 for r in S2]; bx(-.20, .20, -.19, .19, .43, .455, 'kad', .01, 9); [bx(-.17, .17, .165, .180, u, u+.05, 'kb7', .005, 9) for u in (.60, .80)]; [bx(-.17, .17, q*.17-.008, q*.17+.008, .20, .22, 'kbo', .003, 9) for q in S2]
-        ch(.42, .42, 0, -.5); ch(.44, .40, .47, 2.5, 0) if 0 else ch(.40, .30, .95, 2.4, pi) ; bx(.20, .78, -.30, .02, 0, .30, 'kve', .012, 9); [bx(.19, .79, a, a+.03, 0, .305, 'kb7', .004, 9) for a in (-.24, -.06)]; bx(.46, .52, -.312, -.298, .17, .23, 'kla', .004, 9)   # la malle
-        with G.at(-.50, -.28, 0, rz=.4): bx(-.19, .19, -.10, .10, .0, .26, 'kar', .02, 9); bx(-.165, .02, -.105, -.098, .04, .22, 'kad', .004, 9); [lathe_t((.09, -.10, z), (0, -1, 0), [(.026, 0), (.026, .012), (0, .016)], 'kem') if 'lathe_t' in globals() else boule(.09, -.105, z, .022, 'kem', (1, .5, 1), 10, 6) for z in (.08, .17)]   # le vieux poste de radio
-    if k == 'charbon':
-        for i in range(F3(230, 110, 50)): r = .85*math.sqrt(RG.random()); t = RG.uniform(-.2, pi+.2); x, y = max(-.78, min(.78, r*math.cos(t)*.95)), min(.78, .75-r*abs(math.sin(t))*.9); h = max(0, .50*(1-math.hypot(x, (.78-y)*.9)/1.0)); s = RG.uniform(.03, .065); bx(x-s, x+s, y-s*.8, y+s*.8, h-s, h+s*.8, 'kch' if RG.random() < .8 else 'kfe', s*.4, 9)
-        with G.at(.62, -.10, 0, rx=.0, rz=.5): lisr([(0, 0, .28), (0, .10, 1.25)], .015, 'kbo', 8, 1); bx(-.12, .12, -.05, .0, .02, .30, 'kfe', .01, 9)
-        lathe(-.58, -.25, 0, [(.12, 0), (.15, .32), (.158, .32), (.13, 0)], 'kfe', 16, L=9)
+def pile(k):   # le fatras, le long du mur de droite, près de l'entrée ; les cachettes, elles, bougent : ce sont des pièces à part (voir CACHE)
+    e = lambda a: RG.uniform(-a, a); F = k[2]
+    if F == 0: carton(.74, -.62, 0, .36, .34, .30, e(.1), 1); [bx(.62+e(.01), .86+e(.01), -.32, -.06, .001+i*.022, .021+i*.022, ('kpp', 'kk2', 'ktx', 'kpp')[i % 4], .002, 9) for i in range(8)]
+    if F == 1:
+        with G.at(.76, -.55, 0, rz=-1.2): bx(-.19, .19, -.10, .10, .0, .26, 'kar', .02, 9); bx(-.165, .02, -.105, -.098, .04, .22, 'kad', .004, 9); [boule(.09, -.105, z, .022, 'kem', (1, .5, 1), 10, 6) for z in (.08, .17)]   # le vieux poste de radio
+        lathe(.76, -.14, 0, [(.10, 0), (.12, .26), (.127, .26), (.108, 0)], 'kmi', 16, L=9)
+    if F == 2:
+        bx(.62, .90, -.62, -.28, 0, .26, 'kb7', .01, 9); [lathe(.67+i*.09, -.56+j*.11, .06, [(.034, 0), (.034, .17), (.013, .22), (.013, .29), (0, .29)], ('kve', 'kci')[(i+j) % 2], 9, L=9) for i in range(3) for j in range(3)]; [lisr([(.91, -.15+i*.07, 0), (.93, -.15+i*.07, 1.0)], .006, 'kru', 6, 1) for i in range(4)]; lisr([(.91, -.17, .02), (.93, -.17, 1.02), (.93, .08, 1.02), (.91, .08, .02)], .012, 'kru', 7, 1)
+    if F == 3:
+        for i in range(F3(60, 34, 16)): x, y = .92-abs(e(.24)), -.45+e(.26); q = RG.uniform(.025, .05); h = max(0, .20-abs(y+.45)*.5-(.92-x)*.5); bx(x-q, x+q, y-q, y+q, h-q, h+q, 'kch', q*.4, 9)
+        with G.at(.90, -.10, 0, rx=.0): lisr([(-.02, 0, .28), (.03, .0, 1.2)], .015, 'kbo', 8, 1); bx(-.12, .06, -.03, .02, .02, .30, 'kfe', .01, 9)
+# ------------------------------------------------------------------ les cachettes : chaque morceau dans son repère (0 au sol, l'entrée vers -y ; l'axe qui tourne est à l'origine), sculptées côte à côte, tous les 3 m
+def h_matelas():
+    V = [[(u*.44+.012*math.sin(v*5), -.07+.012*math.sin(u*9)*math.sin(v*11)-.02*math.cos(u*1.5), v*1.62+.02*(1-u*u)-.01) for u in np.linspace(-1, 1, F3(23, 15, 9))] for v in np.linspace(0, 1, F3(24, 14, 8))]; W_ = [[(q[0], q[1]+.15, q[2]) for q in r] for r in V]; nappe(V, 'kma', vers=(0, -1, 0), L=9); nappe(W_, 'kma', vers=(0, 1, 0), L=9)
+    [nappe([[V[i][j], W_[i][j]], [V[i+1][j], W_[i+1][j]]], 'kms', L=9, double=True) for i in range(len(V)-1) for j in (0, -1)]; [nappe([V[i], W_[i]], 'kms', L=9, double=True) for i in (0, -1)]
+    [nappe([[(q[0]+o, q[1]+d, q[2]) for o in (-.010, .010)] for r in Z for q in (r[j],)], 'kmr', L=9, double=True) for Z, d in ((V, -.003), (W_, .003)) for j in range(1, len(V[0])-1, 2)]
+    [boule(u*.30, -.075, .28+v*.36, .012, 'kms', (1, .5, 1), 8, 5) for u in (-1, 0, 1) for v in range(4)]
+def h_carton():   # un grand carton de déménagement, retourné : on est dessous ; une fente pour regarder
+    w, d, h = .40, .36, .84; fe = [(-.13, .13, .54, .62)]
+    q = lambda a, b, c, e, y: G.add([(a, y, c), (b, y, c), (b, y, e), (a, y, e)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kc1', L=9)
+    q(-w, w, .0, .54, -d); q(-w, w, .62, h, -d); q(-w, -.13, .54, .62, -d); q(.13, w, .54, .62, -d); q(-w, w, 0, h, d); [G.add([(s*w, -d, 0), (s*w, d, 0), (s*w, d, h), (s*w, -d, h)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kk2', L=9) for s in S2]; G.add([(-w, -d, h), (w, -d, h), (w, d, h), (-w, d, h)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kk2', L=9)
+    bx(-w, w, -.032, .032, h, h+.002, 'kad', .0005, 9); bx(-.032, .032, -d-.003, -d-.001, .64, h, 'kad', .0005, 9); [bx(a, a+.20, -d-.003, -d-.001, z, z+.018, 'kk3', .0005, 9) for a, z in ((-.34, .30), (-.34, .26), (-.34, .22))]; bx(.12, .30, -d-.003, -d-.001, .16, .36, 'kk3', .0005, 9)
+    [G.add([(s*w, -d, 0), (s*w, d, 0), (s*(w+.10), d-.03, .015), (s*(w+.10), -d+.03, .015)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kk3', L=9) for s in S2]
+def h_armoire():   # creuse : le fond, les côtés, le vantail de gauche
+    bx(-.41, .41, .22, .25, .06, 1.70, 'ka2', .004, 9); [bx(s*.41-.02, s*.41+.02, -.24, .25, .06, 1.70, 'kar', .008, 9) for s in S2]; bx(-.41, .41, -.24, .25, .06, .11, 'ka2', .006, 9); bx(-.45, .45, -.29, .27, 1.68, 1.76, 'ka2', .015, 9); bx(-.44, .44, -.28, .26, 0, .08, 'ka2', .012, 9)
+    bx(-.395, -.02, -.245, -.222, .12, 1.67, 'kar', .008, 9); bx(-.34, -.08, -.252, -.244, .30, 1.52, 'kmi', .004, 9); [bx(a, b, -.256, -.246, c, d, 'ka2', .003, 9) for a, b, c, d in ((-.36, -.34, .28, 1.54), (-.08, -.06, .28, 1.54), (-.36, -.06, .28, .30), (-.36, -.06, 1.52, 1.54))]; boule(-.05, -.262, .90, .016, 'kla', (1, 1, 1), 10, 7)
+def h_vantail(): bx(-.40, 0, -.012, .012, .12, 1.67, 'kar', .008, 9); [bx(-.34, -.06, s*.020-.004, s*.020+.004, a, b, 'ka2', .004, 9) for a, b in ((.22, .82), (.96, 1.56)) for s in S2]; [boule(-.36, s*.028, .90, .016, 'kla', (1, 1, 1), 10, 7) for s in S2]
+def h_bache():   # une vieille bâche jetée sur un tas
+    f = lambda x, y: .86*min(1, max(0, (1-abs(x/.47)**5))*max(0, (1-abs(y/.42)**5)))**.55; n = F3(34, 20, 11); V = []
+    for i in range(n+1):
+        r = []
+        for j in range(n+1): x, y = -.47+.94*i/n, -.42+.84*j/n; z = f(x, y); b = 1-z/.86; r.append((x*(1+.05*b*math.sin(y*23)), y*(1+.06*b*math.sin(x*21+1)), max(0, z*(.90+.10*math.sin(x*7+1)*math.cos(y*6))+.018*math.sin(x*17+y*9)*(1-b))))
+        V.append(r)
+    nappe(V, 'kbl', vers=(0, 0, 1), L=9, double=True); lisr([(-.45, -.30, .10), (-.30, -.42, .32), (.05, -.45, .40), (.32, -.42, .30), (.46, -.28, .08)], .008, 'kad', 6, 1)
+def h_tonneau():
+    n = F3(20, 14, 9); R_ = lambda z: .315+.045*math.sin(pi*z/.90)
+    for i in range(n):
+        a, b = 2*pi*i/n+.008, 2*pi*(i+1)/n-.008; Z = np.linspace(0, .90, F3(9, 6, 4)); [nappe([[((R_(z)+o)*math.cos(t), (R_(z)+o)*math.sin(t), z) for t in np.linspace(a, b, 3)] for z in Z], ('kbo', 'kb6', 'kb7')[i % 3], vers=(math.cos((a+b)/2)*s, math.sin((a+b)/2)*s, 0), L=9) for o, s in ((0, 1), (-.022, -1))]
+        G.add([(rr*math.cos(t), rr*math.sin(t), .90) for rr, t in ((R_(.9)-.022, a), (R_(.9), a), (R_(.9), b), (R_(.9)-.022, b))], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], 'kb7', L=9)
+    for z in (.06, .27, .62, .83): nappe([[((R_(z+h)+.008)*math.cos(t), (R_(z+h)+.008)*math.sin(t), z+h) for t in np.linspace(0, 2*pi, F3(37, 25, 15))] for h in (0, .035)], 'kru', L=9, double=True)
+def h_couvercle(): lathe(0, 0, 0, [(0, 0), (.315, 0), (.325, .008), (.325, .022), (.315, .030), (0, .030)], 'kb6', F3(36, 24, 14), L=9); bx(-.03, .03, -.29, .29, .030, .050, 'kbo', .004, 9); [bx(a-.001, a+.001, -.29, .29, .0295, .0315, 'ktr', .0002, 9) for a in (-.2, -.1, .1, .2)]
+def h_malle():
+    for a, b, c, d in ((-.44, .44, -.27, -.25), (-.44, .44, .25, .27), (-.44, -.42, -.27, .27), (.42, .44, -.27, .27), (-.44, .44, -.27, .27)): bx(a, b, c, d, 0, .50 if d-c < .1 or b-a < .1 else .03, 'kve', .006, 9)
+    [bx(a, a+.035, -.276, .276, .0, .10, 'kb7', .004, 9) for a in (-.32, .285)]; [bx(a, a+.035, s*.273-.004, s*.273+.004, 0, .49, 'kb7', .003, 9) for a in (-.32, .285) for s in S2]; bx(-.05, .05, -.282, -.270, .36, .48, 'kla', .004, 9); [bx(s*.445-.012, s*.445+.012, -.08, .08, .28, .32, 'kru', .008, 9) for s in S2]
+def h_couvmalle():   # l'axe : l'arête du fond
+    X = lambda t: [(x, -.27+.275*math.cos(t), .02+.13*math.sin(t)) for x in np.linspace(-.45, .45, 5)]; nappe([X(t) for t in np.linspace(0, pi, F3(13, 9, 6))], 'kve', vers=(0, 0, 1), L=9, double=True); [bx(-.45, .45, a, b, -.0, .03, 'kb7', .004, 9) for a, b in ((-.55, -.535), (-.005, .01))]
+    [nappe([[(x, -.27+.281*math.cos(t), .02+.136*math.sin(t)) for x in (a, a+.035)] for t in np.linspace(0, pi, 9)], 'kb7', vers=(0, 0, 1), L=9, double=True) for a in (-.32, .285)]; [G.add([(s*.45, -.27+.275*math.cos(t), .02+.13*math.sin(t)) for t in np.linspace(0, pi, 9)], [np.array([list(range(9)), list(range(8, -1, -1))])], 'kve', L=9) for s in S2]
+def h_planche():
+    with G.at(-.40, 0, 0): G.st.append((np.diag([.80/(LP-.125), 1, .86]), V3((0, 0, 0)))); planches('', LP/2, 0, 1); G.st.pop()
+def h_rideau():   # l'étagère : en haut les bocaux, en bas un vieux rideau
+    [bx(x-.018, x+.018, y-.018, y+.018, 0, 1.70, 'kbo', .004, 9) for x in (-.42, .42) for y in (-.20, .22)]; [bx(-.44, .44, -.22, .24, z, z+.022, 'kb6', .004, 9) for z in (.92, 1.30, 1.66)]
+    for i in range(F3(16, 10, 6)):
+        x, z = -.36+(i % 8)*.10, (.942, 1.322)[i//8 % 2]; q = (i*7) % 5; y = -.08+((i*3) % 4)*.06
+        bocal(x, y, z, .040, .15, ('kv2', 'kve', 'kem')[i % 3]) if q < 3 else lathe(x, y, z, [(.036, 0), (.036, .17), (.014, .22), (.014, .29)], 'kve', 10, L=9)
+    carton(-.10, .02, 1.682, .40, .28, .22, .1, 0, 'kk2'); lisr([(-.42, -.235, .89), (.42, -.235, .89)], .007, 'kru', 6, 1)
+def h_tissu(): nappe([[(x, .022*math.sin(x*44)*(.5+.5*(1-z/.9))+.006*math.sin(x*97), z) for x in np.linspace(0, .84, F3(60, 34, 16))] for z in np.linspace(.03, .885, F3(8, 5, 3))], 'ktx', vers=(0, -1, 0), L=9, double=True)
+CACHE = ['matelas', 'carton', 'armoire', 'vantail', 'bache', 'tonneau', 'couvercle', 'malle', 'couvmalle', 'planche', 'rideau', 'tissu']
 def dedans():
     for i, (r, (ax, c, v), etat, k) in enumerate(PIECES):
         cx, cy = (r[0]+r[2])/2*C, (r[1]+r[3])/2*C; vers = 1 if (ax == 'x' and c == r[2]) or (ax == 'y' and c == r[3]) else -1; rz = {('x', 1): pi/2, ('x', -1): -pi/2, ('y', -1): 0, ('y', 1): pi}[ax, vers]
         if k:
             with G.at(cx, cy, 0, rz=rz): pile(k)
-        ax == 'x' and vers and 0; porte(ax, c, v, etat, NUMS[i], vers)
+        porte(ax, c, v, etat, NUMS[i], vers)
 NUMS = [str(n) for n in (14, 12, 9, 15, 13, 21, 23, 20, 24, 25, 31, 33, 28, 30, 34, 36, 32, 38, 41, 43, 45, 42, 44, 7, 5, 3, 47, 48, 50)]
 def escaliers():
     for nom, r, d in ESC:
@@ -259,10 +288,13 @@ def tout(loin):
     murs_zone(S, P, HC, .52, [(2, -1), (4, 25), (36, 20)]); sols(S)
     for r, p, e, k in PIECES:   # (derrière un cadenas, on ne voit rien : pas de pièce)
         if e != 'c': murs_zone(cas(r), [p], HC, .10); sols(cas(r))
-    vider(); escaliers(); vider(); dedans(); tuyaux(); fils(); [ampoule(x*C, y*C) for x, y, _ in LUM]; G.objet('lum_ca'); [verre_a(x*C, y*C) for x, y, _ in LUM]
+    vider(); escaliers(); vider(); dedans(); tuyaux(); G.objet('b_h')
+    for i, n in enumerate(CACHE):
+        with G.at(i*3., 0, 0): globals()['h_'+n]()
+    vider(); G.objet('b_ca'); fils(); [ampoule(x*C, y*C) for x, y, _ in LUM]; G.objet('lum_ca'); [verre_a(x*C, y*C) for x, y, _ in LUM]
 if __name__ == '__main__':
     t1 = time.time(); tout(False); _U = {e[2] for o in G.objs.values() for e in o}; [MAT.pop(q) for q in list(MAT) if q not in _U]
-    D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in ('b_ca', 'lum_ca')}; bois = np.array([q['tex'] == 'bois' for q in MAT.values()])
+    D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in ('b_ca', 'b_h', 'lum_ca')}; bois = np.array([q['tex'] == 'bois' for q in MAT.values()])
     def fil(D): k = bois[D['M']]; D['U'][k] = D['U'][k][:, ::-1]   # le fil du bois, dans le sens de la matière « veine »
     def bord(D):   # l'enduit : sa marge, sommet par sommet, dans L
         L_ = np.zeros((len(D['V']), 3)); im = {n: i for i, n in enumerate(MAT)}
@@ -272,12 +304,22 @@ if __name__ == '__main__':
     [fil(D) for D in D0.values()]; print({n: len(d['T']) for n, d in D0.items()}, round(time.time()-t1), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
     TMP = os.environ.get('TMPDIR', '/tmp')+'/caves_fgh.pkl'
-    if MOB: copier(D0['b_ca'], pickle.load(open(TMP, 'rb'))['b_ca']); bord(D0['b_ca'])
+    if MOB: [copier(D0[q], pickle.load(open(TMP, 'rb'))[q]) for q in ('b_ca', 'b_h')]; bord(D0['b_ca']); D0['b_h']['L'] = np.zeros((len(D0['b_h']['V']), 3))
     else:
         scene(); fond((1, 1, 1), 0); o, D = poser('b_ca'); fil(D); [lampe((x*C, y*C, 1.80), 80*k, (1, 1, 1), .05) for x, y, k in LUM]
         for r, (ax, c, v), e, k in PIECES:   # derrière les portes, il ne reste que ce qui passe du couloir, et un peu de jour gris d'un soupirail
             e != 'c' and lampe(((r[0]+r[2])/2*C, (r[1]+r[3])/2*C, 1.35), 30, (1, 1, 1), .22)
         for nom, r, d in ESC: lampe(((r[0]+r[2])/2*C+d[0]*.9, (r[1]+r[3])/2*C+d[1]*.9, 2.75), 60, (1, 1, 1), .25)
         c_ = bpy.context.scene.cycles; c_.max_bounces = 5; c_.diffuse_bounces = 4; c = cuire(o, SPP); print('cuit', round(time.time()-t1), 's', flush=True); c = remplir(D, c); J = lisse(D, c, r=.05).mean(1, keepdims=True); print(np.percentile(J, [2, 25, 50, 75, 98]).round(4)); J = 2.5*(1-np.exp(-J*.55))+.012; D['J'] = np.repeat(J, 3, 1); bord(D); D0['b_ca'] = D
+        scene(); fond((1, 1, 1), .9); o, D = poser('b_h'); fil(D); bpy.ops.mesh.primitive_plane_add(size=80, location=(15, 0, -.002)); c = cuire(o, SPP); c = remplir(D, c); J = lisse(D, c, r=.03).mean(1, keepdims=True); print('cachettes', np.percentile(J, [2, 25, 50, 75, 98]).round(3)); J = J/np.percentile(J, 90); D['J'] = np.repeat(np.clip(J, .03, 1.2), 3, 1); D['L'] = np.zeros((len(D['V']), 3)); D0['b_h'] = D
         pickle.dump(D0, open(TMP, 'wb'))
+    def part(D, k):   # les triangles choisis, et leurs sommets
+        T = D['T'][k]; u, inv = np.unique(T, return_inverse=True); return {a: (inv.reshape(-1, 3) if a == 'T' else b[u] if hasattr(b, '__len__') and len(b) == len(D['V']) else b) for a, b in D.items()}
+    D = D0.pop('b_ca'); c = D['V'][D['T']].mean(1)/C; Z = np.zeros(len(c), int)-1; ZN = []   # une zone par pièce, par escalier, par bout de couloir : le jeu ne dessine que ce qu'on peut voir
+    for n, q in [(f'p{i}', p[0]) for i, p in enumerate(PIECES) if p[2] != 'c']+[(f'e{i}', e[1]) for i, e in enumerate(ESC)]: k = (Z < 0) & (c[:, 0] > q[0]) & (c[:, 0] < q[2]) & (c[:, 1] > q[1]) & (c[:, 1] < q[3]); Z[k] = len(ZN); ZN.append(n)
+    CO = [(-1, -8, 3, -1), (-1, -1, 3, 6), (-1, 6, 3, 13.2), (3, 10, 7, 14), (3, 13, 11, 19), (3, 19, 7, 27), (7, 23, 15, 31), (15, 23, 23, 27), (19, 19, 23, 23), (23, 19, 31, 23), (31, 19, 43, 23)]
+    for i, q in enumerate(CO): k = (Z < 0) & (c[:, 0] > q[0]) & (c[:, 0] <= q[2]) & (c[:, 1] > q[1]) & (c[:, 1] <= q[3]); Z[k] = len(ZN); ZN.append(f'c{i}')
+    Z[Z < 0] = len(ZN)-1; D0.update({n: part(D, Z == i) for i, n in enumerate(ZN) if (Z == i).any()}); H = D0.pop('b_h'); c = H['V'][H['T']].mean(1); D0.update({'h_'+n: part(H, np.round(c[:, 0]/3) == i) for i, n in enumerate(CACHE)})
+    for i, n in enumerate(CACHE): D0['h_'+n]['V'] = D0['h_'+n]['V']-V3((i*3., 0, 0))
+    print({n: len(d['T']) for n, d in D0.items()})
     D0['lum_ca'].update(J=np.full((len(D0['lum_ca']['V']), 3), 1.), L=np.zeros((len(D0['lum_ca']['V']), 3))); [q.update(tex='veine') for q in MAT.values() if q['tex'] == 'bois']; os.makedirs(OUT, exist_ok=True); f = f"{OUT}/caves_fgh{'-l' if MOB else ''}.bin"; ecrire(f, D0, {'dedans': 1}); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t1), 's')
