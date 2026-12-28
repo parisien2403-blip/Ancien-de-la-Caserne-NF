@@ -8834,7 +8834,8 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
         for (const o of [...g.children]) scene.attach(o); scene.remove(g);   // (posées à plat dans la scène : elles se fondent avec le décor, c'est plus léger)
         const lg = mo === "clio" ? 1.9 : 1.82, la = .86, c = Math.abs(Math.cos(rot)) > .5; VO.push(c ? [x - lg, x + lg, z - la, z + la] : [x - la, x + la, z - lg, z + lg]); };
       if (!sansVoituresSH) for (const z of [.4, 2.7, 5.0]) garer(-5.0, z, Math.PI);   // côté mess : l'une à côté de l'autre, le pare-brise face au mess (on passe encore sur le trottoir, devant)
-      if (!sansVoituresSH) for (const z of [.4, 2.7]) garer(5.0, z, 0);
+      const DLO = AUTOS() && id === "grande" && !voituresRE && !sansVoituresGB && !sansVoituresSH; if (DLO) { n = 5; const g = MD.autos.creer(scene, "adlo", null, { garee: true }); g.position.set(5.9, haut(5.9, 1.5), 1.5); g.rotation.y = Math.PI - .16; scene.add(g); L.voituresG.push(g); VO.push([3.55, 8.2, .35, 2.65]); }   /* (10.611 : la DeLorean, à la place des deux voitures côté salle des fêtes, le nez vers la cour) */
+      else if (!sansVoituresSH) for (const z of [.4, 2.7]) garer(5.0, z, 0);
       if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { L.sceneG = scene; for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); VO.push([x - .5, x + .45, -16.5, -14.2]); }
         for (const [x, z, c] of [[8.55, -13.2, .1], [8.55, -12.3, .06]]) { const g = MD.autos.creer(scene, "avel", null, { garee: true }); g.position.set(x, haut(x, z), z); g.rotation.y = Math.PI + c; scene.add(g); L.voituresG.push(g); VO.push([x - .85, x + .85, z - .3, z + .3]); } }   /* (10.602 : deux vélos) */   /* (10.537 : les motos de la gendarmerie, en rang) */
       // côté salle des fêtes, pareil (pas devant sa porte)
@@ -17058,7 +17059,7 @@ function chercherAction(t) {
     else if (M.L.hv && M.L.delorean && M.L.delorean.visible && Math.hypot(x - M.L.posDelorean[0], z - M.L.posDelorean[1]) < 3) a = { type: "rentrer2026", label: "⚡ Rentrer en 1990 avec Doc" };
     else if (M.L.masqueHW && M.L.masqueHW.visible && !M.halloween && !M.L.apo && !M.L.sh && Math.hypot(x - M.L.masqueHW.position.x, z - M.L.masqueHW.position.z) < 1.1) a = { type: "masqueHW", label: "🎭 Ramasser le masque" };
     else if (M.L.afficheApo && M.L.afficheApo.visible && !M.L.apo && Math.hypot(x - M.L.afficheApo.position.x, z - M.L.afficheApo.position.z) < Math.max(.7, M.L.afficheApo.scale.x * .7)) a = { type: "affiche1996", label: "📰 Ramasser l'affiche" };
-    else if ((M.L.gareesQU || M.lieu === "grande" && M.L.voituresG) && !M.course && !modeRE() && !M.halloween && (a = autoGaree(x, z))) ;   // (10.601 : prendre une voiture, une moto garée)
+    else if ((M.L.gareesQU || M.lieu === "grande" && M.L.voituresG || M.parcAutos && M.parcAutos.some(P => P.L === M.L)) && !M.course && !modeRE() && !M.halloween && (a = autoGaree(x, z))) ;   // (10.601 : prendre une voiture, une moto garée)
     else if (M.L.cabineTel && !estApo(M.lieu) && !moi.cible && (!moi.etg || moi.etg.n === 0) && Math.hypot(x - M.L.cabineTel[0], z - M.L.cabineTel[1]) < 1.15) a = { type: "composer", label: "☎️ Composer un numéro" };
     else if (M.L.afficheGB && Math.hypot(x - AFFICHE_GB.x, z - (AFFICHE_GB.z + .7)) < 1.25) a = { type: "gbAffiche", label: "👻 As-tu peur des fantômes ?" };   // (l'affiche du film, au mess)
     else if (M.L.vf82 && Math.hypot(x - M.L.vf82[0], z - M.L.vf82[1]) < 3.6) a = { type: "videoFutur", label: "📼 Louer un film" };
