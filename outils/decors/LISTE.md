@@ -252,3 +252,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `hante.py` → `rue/hante` : l'appartement hanté (escalier C, 1979), six lumières séparées, objets mobiles `o_*` ; `hante_peint.py` → les papiers peints `matieres/h79*` ; `hantee.py` (par `gens.py`) → `perso/hantee`, la Dame aux coquelicots.
 - La voix de la télé (appartement hanté) : `public/sons/hante-tele.mp3`, voix fournie par la famille, passée au filtre « vieux poste ».
 - `hante_sons.py` → `public/sons/hante/*.mp3` : les bruits de l’appartement hanté, vrais enregistrements CC0 (sources : `hante_sons_credits.md`).
+- `public/sons/hante/musique1|musique1-l|musique2.mp3` : la musique de fin fournie par le joueur n° 1, coupée à 21 s / 2 min 22 ; la porte claque à 26 s de `musique2`.
