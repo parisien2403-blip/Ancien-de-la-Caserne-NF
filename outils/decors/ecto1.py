@@ -8,12 +8,25 @@ def _r(a, b):
     global _E
     assert _E.count(a) == 1, (a, _E.count(a)); _E = _E.replace(a, b)
 _r("PB(.02, s*.35), PB(.30, s*.10), PB(.55, s*.02+.12)", "PB(.02, s*.06), PB(.045, s*.30), PB(.05, s*.60)"); _r("vit(1.07, 'ec', .004);", "vit(1.09, 'ec', .003); vit(1.02, 'eno', .0045);")
+# (10.624) le hayon à part, sur ses charnières du haut : le panneau découpé dans l'arrière, son envers
+_r("""    nappe([[(XA(z)-.05*(1-(y)**2), y*YA(z), z) for y in np.linspace(-1, 1, F3(17, 11, 7))] for z in np.r_[np.linspace(.40, 1.0, 6), np.linspace(1.06, 1.55, 6)]], 'eb', vers=(-1, 0, 0), L=.3)
+""", """    WH = lambda z: I_(z, (.5, 1., 1.5), (.60, .60, .55)); PH = lambda y, z, e=0: (XA(z)-.05*(1-(y/YA(z))**2)+e, y, z); ZH = np.r_[np.linspace(.50, 1.0, 6), np.linspace(1.06, 1.50, 6)]
+    for s in S2: nappe([[PH(s*(WH(z)+(YA(z)-WH(z))*t), z) for t in (0, .33, .66, 1)] for z in np.r_[.40, ZH, 1.55]], 'eb', vers=(-1, 0, 0), L=.3); nappe([[PH(s*WH(z), z, e) for e in (0, .05)] for z in ZH], 'eg', vers=(0, -s, 0), L=.3)
+    for a, b in ((.40, .50), (1.50, 1.55)): nappe([[PH(y*WH(z), z) for y in np.linspace(-1, 1, F3(15, 9, 5))] for z in (a, b)], 'eb', vers=(-1, 0, 0), L=.3)
+    nappe([[PH(y*.60, .50, e) for y in np.linspace(-1, 1, 7)] for e in (0, .07)], 'ec', vers=(0, 0, 1), L=.3); nappe([[PH(y*.55, 1.50, e) for y in np.linspace(-1, 1, 7)] for e in (0, .05)], 'eg', vers=(0, 0, -1), L=.3)
+    G.objet(N('ec_coffre')); _at = G.at(2.50, 0, -1.50); _at.__enter__(); ZK = np.r_[np.linspace(.506, 1.0, 6), np.linspace(1.06, 1.494, 6)]
+    nappe([[PH(y*(WH(z)-.006), z) for y in np.linspace(-1, 1, F3(17, 11, 7))] for z in ZK], 'eb', vers=(-1, 0, 0), L=.3); ZG_ = [z for z in ZK if z <= 1.02]; nappe([[PH(y*(WH(z)-.012), z, .035) for y in np.linspace(-1, 1, F3(17, 11, 7))] for z in ZG_], 'egr', vers=(1, 0, 0), L=.3)
+    for s in S2: nappe([[PH(s*(WH(z)-.006), z), PH(s*(WH(z)-.012), z, .035), PH(s*(WH(z)-.055), z, .035), PH(s*(WH(z)-.055), z, .012)] for z in ZK], 'egr', vers=None, L=.3, double=True)
+    nappe([[PH(y*.594, .506, e) for y in np.linspace(-1, 1, 7)] for e in (0, .035)], 'egr', vers=(0, 0, -1), L=.3)
+    LOIN or [boite(*sorted((PH(s*.40, 1.45, .02)[0], PH(s*.40, 1.45, .06)[0])), s*.40-.02, s*.40+.02, 1.40, 1.50, 'ec', .004) for s in S2]
+""")
+_i = _E.index("    embleme(lambda u, v, e=0: AR(e)"); _k = _E.index("\n", _i); _E = _E[:_k]+"\n    _at.__exit__(None, None, None); G.objet(N('ec_corps'))"+_E[_k:]
 exec(_E); _Q = open(_J+'/delorean.py').read().split('\n'); exec('\n'.join(l for l in _Q if l.startswith(('def cable(', 'def boite(')))); vis = lambda x, y, z, r=.004, m='ec': LOIN or MOB or boule(x, y, z, r, m, (.5, 1, 1), 6, 3)
 _i = next(i for i, l in enumerate(_Q) if l.startswith('def cyl(')); _k = _i+1
 while _Q[_k].startswith(' '): _k += 1
 exec('\n'.join(_Q[_i:_k]))
 for n, c, r, m in (('epl', '#26282c', .62, 0), ('epl2', '#383b40', .55, 0), ('eno2', '#101114', .45, 0), ('egr', '#8b9096', .35, .7), ('ecr', '#efe6cf', .6, 0), ('ejo', '#e8b51e', .3, 0), ('ev2', '#9cc47e', .32, 0), ('esa', '#c9b78f', .8, 0), ('eol', '#6a6f4a', .5, 0), ('ebo', '#8a6238', .7, 0), ('epa', '#f2efe6', .9, 0), ('efil', '#b8301f', .5, 0),
-    ('lro', '#ff2a20', .3, 0), ('lve', '#28e06a', .3, 0), ('lam', '#ffb23a', .3, 0), ('lbl', '#3f7dff', .3, 0), ('lga', '#ffd9a0', .3, 0)): mat(n, c, rough=r, metal=m)
+    ('lro', '#ff2a20', .3, 0), ('lve', '#28e06a', .3, 0), ('lam', '#ffb23a', .3, 0), ('lbl', '#3f7dff', .3, 0), ('lga', '#ffd9a0', .3, 0), ('ecv', '#c8703a', .3, .9), ('ehb', '#2f62b8', .45, 0)): mat(n, c, rough=r, metal=m)
 # ------------------------------------------------------------------ le toit, d'après les vues
 ZG = lambda x, y: 1.505+.105*(1-abs(min(1, abs(y)/.80))**3.2)**.7*(1.-.35*max(0, (abs(x+.7)-1.2)/1.1)**2)   # le dessus du toit
 def projo(x, y, z, r, d=1):   # un phare chromé, son verre
@@ -126,6 +139,52 @@ def volant():   # l'origine au moyeu, l'axe vers le conducteur (-x)
         with G.at(0, s*.190, -.012): lisr([(0, 0, -.022), (0, s*.003, 0), (0, 0, .022)], .0150, 'ec', F3(10, 7, 4), 2)
     rond(0, 0, 0, -1, [(.050, -.03), (.052, .010), (.046, .024), (.040, .028)], 'ec', 30); rond(0, 0, 0, -1, [(.040, .027), (.022, .035), (0, .037)], 'egr', 26)
     if not LOIN: tour_([(-.0355, y, z) for y, z in ((-.014, .010), (.014, .010), (.012, -.006), (0, -.018), (-.012, -.006))], .0014, 'ec', 4); [lisr([(-.0372, -.012, z), (-.0372, .012, z)], .0015, m, 4, 1) for z, m in ((.004, 'er'), (-.003, 'ecr'))]
+_T = lambda *q: tuple(q); _O = _T((.42, 1, 0, .6), (0, .6, 0, .4), (0, .4, .42, 0), (.42, 0, .85, .4), (.85, .4, .85, .6), (.85, .6, .42, 1))
+for _c, _t in dict(A=_T((0, 0, .42, 1), (.42, 1, .85, 0), (.18, .4, .66, .4)), B=_T((0, 0, 0, 1), (0, 1, .7, .8), (.7, .8, 0, .52), (0, .52, .8, .26), (.8, .26, 0, 0)), D=_T((0, 0, 0, 1), (0, 1, .5, 1), (.5, 1, .85, .6), (.85, .6, .85, .4), (.85, .4, .5, 0), (.5, 0, 0, 0)), E=_T((0, 0, 0, 1), (0, 1, .8, 1), (0, .5, .6, .5), (0, 0, .8, 0)), F=_T((0, 0, 0, 1), (0, 1, .8, 1), (0, .5, .6, .5)), G=_T((.85, .85, .42, 1), (.42, 1, 0, .5), (0, .5, .42, 0), (.42, 0, .85, .2), (.85, .2, .85, .45), (.85, .45, .5, .45)),
+    L=_T((0, 1, 0, 0), (0, 0, .8, 0)), M=_T((0, 0, 0, 1), (0, 1, .42, .4), (.42, .4, .85, 1), (.85, 1, .85, 0)), N=_T((0, 0, 0, 1), (0, 1, .8, 0), (.8, 0, .8, 1)), O=_O, P=_T((0, 0, 0, 1), (0, 1, .8, .85), (.8, .85, .8, .62), (.8, .62, 0, .48)), R=_T((0, 0, 0, 1), (0, 1, .8, .85), (.8, .85, .8, .62), (.8, .62, 0, .48), (.3, .48, .85, 0)), S=_T((.8, .88, .4, 1), (.4, 1, 0, .78), (0, .78, .8, .28), (.8, .28, .42, 0), (.42, 0, 0, .12)), U=_T((0, 1, 0, .25), (0, .25, .42, 0), (.42, 0, .85, .25), (.85, .25, .85, 1))).items(): TRAITS.setdefault(_c, _t)
+def soute():   # (10.624) dedans, derrière le hayon : le plancher de tôle, les flancs garnis, les deux glissières ; le chariot et sa machine à garder les bocaux, à part (il coulisse) ; la manette, la griffe
+    G.objet(N('ec_soute')); XF, XB, W, Z0 = -1.13, -2.955, .625, .50
+    nappe([[(x, y, Z0) for y in (-W, 0, W)] for x in np.linspace(XB, XF, 6)], 'egr', vers=(0, 0, 1), L=.4); nappe([[(XF, y, z) for y in (-.88, .88)] for z in (Z0, 1.49)], 'epl2', vers=(-1, 0, 0), L=.4)
+    for s in S2: nappe([[(x, s*W, z) for x in np.linspace(XB, XF, 6)] for z in (Z0, 1.0)], 'epl2', vers=(0, -s, 0), L=.4); nappe([[(x, s*y, 1.0) for y in (W, .90)] for x in np.linspace(-2.72, XF, 5)], 'epl', vers=(0, 0, 1), L=.4)
+    if LOIN: return
+    [boite(x-.004, x+.004, -W+.01, W-.01, Z0, Z0+.006, 'ec', .002) for x in np.linspace(-2.85, -1.25, F_(17, 9))]
+    for s in S2:   # les glissières fixes, leurs butées
+        boite(-2.92, -1.20, *sorted((s*.232, s*.290)), Z0, Z0+.016, 'ec', .003); [boite(-2.92, -1.20, *sorted((s*a, s*b)), Z0, Z0+.062, 'ec', .003) for a, b in ((.232, .240), (.282, .290))]; boite(-1.24, -1.20, *sorted((s*.22, s*.30)), Z0, Z0+.09, 'er', .006)
+        [boite(x-.012, x+.012, *sorted((s*(W-.012), s*W)), Z0+.02, .99, 'ec', .003) for x in (-2.6, -2.1, -1.6)]
+    # à gauche, trois petites bouteilles sanglées et un tuyau roulé ; à droite, la caisse à outils, les câbles, l'extincteur
+    for i, m in enumerate(('ejo', 'ev2', 'ejo')): lathe(-2.44+i*.17, .52, Z0+.01, [(.055, 0), (.066, .012), (.068, .03), (.068, .30), (.052, .345), (.022, .365), (.022, .40), (0, .402)], m, F3(18, 11, 6), L=9); boule(-2.44+i*.17, .52, Z0+.42, .018, 'ec', (1.3, 1, .8), 8, 5)
+    [boite(-2.53, -2.02, .445, .455, z, z+.022, 'en', .003) for z in (.62, .75)]; [tube([(-1.62+(.13+j*.004)*math.cos(t), .585-j*.022, .74+(.13+j*.004)*math.sin(t)) for t in np.linspace(0, 2*pi, 25)], .0125, 'ejo' if j % 2 else 'en', 7, L=9) for j in range(4)]
+    boite(-2.70, -2.24, -.60, -.40, Z0+.006, .69, 'er', .012); boite(-2.71, -2.23, -.605, -.395, .69, .735, 'er', .014); lisr([(-2.58, -.50, .735), (-2.56, -.50, .775), (-2.38, -.50, .775), (-2.36, -.50, .735)], .008, 'ec', 7, 2); [boite(x-.018, x+.018, -.396, -.390, .665, .715, 'ec', .003) for x in (-2.60, -2.34)]
+    lathe(-1.98, -.52, Z0+.01, [(.055, 0), (.062, .02), (.062, .33), (.045, .38), (.018, .40), (.018, .43), (0, .432)], 'er', F3(18, 11, 6), L=9); lisr([(-1.98, -.52, .92), (-1.93, -.50, .93), (-1.90, -.47, .80)], .008, 'en', 6, 4); boite(-2.045, -1.915, -.459, -.455, .62, .74, 'epa', .001)
+    for k in range(3): cable([(-1.72+k*.05, -.60, .97), (-1.70+k*.05, -.57, .80-k*.03), (-1.52+k*.02, -.57, .74-k*.03), (-1.36+k*.03, -.60, .97)], .010, ('en', 'efil', 'ejo')[k], 7)
+    lisr([(-1.98, .10, .52), (-1.70, .12, .505), (-1.45, .18, .54), (-1.20, .20, .70), (-1.14, .20, .80)], .020, 'en', 9, 5); boite(-1.17, -1.13, .10, .30, .76, .96, 'eol', .008); [boite(x-.16, x+.16, -.05, .05, 1.462, 1.488, 'ec', .008) for x in (-2.05,)]
+    G.objet(N('ec_svoy')); boite(-2.19, -1.91, -.036, .036, 1.456, 1.463, 'lga', .002); [boule(-1.172, .14+i*.04, .92, .009, m, (.6, 1, 1), 8, 5) for i, m in enumerate(('lve', 'lve', 'lam', 'lro'))]
+def chariot():
+    G.objet('ec_rail'); Z = .582
+    for s in S2:
+        boite(-2.86, -1.30, *sorted((s*.246, s*.276)), .520, .556, 'egr', .003); boite(-2.86, -1.96, *sorted((s*.250, s*.272)), .556, Z, 'ec', .003); [cyl((x, s*.243, .538), (x, s*.279, .538), .017, 'en', F3(12, 8, 5)) for x in (-2.80, -2.35, -1.85, -1.36)]
+    boite(-2.88, -1.96, -.315, .315, Z, Z+.022, 'ec', .006); boite(-2.90, -2.865, -.335, .335, Z-.045, Z+.055, 'er', .010); lisr([(-2.90, -.17, Z+.005), (-2.955, -.16, Z+.005), (-2.955, .16, Z+.005), (-2.90, .17, Z+.005)], .0125, 'ec', F3(10, 7, 4), 3)
+    z0 = Z+.022; z1 = .905; boite(-2.74, -2.00, -.275, .275, z0, z1, 'eph', .028); boite(-2.75, -1.99, -.283, .283, z0+.02, z0+.062, 'er', .010); boite(-2.75, -1.99, -.283, .283, z1-.050, z1-.022, 'ec', .008)
+    # le pupitre de derrière : la tôle noire, deux cadrans, les bascules, le relais, la plaque
+    boite(-2.752, -2.738, -.235, .235, z0+.075, z1-.060, 'eno2', .008); zc = (z0+z1)/2+.012; [cadran(-2.7535, y, zc+.012, .040, a) for y, a in ((.165, 1.0), (.065, 2.2))]
+    if not LOIN and not MOB:
+        [lisr([(-2.753, .02-i*.034, zc-.045), (-2.772, .02-i*.034, zc-.036)], .0042, 'ec', 6, 1) for i in range(6)]; [vis(-2.753, y, z, .006) for y in (-.222, .222) for z in (z0+.088, z1-.073)]
+        lettre('GARDE-FANTOMES', -2.7535, -.085, zc+.052, .021, 'ecr', .0012); lettre('POSER LE BOCAL - TOURNER - FERMER', -2.7535, .115, zc-.070, .0095, 'ecr', .0008)
+        for s in S2: [boite(x-.030, x+.030, *sorted((s*.274, s*.279)), z0+.10+j*.022, z0+.108+j*.022, 'eno2', .001) for x in (-2.56, -2.46) for j in range(5)]
+    # le puits : la bague chromée, la couronne noire à crans, le fond ; les trois embases des griffes
+    cx = -2.44; lathe(cx, 0, z1-.012, [(.262, 0), (.262, .020), (.250, .030), (.205, .032), (.196, .022), (.190, -.030), (.02, -.034), (0, -.034)], 'ec', F3(44, 26, 14), L=9); lathe(cx, 0, z1-.045, [(.189, 0), (.10, .004), (.09, -.004), (0, -.004)], 'eno2', F3(32, 20, 12), L=9)
+    LOIN or [boule(cx+.228*math.cos(a), .228*math.sin(a), z1+.020, .0085, 'eno2', (1, 1, .6), 7, 4) for a in np.arange(24)*pi/12]
+    for a in GRF: x, y = cx+.226*math.cos(a), .226*math.sin(a); boite(x-.022, x+.022, y-.022, y+.022, z1+.010, z1+.055, 'er', .006)
+    # derrière : le condensateur à ailettes, ses deux colonnes de cuivre, la grosse gaine jaune, le tuyau bleu
+    for s in S2:
+        lathe(-2.085, s*.165, z1-.004, [(.060, 0), (.060, .02), (.046, .026), (.046, .215), (.060, .221), (.060, .245), (.030, .262), (0, .264)], 'egr', F3(20, 12, 7), L=9); LOIN or [tube([(-2.085+.052*math.cos(t), s*.165+.052*math.sin(t), z1+.036+j*.0165) for t in np.linspace(0, 2*pi, F3(21, 13, 8))], .0072, 'ecv', F3(6, 5, 4), L=9) for j in range(F_(11, 6))]
+    boite(-2.155, -2.015, -.085, .085, z1-.004, z1+.150, 'ejo', .012); LOIN or [boite(-2.162, -2.150, -.070+i*.020, -.062+i*.020, z1+.015, z1+.135, 'eno2', .001) for i in range(8)]
+    for s, m in ((1, 'ejo'), (-1, 'ehb')): lisr([(-2.085, s*.165, z1+.255), (-2.10, s*.175, z1+.33), (-2.17, s*.235, z1+.31), (-2.22, s*.262, z1+.15), (-2.24, s*.262, z1-.004)], .017, m, F3(10, 7, 4), F3(6, 4, 2))
+    LOIN or cable([(-2.02, 0, .80), (-1.94, .03, .72), (-1.80, .02, .62), (-1.60, .10, .60)], .012, 'en', 7)
+    boite(-2.60, -2.52, -.312, -.270, .760, .850, 'eno2', .008); rond(-2.7535, -.185, zc-.012, -1, [(.020, 0), (.020, .006), (.013, .010), (0, .010)], 'ec', 16)
+    G.objet('ec_manette'); cyl((0, .02, 0), (0, -.045, 0), .022, 'ec', F3(16, 10, 6)); lisr([(0, -.030, 0), (.0, -.034, .09), (0, -.030, .20)], (.011, .010, .009), 'ec', F3(9, 7, 4), 3); boule(0, -.030, .222, .030, 'er', (1, 1, 1), F3(18, 12, 7), F3(12, 8, 5))
+    G.objet('ec_griffe'); boite(-.012, .012, -.014, .014, -.008, .085, 'ec', .005); lisr([(0, 0, .080), (-.012, 0, .115), (-.040, 0, .135)], (.011, .010, .008), 'ec', F3(8, 6, 4), 3); boule(-.046, 0, .134, .014, 'eno2', (1, 1.5, 1), 9, 6)
+GRF = [pi/3, pi, 5*pi/3]
 def voyants():   # ce qui brille et clignote : les diodes, la radio, le détecteur, les reflets du rétroviseur
     G.objet(N('ec_voy'))
     if LOIN: boule(.86, .06, .73, .004, 'lro', (1, 1, 1), 4, 3); return
@@ -136,10 +195,10 @@ def voyants():   # ce qui brille et clignote : les diodes, la radio, le détecte
 _CAB = textwrap.dedent('\n'.join(l for l in _DED if not l.strip().startswith(('with G.at(.88', 'a = np.linspace', "nappe([[(x, y, z) for y in np.linspace(-.88, .88, 9)] for x, z in ((1.08"))))
 def tout(loin):
     global LOIN
-    LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.; caisse(); [porte(k, s) for s in S2 for k in (0, 1)]; roue(); toit(); feux(); cabine()
+    LOIN = loin; sculpt.FIN = .5 if (loin or MOB) else 1.; caisse(); [porte(k, s) for s in S2 for k in (0, 1)]; roue(); toit(); feux(); cabine(); soute(); loin or chariot()
     s_ = '_l' if loin else ''
-    for n in [n for n in G.objs if n.startswith(('ec_corps', 'ec_porte')) and n.endswith('_l') == loin]:   # les vitres, à part : on voit au travers
-        o = n.replace('ec_corps', 'ec_vitres').replace('ec_porte', 'ec_vitre'); G.objs[o] = [t for t in G.objs[n] if t[2] == 'ev']; G.objs[n] = [t for t in G.objs[n] if t[2] != 'ev']
+    for n in [n for n in G.objs if n.startswith(('ec_corps', 'ec_porte', 'ec_coffre')) and n.endswith('_l') == loin]:   # les vitres, à part : on voit au travers
+        o = n.replace('ec_corps', 'ec_vitres').replace('ec_porte', 'ec_vitre').replace('ec_coffre', 'ec_cvitre'); G.objs[o] = [t for t in G.objs[n] if t[2] == 'ev']; G.objs[n] = [t for t in G.objs[n] if t[2] != 'ev']
 tout(False); tout(True)
 _ec = ecrire
 def ecrire(f, objs, extra):

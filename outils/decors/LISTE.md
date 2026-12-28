@@ -244,3 +244,5 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - `enfants_caserne.py` (`combine9`) → `public/decors/perso/{garcon1c,garcon2c,garcon3c,fille4c,joueurc}*.bin` : (10.620) nos personnages en combinaison de chasse
 - La chasse aux fantômes de l'Ecto-1 (10.620) : `public/chasse.js` (alarme, ordinateur de bord, trajet, aspirateur, capture, carnet), appelée par `public/conduite.js`
 - La chasse, les lunettes (10.623) : `public/identificateur.js` (lunettes qui épousent la tête, masque vu de l'intérieur, identificator, 21 CV avec photo prise sur le vif, slime qui colle au corps, au sac, au sol et au verre) ; le matériel : `public/arsenal.js` (10.622)
+- `ecto1.py` (10.624) : le hayon à part (`ec_coffre`, `ec_cvitre`), le coffre (`ec_soute`, `ec_svoy`), le chariot et sa machine « GARDE-FANTOMES » (`ec_rail`, `ec_manette`, `ec_griffe`) ; la scène du bocal est dans `public/coffre.js`, appelée par `public/chasse.js`.
+- `caves_fgh.py` : les caves des escaliers F, G et H (pas encore dans le jeu : on montre d'abord les images).
