@@ -17215,7 +17215,7 @@ function itineraire0(L, x0, z0, x1, z1) {
     return best; };
   const s = proche(x0, z0), g = proche(x1, z1); if (s < 0 || g < 0) return [[x1, z1]];
   // A* (tas binaire)
-  const ferme = new Uint8Array(nx * nz), cout = new Float64Array(nx * nz).fill(Infinity), de = new Int32Array(nx * nz).fill(-1), tas = [], h = k => Math.hypot(k % nx - g % nx, ((k / nx) | 0) - ((g / nx) | 0));
+  const ferme = new Uint8Array(nx * nz), cout = new Float64Array(nx * nz).fill(Infinity), de = new Int32Array(nx * nz).fill(-1), tas = [], gi = g % nx, gj = (g / nx) | 0, h = k => { const a = Math.abs(k % nx - gi), b = Math.abs(((k / nx) | 0) - gj); return (a > b ? a + .414 * b : b + .414 * a) * 1.08; };   /* (10.619 : la vraie distance d'une case à l'autre, un peu pressée : bien moins de cases explorées) */
   const pousser = (k, f) => { tas.push([f, k]); let i = tas.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (tas[p][0] <= tas[i][0]) break; [tas[p], tas[i]] = [tas[i], tas[p]]; i = p; } };
   const tirer = () => { const r = tas[0], d = tas.pop(); if (tas.length) { tas[0] = d; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i;
     if (a < tas.length && tas[a][0] < tas[m][0]) m = a; if (b < tas.length && tas[b][0] < tas[m][0]) m = b; if (m === i) break; [tas[m], tas[i]] = [tas[i], tas[m]]; i = m; } } return r; };
@@ -17228,8 +17228,11 @@ function itineraire0(L, x0, z0, x1, z1) {
   const pts = []; for (let k = g; k !== s && k >= 0; k = de[k]) pts.unshift([cx(k % nx), cz((k / nx) | 0)]);
   pts.push([x1, z1]);
   // on lisse : on file tout droit vers le point le plus loin qu'on voit
+  /* (10.619 : la ligne se vérifie d'abord sur la carte des passages, déjà connue, et l'on cherche le point visible le plus loin par grands pas ; avant, la même ligne était refaite pas à pas à chaque point : un demi-million de vérifications, et l'image figée une à plusieurs secondes sur un téléphone) */
+  const voit = (a, b, c, d) => { const l = Math.hypot(c - a, d - b), n = Math.ceil(l / .2); for (let q = 1; q < n; q++) { const I = Math.round((a + (c - a) * q / n - ax) / P), J = Math.round((b + (d - b) * q / n - az) / P); if (I < 0 || J < 0 || I >= nx || J >= nz || !libre(J * nx + I)) return false; } return true; };
+  const vers = q => voit(px, pz, pts[q][0], pts[q][1]) && ligneLibre(L, px, pz, pts[q][0], pts[q][1]);
   const out = []; let px = x0, pz = z0, i = 0;
-  while (i < pts.length) { let j = i; while (j + 1 < pts.length && ligneLibre(L, px, pz, pts[j + 1][0], pts[j + 1][1])) j++; out.push(pts[j]); [px, pz] = pts[j]; i = j + 1; }   // (d'un point au plus loin qu'on voit, en avançant : rapide même pour un long trajet)
+  while (i < pts.length) { let j = i, saut = 1; while (saut) { const q = Math.min(pts.length - 1, j + saut); if (q > j && vers(q)) { j = q; saut *= 2; } else saut >>= 1; } out.push(pts[j]); [px, pz] = pts[j]; i = j + 1; }   // (d'un point au plus loin qu'on voit, en avançant : rapide même pour un long trajet)
   return out;
 }
 // le point libre le plus proche (pour ne pas se placer dans une table)
@@ -18905,6 +18908,7 @@ function preparerVoisin() {
     const c = q.seuil || q.centre || (q.dans ? centrePortail(q) : null) || q.marche; if (!c) continue;
     const d = Math.hypot(c[0] - moi.g.position.x, c[1] - moi.g.position.z); if (d < bd) { bd = d; best = q.vers; bc = !!q.continu; } }
   if (PETIT && best && baseLieu(best) === "grande" && ["fetes", "appart", "cave"].includes(baseLieu(M.lieu)) && (bd > 3.5 || M.lieu === "appart")) return;   /* (la cour et ses rues, préparées seulement tout près de la porte : sinon la carte graphique est pleine, et les vidéos n'ont plus d'image) */
+  if (MOBILE && best && !bc && !modeRE()) return;   /* (10.619 : sur un téléphone, on ne construit plus le lieu voisin pendant qu'on marche devant sa porte : l'image se figeait ; il se construit derrière le rideau, quand on entre) */
   if (!best || Object.keys(M.prets).length >= (PETIT ? 0 : 2)) return;   /* (petit téléphone : rien de préparé à l'avance — la mémoire ; le passage prend une seconde de plus, mais il ne plante plus) */
   if (mondesManquants(best).length) { chargerMondes(best).catch(() => {}); return; }
   if (!bc && !modeRE()) return;   /* (10.492 : derrière une porte, le lieu se construit sous le rideau, plus pendant qu'on marche — l'image se figeait d'un coup à l'approche de chaque porte ; ses fichiers, eux, sont déjà là) */   // (son code d'abord ; on le préparera au tour suivant)   // (petit téléphone : un seul lieu préparé à l'avance — la mémoire)
@@ -18920,6 +18924,7 @@ function preparerVoisin() {
       if (M.rendu.compileAsync) { const c = compiler(q.scene); c.then(fin, fin); } else fin();
     } catch (e) { if (M) M.preparation = false; } finally { if (M && !M.prets[best]) M.preparation = false; } }, 30);
 }
+export const _passerLieu = (...a) => passerLieu(...a);
 export function allerAuLieu(id) { if (M && M.lieu !== id) passerLieu(id); }
 
 /* --- la connexion en direct --- */
