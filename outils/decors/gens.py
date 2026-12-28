@@ -54,6 +54,7 @@ def visage(o):   # -> l'argile du visage, le repère de la tête
             if v['rase']: T *= 1-(.10*sm((p[:, 1]+.030)/.05)*sm((p[:, 2]-.010)/.03)*sm((.115-p[:, 2])/.05))[:, None]*A_([1.1, .9, .6])
             if v.get('taches') and not FOU:
                 for k in range(46): q = R_.random(3); T *= 1-.34*gs(((q[0]-.5)*.095, -.092+.020*abs(q[0]-.5)*2, -.030+.032*q[1]), .0013+.0008*q[2])*A_([.5, 1, 1.2])
+            if v.get('fard'): T = T*v['fard'](p)
             return T
         with os_('tete', wm, ts): peau(g, 'peau', N_(17000, 4600), 2)
         with os_('tete'):
@@ -1079,5 +1080,6 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py'
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laissez.py')).read())   # les laissez-passer 4 et 1, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caserne_gens.py')).read())   # les gens de la caserne : gendarmes, barmen, musiciens, danseurs
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'enfants_caserne.py')).read())   # les enfants de la caserne
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hantee.py')).read())   # la dame de l'appartement hanté
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_gens.py')).read())   # les artistes de la revue du Moulin Rouge
 if __name__ == '__main__': fabriquer(globals()[NOM])
