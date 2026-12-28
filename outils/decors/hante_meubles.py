@@ -107,7 +107,7 @@ def salon():
     piece('sal', 'psal', 'parq'); fenetre(1.15, 0, pi, 1.2); fenetre(3.25, 0, pi, 1.2)
     for r, m in ((1.05, 'lai_b'), (.88, 'lai_o'), (.68, 'lai_c'), (.48, 'lai_o'), (.28, 'lai_b')): lathe(2.15, 1.75, 0, [(r, .004), (r*.995, .016+.002*(1.1-r)), (max(0, r-.22), .018+.003*(1.1-r))], m, fi(60, 30), L=.12, ferme=False)
     for k in range(fi(17000, 3000)):   # les longs poils du tapis
-        a, r = RG.uniform(0, 2*pi), 1.055*math.sqrt(RG.random()); m = 'brun' if r > .88 else 'ora2' if r > .68 else 'cre2' if r > .48 else 'ora2' if r > .28 else 'brun'; x, y = 2.15+r*cos(a), 1.75+r*sin(a); w = RG.uniform(-.024, .024, 2); G.add([(x-.0035, y, .012), (x+.0035, y, .012), (x+w[0], y+w[1], .038)], [np.array([[0, 1, 2]])], m, L=9)
+        a, r = RG.uniform(0, 2*pi), 1.055*math.sqrt(RG.random()); m = 'lai_b' if r > .88 else 'lai_o' if r > .68 else 'lai_c' if r > .48 else 'lai_o' if r > .28 else 'lai_b'; x, y = 2.15+r*cos(a), 1.75+r*sin(a); w = RG.uniform(-.015, .015, 2); G.add([(x-.0022, y, .014), (x+.0022, y, .014), (x+w[0], y+w[1], .032)], [np.array([[0, 1, 2]])], m, L=9)
     with G.at(3.92, 1.70, 0, rz=pi/2): canape()
     with G.at(2.35, 1.72, 0, rz=.06):
         table_basse(); z = .376; lathe(.05, .24, z, [(.030, 0), (.070, .004), (.088, .030), (.086, .037), (.076, .034), (.060, .010), (0, .008)], 'ora', 30); [tournage((.05+.05*cos(a), .24+.05*sin(a), z+.018), (.05+.10*cos(a), .24+.10*sin(a), z+.040), [(.0038, 0), (.0038, .7), (.0040, .72), (.0036, 1)], 'bla' if a < 3 else 'sat2', 8) for a in (.4, 2.2, 4.4)]
@@ -137,7 +137,7 @@ def lit_bateau():   # le mur en y=0, le pied vers -y ; les dossiers en volute, l
         return g
     dossier(-.10, 1.10, .5); dossier(-2.03, .64, -1)
     for s in S2: nappe([[(s*(.80+.020*sin(pi*t)+.006), y, .13+(.255-.05*cos((y+1.05)*3.0)**2*0+.045*((y+1.05)/.95)**2)*t) for y in np.linspace(-2.02, -.08, fi(24, 12))] for t in np.linspace(0, 1, 7)], 'noy', double=True, L=.2); lisr([(s*.812, y, .387+.045*((y+1.05)/.95)**2) for y in np.linspace(-2.02, -.08, 9)], .014, 'noy2', 9, 4)
-    galbe(-.77, .77, -1.99, -.12, .24, .50, 'dra', r=.07, nu=60); n, k = 16*fi(7, 4)+1, 14*fi(7, 4)+1; cap = lambda x, y: (abs(sin(pi*(x+.8)/.1)*sin(pi*(y+1.98)/(1.36/14)))+1e-9)**.42*(1+.10*sin(math.floor((x+.8001)/.1)*2.3+math.floor((y+1.9801)/(1.36/14))*4.1))+.05*sin(x*95+3*sin(y*40))*sin(y*70); T = lambda x: lisser((abs(x)-.60)/.20)
+    galbe(-.77, .77, -1.97, -.12, .24, .455, 'dra', r=.07, nu=60); n, k = 16*fi(7, 4)+1, 14*fi(7, 4)+1; cap = lambda x, y: (abs(sin(pi*(x+.8)/.1)*sin(pi*(y+1.98)/(1.36/14)))+1e-9)**.42*(1+.10*sin(math.floor((x+.8001)/.1)*2.3+math.floor((y+1.9801)/(1.36/14))*4.1))+.05*sin(x*95+3*sin(y*40))*sin(y*70); T = lambda x: lisser((abs(x)-.60)/.20)
     f = lambda x, y: .520+.027*cap(x, y)-.05*T(x)+.018*math.exp(-((x-.33)/.22)**2-((y+1.0)/.55)**2)+.012*math.exp(-((x+.36)/.24)**2-((y+.9)/.6)**2); nappe([[(x, y, f(x, y)) for x in np.linspace(-.80, .80, n)] for y in np.linspace(-1.98, -.62, k)], 'sat', vers=(0, 0, 1), L=9)
     for s in S2: g_ = lambda y, t, s=s: (s*(.80+.066*sin(pi*min(1, t*2.2)*.5)+(.010+.014*t)*sin(y*31+1.2*sin(y*7))*t), y+.004*sin(y*31)*t, f(.8, y)-.36*t); nappe([[g_(y, t) for y in np.linspace(-1.98, -.62, k)] for t in np.linspace(0, 1, fi(12, 6))], 'sat', double=True, L=9); lisr([g_(y, 1) for y in np.linspace(-1.98, -.62, fi(60, 26))], .008, 'sat2', 6, 2); [lisr([g_(y, 1), tuple(np.array(g_(y, 1))+(s*.004, 0, -.045))], [.003, .001], 'sat2', 4, 1) for y in np.linspace(-1.98, -.62, fi(70, 16))]
     nappe([[(x, y, .560+.016*sin(x*8+y*18)*.6+.026*sin(pi*(y+.68)/.24)-.05*T(x)) for x in np.linspace(-.81, .81, fi(40, 20))] for y in np.linspace(-.68, -.44, 9)], 'dra', double=True)
@@ -157,9 +157,18 @@ def armoire_c():   # le corps : les montants arrondis, la corniche en chapeau de
     nappe([[(x*(.722+e), -.572-e, 1.985+z+ch(x)*(.25+.75*z/.084)) for x in xs] for e, z in pr], 'noy', vers=(0, -1, .1), L=.2); [nappe([[(s*(.722+e), y-e*(y < -.3), 1.985+z) for y in (-.572, -.01)] for e, z in pr], 'noy', vers=(s, 0, .1), L=.2) for s in S2]; nappe([[(x*.712, -.566, z) for x in xs] for z in (1.975, 1.99)], 'noy2', vers=(0, -1, 0)); nappe([[(x*.72, y, 2.063+ch(x)) for x in xs] for y in (-.55, -.012)], 'noy2', vers=(0, 0, 1), L=.2)
     lisr([(-.16, -.636, 2.120), (-.09, -.640, 2.165), (0, -.642, 2.150), (.09, -.640, 2.165), (.16, -.636, 2.120)], [.004, .012, .017, .012, .004], 'noy2', 9, 6); boule(0, -.644, 2.150, .024, 'noy2', (1.3, .6, 1), 16, 9)
     bx(-.70, .70, -.53, -.03, 1.72, 1.74, 'noy2', .002); tube([(-.70, -.30, 1.66), (.70, -.30, 1.66)], .012, 'lai', 8)
-    for i, m in enumerate(('lai_b', 'ble', 'sat2', 'rou2', 'gris', 'noir', 'ver2')):   # les vêtements pendus, leurs épaules rondes et leurs plis
-        x = -.52+.165*i; lisr([(x, -.30, 1.625), (x, -.30, 1.660), (x+.012, -.30, 1.683), (x+.018, -.30, 1.665)], .0028, 'chr', 5, 4); h = 1.0+.2*(i % 3)/3; n = fi(34, 16)
-        nappe([[((lambda e: x+(.022+.036*t**.5+.010*sin(a*5+i)*t)*cos(a))(0), -.30+(.060+.155*lisser(t/.10)+.02*t+.006*sin(a*9+i)*t)*sin(a), 1.615-.085*lisser(t/.10)*1-h*max(0, t-.05)) for a in np.linspace(0, 2*pi, n)] for t in (0, .03, .06, .10, .2, .4, .7, 1)], m, double=True, L=9)
+    for i, (m, L_, ev, mc) in enumerate((('lai_b', 1.12, 0, 1), ('ble', .98, 1, 0), ('sat2', 1.10, 1, 0), ('rou2', .92, 1, 0), ('gris', .84, 0, 1), ('noir', 1.16, 0, 1), ('ver2', 1.00, 1, 0))):   # les vêtements pendus : le cintre, les épaules, la taille, l'ourlet qui ondule, les manches ou les bretelles
+        x = -.52+.170*i; Y = -.300; lisr([(x, Y, 1.612), (x, Y, 1.660), (x+.012, Y, 1.683), (x+.018, Y, 1.665)], .0028, 'chr', 5, 4); lisr([(x, Y-.165, 1.545), (x, Y-.09, 1.590), (x, Y, 1.612), (x, Y+.09, 1.590), (x, Y+.165, 1.545)], .0085, 'teck', 6, 4)
+        n = fi(66, 34); prf = [(0, .056, .024), (.012, .072, .028), (.035, .120, .032), (.066, .168, .036), (.085, .180, .038), (.16, .172, .041), (.30, .160, .042), (.42, .144 if ev else .158, .036 if ev else .042), (.50, .150 if ev else .160, .038 if ev else .043), (.68, .172 if ev else .166, .046), (.86, .188 if ev else .172, .052), (1., .198 if ev else .176, .056)]
+        pli = lambda a, t: (.0015+(.0105 if ev else .0050)*max(0, (t-.42)/.58)**1.2)*cos(a*(14 if ev else 8)+i+1.2*sin(a*2+i))
+        z_ = lambda t, a: 1.612-t*(1. if t < .1 else 1)-(L_-1)*max(0, t-.42)/.58-.006*sin(a*3+i)*max(0, t-.8)*5
+        nappe([[(x+(d+pli(a, t))*cos(a), Y+(w+pli(a, t))*sin(a), z_(t, a)) for a in np.linspace(0, 2*pi, n)] for t, w, d in prf], m, double=True, L=9)
+        if not ev:   # un manteau : deux manches qui tombent, un col rabattu, des boutons
+            for s_ in S2: lisr([(x, Y+s_*.158, 1.540), (x+.004, Y+s_*.186, 1.490), (x+.006, Y+s_*.196, 1.36), (x+.010, Y+s_*.198, 1.20), (x+.016, Y+s_*.192, 1.05), (x+.020, Y+s_*.186, .960)], [.036, .043, .041, .037, .034, .036], m, 14, 5)
+            nappe([[(x+(.030+.012*u)*cos(a), Y+(.062+.026*u)*sin(a), 1.632-.034*u) for a in np.linspace(0, 2*pi, 26)] for u in (0, .4, 1)], m, double=True, L=9)
+            [boule(x+.047, Y-.030, 1.40-.13*k, .0085, 'brun', (.5, 1, 1), 10, 6) for k in range(4)]
+        else:   # une robe : la ceinture, et le bord surpiqué du décolleté
+            lisr([(x+(.0375+pli(a, .42))*cos(a), Y+(.1455+pli(a, .42))*sin(a), 1.612-.42) for a in np.linspace(0, 2*pi, 30)], .0065, m, 6, 1); lisr([(x+.026*cos(a), Y+.060*sin(a), 1.611) for a in np.linspace(0, 2*pi, 22)], .0032, 'cre2', 5, 1)
     for i in range(3): rond(-.62+.42*i, -.28+.42*i, -.42, -.08, 2.10, 2.27+.05*(i % 2), ('kra', 'brun', 'cre2')[i], .035, .014)
 def armoire_p(s):   # une porte cintrée, le gond en x=0, elle s'étend vers s*x ; la glace est posée par le jeu
     a, b = sorted((s*.004, s*.690)); bouge(a, b, .125, 1.975, 0, 'noy', .014, .022, 0, 0); c = s*.35; w, z0, z1 = .262, .205, 1.905; q = [(c-w, z0), (c+w, z0), (c+w, z1-.07), (c+w*.6, z1-.015), (c, z1), (c-w*.6, z1-.015), (c-w, z1-.07), (c-w, z0)]; lisr([(x, -.0225, z) for x, z in q[:2]], .013, 'noy2', 9, 2); lisr([(q[1][0], -.0225, z0), (q[2][0], -.0225, q[2][1])], .013, 'noy2', 9, 2); lisr([(x, -.0225, z) for x, z in q[2:7]], .013, 'noy2', 9, 5); lisr([(q[6][0], -.0225, q[6][1]), (q[7][0], -.0225, z0)], .013, 'noy2', 9, 2); [boule(x, -.024, z0, .021, 'noy2', (1, .7, 1), 12, 8) for x in (c-w, c+w)]
@@ -197,9 +206,9 @@ def cuisiniere():   # la cuisinière émaillée, toute en rondeurs ; x de -.47 �
 def lame_(P, m):   # une bande bombée : (x, demi-largeur, z)
     nappe([[(x, w*v, z+.0012*(1-v*v)) for v in (-1, -.5, 0, .5, 1)] for x, w, z in P], m, vers=(0, 0, 1), L=9); nappe([[(x, w*v, z-.0008) for v in (-1, 1)] for x, w, z in P], m, vers=(0, 0, -1), L=9)
 def fourchette(x, y, z):
-    with G.at(x, y, z, rz=.03): lame_([(-.090, .003, .0015), (-.086, .0072, .0018), (-.070, .0066, .0028), (-.035, .0036, .0042), (.005, .0026, .0062), (.028, .0032, .0052), (.040, .0088, .0030), (.050, .0112, .0020), (.060, .0112, .0022)], 'chr'); [lisr([(.058, .0092*q, .0026), (.074, .0092*q, .0028), (.092, .0086*q, .0052)], [.0019, .0015, .0007], 'chr', 6, 3) for q in (-1, -.33, .33, 1)]
+    with G.at(x, y, z, rz=.03): lame_([(-.090, .003, .0015), (-.086, .0072, .0018), (-.070, .0066, .0028), (-.035, .0036, .0042), (.005, .0026, .0062), (.028, .0032, .0052), (.040, .0088, .0030), (.050, .0112, .0020), (.060, .0112, .0022)], 'chr2'); [lisr([(.058, .0092*q, .0026), (.074, .0092*q, .0028), (.092, .0086*q, .0052)], [.0019, .0015, .0007], 'chr2', 6, 3) for q in (-1, -.33, .33, 1)]
 def couteau(x, y, z):
-    with G.at(x, y, z, rz=-.02): lame_([(-.092, .003, .0015), (-.088, .0085, .0020), (-.060, .0078, .0034), (-.012, .0062, .0030), (-.008, .0050, .0026), (.000, .0085, .0016), (.050, .0092, .0014), (.085, .0075, .0013), (.098, .0020, .0012)], 'chr')
+    with G.at(x, y, z, rz=-.02): lame_([(-.092, .003, .0015), (-.088, .0085, .0020), (-.060, .0078, .0034), (-.012, .0062, .0030), (-.008, .0050, .0026), (.000, .0085, .0016), (.050, .0092, .0014), (.085, .0075, .0013), (.098, .0020, .0012)], 'chr2')
 def cuisine():
     piece('cui', 'pcui', 'scar'); fenetre(1.5, 8.2, 0, 1.1, 'rij', 'rio2')
     with G.at(0, 6.75, 0, rz=pi/2):   # le long du mur ouest ; la face vers -y
@@ -305,7 +314,7 @@ def palier():
     for d in np.arange(.06, lg[-1], .112):   # les barreaux droits, tout simples
         q = [np.interp(d, lg, lisse[:, i]) for i in range(3)]; tube([(q[0], q[1], q[2]-HR+.10), (q[0], q[1], q[2]-.03)], .0068, 'fer', 8, L=9)
     for x, y, z, h in ((xg, 5.0, 0, HR+.09), (xr, ys-.03, 0, HR-.08), (cx, yv-ra*.92, 0, HR)): tube([(x, y, z), (x, y, z+h)], .0135, 'fer', 10, L=.5); bx(x-.032, x+.032, y-.032, y+.032, z, z+.008, 'fer', .002)
-    for a, b, m in ((.34, .23, 'cord'), (.31, .20, 'kra')): rond(-.45-b, -.45+b, 4.3-a, 4.3+a, .001, .016+.004*(m == 'kra'), m, .02, .005)   # le paillasson
+    for a, b, m in ((.34, .23, 'coco'), (.31, .20, 'coco')): rond(-.45-b, -.45+b, 4.3-a, 4.3+a, .001, .016+.004*(a < .32), m, .02, .005)   # le paillasson
     lathe(-1.35, 4.0, H-.15, [(0, 0), (.05, .004), (.10, .030), (.115, .070), (.10, .105), (.07, .118)], 'amp', 34); lathe(-1.35, 4.0, H-.04, [(.075, 0), (.085, .010), (.085, .04)], 'fer', 30)
     tournage((-.1, 4.93, 1.22), (-.112, 4.93, 1.22), [(.034, 0), (.034, .5), (.026, 1)], 'lai', 26); tournage((-.112, 4.93, 1.22), (-.119, 4.93, 1.22), [(.011, 0), (.009, 1)], 'cre', 16)   # la sonnette
     tournage((-.1, 3.62, 1.22), (-.114, 3.62, 1.22), [(.040, 0), (.040, .6), (.032, 1)], 'noir', 26); tournage((-.114, 3.62, 1.22), (-.120, 3.62, 1.22), [(.012, 0), (.010, 1)], 'abj', 16)   # la minuterie
@@ -461,7 +470,7 @@ def lit_f():   # le lit de fer forgé : les volutes, les boules de cuivre, le ma
             for y0, z0, k in ((.30, m_, .085), (.10, m_, .085)): lisr([(x, s*(y0+k*(1-t/11)*cos(t)), z0+.10+k*(1-t/11)*sin(t)) for t in np.linspace(0, 9.5, fi(22, 12))], [.0065, .0062, .0045], 'rui', 7, 2); lisr([(x, s*(y0-k*(1-t/11)*cos(t)), z0-.10-k*(1-t/11)*sin(t)) for t in np.linspace(0, 9.5, fi(22, 12))], [.0065, .0062, .0045], 'rui', 7, 2)
         tournage((x-.012, 0, h+.02), (x+.012, 0, h+.02), [(.028, 0), (.034, .5), (.028, 1)], 'lai', 20)
     for s in S2: bx(-.99, .99, s*.475-.012, s*.475+.012, .27, .33, 'fer', .004)
-    galbe(-.96, .96, -.46, .46, .32, .51, 'sale', r=.075, nu=64, bomb=.004); [lisr([(p[0], p[1], zz) for p in np.r_[tour_(.957, .457, .30, 8), tour_(.957, .457, .30, 8)[:1]]], .0060, 'sale2', 6, 1) for zz in (.385, .455)]
+    galbe(-.96, .96, -.45, .45, .32, .445, 'sale', r=.075, nu=64, bomb=.004); [lisr([(p[0], p[1], zz) for p in np.r_[tour_(.957, .457, .30, 8), tour_(.957, .457, .30, 8)[:1]]], .0060, 'sale2', 6, 1) for zz in (.385,)]
     h = lambda x, y: .516+.016*sin(x*9+y*7+2*sin(y*4))+.012*sin(y*19-x*6)+.009*sin(x*31+y*13)-.030*math.exp(-((x-.05)/.45)**2-(y/.20)**2)+.03*math.exp(-((x+.62)/.14)**2)*(.6+.4*sin(y*12))
     n, k = fi(96, 34), fi(48, 18); nappe([[(x, y, h(x, y)) for x in np.linspace(-.955, .955, n)] for y in np.linspace(-.455, .455, k)], 'dra2', vers=(0, 0, 1), L=9); [nappe([[(x+.01*sin(x*17)*t, s*(.458+.028*sin(pi*min(1, t*1.5)*.5)+(.008+.026*t)*sin(x*23+2*sin(x*6))*t), h(x, s*.455)-(.17+.10*sin(x*3+s)+.03*sin(x*17))*t) for x in np.linspace(-.955, .955, n)] for t in np.linspace(0, 1, 10)], 'dra2', double=True, L=9) for s in S2]
     with G.at(.70, 0, .585, ry=-.16, rz=pi/2+.10): coussin_(-.33, .33, -.20, .20, -.060, .080, 'dra2', .45, .42, 2., None, 'sale2', 2)
