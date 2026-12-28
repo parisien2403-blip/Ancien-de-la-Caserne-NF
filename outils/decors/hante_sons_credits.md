@@ -1,0 +1,50 @@
+# Bruits de l'appartement hanté : sources
+
+Extraits du jeu de données ESC-50 (K. J. Piczak), uniquement des clips marqués CC0, retravaillés par `outils/decors/hante_sons.py`. Téléphone, clé, lampe, télé, jouet, boîte à musique : fabriqués (l'air de la boîte à musique est à nous).
+
+- 1-103999-A | Wood_Knocks_2.aif | Freesound 103999 | RutgerMuller | CC0
+- 1-223162-A | wooden panel footstep 3 | Freesound 223162 | Yoyodaman234 | CC0
+- 1-30709-A | breath.wav | Freesound 30709 | UncleSigmund | CC0
+- 1-30709-C | breath.wav | Freesound 30709 | UncleSigmund | CC0
+- 1-51805-A | door hinge squeak creak o,c.aiff | Freesound 51805 | kyles | CC0
+- 1-51805-C | door hinge squeak creak o,c.aiff | Freesound 51805 | kyles | CC0
+- 1-51805-D | door hinge squeak creak o,c.aiff | Freesound 51805 | kyles | CC0
+- 1-51805-G | door hinge squeak creak o,c.aiff | Freesound 51805 | kyles | CC0
+- 1-62849-A | clock_tick_close.wav | Freesound 62849 | life_interconnected | CC0
+- 1-72695-A | laugh5_woman.wav | Freesound 72695 | sagetyrtle | CC0
+- 1-9886-A | WoodSaw1.wav | Freesound 9886 | Pingel | CC0
+- 2-118624-A | Door Open and Close - Close Mic.wav | Freesound 118624 | E-Audio | CC0
+- 2-118625-A | Door Open and Close - Ortf.wav | Freesound 118625 | E-Audio | CC0
+- 2-123712-A | creaking-wood-screws.AIF | Freesound 123712 | alienistcog | CC0
+- 2-54961-A | Breath Human Sci.wav | Freesound 54961 | cidchili | CC0
+- 2-54962-A | Breath human Sci2.wav | Freesound 54962 | cidchili | CC0
+- 3-103401-A | kast_extreem_kraken.mp3 | Freesound 103401 | stijnjobse | CC0
+- 3-103401-D | kast_extreem_kraken.mp3 | Freesound 103401 | stijnjobse | CC0
+- 3-112557-B | Frightened Breathing.aiff | Freesound 112557 | nickrave | CC0
+- 3-117504-A | winter wind 01a.aiff | Freesound 117504 | klangfabrik | CC0
+- 3-117504-B | winter wind 01a.aiff | Freesound 117504 | klangfabrik | CC0
+- 3-144510-A | Door Knock - with urgency.wav | Freesound 144510 | FreqMan | CC0
+- 3-144891-B | 20120202 Bangkok Thunderstorm | Freesound 144891 | kijjaz | CC0
+- 3-154378-A | door knock.wav | Freesound 154378 | semccab | CC0
+- 3-156907-A | Water drop | Freesound 156907 | Elfman-Rox | CC0
+- 3-180147-A | Knock | Freesound 180147 | TeamKill3r | CC0
+- 3-94342-A | Fotsteg i p\xe5 v\xe5ta l\xf6v.wav | Freesound 94342 | Ryding | CC0
+- 3-94355-A | Knakande d\xf6rr.wav | Freesound 94355 | Ryding | CC0
+- 3-96606-A | Wood saw.wav | Freesound 96606 | Ohrwurm | CC0
+- 4-132839-A | creak.door.wav | Freesound 132839 | UncleSigmund | CC0
+- 4-143118-A | Fly_versus_Lamp.wav | Freesound 143118 | 1pjladd2 | CC0
+- 4-156993-A | Thunder.wav | Freesound 156993 | chrscrwfrd18 | CC0
+- 4-161519-A | 20120720Thunder.wav | Freesound 161519 | daveincamas | CC0
+- 4-164243-A | Young girl laughing uncontrollably.mp3 | Freesound 164243 | caculo | CC0
+- 4-188293-A | Water Drop | Freesound 188293 | willstepp | CC0
+- 4-188293-B | Water Drop | Freesound 188293 | willstepp | CC0
+- 4-198962-B | footsteps on wood | Freesound 198962 | Mydo1 | CC0
+- 4-205526-A | Breathing.mp3 | Freesound 205526 | movethemoon | CC0
+- 4-261068-A | Window_Knocking_Door_Interior-perspective_Exterior_Bang_Aggressive.wav | Freesound 261068 | tompallant | CC0
+- 5-173568-A | creaking door.wav | Freesound 173568 | Bratok999 | CC0
+- 5-179496-A | 111224_04 wind.WAV | Freesound 179496 | toiletrolltube | CC0
+- 5-179496-B | 111224_04 wind.WAV | Freesound 179496 | toiletrolltube | CC0
+- 5-235644-A | Door Knock.mp3 | Freesound 235644 | Coonick | CC0
+- 5-256512-A | Knock on the door 2 | Freesound 256512 | HunteR4708 | CC0
+- 5-261464-A | Werewolf breathing and sniffing  | Freesound 261464 | kd_jack | CC0
+- 5-51149-A | Footsteps Wooden Stairs Squeaking 1.wav | Freesound 51149 | RutgerMuller | CC0
