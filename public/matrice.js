@@ -8833,7 +8833,8 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
         const [mo, co] = CIT[n++ % CIT.length], g = citadine(scene, mo, co, x, z, rot); g.position.y = haut(x, z); g.updateMatrixWorld(true);
         for (const o of [...g.children]) scene.attach(o); scene.remove(g);   // (posées à plat dans la scène : elles se fondent avec le décor, c'est plus léger)
         const lg = mo === "clio" ? 1.9 : 1.82, la = .86, c = Math.abs(Math.cos(rot)) > .5; VO.push(c ? [x - lg, x + lg, z - la, z + la] : [x - la, x + la, z - lg, z + lg]); };
-      if (!sansVoituresSH) for (const z of [.4, 2.7, 5.0]) garer(-5.0, z, Math.PI);   // côté mess : l'une à côté de l'autre, le pare-brise face au mess (on passe encore sur le trottoir, devant)
+      const ECT = AUTOS() && id === "grande" && !voituresRE && !sansVoituresGB && !sansVoituresSH; if (ECT) { n = 2; garer(-5.0, 5.0, Math.PI); const g = MD.autos.creer(scene, "aecto", null, { garee: true }); g.position.set(-5.5, haut(-5.5, 1.5), 1.5); g.rotation.y = .10; scene.add(g); L.voituresG.push(g); VO.push([-8.7, -2.3, .25, 2.75]); }   /* (10.612 : l'Ecto-1, à la place de deux voitures côté mess) */
+      else if (!sansVoituresSH) for (const z of [.4, 2.7, 5.0]) garer(-5.0, z, Math.PI);   // côté mess : l'une à côté de l'autre, le pare-brise face au mess (on passe encore sur le trottoir, devant)
       const DLO = AUTOS() && id === "grande" && !voituresRE && !sansVoituresGB && !sansVoituresSH; if (DLO) { n = 5; const g = MD.autos.creer(scene, "adlo", null, { garee: true }); g.position.set(5.9, haut(5.9, 1.5), 1.5); g.rotation.y = Math.PI - .16; scene.add(g); L.voituresG.push(g); VO.push([3.55, 8.2, .35, 2.65]); }   /* (10.611 : la DeLorean, à la place des deux voitures côté salle des fêtes, le nez vers la cour) */
       else if (!sansVoituresSH) for (const z of [.4, 2.7]) garer(5.0, z, 0);
       if (!sansVoituresSH && !sansVoituresGB && !voituresRE && id === "grande" && AUTOS()) { L.sceneG = scene; for (const x of [3.5, 4.55, 5.6, 6.65]) { const g = MD.autos.creer(scene, "amot", null, { garee: true, gend: true }); g.position.set(x, haut(x, -15.3), -15.3); g.rotation.y = -Math.PI / 2 - .12; scene.add(g); L.voituresG.push(g); VO.push([x - .5, x + .45, -16.5, -14.2]); }
@@ -19092,7 +19093,7 @@ function connecter() {
     else if (m.t === "facadeND") { if (M.L && M.L.facadeRecue) M.L.facadeRecue(m.m); }   /* (10.189) */
     else if (m.t === "absent") { const p = M.gens.get(m.numero); if (p) p.info.absent = !!m.on; }   /* (10.184) */
     else if (m.t === "notes_corbier") { M.notesCorbier = m.notes || []; if (M.L && M.L.majNotes) M.L.majNotes(M.notesCorbier); }   // (10.100 : les notes du Corbier)
-    else if (m.t === "auto") { const p = M.gens.get(m.numero); if (p) { p.info.vehic = m.v || null; if (m.v && !MD.conduite && MD.autos) chargerMonde("conduite").catch(() => {}); } }   // (10.601 : un autre joueur au volant)
+    else if (m.t === "auto") { const p = M.gens.get(m.numero); if (p) { p.info.vehic = m.v || null; if (m.v) for (const k of ["autos", "conduite"]) if (!MD[k]) chargerMonde(k).catch(() => {}); } }   // (10.601 : un autre joueur au volant)
     else if (m.t === "vespa") { const p = M.gens.get(m.numero); if (p) p.info.vespa = !!m.on; }   // (10.95 : il roule en Vespa à Montmartre)
     else if (m.t === "danse") { const p = M.gens.get(m.numero); if (p) p.info.danse = styleDanse(m.on); }
     else if (m.t === "pnj" && m.p && (m.p.id >= 12 && m.p.id <= 15 || m.p.id === 17)) { ctx.surPNJTrio && ctx.surPNJTrio(m.p); const ty = { 12: 0, 13: 1, 14: 2, 17: 3, 15: 4 }[m.p.id]; if (M.zTexB) delete M.zTexB[ty];

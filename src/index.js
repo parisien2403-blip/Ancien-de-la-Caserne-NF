@@ -656,7 +656,7 @@ export class Compteur extends DurableObject {
     } else if (m.t === "vespa") {   // (10.95) à Montmartre, il monte sur une Vespa (ou en descend) : les autres le voient
       a.vespa = !!m.on && a.lieu === "tertre"; ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "vespa", numero: a.numero, on: a.vespa }, ws);
     } else if (m.t === "auto") {   // (10.601) il prend une voiture ou une moto garée (ou en descend) : les autres le voient rouler
-      const c = Number(m.c); a.vehic = ["a205", "ar5", "a2cv", "ar4", "avan", "a505", "amob", "amot", "avel", "acab", "acou", "adlo"].includes(m.n) && ["quartier", "pigalle", "grande"].includes(a.lieu) ? { n: m.n, c: Number.isInteger(c) && c >= 0 && c <= 0xffffff ? c : 0x8a8f96, g: !!m.g, ...(Number(m.a) > 0 ? { a: Math.min(90, Math.round(Number(m.a) * 10) / 10) } : {}) } : null;
+      const c = Number(m.c); a.vehic = ["a205", "ar5", "a2cv", "ar4", "avan", "a505", "amob", "amot", "avel", "acab", "acou", "adlo", "aecto"].includes(m.n) && (["quartier", "pigalle", "grande"].includes(a.lieu) || m.n === "adlo" && ["notredame", "tertre", "champs"].includes(a.lieu)) ? { n: m.n, c: Number.isInteger(c) && c >= 0 && c <= 0xffffff ? c : 0x8a8f96, g: !!m.g, ...(m.s ? { s: 1 } : {}), ...(Number(m.a) > 0 ? { a: Math.min(90, Math.round(Number(m.a) * 10) / 10) } : {}) } : null;
       ws.serializeAttachment(a); if (a.lieu) this.diffuser(a.lieu, { t: "auto", numero: a.numero, v: a.vehic }, ws);
     } else if (m.t === "facadeND") {
       // (10.189) les lumières de la façade de Notre-Dame : les mêmes pour tout le monde (choisies au point zéro) ; sans mode, on demande celles du moment
