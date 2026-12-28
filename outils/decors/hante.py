@@ -1,6 +1,6 @@
 # L'appartement hanté, premier étage de l'escalier C : deux chambres, salon, cuisine, couloir, une salle de bains fermée, et la chambre du fond ; meublé comme en 1979
 #   python hante.py <dossier> [échantillons] [leger|compte]     Repère : x vers l'est, y vers le nord, z en haut. b_* : les pièces ; o_* : ce qui bouge (chacun autour de son pivot)
-#   Six lumières séparées par sommet : J = (la lune, le salon, le couloir), L = (la cuisine et la chambre du fond, les parents, l'enfant)
+#   Six lumières séparées par sommet : J = (la lune, le salon, le couloir), L = (la cuisine, la chambre du fond et le palier, les parents, l'enfant)
 import os; exec(open(os.path.dirname(os.path.abspath(__file__))+'/commun.py').read())
 _a = open(ICI+'/appart_commun.py').read(); LEGER = MOB; Q0 = 1.; fi = lambda a, b: b if MOB else a
 exec(_a[_a.index('def anneau('):_a.index("MOUL = [(0, 0)")])
@@ -387,12 +387,12 @@ def cle_():   # la clé : l'anneau, la tige, le panneton, et son étiquette de b
     anneau(0, .030, .006, .014, .0032, 'lai', 'z', 26, 7, (1.15, 1)); tournage((0, .016, .006), (0, -.050, .006), [(.0052, 0), (.0034, .06), (.0032, .94), (.0040, 1)], 'lai', 10); bx(-.0015, .0015, -.047, -.028, -.0, .0, 'lai', .0001) if 0 else bx(.002, .016, -.048, -.032, .0042, .0078, 'lai', .0005); bx(.006, .009, -.048, -.040, .0040, .0080, 'noir', .0002); lisr([(-.012, .036, .006), (-.030, .050, .004), (-.045, .044, .004)], .0011, 'cord', 4, 4)
     with G.at(-.062, .036, .001, rz=.5): bx(-.022, .022, -.012, .012, 0, .005, 'pin', .003); [bx(-.012, -.004, -.006+.010*k, -.004+.010*k, .005, .0054, 'rou2', .0001) for k in (0, 1)]; bx(-.013, -.011, -.006, .006, .005, .0054, 'rou2', .0001); bx(.006, .008, -.006, .006, .005, .0054, 'rou2', .0001)
 exec(open(ICI+'/hante_meubles.py').read())   # les meubles galbés : ils remplacent ceux d'au-dessus
-KITS = dict(porte=lambda: porte(.80), porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f)
-SALLES = ('cou', 'sal', 'par', 'cui', 'enf', 'fon'); BIG = {'h79sal': .22, 'h79par': .42, 'h79enf': .55, 'h79cui': .45, 'h79cou': .14, 'h79fon': .12, 'h79car': .25, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
-LUMS = [[('surf', x) for x in range(6)], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((11.6, 4.3, 1.95), 15, .05)], [((7.83, .42, .80), 8, .07), ((7.83, 2.86, .80), 8, .07), ((6.15, 1.85, 1.72), 12, .10)], [((6.35, 6.45, 1.90), 20, .15), ((5.2, 7.02, 1.02), 3, .05)]]
+KITS = dict(porte=lambda: porte(.80), porte_e=porte_e, porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f)
+SALLES = ('cou', 'sal', 'par', 'cui', 'enf', 'fon'); BIG = {'h79sal': .22, 'h79par': .42, 'h79enf': .55, 'h79cui': .45, 'h79cou': .14, 'h79fon': .12, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
+LUMS = [[('surf', x) for x in range(6)], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((11.6, 4.3, 1.95), 15, .05), ((-1.35, 4.0, 2.2), 17, .09)], [((7.83, .42, .80), 8, .07), ((7.83, 2.86, .80), 8, .07), ((6.15, 1.85, 1.72), 12, .10)], [((6.35, 6.45, 1.90), 20, .15), ((5.2, 7.02, 1.02), 3, .05)]]
 if __name__ == '__main__':
     t1 = time.time(); sculpt.FIN = .5 if MOB else 1.
-    couloir(); salon(); parents(); cuisine(); enfant(); fond_()
+    couloir(); palier(); salon(); parents(); cuisine(); enfant(); fond_()
     for n, f in KITS.items(): G.objet('o_'+n); f()
     NO = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NO}; print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t1), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
@@ -412,7 +412,7 @@ if __name__ == '__main__':
                     if l[0] == 'surf': k, s, x, w = FEN[l[1]]; x0, y0, x1, y1 = PI[k]; p, v = dict(S=((x, y0-.9, 2.7), (x+.5, y0+1.6, 0)), N=((x, y1+.9, 2.7), (x-.5, y1-1.6, 0)), E=((x1+.9, x, 2.7), (x1-1.6, x+.4, 0)))[s]; surface(p, v, .7, .7, 170, col); b0, b1 = (dict(S=((x-w/2, y0-.05), (x+w/2, y0-.05)), N=((x-w/2, y1+.05), (x+w/2, y1+.05)), E=((x1+.05, x-w/2), (x1+.05, x+w/2)))[s])
                     else: lampe(l[0], l[1]*7, col, l[2])
             sc = bpy.context.scene.cycles; sc.max_bounces = 5; sc.diffuse_bounces = 4; sc.sample_clamp_indirect = 2
-            me = bpy.data.meshes.new('toit'); me.from_pydata([(-3, -3, H+.06), (17, -3, H+.06), (17, 11, H+.06), (-3, 11, H+.06)], [], [(0, 1, 2, 3)]); 
+            me = bpy.data.meshes.new('ecran'); me.from_pydata([(-.05, 3.80, -.02), (-.05, 4.80, -.02), (-.05, 4.80, 2.10), (-.05, 3.80, 2.10)], [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(bpy.data.objects.new('ecran', me))   # la porte d'entrée fermée : la lampe du palier n'entre pas dans le couloir
             for n, (o, D) in obs.items():
                 o_amp = np.isin(D['M'], amp); c = remplir(D, cuire(o, SPP)); c = lisse(D, c, r=.05); c = np.maximum(c, 0); D0[n].update({'V': D['V'], 'N': D['N'], 'U': D['U'], 'M': D['M'], 'T': D['T']}); D0[n]['JL'[q]] = c; print(n, 'JL'[q], np.percentile(c, [50, 90, 99], axis=0).round(3).tolist(), round(time.time()-t1), 's', flush=True)
         for n in NO:

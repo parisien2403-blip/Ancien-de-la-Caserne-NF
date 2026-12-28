@@ -20,3 +20,11 @@ def email(): h = bruit(0, 26, 26)*.012; e = np.clip(bruit(0, 40, 40)-3.0, 0, 1);
 def laque(): sortir('h79laq', g3(.92+.03*bruit(0, 4, 4)+.012*bruit(0, 60, 60)), bruit(0, 60, 24)*.05, 3.)
 def chrome(): r = np.clip(bruit(0, 30, 30)-2.3, 0, 1); sortir('h79chr', np.stack([.93-.35*r, .93-.55*r, .95-.75*r], -1), bruit(0, 10, 10)*.03+r*.5, 3.)
 velours(); laine(); satin(); bois('h79tek', 11, .17); bois('h79pin', 9, .15, 4); bois('h79noy', 8, .26, 2, .9); email(); laque(); chrome()
+def gravier():   # le bas des murs de l'escalier : des cailloux noirs et gris pris dans le ciment, serrés, luisants
+    g = np.random.default_rng(79); n = 46; P = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2)+g.uniform(.10, .90, (n*n, 2)))/n; m = len(P); el = g.uniform(.72, 1., m); an = g.uniform(0, math.pi, m); ta = g.uniform(.80, 1.18, m)
+    d1 = np.full((N, N), 9.); d2 = d1.copy(); q = np.zeros((N, N), int); w = bruit(0, 40, 40)*.0010; X1, Y1 = X+w, Y+bruit(0, 40, 40)*.0010
+    for k in range(m):
+        dx = (X1-P[k, 0]+.5) % 1-.5; dy = (Y1-P[k, 1]+.5) % 1-.5; c, s = math.cos(an[k]), math.sin(an[k]); d = np.hypot((dx*c+dy*s)*el[k], (dy*c-dx*s)/el[k])*n/ta[k]; pr = d < d1; d2 = np.where(pr, d1, np.minimum(d2, d)); q = np.where(pr, k, q); d1 = np.where(pr, d, d1)
+    b = np.clip((d2-d1-.05)/.34, 0, 1)*np.clip((.74-d1)/.16, 0, 1); b = b*b*(3-2*b); r = np.clip(1-(d1/.72)**2, 0, 1)**.5; h = b*(.35+.65*r); T_ = np.array([(.10, .10, .105), (.15, .15, .155), (.21, .21, .21), (.30, .30, .295), (.41, .405, .39), (.55, .54, .515), (.25, .235, .21)]); C = (T_[g.choice(7, m, p=(.22, .20, .17, .15, .12, .07, .07))]*g.uniform(.86, 1.14, (m, 1)))[q]
+    C = C*(1+.10*bruit(0, 90, 90)+.05*bruit(0, 14, 14))[..., None]; ci = g3(.30+.035*bruit(0, 120, 120), (1, .97, .90)); o = np.clip(b*2.2, 0, 1)[..., None]; sortir('h79gra', ci*(1-o)+C*o, h+bruit(0, 130, 130)*.015, 3.4)
+gravier()

@@ -228,7 +228,7 @@ def couloir():
     piece('cou', 'pcou', 'parq', 'teck2')
     for a, b, ax, c, u, v, h in OUV: cadre_porte(ax, c, u, v, h)
     cadre_porte('y', 4.9, 3.6, 4.4, HP, faces=(1, 0)); cadre_porte('x', -.1, 3.87, 4.73, HP, faces=(0, 1))
-    nappe([[(3.6, 5.0, 0), (4.4, 5.0, 0)], [(3.6, 5.0, HP), (4.4, 5.0, HP)]], 'noir', vers=(0, -1, 0)); nappe([[(-.1, 3.87, 0), (-.1, 4.73, 0)], [(-.1, 3.87, HP), (-.1, 4.73, HP)]], 'noir', vers=(1, 0, 0))
+    nappe([[(3.6, 5.0, 0), (4.4, 5.0, 0)], [(3.6, 5.0, HP), (4.4, 5.0, HP)]], 'noir', vers=(0, -1, 0))
     for a, b, m in ((.34, .34, 'lai_b'), (.31, .29, 'lai_j'), (.27, .27, 'lai_b')): nappe([[(x, 4.3+s*a+.006*sin(x*2.1), .006+.002*(m == 'lai_j')+.001*(a < .3)+.004*sin(x*5)*sin(x*2.3)) for x in np.linspace(.9+(.34-a), 9.0-(.34-a), fi(80, 40))] for s in (-1, -.33, .33, 1)], m, vers=(0, 0, 1))
     for i in range(14):
         x = 1.4+.56*i; fl = lambda r0, r1, k, z, m: G.add([(x+r*cos(a), 4.3+r*1.25*sin(a), z) for a in np.arange(24)*2*pi/24 for r in ((r0+(r1-r0)*(.5+.5*cos(a*k))),)], [np.arange(24)[None]], m, L=9); fl(.07, .125, 4, .0140, ('lai_j', 'lai_o')[i % 2]); fl(.045, .080, 8, .0148, 'lai_b'); fl(.02, .04, 4, .0155, 'lai_c')
@@ -251,6 +251,41 @@ def couloir():
     for x in (2.4, 7.2): lathe(x, 4.3, H-.17, [(0, 0), (.06, .006), (.115, .035), (.132, .075), (.118, .112), (.085, .128)], 'amp', 40); lathe(x, 4.3, H-.045, [(.088, 0), (.094, .010), (.090, .022), (.098, .034), (.098, .045)], 'lai', 34)
     with G.at(.55, 4.9, 0): lathe(0, -.18, 0, [(.090, 0), (.108, .008), (.104, .025), (.090, .12), (.094, .30), (.112, .43), (.120, .452), (.116, .462), (.104, .44), (.086, .30), (.080, .04), (0, .03)], 'lai', 40); [(tournage((dx, -.18+dy, .04), (dx*1.8, -.18+dy*1.8, .70), [(.006, 0), (.018, .08), (.030, .45), (.026, .80), (.012, .97), (.009, 1)], m, 14), lisr([(dx*1.8, -.18+dy*1.8, .70), (dx*2.0, -.18+dy*2.0, .84), (dx*2.0+.02, -.18+dy*2.0, .895), (dx*2.0+.06, -.18+dy*2.0, .895), (dx*2.0+.075, -.18+dy*2.0, .855)], .0095, 'teck2', 10, 6)) for dx, dy, m in ((.03, .02, 'noir'), (-.04, -.02, 'ver2'))]
     interrupteur((4.55, 4.9, 1.15), (0, -1)); interrupteur((9.6, 4.86, 1.15), (-1, 0))
+# ————————————————————————————————————————————————————————— le palier, derrière la porte d'entrée : on le voit par le judas, et à la fin
+for n, c, t, e in (('pal1', '#ffffff', 'h79gra', .80), ('pal2', '#d3c8a6', 'platre', 1.3), ('pal3', '#6f6b62', 'platre', .8), ('carf', '#ffffff', 'gres', 1.6), ('nezm', '#3b3833', None, 1)): M(n, c, t, e)
+def palier():
+    x0, y0, x1, y1 = -2.7, 3.0, -.1, 6.3; ys = 5.1; G.objet('b_pal'); ht = 1.24
+    for q, d, l, tr in (((x1, y0), (0, 1), y1-y0, (.87, 1.73)), ((x0, y1), (0, -1), y1-y0, None), ((x0, y0), (1, 0), x1-x0, None), ((x1, y1), (-1, 0), x1-x0, None)):   # en haut la peinture ; en bas les cailloux noirs et gris pris dans le ciment
+        pan(q, d, l, 'pal1', [(*tr, 0, ht)] if tr else (), h=ht); pan(q, d, l, 'pal2', [(0, l, 0, ht)]+([(*tr, ht, HP)] if tr else [])); W_.clear()
+        n = V3((-d[1], d[0], 0)); p, dd = V3((*q, 0)), V3((*d, 0))
+        for a, b in (((0, tr[0]-.075), (tr[1]+.075, l)) if tr else ((0, l),)): barre(p, dd, n, a, b, ht-.006, ht+.014, .010, 'pal3', .004)
+    for a, b in ((3.795, 3.87), (4.73, 4.805)): bx(-.120, -.1, a, b, 0, HP+.075, 'boisb', .005, L=.3)
+    bx(-.120, -.1, 3.87, 4.73, HP, HP+.075, 'boisb', .005, L=.3); bx(-.135, -.1, 3.775, 4.825, HP+.055, HP+.085, 'boisb', .005, L=.3)
+    nappe([[(x0, y0, H), (x1, y0, H)], [(x0, y1, H), (x1, y1, H)]], 'plaf', vers=(0, 0, -1), L=.18)
+    def car(xa, xb, ya, yb, z): nappe([[(x, y, z) for x in np.linspace(xa, xb, max(2, int((xb-xa)/.4)+1))] for y in np.linspace(ya, yb, max(2, int((yb-ya)/.4)+1))], 'carf', vers=(0, 0, 1), L=.14)
+    xm, xd = -1.66, -1.22; car(x0, x1, y0, ys, 0)   # le carrelage de la salle des fêtes
+    for k in range(9): z, y = .172*(k+1), 5.02+.25*k; y > y1-.05 or ( bx(x0, xm, y, min(y1, y+.27), z-.172, z-.004, 'pal3', .003, L=.3), car(x0, xm-.004, y-.012, min(y1, y+.27), z), bx(x0, xm, y-.022, y+.030, z-.030, z+.003, 'nezm', .006, L=.3))   # la volée qui monte
+    for k in range(5): z, y = -.172*(k+1), ys+.25*k; bx(xd, x1, y, min(y1, y+.27), z-.03, z-.002, 'pal3', .004, L=.3); car(xd, x1, y+.012, min(y1, y+.27), z); bx(xd, x1, y-.004, y+.012, z, z+.172, 'pal3', .002, L=.3)   # celle qui descend, dans le noir
+    bx(xm, xm+.03, ys, y1, -1.2, .0, 'pal3', .003, L=.4); bx(xd-.03, xd, ys, y1, -1.2, .0, 'pal3', .003, L=.4); bx(xm, x1, ys-.022, ys+.012, -.03, .003, 'nezm', .005, L=.4); bx(xm+.03, xd-.03, ys+.01, y1, -1.2, -1.15, 'noir', .003, L=.5)
+    # la rampe : une seule main courante de fer noir, qui descend de l'étage, tourne au bord du vide et repart vers le bas
+    xg, xr = xm+.02, xd+.02; cx, ra = (xg+xr)/2, (xr-xg)/2; yv = 4.90; HR = .95
+    mont = [(xg, 5.02+.25*t, .172*(t+1)+HR-.05) for t in np.linspace(5.0, .3, 9)]; vir = [(cx+ra*cos(a), yv-ra*sin(a)*.92, HR+.02-.075*cos(a)) for a in np.linspace(pi, 0, 15)]; desc = [(xr, ys+.25*t, -.172*t+HR-.10) for t in np.linspace(.35, 4.7, 9)]
+    lisse = np.array(courbe(mont+vir+desc, 5)); tube(lisse, .0215, 'fer', 14, L=.35); tube(lisse-np.array((0, 0, .030)), .009, 'fer', 8, L=.5); tube(lisse-np.array((0, 0, HR-.10)), .010, 'fer', 8, L=.5)
+    lg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(lisse, axis=0), axis=1))])
+    for d in np.arange(.06, lg[-1], .112):   # les barreaux droits, tout simples
+        q = [np.interp(d, lg, lisse[:, i]) for i in range(3)]; tube([(q[0], q[1], q[2]-HR+.10), (q[0], q[1], q[2]-.03)], .0068, 'fer', 8, L=9)
+    for x, y, z, h in ((xg, 5.0, 0, HR+.09), (xr, ys-.03, 0, HR-.08), (cx, yv-ra*.92, 0, HR)): tube([(x, y, z), (x, y, z+h)], .0135, 'fer', 10, L=.5); bx(x-.032, x+.032, y-.032, y+.032, z, z+.008, 'fer', .002)
+    for a, b, m in ((.34, .23, 'cord'), (.31, .20, 'kra')): rond(-.45-b, -.45+b, 4.3-a, 4.3+a, .001, .016+.004*(m == 'kra'), m, .02, .005)   # le paillasson
+    lathe(-1.35, 4.0, H-.15, [(0, 0), (.05, .004), (.10, .030), (.115, .070), (.10, .105), (.07, .118)], 'amp', 34); lathe(-1.35, 4.0, H-.04, [(.075, 0), (.085, .010), (.085, .04)], 'fer', 30)
+    tournage((-.1, 4.93, 1.22), (-.112, 4.93, 1.22), [(.034, 0), (.034, .5), (.026, 1)], 'lai', 26); tournage((-.112, 4.93, 1.22), (-.119, 4.93, 1.22), [(.011, 0), (.009, 1)], 'cre', 16)   # la sonnette
+    tournage((-.1, 3.62, 1.22), (-.114, 3.62, 1.22), [(.040, 0), (.040, .6), (.032, 1)], 'noir', 26); tournage((-.114, 3.62, 1.22), (-.120, 3.62, 1.22), [(.012, 0), (.010, 1)], 'abj', 16)   # la minuterie
+    tube([(-.125, 3.14, 0), (-.125, 3.14, H)], .017, 'pal2', 12, L=.4); tube([(-.125, 3.22, 0), (-.125, 3.22, H)], .011, 'pal2', 10, L=.4); [bx(-.135, -.1, 3.10, 3.25, z, z+.018, 'fer', .003) for z in (.6, 1.9)]
+def porte_e():   # la porte d'entrée : son judas de laiton des deux côtés, sa chaîne, le porte-nom vide
+    porte(.80, m='boisb', m2='boisb2'); z, x = 1.50, .40
+    tournage((x, -.019, z), (x, -.030, z), [(.024, 0), (.024, .3), (.018, .7), (.013, 1)], 'lai', 30); tournage((x, -.0301, z), (x, -.0306, z), [(.0115, 0), (.0115, 1)], 'vit', 22)
+    tournage((x, .019, z), (x, .025, z), [(.017, 0), (.015, .6), (.010, 1)], 'lai', 30); boule(x, .0245, z, .0095, 'vit', (1, .35, 1), 18, 10)
+    bx(.31, .49, .019, .026, 1.62, 1.68, 'lai', .003); bx(.32, .48, .026, .0268, 1.63, 1.67, 'pap', .0004)
+    bx(.70, .77, -.030, -.019, 1.28, 1.31, 'lai', .003); [anneau(.700-.004*sin(k*.6), -.030, 1.285-.019*k, .0095, .0021, 'lai', ('x', 'y')[k % 2], 12, 5, (.6, 1)) for k in range(9)]
 # ————————————————————————————————————————————————————————— la chambre d'enfant
 def superposes():   # le mur est en x=0 ; 11 cm entre le matelas et le mur, la main passe par là
     X0, X1 = -.99, -.12; tz = [(.034, 0), (.036, .02), (.026, .05), (.032, .10), (.034, .17), (.034, .25), (.022, .275), (.036, .30), (.022, .325), (.028, .36), (.032, .48), (.026, .60), (.022, .645), (.036, .67), (.034, .70), (.034, .76), (.022, .785), (.036, .81), (.022, .835), (.030, .90), (.026, .95), (.034, .975), (.030, 1)]
