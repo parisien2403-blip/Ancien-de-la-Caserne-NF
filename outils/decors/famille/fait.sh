@@ -1,0 +1,6 @@
+# fait.sh nom [cheveux] [tissu vite|plein] [spp] : tout refaire jusqu'au jeu
+S=/tmp/claude-0/s/405723431151/scratchpad; P=$S/bake/v/bin/python; O=/home/user/ancien-de-la-caserne-nf; cd $S/fam/$1; export Q=$1 PYTHONPATH=.. TMPDIR=$S/fam/$1
+[ "$2" = 1 ] && { $P ../cheveux.py > che.log 2>&1 & }; [ "$2" = 1 ] && [ "$4" ] && [ "$4" -gt 6 ] && { $P ../cheveux.py leger > chel.log 2>&1 & }
+[ "$3" != 0 ] && $P ../tissu.py $3 $SUITE > tis.log 2>&1; wait
+$P ../monter.py > mon.log 2>&1 || tail -3 mon.log; cp fini.npz $O/outils/decors/famille/$1.npz; cp ../$1-cheveux*.bin $O/public/decors/perso/; cd $O/outils/decors; PYTHONPATH= $P gens.py $O/public/decors/perso $1 ${4:-4} > $S/fam/$1/gens.log 2>&1; [ "$5" ] && PYTHONPATH= $P gens.py $O/public/decors/perso $1 $4 leger > $S/fam/$1/gensl.log 2>&1; cd $S/fam/$1; $P ../patron.py $O/public/decors/perso 2>&1 | grep ecart | cut -c1-90
+[ "$TEN" ] && for t in $TEN; do : h c; cd $O/outils/decors; PYTHONPATH= $P gens.py $O/public/decors/perso $1$t ${4:-4} > $S/fam/$1/gens$t.log 2>&1 || tail -3 $S/fam/$1/gens$t.log; [ "$5" ] && PYTHONPATH= $P gens.py $O/public/decors/perso $1$t $4 leger > $S/fam/$1/gensl$t.log 2>&1; cd $S/fam/$1; $P ../patron.py $O/public/decors/perso $t 2>&1 | grep 'ecart\|Error' | cut -c1-90; done

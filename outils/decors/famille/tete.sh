@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/405723431151/scratchpad; P=$S/bake/v/bin/python; cd $S/fam/$1; export Q=$1 PYTHONPATH=..; $P ../corps.py > corps.log 2>&1; $P ../corps.py droit >/dev/null 2>&1; $P ../parts.py > parts.log 2>&1

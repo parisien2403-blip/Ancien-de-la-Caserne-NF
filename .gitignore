@@ -4,3 +4,4 @@ node_modules/
 # captures de test
 /*.png
 __pycache__/
+outils/decors/famille/*.npz
