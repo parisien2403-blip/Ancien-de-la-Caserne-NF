@@ -29,7 +29,7 @@ def tir_c(): tiroir(.864, .188, .34, 'noy', 'noy2', lambda: [poignee(x, -.028, .
 def tir_v(): tiroir(.300, .118, .25, 'noy', 'noy2', lambda: bouton(0, -.022, .059, .013), .018, .014, .010, .006); bazar_v()
 def tir_j(): tiroir(.280, .173, .38, 'pin', 'pin2', lambda: bouton(0, -.019, .087, .014, 'rou'), .020, .015, .005, .004); bazar_j()
 def tir_f(): tiroir(.600, .195, .29, 'noy', 'noy2', lambda: [poignee(x, -.024, .112, .042) for x in (-.17, .17)], .020, .014, .014, .006); bazar_f()
-def cous(): coussin_(-.305, .305, 0, .705, 0, .23, 'vel', .30, .26, 1, None, 'vel2', 1)
+def cous(): coussin_(-.305, .305, 0, .705, 0, .23, 'cuirp', .30, .26, 1, None, 'cuirq', 1)
 def mags(): imprime(0, .290, .400, .007, .020)   # le journal
 def lampc():
     with G.at(-4.05, -.42, -.49): lathe(4.05, .42, .49, [(.082, 0), (.080, .015), (.045, .055), (.032, .10), (.036, .15), (.045, .19)], 'ora', 48, ferme=False); lat(4.05, .42, .645, [(.176, -.004), (.193, 0), (.196, .010), (.182, .062), (.140, .120), (.075, .158), (.002, .170)], 'ora', 72, 4, ferme=False); lathe(4.05, .42, .655, [(.18, 0), (.168, .045), (.12, .11)], 'amp', 30, ferme=False)
@@ -83,4 +83,4 @@ def i_dent():   # la boîte d'allumettes, une dent de lait sur du coton
 def i_cheveux():   # une poignée de cheveux mouillés
     R_ = np.random.default_rng(13)
     for k in range(fi(70, 34)): a, r, w = R_.uniform(0, 6.28), R_.uniform(.02, .10), R_.uniform(1.5, 4.5); c = R_.uniform(-.03, .03, 2); lisr([(c[0]+r*(1+.3*sin(t*2+k))*cos(a+t*w), c[1]+r*.62*(1+.3*cos(t*1.7+k))*sin(a+t*w), .004+.018*R_.random()*sin(pi*t)+.004*(k % 4)) for t in np.linspace(0, 1, 8)], [.0010, .0014, .0005], 'noir', 5, 3)
-KITS_F = dict(tir_b=tir_b, tir_c=tir_c, tir_v=tir_v, tir_j=tir_j, tir_f=tir_f, cous=cous, mags=mags, lampc=lampc, poch=poch, or_p=or_p, or_f=or_f, bsh=bsh, bshc=bshc, couv=couv, port_e=port_e, fr0=lambda: fruit('ver2'), fr1=lambda: fruit('brun'), fr2=lambda: fruit('sat2'), couvb=couvb, cubes=cubes, annu=annu, imper=imper, paraps=paraps, pail=pail, edred=edred, i_billes=i_billes, i_francs=i_francs, i_photo=i_photo, i_boutons=i_boutons, i_casset=i_casset, i_dent=i_dent, i_cheveux=i_cheveux)
+KITS_F = dict(tir_c=tir_c, tir_v=tir_v, tir_j=tir_j, tir_f=tir_f, cous=cous, mags=mags, lampc=lampc, poch=poch, or_p=or_p, or_f=or_f, bsh=bsh, bshc=bshc, couv=couv, port_e=port_e, fr0=lambda: fruit('ver2'), fr1=lambda: fruit('brun'), fr2=lambda: fruit('sat2'), couvb=couvb, cubes=cubes, annu=annu, imper=imper, paraps=paraps, pail=pail, edred=edred, i_billes=i_billes, i_francs=i_francs, i_photo=i_photo, i_boutons=i_boutons, i_casset=i_casset, i_dent=i_dent, i_cheveux=i_cheveux)

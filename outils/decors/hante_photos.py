@@ -1,0 +1,100 @@
+# (10.639) D'après les photos de la famille : le meuble d'acajou qui porte le poste, le sapin aux guirlandes sur l'enceinte, la chaîne hi-fi, la vitrine noire ; lu par hante.py
+for n, c, t, e in (('acaj', '#6a2418', 'h79noy', .72), ('acajF', '#3f130d', 'h79noy', .72), ('nlaq', '#15120f', 'h79laq', .5), ('nlaq2', '#26211c', 'h79laq', .5), ('alu', '#b9b8b2', 'h79chr', .4), ('alu2', '#8d8c86', 'h79chr', .4), ('tissu', '#1f1b18', 'h79tis', .10), ('sapv', '#1f2f1c', None, 1), ('gui', '#a9adb0', 'h79chr', .2), ('gui2', '#8c3a50', 'h79chr', .2), ('verv', '#1b2422', 'h79mir', .5), ('casr', '#8e2620', None, 1), ('papn', '#120f12', None, 1), ('papb', '#4a5a72', None, 1), ('rose', '#c9808a', None, 1)): M(n, c, t, e)
+def arc_(x0, x1, z, h, y, m, e=.018):   # le bandeau chantourné, en haut d'une niche : la courbe douce, la pointe au milieu
+    X = np.linspace(x0, x1, fi(33, 15)); f = lambda x: z-h*(.30+.70*abs(2*(x-x0)/(x1-x0)-1)**2.2)-h*.18*math.exp(-((x-(x0+x1)/2)/.035)**2); nappe([[(x, y, z) for x in X], [(x, y, f(x)) for x in X], [(x, y+e, f(x)) for x in X], [(x, y+e, z) for x in X]], m, double=True, L=.2)
+def meuble_tv():   # local : x le long du mur, la face vers -y, le mur en y=0 ; trois niches, et le poste dessus
+    w, d = .40, .44; Z = (.055, .355, .640, .925)
+    for s in S2: rond(min(s*(w-.028), s*w), max(s*(w-.028), s*w), -d, -.004, 0, Z[3], 'acaj', .008, .005, bas=True); lisr([(s*(w-.014), -d-.004, .02), (s*(w-.014), -d-.006, .45), (s*(w-.014), -d-.004, Z[3]-.01)], .009, 'acajF', 8, 4)
+    for i, z in enumerate(Z): rond(-w-(.022 if i == 3 else -.026), w+(.022 if i == 3 else -.026), -d-(.022 if i == 3 else -.012), -.004, z-.022, z, 'acaj', .012, .006, bas=True)
+    nappe([[(x, -.012, z) for x in (-w+.02, w-.02)] for z in np.linspace(.03, Z[3]-.02, 9)], 'acajF', vers=(0, -1, 0), L=.10); rond(-w+.02, w-.02, -d+.03, -.02, 0, .034, 'acajF', .01, .004)
+    for a, b in zip(Z, Z[1:]): arc_(-w+.028, w-.028, b-.022, .040, -d+.004, 'acaj')
+    # la pendule sous son globe : la platine, les colonnes, le cadran, les quatre boules qui ne tournent plus
+    x, y, z = .115, -.235, Z[2]; lathe(x, y, z, [(.086, 0), (.088, .010), (.080, .020), (.070, .024), (0, .024)], 'lai', 36)
+    [lathe(x+s*.034, y, z+.022, [(.0075, 0), (.0045, .008), (.0040, .088), (.0070, .098)], 'lai', 12) for s in S2]; tournage((x, y+.020, z+.158), (x, y-.018, z+.158), [(.044, 0), (.046, .10), (.046, .85), (.043, 1)], 'lai', 36); tournage((x, y-.018, z+.158), (x, y-.0205, z+.158), [(.040, 0), (.001, 1)], 'bla', 34)
+    [bx(x+.032*sin(a)-.0014, x+.032*sin(a)+.0014, y-.0215, y-.0195, z+.158+.032*cos(a)-.004, z+.158+.032*cos(a)+.004, 'noir', .0004) for a in np.arange(12)*pi/6]; lisr([(x, y-.022, z+.158), (x-.014, y-.022, z+.172)], .0011, 'noir', 4, 1); lisr([(x, y-.0225, z+.158), (x-.026, y-.0225, z+.152)], .0009, 'noir', 4, 1); boule(x, y, z+.212, .010, 'lai', (1, 1, 1.3), 10, 7)
+    lisr([(x, y, z+.115), (x, y, z+.048)], .0014, 'lai', 5, 1); [boule(x+.021*cos(a), y+.021*sin(a), z+.046, .0095, 'lai', nu=12, nv=8) for a in np.arange(4)*pi/2+.3]
+    A = np.linspace(.35, 2*pi+.35, 40); [lisr([(x+r*cos(a), y+r*sin(a), h) for a in np.linspace(0, 2*pi, 25)], .0010, 'verb', 4, 1) for r, h in ((.0745, z+.026), (.0745, z+.19))]; nappe([[(x+.074*cos(a), y+.074*sin(a), h) for a in np.linspace(q-.10, q+.10, 4)] for h in np.linspace(z+.026, z+.205, 6) for q in (0,)] if 0 else [[(x+.0742*cos(a), y+.0742*sin(a), h) for a in np.linspace(-2.45, -2.20, 5)] for h in np.linspace(z+.03, z+.20, 6)], 'verb', double=True, L=9)   # le globe : son reflet, ses bords
+    # le seau à biscuits en faïence, son anse de rotin, sur son plat ; le couvercle est à part (couvt)
+    x, y, z = -.04, -.245, Z[1]; lathe(x, y, z, [(.085, 0), (.095, .004), (.150, .020), (.153, .024), (.148, .024), (.090, .010), (0, .009)], 'faienceB', fi(48, 26)); anneau(x, y, z+.0235, .150, .0018, 'bleuF', 'z', 44, 4)
+    lathe(x, y, z+.010, [(.052, 0), (.062, .004), (.070, .030), (.072, .080), (.068, .118), (.066, .126), (.061, .126), (.063, .100), (.060, .094), (0, .094)], 'faienceB', fi(46, 24)); [boule(x+.030*cos(a)+.012, y+.030*sin(a), z+.106, .017, ('sat', 'sat2')[k % 2], (1, 1, .35), 10, 6) for k, a in enumerate((.6, 2.0, 3.3, 4.6))]
+    for k, a in enumerate((-2.45, -1.95, -1.57, -1.15, -.70)): p = V3((x+.0715*cos(a), y+.0715*sin(a), z+.066+.014*sin(k*2.1))); n = V3((cos(a), sin(a), 0)); [lisr([p+n*.001, p+n*.002+V3((-sin(a)*u, cos(a)*u, v))], [.0055, .0018], m, 6, 2) for u, v, m in ((.020, .012, 'bleuF'), (-.018, .016, 'ora2'), (.010, -.022, 'ora2'), (-.012, -.018, 'ver2'))]; boule(*(p+n*.001), .0075, ('bleuF', 'ora2')[k % 2], nu=10, nv=6)
+    lisr([(x+.073*s_, y-.012, z+.105+0*s_) if abs(s_) == 1 else (x+.115*s_*1.2, y-.050, z+.105+.105*(1-s_*s_)) for s_ in (-1, -.72, -.4, 0, .4, .72, 1)], .0040, 'sat2', 8, 5); [boule(x+s*.074, y-.010, z+.105, .009, 'sat2', nu=10, nv=6) for s in S2]
+    lathe(.10, -.23, Z[0], [(.055, 0), (.080, .010), (.100, .036), (.096, .036), (.076, .014), (0, .008)], 'nlaq2', 34); [imp(-.20, -.24, Z[0], k) for k in range(5)]
+    # le poste : la grosse caisse sombre, le jonc de métal clair, le tube (posé par le jeu), les boutons à droite
+    z0, z1 = .938, 1.50; rond(-.40, .40, -d+.03, -.09, z0, z1, 'nlaq2', .030, .014, bas=True); rond(-.27, .27, -.10, -.02, z0+.08, z1-.10, 'nlaq', .05, .03); [rond(s*.30-.04, s*.30+.04, -.30, -.12, Z[3], z0+.002, 'nlaq', .01, .003) for s in S2]
+    cx, cz = .075, 1.240; y0 = -d+.030; n = fi(64, 32); A = np.linspace(0, 2*pi, n, endpoint=False); fr = lambda a, p, q, y: (cx+p*SG(cos(a), .24), y, cz+q*SG(sin(a), .24)); K_ = [(.292, .246, y0+.001), (.292, .246, y0-.012), (.286, .240, y0-.016), (.272, .226, y0-.016), (.270, .224, y0-.010)]; nappe([[fr(a, *k) for a in A] for k in K_], 'alu', ferme=True, vers=(0, -1, 0)); nappe([[fr(a, *k) for a in A] for k in ((.270, .224, y0-.010), (.252, .206, y0-.006), (.246, .200, y0+.020))], 'nlaq', ferme=True, vers=(0, -1, 0)); G.add([fr(a, .247, .201, y0+.019) for a in A], [np.arange(n)[None]], 'noir', L=.2)
+    rond(-.392, -.235, y0-.012, y0+.002, z0+.035, z1-.035, 'nlaq', .008, .004, bas=True); [tournage((-.315, y0-.012, z_), (-.315, y0-.036, z_), [(.028, 0), (.027, .3), (.021, .4), (.020, .9), (.015, 1)], 'alu', 24) for z_ in (1.415, 1.340)]; [rond(-.350, -.280, y0-.020, y0-.010, 1.185+.022*i, 1.200+.022*i, 'alu2', .002, .002, bas=True) for i in range(5)]; [lisr([(-.375, y0-.0125, .985+.014*i), (-.252, y0-.0125, .985+.014*i)], .0026, 'alu2', 5, 1) for i in range(11)]; bx(-.40, .40, y0-.004, y0+.002, z0+.004, z0+.022, 'alu', .002)
+    with G.at(.12, -.22, z1):   # l'antenne d'intérieur, posée sur un napperon
+        lathe(0, 0, 0, [(.115, .0006), (.112, .0024), (0, .003)], 'cre', fi(40, 20)); lathe(0, 0, .002, [(.050, 0), (.052, .010), (.040, .026), (.016, .034), (0, .036)], 'nlaq', 26); [(tube([(0, 0, .034), (s*.21, .05, .42)], .0026, 'chr', 6), boule(s*.21, .05, .42, .006, 'chr', nu=8, nv=6)) for s in S2]
+def imp(x, y, z, k):
+    with G.at(x, y, z+.013*k, rz=.05*sin(k*2.3)): bx(-.105, .105, -.145, .145, 0, .011, ('pap', 'rou2', 'cre2', 'ble', 'jau')[k], .0015)
+def couvt():   # le couvercle de bois du seau à biscuits, son bouton de faïence ; pivot : le bord, au centre
+    lathe(0, 0, 0, [(.060, -.006), (.060, 0), (.074, .001), (.075, .008), (.068, .016), (.030, .022), (0, .023)], 'acajF', fi(44, 24)); lathe(0, 0, .021, [(.012, 0), (.008, .006), (.013, .014), (.012, .022), (0, .026)], 'faienceB', 20)
+def enceinte():   # l'enceinte noire, contre le mur ouest, qui porte le sapin ; et le casier des disques
+    with G.at(.005, 2.245, 0, rz=pi/2):
+        rond(-.205, .205, -.34, -.01, .012, .620, 'nlaq', .008, .005, bas=True); rond(-.180, .180, -.352, -.338, .035, .597, 'tissu', .010, .006, bas=True); [anneau(0, -.3525, z, r, .0035, 'nlaq2', 'y', 40, 5) for z, r in ((.20, .115), (.42, .055), (.53, .030))]; bx(.10, .165, -.3535, -.3515, .055, .070, 'alu', .001)
+    with G.at(.005, 2.64, 0, rz=pi/2):
+        for s in S2: rond(min(s*.14, s*.158), max(s*.14, s*.158), -.38, -.01, 0, .562, 'acaj', .004, .003, bas=True)
+        rond(-.158, .158, -.385, -.008, .544, .562, 'acaj', .010, .005, bas=True); rond(-.14, .14, -.37, -.01, .19, .206, 'acaj', .003, .002, bas=True); nappe([[(x, -.02, z) for x in (-.14, .14)] for z in (0, .55)], 'acajF', vers=(0, -1, 0), L=.2); bx(-.14, .14, -.37, -.02, .02, .036, 'acaj', .002)
+        for i in range(20):   # les 33 tours, dessus et dans le casier
+            with G.at(-.130+i*.0135, -.195, .206, ry=.03-.002*i): bx(0, .009, -.150, .150, 0, .312-.004*(i % 3), ('rou2', 'cre2', 'ble', 'jau', 'noir', 'ver', 'ora2', 'brun')[i*5 % 8], .0012)
+        for i in range(9):
+            if i == 4: continue
+            with G.at(-.055+i*.0125, -.20, .562, ry=.05-.004*i): bx(0, .009, -.145, .145, 0, .310-.004*(i % 3), ('rou2', 'cre2', 'ble', 'jau', 'noir', 'ver', 'ora2', 'brun')[i % 8], .0012)
+def sapin(x, y, z0):   # le petit sapin artificiel, étranglé de guirlandes argentées, dans son pot cubique blanc
+    rond(x-.115, x+.115, y-.115, y+.115, .620, .650, 'nlaq', .012, .004, bas=True); nappe([[(x+sx*q, y+sy*q, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for q, z in ((.088, .650), (.108, .850), (.108, .856), (.098, .856), (.094, .835))], 'bla', ferme=True, vers='dehors', L=.06); nappe([[(x-.095, y-.095, .84), (x+.095, y-.095, .84)], [(x-.095, y+.095, .84), (x+.095, y+.095, .84)]], 'brun', vers=(0, 0, 1))
+    tube([(x, y, .83), (x, y, z0+1.02)], .010, 'brun', 7); g = np.random.default_rng(12); N_ = fi(74, 40)
+    for k in range(N_):   # les branches, leurs aiguilles
+        t = (k+.5)/N_; z = z0+.115+.84*t; r = .215*(1-t)**.75+.030; a = k*2.39996; p = V3((x, y, z)); e = V3((x+r*cos(a), y+r*sin(a), z-.10*r/.2+.03*g.random())); e[0] = max(e[0], .022); e[2] = max(e[2], z0+.035); lisr([p, (p+e)/2+V3((0, 0, .02)), e], [.004, .003, .002], 'sapv', 4, 2); d = e-p; l = np.linalg.norm(d); d /= l; q = np.cross(d, (0, 0, 1.)); q /= np.linalg.norm(q)+1e-9; m = max(4, int(l/(.0085 if not MOB else .018))); V, F = [], []
+        for i in range(m):
+            c = p+(e-p)*((i+.6)/m)+V3((0, 0, .02))*sin(pi*(i+.6)/m)
+            for s in range(4 if MOB else 6): b = s*2*pi/(4 if MOB else 6)+i*.7; v = (q*cos(b)+np.cross(d, q)*sin(b))*.85+d*.55; w_ = np.cross(v, d)*.0013*(2 if MOB else 1); j = len(V); V += [c-w_, c+w_, c+v*.030]; F.append((j, j+1, j+2))
+        G.add(V, [np.array(F)], 'sapv', L=9)
+    def guir(P, m, r=.020):   # la guirlande : un fil, des brins brillants tout autour
+        C = courbe(P, fi(10, 6)); V, F = [], []; tube(C, .002, m, 4)
+        for i, c in enumerate(C):
+            for s in range(4 if MOB else 15): v = g.normal(size=3); v /= np.linalg.norm(v); w_ = np.cross(v, g.normal(size=3)); w_ *= .0011*(2.2 if MOB else 1)/np.linalg.norm(w_); c_ = c+g.normal(0, .004, 3); j = len(V); V += [c_-w_, c_+w_, c_+v*r*g.uniform(.6, 1.2)]; F.append((j, j+1, j+2))
+        V = np.array(V); V[:, 0] = np.maximum(V[:, 0], .010); G.add(V, [np.array(F)], m, L=9)
+    sp = lambda o, n0, q: [(max(.03, x+(.215*(1-t)**.75+.045)*q*cos(o+t*n0*2*pi)), y+(.215*(1-t)**.75+.045)*q*sin(o+t*n0*2*pi), z0+.06+.89*t-.02*sin(t*n0*4*pi)) for t in np.linspace(0, .98, int(n0*9))]
+    guir(sp(.3, 5.2, 1.0), 'gui', .031); guir(sp(2.4, 4.2, .96), 'gui2', .022); guir(sp(4.2, 4.6, .80), 'gui', .028)
+    for k in range(17): t = (k+.4)/17; a = k*2.2-1.1; r = .215*(1-t)**.75+.055; X, Y, Z = max(.045, x+r*cos(a)), y+r*sin(a), z0+.02+.90*t; m = ('rou2', 'lai', 'chr', 'ros', 'ora2')[k % 5]; boule(X, Y, Z, .021, m, nu=18, nv=11); lathe(X, Y, Z+.019, [(.006, 0), (.005, .008), (0, .009)], 'lai', 8); lisr([(X, Y, Z+.027), (X*.9+x*.1, Y*.9+y*.1, Z+.050)], .0008, 'lai', 4, 1)
+    lathe(x, y, z0+1.0, [(.010, 0), (.018, .020), (.030, .045), (.018, .070), (.007, .095), (.0035, .15), (0, .19)], 'gui2', 20)
+def papillons():   # sur le mur, au-dessus du sapin : les deux papillons noirs, le petit cadre et sa rose
+    for Y, Z, s_, a in ((1.90, 1.78, 1.0, .3), (2.62, 2.02, .72, -.35)):
+        with G.at(.004, Y, Z, rz=pi/2):
+            with G.at(0, -.010, 0, ry=a):
+                for s in S2:
+                    for P, m, y_ in (([(0, .010), (.055, .070), (.110, .078), (.118, .045), (.090, .010), (.050, -.004), (0, -.004)], 'papn', 0), ([(0, -.004), (.050, -.010), (.078, -.040), (.066, -.082), (.036, -.070), (.010, -.040)], 'papn', 0), ([(.060, .050), (.092, .058), (.096, .040), (.074, .020), (.050, .016)], 'papb', -.0016), ([(.036, -.026), (.056, -.040), (.050, -.060), (.032, -.050)], 'papb', -.0016)): C = courbe([(p*s*s_, y_-abs(p)*.35*s_, q*s_) for p, q in P+[P[0]]], fi(5, 3)); c = C.mean(0); nappe([C, (C-c)*.02+c], m, double=True, L=9)
+                lisr([(0, -.004, .040*s_), (0, -.007, 0), (0, -.004, -.055*s_)], [.003, .006, .002], 'papn', 7, 4); [lisr([(0, -.005, .038*s_), (s*.016*s_, -.012, .070*s_), (s*.034*s_, -.012, .088*s_)], .0010, 'papn', 4, 4) for s in S2]
+    with G.at(.002, 2.30, 2.08, rz=pi/2): cadre(.17, .21, 'nlaq', 'bla', .016, lambda w, h: [pl_([(r*cos(t)+u, r*sin(t)*1.0+v+.012) for t in np.arange(16)*pi/8], m, -.0080-.0004*i) for i, (u, v, r, m) in enumerate(((0, .018, .036, 'rose'), (.006, .022, .024, 'ros2'), (.004, .021, .012, 'rose')))]+[pl_([(-.004, .0), (.004, .0), (.010, -.075), (.004, -.075)], 'ver2', -.0078)])
+def chaine_hifi():   # le meuble noir à porte vitrée : la platine, l'ampli-tuner, la platine cassettes, les disques en bas ; local : la face vers -y, le mur en y=0
+    w, d = .27, .40
+    for s in S2: rond(min(s*(w-.020), s*w), max(s*(w-.020), s*w), -d, -.01, .045, 1.02, 'nlaq', .006, .004, bas=True); [lathe(s*(w-.03), y, 0, [(.016, 0), (.020, .010), (.018, .035), (.010, .046)], 'noir', 14) for y in (-d+.05, -.06)]
+    for z in (.045, .43, .645, .84): rond(-w+.018, w-.018, -d+.02, -.012, z, z+.018, 'nlaq', .004, .003, bas=True)
+    nappe([[(x, -.014, z) for x in (-w+.01, w-.01)] for z in (.05, 1.0)], 'nlaq', vers=(0, -1, 0), L=.2); rond(-w-.006, w+.006, -d-.008, -.006, .985, 1.006, 'nlaq', .008, .005, bas=True)
+    y = -d+.035
+    # l'ampli-tuner
+    rond(-.225, .225, y, -.05, .663, .815, 'alu', .004, .003, bas=True); bx(-.212, .212, y-.0022, y+.001, .762, .796, 'nlaq', .001); [bx(-.200+.021*i, -.1988+.021*i, y-.0032, y-.002, .772+(0 if i % 2 else .004), .786, 'bla', .0003) for i in range(18)]; bx(.052, .054, y-.0036, y-.002, .764, .794, 'rou', .0004); tournage((.045, y, .712), (.045, y-.026, .712), [(.030, 0), (.029, .2), (.027, .9), (.022, 1)], 'alu2', 34); [tournage((x, y, .687), (x, y-.018, .687), [(.011, 0), (.010, .9), (.008, 1)], 'nlaq2', 16) for x in (-.180, -.105, -.070, .19)]; [bx(x-.004, x+.004, y-.010, y, .706, .734, 'alu2', .0015) for x in (-.195, -.165, -.150, -.095, -.080, .100, .115, .130, .145, .160)]
+    # la platine cassettes, sa fenêtre, la cassette rouge
+    rond(-.225, .225, y, -.05, .449, .628, 'alu', .004, .003, bas=True); rond(-.165, -.010, y-.006, y, .520, .615, 'alu2', .006, .003, bas=True); bx(-.152, -.024, y-.0085, y-.004, .530, .604, 'casr', .002); bx(-.126, -.050, y-.0098, y-.007, .548, .590, 'nlaq', .001); [tournage((x, y-.0095, .569), (x, y-.012, .569), [(.010, 0), (.007, 1)], 'bla', 12) for x in (-.107, -.069)]; bx(-.206, .206, y-.003, y, .462, .508, 'nlaq', .001); [bx(-.135+.027*i, -.115+.027*i, y-.012, y-.002, .478, .488, 'alu', .001) for i in range(7)]; bx(.030, .205, y-.0025, y, .555, .600, 'nlaq', .001); [bx(.042+.009*i, .047+.009*i, y-.0036, y-.002, z, z+.008, 'ver' if i < 12 else 'rou', .0004) for z in (.565, .582) for i in range(17)]; [tournage((x, y, .532), (x, y-.016, .532), [(.010, 0), (.009, 1)], 'alu2', 14) for x in (.055, .090, .125, .160)]
+    [bx(-.235+i*.0135, -.226+i*.0135, -.34, -.04, .064, .064+.312-.004*(i % 3), ('rou2', 'cre2', 'ble', 'jau', 'noir', 'ver', 'ora2', 'brun', 'cre')[i*7 % 9], .0012) for i in range(33) if i not in (9, 21)]
+    # la porte de verre, ses baguettes de métal, son loqueteau
+    bx(-w+.004, w-.004, -d-.012, -d-.006, .945, .980, 'alu', .002); bx(-w+.004, w-.004, -d-.012, -d-.006, .052, .066, 'alu2', .002); [bx(s*(w-.007)-.003, s*(w-.007)+.003, -d-.011, -d-.007, .060, .95, 'alu2', .001) for s in S2]; [bx(.004+.022*i, .020+.022*i, -d-.020, -d-.010, .925, .942, 'chr', .002) for i in range(2)]; lisr([(.006, -d-.0105, .08), (.006, -d-.0105, .92)], .0006, 'verb', 4, 1)
+    # la platine disques : le socle clair, le plateau, le bras, le capot fumé relevé
+    z = 1.006; rond(-.235, .235, -.375, -.035, z, z+.050, 'alu', .008, .005, bas=True); rond(-.225, .225, -.365, -.045, z+.048, z+.054, 'nlaq', .006, .003); lathe(-.05, -.205, z+.054, [(.150, 0), (.152, .008), (.146, .014)]+[(r, .0145+.0006*(k % 2)) for k, r in enumerate(np.linspace(.142, .055, fi(14, 4)))]+[(.02, .015)], 'noir', 48); lathe(-.05, -.205, z+.0695, [(.048, .0010), (0, .0014)], 'casr', 26); lathe(-.05, -.205, z+.054, [(.004, .014), (.003, .024), (0, .026)], 'chr', 8); lathe(.165, -.110, z+.054, [(.026, 0), (.024, .022), (.014, .030)], 'chr', 20); lisr([(.168, -.085, z+.088), (.163, -.20, z+.090), (.120, -.275, z+.082), (.090, -.29, z+.074)], [.0058, .0042, .0042, .0064], 'chr', 8, 5)
+    with G.at(0, -.040, z+.056, rx=-1.28):   # le capot, ouvert, contre le mur
+        rond(-.232, .232, -.325, 0, 0, .006, 'verv', .006, .002, bas=True); [bx(min(s*.232, s*.227), max(s*.232, s*.227), -.325, 0, -.055, .002, 'verv', .001) for s in S2]; bx(-.232, .232, -.325, -.320, -.055, .002, 'verv', .001)
+def vitrine():   # la grande vitrine noire : deux portes vitrées en haut, deux pleines en bas, la vaisselle du dimanche
+    w, d = .43, .36; rond(-w, w, -d, -.006, .05, .78, 'nlaq', .012, .008); rond(-w+.03, w-.03, -d+.03, -.02, 0, .052, 'noir', .01, .003); rond(-w-.012, w+.012, -d-.014, -.004, .78, .806, 'nlaq2', .014, .007, bas=True)
+    for s in S2:
+        a, b = sorted((s*.006, s*(w-.015))); bouge(a, b, .080, .755, -d, 'nlaq2', .014, .014, .006, .004); bouton(s*.040, -d-.022, .46, .013, 'lai')
+        rond(min(s*w, s*(w-.022)), max(s*w, s*(w-.022)), -.31, -.006, .806, 1.93, 'nlaq', .006, .004, bas=True)
+        for x0, x1, z0, z1 in ((a, a+.032, .82, 1.915), (b-.032, b, .82, 1.915), (a, b, .82, .855), (a, b, 1.878, 1.915)): rond(x0, x1, -.328, -.308, z0, z1, 'nlaq2', .004, .003, bas=True)
+        bouton(s*.024, -.334, 1.30, .009, 'lai'); lisr([(a+.05, -.316, 1.52), (b-.07, -.316, 1.86)], .0007, 'verb', 4, 1); lisr([(a+.05, -.316, 1.46), (b-.05, -.316, 1.83)], .0005, 'verb', 4, 1)
+    rond(-w-.020, w+.020, -.345, -.004, 1.93, 1.965, 'nlaq2', .012, .009, bas=True); nappe([[(x, -.012, z) for x in (-w+.02, w-.02)] for z in (.80, 1.94)], 'acajF', vers=(0, -1, 0), L=.15); [rond(-w+.02, w-.02, -.285, -.014, z, z+.012, 'nlaq2', .003, .002, bas=True) for z in (1.16, 1.54)]
+    [tournage((-.30+.20*i, -.030, 1.665), (-.30+.20*i, -.052, 1.660), [(.045, 0), (.052, .2), (.086, .85), (.085, 1), (.050, .55), (.001, .5)], 'faienceB', 34) for i in range(4)]; [anneau(-.30+.20*i, -.0525, 1.660, .079, .0015, 'bleuF' if i % 2 else 'casr', 'y', 34, 4) for i in range(4)]
+    for i in range(6): lathe(-.32+.128*i, -.17, 1.172, [(.024, 0), (.026, .003), (.004, .009), (.004, .055), (.024, .074), (.032, .102), (.028, .134), (.0265, .134), (.030, .102), (0, .072)], 'cristal', 20)
+    lathe(-.24, -.15, .806, [(.055, 0), (.062, .006), (.095, .05), (.100, .09), (.066, .135), (.036, .150), (.034, .165), (0, .168)], 'faienceB', fi(38, 22)); lisr([(-.145, -.15, .87), (-.105, -.15, .90), (-.090, -.15, .945)], [.011, .008, .006], 'faienceB', 9, 5); lisr([(-.335, -.15, .925), (-.375, -.15, .915), (-.372, -.15, .865), (-.335, -.15, .845)], .0055, 'faienceB', 8, 5); boule(-.24, -.15, .982, .012, 'or', nu=12, nv=8)
+    for i in range(4): x = .02+.10*i; lathe(x, -.15+.03*(i % 2), .806, [(.040, 0), (.052, .006), (.054, .009), (.020, .005)], 'faienceB', 26); lathe(x, -.15+.03*(i % 2), .811, [(.016, 0), (.020, .004), (.034, .030), (.036, .052), (.033, .052), (.028, .020), (0, .010)], 'faienceB', 26); anneau(x, -.15+.03*(i % 2), .861, .0345, .0013, 'or', 'z', 26, 4)
+P_ = lambda a, b: (lambda: porte(.80, pan_=(a, b)))
+KITS_H = dict(couvt=couvt, porte_s1=P_('pcou', None), porte_n1=P_(None, 'pcou'), porte_m=P_('pcou', 'pman'))

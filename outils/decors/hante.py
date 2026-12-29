@@ -6,16 +6,24 @@ _a = open(ICI+'/appart_commun.py').read(); LEGER = MOB; Q0 = 1.; fi = lambda a, 
 exec(_a[_a.index('def anneau('):_a.index("MOUL = [(0, 0)")])
 sin, cos = math.sin, math.cos; V3 = lambda q: np.asarray(q, float); RG = np.random.default_rng(79); H = 2.55; W_ = []
 def M(n, c, tex=None, ech=1.): mat(n, c, refl=.1, rough=.9, tex=tex, ech=ech)
-for n, c, t, e in (('psal', '#ffffff', 'h79sal', .62), ('ppar', '#ffffff', 'h79par', .80), ('penf', '#ffffff', 'h79enf', .85), ('pcui', '#ffffff', 'h79cui', .60), ('pcou', '#ffffff', 'h79cou', .62), ('pfon', '#ffffff', 'h79fon', .80), ('pfre', '#ffffff', 'h79fre', .44), ('pbla', '#ffffff', 'h79bla', 1.1), ('drp', '#ffffff', 'h79drp', .95), ('aff', '#ffffff', 'h79aff', 1), ('jrn', '#ffffff', 'h79jrn', 1), ('rid', '#e8ecea', 'h79bla', .9), ('fonte', '#e4ddcb', 'h79ema', .5), ('fonter', '#b9ab90', 'h79ema', .5), ('scar', '#ffffff', 'h79car', .75), ('smoq', '#ffffff', 'h79moq', .70), ('sver', '#b8c06a', 'h79moq', .70), ('sble', '#7fa0c8', 'h79moq', .70),
+for n, c, t, e in (('psal', '#ffffff', 'h79sal', .56), ('parb', '#f4e6e2', 'h79arb', 2.55), ('ppar', '#ffffff', 'h79par', .80), ('penf', '#ffffff', 'h79enf', .85), ('pcui', '#ffffff', 'h79cui', .60), ('pcou', '#ffffff', 'h79cou', .42), ('pfon', '#ffffff', 'h79fon', .80), ('pfre', '#ffffff', 'h79fre', .44), ('pbla', '#ffffff', 'h79bla', 1.1), ('drp', '#ffffff', 'h79drp', .95), ('aff', '#ffffff', 'h79aff', 1), ('jrn', '#ffffff', 'h79jrn', 1), ('rid', '#e8ecea', 'h79bla', .9), ('fonte', '#e4ddcb', 'h79ema', .5), ('fonter', '#b9ab90', 'h79ema', .5), ('scar', '#ffffff', 'h79car', .75), ('smoq', '#ffffff', 'h79moq', .70), ('sver', '#b8c06a', 'h79moq', .70), ('sble', '#7fa0c8', 'h79moq', .70),
     ('plaf', '#cfc4a4', 'platre', 1.4), ('plat', '#c9bd9c', 'platre', 1.2), ('boisb', '#d8cba8', None, 1), ('boisb2', '#bcae8a', None, 1), ('teck', '#a4632c', 'veine', .9), ('teck2', '#7a431c', 'veine', .9), ('noy', '#5c3318', 'veine', .9), ('noy2', '#3c2010', 'veine', .9), ('pin', '#d49a50', 'veine', .9), ('pin2', '#b57c38', 'veine', .9), ('parq', '#9a6430', 'veine', 1.1), ('parq2', '#865224', 'veine', 1.1), ('parq3', '#a87238', 'veine', 1.1),
     ('vel', '#7a4a1e', None, 1), ('vel2', '#6a3d17', None, 1), ('ora', '#d9601a', None, 1), ('ora2', '#b04a12', None, 1), ('jau', '#d8a02c', None, 1), ('ver', '#7d8a34', None, 1), ('ver2', '#56621f', None, 1), ('brun', '#4a2c18', None, 1), ('cre', '#e6d9b6', None, 1), ('cre2', '#cbbd97', None, 1), ('bla', '#ece6d4', None, 1), ('bla2', '#cfc8b4', None, 1), ('noir', '#17140f', None, 1), ('gris', '#6b675e', None, 1), ('chr', '#a9aaa6', None, 1), ('chr2', '#6f706c', None, 1), ('lai', '#a77f34', None, 1), ('fum', '#2c211a', None, 1),
     ('fgr', '#d8c88a', None, 1), ('fgr2', '#c4b274', None, 1), ('rou', '#b3231a', None, 1), ('rou2', '#7d1710', None, 1), ('ble', '#2f5f96', None, 1), ('ble2', '#7ea6c4', None, 1), ('ros', '#c98a80', None, 1), ('ros2', '#7e4a48', None, 1), ('sat', '#a9763c', None, 1), ('sat2', '#8d5e2b', None, 1), ('dra', '#d9d2be', None, 1), ('dra2', '#b9b19a', None, 1), ('sale', '#a89c7c', None, 1), ('sale2', '#8c7f60', None, 1), ('fer', '#2e2a28', None, 1), ('rui', '#6a3a22', None, 1), ('cord', '#9a8258', None, 1),
     ('pea', '#e3b48f', None, 1), ('pep', '#dccbb0', None, 1), ('jou', '#d67a6a', None, 1), ('chv', '#8a6638', None, 1), ('oei', '#f4f2ec', None, 1), ('oeb', '#2a5a8a', None, 1), ('morte', '#8f9284', None, 1), ('morte2', '#5b5a50', None, 1), ('our', '#9a6430', None, 1), ('our2', '#d2aa74', None, 1), ('lap', '#c9c0b2', None, 1), ('lap2', '#d49a94', None, 1), ('buis', '#4f5a2a', None, 1), ('chri', '#c9b68a', None, 1), ('abj', '#e88a3a', None, 1), ('abj2', '#e8cf9a', None, 1), ('amp', '#fff0c8', None, 1), ('pap', '#ddd2b2', None, 1), ('kra', '#8a6a42', None, 1), ('lin1', '#c8a878', None, 1), ('pla', '#7a5a38', 'veine', .9), ('vit', '#0c1018', None, 1)): M(n, c, t, e)
 # ------------------------------------------------------------------ le plan
-PI = dict(sal=(0, 0, 4.4, 3.6), par=(4.5, 0, 7.5, 3.6), fre=(7.6, 0, 10.6, 3.6), cou=(0, 3.7, 10.6, 4.9), cui=(0, 5.0, 3.0, 8.2), enf=(5.6, 5.0, 8.4, 8.2), wc=(3.1, 5.0, 4.0, 6.5), bai=(4.1, 5.0, 5.5, 7.6), fon=(10.7, 2.4, 14.4, 6.2))
+# (10.639, d'après le plan de la famille) chaque pièce garde ses mesures à elle ; TF dit où elle se pose dans l'appartement : (dx, dy, 1 si elle fait demi-tour)
+#   en entrant : à gauche la salle à manger, le renfoncement (qui la dessert, avec la chambre aux affiches), le salon télé, la chambre rose ; à droite les toilettes, la cuisine, les parents ; au fond le placard
+PI = dict(cou=(0, 3.7, 14.7, 4.9), alc=(4.3, 4.9, 7.3, 6.2), pla=(14.8, 3.72, 15.35, 4.88), man=(0, 5.0, 4.2, 8.4), sal=(0, 0, 4.4, 3.6), par=(4.5, 0, 7.5, 3.6), fre=(7.6, 0, 10.6, 3.6), cui=(0, 5.0, 3.0, 8.2), enf=(5.6, 5.0, 8.4, 8.2), bai=(3.1, 5.0, 5.5, 7.6), fon=(10.7, 2.4, 14.4, 6.2))
+TF = dict(sal=(11.8, 8.6, 1), par=(7.2, 0, 0), fre=(14.9, 9.9, 1), cui=(7.4, 8.6, 1), enf=(6.3, 0, 0), bai=(6.4, 8.6, 1), fon=(4.75, 0, 0))
+def ici(k): a, b, d = TF.get(k, (0, 0, 0)); return G.at(a, b, 0, rz=pi if d else 0)
+def tr(k, x, y): a, b, d = TF.get(k, (0, 0, 0)); return (a-x, b-y) if d else (a+x, b+y)
 HP = 2.06
-OUV = [('sal', 'cou', 'y', 3.6, 1.45, 3.15, 2.12), ('par', 'cou', 'y', 3.6, 5.00, 5.82, HP), ('cou', 'cui', 'y', 4.9, 1.10, 1.92, HP), ('cou', 'enf', 'y', 4.9, 5.72, 6.54, HP), ('cou', 'wc', 'y', 4.9, 3.14, 3.96, HP), ('cou', 'bai', 'y', 4.9, 4.25, 5.07, HP), ('fre', 'cou', 'y', 3.6, 7.72, 8.54, HP), ('cou', 'fon', 'x', 10.6, 3.90, 4.72, HP)]
-FEN = [('sal', 'S', 1.15, 1.2), ('sal', 'S', 3.25, 1.2), ('par', 'S', 5.2, 1.1), ('cui', 'N', 1.5, 1.1), ('enf', 'N', 6.9, 1.1), ('fon', 'E', 4.3, 1.1), ('fre', 'S', 9.1, 1.1), ('bai', 'N', 5.2, .44)]; Z0F, Z1F = .92, 2.22
+# les ouvertures dans les murs de chaque pièce, dans ses mesures : (mur, début, fin, hauteur) ; puis les embrasures, dans l'appartement
+TRO = dict(sal=[('N', 1.45, 3.15, 2.12)], par=[('N', 5.00, 5.82, HP)], fre=[('N', 7.72, 8.54, HP)], cui=[('S', 1.10, 1.92, HP)], enf=[('S', 5.72, 6.54, HP)], bai=[('S', 4.25, 5.07, HP)], fon=[('O', 3.90, 4.72, HP)], man=[('E', 5.20, 6.02, HP)], alc=[('O', 5.20, 6.02, HP), ('N', 6.36, 7.18, HP), ('S', 4.3, 7.3, H)], pla=[('O', 3.80, 4.80, HP), ('E', 3.90, 4.72, HP)],
+    cou=[('O', 3.87, 4.73, HP), ('E', 3.80, 4.80, HP), ('N', 4.3, 7.3, H), ('N', 8.65, 10.35, 2.12), ('N', 12.02, 12.84, HP), ('S', 1.33, 2.15, HP), ('S', 5.48, 6.30, HP), ('S', 12.20, 13.02, HP)])
+EMB = [('y', 4.9, 8.65, 10.35, 2.12), ('y', 4.9, 12.02, 12.84, HP), ('y', 3.6, 1.33, 2.15, HP), ('y', 3.6, 5.48, 6.30, HP), ('y', 3.6, 12.20, 13.02, HP), ('x', 4.2, 5.20, 6.02, HP), ('y', 6.2, 6.36, 7.18, HP), ('x', 14.7, 3.80, 4.80, HP)]
+FEN = [('sal', 'S', 1.15, 1.2), ('sal', 'S', 3.25, 1.2), ('par', 'S', 5.2, 1.1), ('cui', 'N', 1.5, 1.1), ('enf', 'N', 6.9, 1.1), ('fon', 'E', 4.3, 1.1), ('fre', 'S', 9.1, 1.1), ('bai', 'N', 5.2, .44), ('man', 'N', 2.1, 1.2)]; Z0F, Z1F = .92, 2.22
 def pan(p, d, l, m, trous=(), h=H, L=.15):   # un mur : la pièce est à gauche de d ; trous : [(a, b, z0, z1)]
     p, d = V3((*p, 0)), V3((*d, 0)); n = V3((-d[1], d[0], 0)); X = sorted({0, l, *[t for q in trous for t in q[:2]]}); Z = sorted({0, h, *[t for q in trous for t in q[2:]]})
     for a, b in zip(X, X[1:]):
@@ -27,19 +35,18 @@ def pan(p, d, l, m, trous=(), h=H, L=.15):   # un mur : la pièce est à gauche 
         if a > u+.01: W_.append((p, d, n, u, a))
         u = b
 def barre(p, d, n, a, b, z0, z1, e, m, bi=.004): V = [p+d*x+n*y for x, y in ((a, 0), (b, 0), (b, e), (a, e))]; X, Y = [v[0] for v in V], [v[1] for v in V]; bx(min(X), max(X), min(Y), max(Y), z0, z1, m, bi, L=.5)
-def piece(k, mur, sol, plat='boisb'):
-    x0, y0, x1, y1 = PI[k]; G.objet('b_'+k); W_.clear(); C = dict(S=((x0, y0), (1, 0), x1-x0), E=((x1, y0), (0, 1), y1-y0), N=((x1, y1), (-1, 0), x1-x0), O=((x0, y1), (0, -1), y1-y0)); T = {c: [] for c in C}
-    for a, b, ax, c, u, v, h in OUV:
-        if k not in (a, b): continue
-        if ax == 'y': cote = 'N' if k == a else 'S'
-        else: cote = 'E' if k == a else 'O'
-        p, d, l = C[cote]; f = lambda t: (t-p[0])*d[0] if ax == 'y' else (t-p[1])*d[1]; q = sorted((f(u), f(v))); T[cote].append((*q, 0, h))
-    if k == 'cou': T['O'].append((4.9-4.73, 4.9-3.87, 0, HP))
+def piece(k, mur, sol, plat='boisb', nom=None, murs={}):
+    x0, y0, x1, y1 = PI[k]; G.objet('b_'+(nom or k)); W_.clear(); C = dict(S=((x0, y0), (1, 0), x1-x0), E=((x1, y0), (0, 1), y1-y0), N=((x1, y1), (-1, 0), x1-x0), O=((x0, y1), (0, -1), y1-y0)); T = {c: [] for c in C}
+    f = lambda c, u: (u-C[c][0][0])*C[c][1][0] if c in 'SN' else (u-C[c][0][1])*C[c][1][1]
+    for c, u, v, h in TRO[k]: q = sorted((f(c, u), f(c, v))); T[c].append((*q, 0, h))
     for a, c, x, w in FEN:
         if a == k: p, d, l = C[c]; t = (x-p[0])*d[0]+(x-p[1])*d[1] if c in 'SN' else 0; t = (x-p[0])*d[0] if c in 'SN' else (x-p[1])*d[1]; T[c].append((t-w/2, t+w/2, Z0F, Z1F))
-    for c, (p, d, l) in C.items(): pan(p, d, l, mur, T[c])
+    for c, (p, d, l) in C.items(): pan(p, d, l, murs.get(c, mur), T[c])
     for p, d, n, a, b in W_: barre(p, d, n, a, b, 0, .095, .014, plat); barre(p, d, n, a, b, .095, .110, .009, plat)
-    for c, (p, d, l) in C.items(): p_, d_ = V3((*p, 0)), V3((*d, 0)); n = V3((-d[1], d[0], 0)); nappe([[p_+d_*t+n*e+V3((0, 0, z)) for t in np.linspace(0, l, int(l/.4)+2)] for e, z in ((0, H-.085), (.012, H-.083), (.018, H-.060), (.040, H-.030), (.058, H-.018), (.062, H))], 'plat', vers=tuple(n+V3((0, 0, -1))), L=.5)
+    PC_ = [(0, H-.085), (.012, H-.083), (.018, H-.060), (.040, H-.030), (.058, H-.018), (.062, H)]
+    for c, (p, d, l) in C.items():   # la corniche ; elle tourne le coin à l'entrée du renfoncement
+        p_, d_ = V3((*p, 0)), V3((*d, 0)); n = V3((-d[1], d[0], 0)); g = [q for q in T[c] if q[3] >= H-.01]; S_ = [(0, l, 0, 0)] if not g else [s for s in ((0, g[0][0], 0, 1), (g[0][1], l, 1, 0)) if s[1]-s[0] > .01]
+        for a, b, ea, eb in S_: ea = ea or (k == 'alc' and c == 'E' and -1) or 0; eb = eb or 0; ka, kb = (1 if k == 'alc' and c == 'E' else ea), (1 if k == 'alc' and c == 'O' else eb); nappe([[p_+d_*(a-ka*e+(b-a+(ka+kb)*e)*u)+n*e+V3((0, 0, z)) for u in np.linspace(0, 1, int((b-a)/.4)+2)] for e, z in PC_], 'plat', vers=tuple(n+V3((0, 0, -1))), L=.5)
     nappe([[(x0, y0, H), (x1, y0, H)], [(x0, y1, H), (x1, y1, H)]], 'plaf', vers=(0, 0, -1), L=.18)
     if sol == 'parq':
         w = .092; n = int((y1-y0)/w)+1
@@ -57,13 +64,13 @@ def cadre_porte(ax, c, u, v, h, ep=.10, faces=(1, 1), m='boisb'):   # l'embrasur
             if not faces[0 if q < 0 else 1]: continue
             for s in S2: a, b = sorted((s*w, s*(w+.075))); y0, y1 = sorted((y, y+q*.018)); bx(a, b, y0, y1, 0, h+.075, m, .005, L=.4); a, b = sorted((s*(w+.055), s*(w+.075))); y0, y1 = sorted((y, y+q*.028)); bx(a, b, y0, y1, 0, h+.075, m, .004, L=.4)
             y0, y1 = sorted((y, y+q*.018)); bx(-w, w, y0, y1, h, h+.075, m, .005, L=.4); y0, y1 = sorted((y, y+q*.028)); bx(-w-.075, w+.075, y0, y1, h+.055, h+.075, m, .004, L=.4)
-def porte(w, h=HP, m='boisb', m2='boisb2', vitre=0, sale=0):   # le vantail ; les gonds en x=0, il s'étend vers +x ; des moulures des deux côtés, le bec-de-cane
+def porte(w, h=HP, m='boisb', m2='boisb2', vitre=0, sale=0, pan_=(None, None)):   # le vantail ; les gonds en x=0, il s'étend vers +x ; des moulures des deux côtés, le bec-de-cane
     bx(0, w, -.019, .019, .008, h-.004, m, .003, L=.25)
     for s in S2:
         for z0, z1 in ((.16, .84), (1.02, h-.13)):
             a, b, y = .10, w-.10, s*.019; 
             for x0, x1, q0, q1 in ((a, b, z0, z0+.022), (a, b, z1-.022, z1), (a, a+.022, z0, z1), (b-.022, b, z0, z1)): y0, y1 = sorted((y, y+s*.009)); bx(x0, x1, y0, y1, q0, q1, m2, .004, L=.3)
-            y0, y1 = sorted((y, y+s*.004)); bx(a+.05, b-.05, y0, y1, z0+.05, z1-.05, m, .003, L=.25)
+            y0, y1 = sorted((y, y+s*.004)); p_ = pan_[s > 0]; bx(a+.05, b-.05, y0, y1, z0+.05, z1-.05, m, .003, L=.25) if not p_ else nappe([[(a+.022, y+s*.002, z), (b-.022, y+s*.002, z)] for z in (z0+.022, z1-.022)], p_, vers=(0, s, 0), L=.25)   # (les panneaux tapissés du papier de la pièce, comme sur les photos)
         y0, y1 = sorted((s*.019, s*.024)); bx(w-.072, w-.034, y0, y1, .90, 1.10, 'lai', .002); boule(w-.053, s*.024, .945, .006, 'noir', (1, .4, 1.6), 8, 5); lisr([(w-.053, s*.024, 1.05), (w-.053, s*.052, 1.05), (w-.070, s*.060, 1.05), (w-.150, s*.058, 1.046)], [.009, .0085, .0085, .007], 'lai', 8, 4)
     for z in (.25, h-.25): lathe(-.006, 0, z-.05, [(.008, 0), (.008, .10), (.004, .108)], 'lai', 10)
 def lits(x0, x1, y0, y1, z0, z1, m, m2=None, **k): galbe(x0, x1, y0, y1, z0, z1, m, **k)
@@ -398,37 +405,46 @@ exec(open(ICI+'/hante_meubles.py').read())   # les meubles galbés : ils remplac
 KITS = dict(porte=lambda: porte(.80), porte_e=porte_e, porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f, rid_f=rid_f, rid_o=rid_o, chaine=chaine)
 exec(open(ICI+'/hante_fouille.py').read())   # ce qui s'ouvre, et ce qu'on y trouve
 KITS.update(KITS_F)
+exec(open(ICI+'/hante_plan.py').read())   # la salle à manger de l'escalier Z, le renfoncement, le placard du fond
+KITS.update(KITS_P)
+exec(open(ICI+'/hante_photos.py').read())   # ce que montrent les photos de la famille : le meuble du poste, le sapin, la chaîne hi-fi, la vitrine
+KITS.update(KITS_H); exec(open(ICI+'/hante_landau.py').read()); exec(open(ICI+'/hante_dino.py').read()); KITS.update(KITS_L)
 exec(open(ICI+'/hante_jesus.py').read())   # la statue de plâtre de la chambre du frère, et ses éclats
 KITS.update(jesus=jesus, jecl=jecl)
-BIG = {'h79sal': .62, 'h79par': .68, 'h79enf': .58, 'h79fre': .60, 'h79bla': .80, 'h79drp': .22, 'h79aff': .20, 'h79jrn': .55, 'h79lin': .86, 'h79mir': .90, 'h79tab': .45, 'h79cui': .66, 'h79cou': .62, 'h79fon': .42, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
-LUMS = [[('surf', x) for x in range(len(FEN))], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((12.6, 4.3, 1.95), 15, .05), ((-1.35, 4.0, 2.2), 17, .09), ((9.1, 1.75, 1.72), 17, .10), ((10.30, .27, 1.36), 6, .05), ((9.42, 3.35, .99), 3, .05), ((5.33, 6.10, 1.98), 9, .05), ((3.55, 5.55, 2.22), 6, .05)], [((7.33, .27, .80), 8, .07), ((7.33, 2.47, .80), 8, .07), ((6.0, 1.75, 1.72), 12, .10)], [((6.9, 5.95, 1.90), 18, .15)]]
+BIG = {'h79sal': .52, 'h79arb': .48, 'h79par': .68, 'h79enf': .58, 'h79fre': .60, 'h79bla': .80, 'h79drp': .22, 'h79aff': .20, 'h79jrn': .55, 'h79lin': .86, 'h79mir': .90, 'h79tab': .45, 'h79cui': .66, 'h79cou': .46, 'h79fon': .42, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79cuir': .90, 'h79cup': .08, 'h79pul': .60, 'h79plu': .30, 'h79mou': .74, 'h79ctc': .50, 'h79lno': .05, 'h79pai': .80, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
+LU = lambda k, x, y, z, w, ra: ((*tr(k, x, y), z), w, ra)
+LUMS = [[('surf', x) for x in range(len(FEN))], [LU('sal', 2.25, 1.75, 1.68, 26, .10), LU('sal', .35, .42, .72, 7, .06)], [LU('cou', x, 4.3, 2.32, 14, .08) for x in LAMPES_C], [LU('cui', 1.95, 6.35, 1.52, 20, .10), LU('fon', 12.6, 4.3, 1.95, 15, .05), LU('pal', -1.35, 4.0, 2.2, 17, .09), LU('fre', 9.1, 1.75, 1.72, 17, .10), LU('fre', 10.30, .27, 1.36, 6, .05), LU('fre', 9.42, 3.35, .99, 3, .05), LU('bai', 5.33, 6.10, 1.98, 9, .05), LU('bai', 3.55, 6.65, 2.22, 6, .05), LU('man', 2.45, 6.85, 1.62, 21, .10)], [LU('par', 7.33, .27, .80, 8, .07), LU('par', 7.33, 2.47, .80, 8, .07), LU('par', 6.0, 1.75, 1.72, 12, .10)], [LU('enf', 6.9, 5.95, 1.90, 18, .15)]]
 if __name__ == '__main__':
     t1 = time.time(); sculpt.FIN = .66 if MOB else 1.
-    couloir(); palier(); salon(); parents(); cuisine(); enfant(); frere(); douche(); toilettes(); fond_()
+    couloir(); placardf(); palier(); chez('man', manger); [chez(k, f) for k, f in (('sal', salon), ('par', parents), ('cui', cuisine), ('enf', enfant), ('fre', frere), ('bai', douche), ('fon', fond_))]
     for n, f in KITS.items(): G.objet('o_'+n); f()
     NO = [n for n in G.objs if G.objs[n]]; D0 = {n: dict(zip('VNUMT', _maillage(n))) for n in NO}; print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t1), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
     TMP = os.environ.get('TMPDIR', '/tmp')+'/hante.pkl'
     def gris():   # le temps de la cuisson : chaque matière en gris (la lumière n'est pas colorée, elle prendra sa teinte dans le jeu)
         for q in MAT.values(): q['c0'] = q['c']; l = BIG.get(q['tex'], .30 if q['tex'] else None); l = float(np.dot(q['c'], (.3, .55, .15))) if l is None else l*float(np.dot(q['c'], (.3, .55, .15))); q['c'] = (max(.04, l),)*3
+    SEUL = [a[6:].split(',') for a in sys.argv if a.startswith('ajout=')]   # hante.py <dossier> <qualité> ajout=dino,sal : ne cuire que ces objets et ces pièces, le reste vient de la dernière cuisson
     if MOB:
         A = pickle.load(open(TMP, 'rb')); [copier(D0[n], A[n]) for n in NO]
     else:
-        gris(); amp = [i for i, n in enumerate(MAT) if n == 'amp']
+        A = pickle.load(open(TMP, 'rb')) if SEUL else {}; fait = lambda n: not SEUL or n[2:] in SEUL[0]; gris(); amp = [i for i, n in enumerate(MAT) if n == 'amp']
         bandes = [n for n in NO if n.startswith('b_')]
-        for q in (0, 1):   # trois lumières à la fois : rouge, vert, bleu
+        for n in NO:
+            if not fait(n): D0[n] = A[n]
+        for q in (0, 1) if any(fait(n) for n in bandes) else ():   # trois lumières à la fois : rouge, vert, bleu
             scene(); fond((0, 0, 0), 0); obs = {n: poser(n) for n in bandes}
             for c in range(3):
                 col = tuple(float(i == c) for i in range(3))
                 for l in LUMS[q*3+c]:
-                    if l[0] == 'surf': k, s, x, w = FEN[l[1]]; x0, y0, x1, y1 = PI[k]; p, v = dict(S=((x, y0-.9, 2.7), (x+.5, y0+1.6, 0)), N=((x, y1+.9, 2.7), (x-.5, y1-1.6, 0)), E=((x1+.9, x, 2.7), (x1-1.6, x+.4, 0)))[s]; surface(p, v, .7, .7, 170, col); b0, b1 = (dict(S=((x-w/2, y0-.05), (x+w/2, y0-.05)), N=((x-w/2, y1+.05), (x+w/2, y1+.05)), E=((x1+.05, x-w/2), (x1+.05, x+w/2)))[s])
+                    if l[0] == 'surf': k, s, x, w = FEN[l[1]]; x0, y0, x1, y1 = PI[k]; p, v = dict(S=((x, y0-.9, 2.7), (x+.5, y0+1.6, 0)), N=((x, y1+.9, 2.7), (x-.5, y1-1.6, 0)), E=((x1+.9, x, 2.7), (x1-1.6, x+.4, 0)))[s]; p, v = ((*tr(k, *q[:2]), q[2]) for q in (p, v)); surface(p, v, .7, .7, 170, col); b0, b1 = (dict(S=((x-w/2, y0-.05), (x+w/2, y0-.05)), N=((x-w/2, y1+.05), (x+w/2, y1+.05)), E=((x1+.05, x-w/2), (x1+.05, x+w/2)))[s])
                     else: lampe(l[0], l[1]*7, col, l[2])
             sc = bpy.context.scene.cycles; sc.max_bounces = 5; sc.diffuse_bounces = 4; sc.sample_clamp_indirect = 2
             me = bpy.data.meshes.new('ecran'); me.from_pydata([(-.05, 3.80, -.02), (-.05, 4.80, -.02), (-.05, 4.80, 2.10), (-.05, 3.80, 2.10)], [], [(0, 1, 2, 3)]); bpy.context.scene.collection.objects.link(bpy.data.objects.new('ecran', me))   # la porte d'entrée fermée : la lampe du palier n'entre pas dans le couloir
             for n, (o, D) in obs.items():
+                if not fait(n): continue
                 o_amp = np.isin(D['M'], amp); c = remplir(D, cuire(o, SPP)); c = lisse(D, c, r=.05); c = np.maximum(c, 0); D0[n].update({'V': D['V'], 'N': D['N'], 'U': D['U'], 'M': D['M'], 'T': D['T']}); D0[n]['JL'[q]] = c; print(n, 'JL'[q], np.percentile(c, [50, 90, 99], axis=0).round(3).tolist(), round(time.time()-t1), 's', flush=True)
         for n in NO:
-            if n in bandes: continue
+            if n in bandes or not fait(n): continue
             scene(); fond((1, 1, 1), 1.); o, D = poser(n); c = cuire(o, SPP); c = remplir(D, c); J = lisse(D, c, r=.02).mean(1, keepdims=True); D0[n] = D; D['J'] = np.repeat(np.clip(J, .04, 1.2), 3, 1); D['L'] = D['J'].copy()
         for q in MAT.values(): q['c'] = q.pop('c0')
         pickle.dump(D0, open(TMP, 'wb'))

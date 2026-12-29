@@ -33,3 +33,32 @@ def gravier():   # le bas des murs de l'escalier : des cailloux noirs et gris pr
     b = np.clip((d2-d1-.05)/.34, 0, 1)*np.clip((.74-d1)/.16, 0, 1); b = b*b*(3-2*b); r = np.clip(1-(d1/.72)**2, 0, 1)**.5; h = b*(.35+.65*r); T_ = np.array([(.10, .10, .105), (.15, .15, .155), (.21, .21, .21), (.30, .30, .295), (.41, .405, .39), (.55, .54, .515), (.25, .235, .21)]); C = (T_[g.choice(7, m, p=(.22, .20, .17, .15, .12, .07, .07))]*g.uniform(.86, 1.14, (m, 1)))[q]
     C = C*(1+.10*bruit(0, 90, 90)+.05*bruit(0, 14, 14))[..., None]; ci = g3(.30+.035*bruit(0, 120, 120), (1, .97, .90)); o = np.clip(b*2.2, 0, 1)[..., None]; sortir('h79gra', ci*(1-o)+C*o, h+bruit(0, 130, 130)*.015, 3.4)
 gravier()
+def cuir():   # le cuir noir du canapé : le grain fin en petites cellules, les plis d'usage, un peu patiné
+    g = np.random.default_rng(12); n = 40; P = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2)+g.uniform(.12, .88, (n*n, 2)))/n; d1 = np.full((N, N), 9.); d2 = d1.copy(); w = bruit(0, 60, 60, g)*.0016; X1, Y1 = X+w, Y+bruit(0, 60, 60, g)*.0016
+    for k in range(len(P)): dx = (X1-P[k, 0]+.5) % 1-.5; dy = (Y1-P[k, 1]+.5) % 1-.5; d = np.hypot(dx, dy)*n; d2 = np.where(d < d1, d1, np.minimum(d2, d)); d1 = np.minimum(d1, d)
+    b = np.clip((d2-d1)/.30, 0, 1)**.7; q = np.abs(bruit(0, 9, 5, g)); p = np.clip(1-q*9, 0, 1); us = np.clip(bruit(0, 6, 6, g)*.5, 0, 1); sortir('h79cuir', g3(.80+.10*b-.16*p+.10*us+.02*bruit(0, 160, 160, g), (1, .985, .96)), b*.30-p*.40, 1.1)
+cuir()
+def cuir_pourri():   # le même cuir, quarante ans plus tard : craquelé jusqu'à la toile, moisi, taché ; ici les vraies teintes (le meuble est blanc)
+    g = np.random.default_rng(31); L = lambda t: (lambda q: q*q*(3-2*q))(np.clip(t, 0, 1))
+    def cel(n, s, w):   # la distance au bord des cellules
+        q = np.random.default_rng(s); P = (np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2)+q.uniform(.08, .92, (n*n, 2)))/n; d1 = np.full((N, N), 9.); d2 = d1.copy(); X1, Y1 = X+bruit(0, 18, 18, q)*w, Y+bruit(0, 18, 18, q)*w
+        for p in P: dx = (X1-p[0]+.5) % 1-.5; dy = (Y1-p[1]+.5) % 1-.5; d = np.hypot(dx, dy)*n; d2 = np.where(d < d1, d1, np.minimum(d2, d)); d1 = np.minimum(d1, d)
+        return d2-d1
+    gr = np.clip(cel(44, 1, .0016)/.30, 0, 1)**.7; us = L((bruit(0, 4, 4, g)-.15)/1.1); k1 = 1-L(cel(13, 2, .006)/(.03+.16*us)); k2 = 1-L(cel(30, 3, .003)/(.02+.20*us)); cr = np.clip(k1*L(us*1.6)+k2*L(us*1.5-.35), 0, 1)
+    ec = L((bruit(0, 14, 14, g)*.45+us*2.2-2.15)/.35); nu = np.clip(cr*.85+ec, 0, 1)   # les écailles tombées : on voit la croûte fauve
+    c = g3(.135+.045*gr+.05*us+.012*bruit(0, 120, 120, g), (1, .88, .76)); f = g3(.40+.07*bruit(0, 60, 60, g)-.12*k2, (1, .74, .50)); c = c*(1-nu[..., None])+f*nu[..., None]
+    t = L((bruit(0, 3, 3, g)-.7)/.5); b = L(1-np.abs(t-.45)/.22)*.55; c = c*(1-.35*t[..., None])+np.array((.20, .13, .07))*(b*.55)[..., None]   # les auréoles
+    m = bruit(0, 5, 5, g); s = bruit(0, 46, 46, g); mo = L((m-.55)/.9)*L((s+.55)/.9); po = L((m-.1)/.8)*L((s-1.35)/.4); mo = np.clip(mo*.80+po*.7, 0, .88)[..., None]; v = L((bruit(0, 9, 9, g)+.3)/1.2)[..., None]; q = (.36+.09*bruit(0, 90, 90, g))[..., None]*(np.array((.80, .92, .70))*(1-v)+np.array((1.12, 1.12, 1.0))*v); c = c*(1-mo)+q*mo
+    sortir('h79cup', c, gr*.28-nu*.55+mo[..., 0]*.45+.10*s*mo[..., 0], 1.3)
+cuir_pourri()
+def tricot_raye():   # le pull du poupon : des mailles, quatre bandes (écru, rose, écru, bleu), sali
+    g = np.random.default_rng(5); q = np.floor(((1-Y)*4) % 4).astype(int); C = np.array(((.86, .83, .76), (.80, .56, .57), (.86, .83, .76), (.55, .65, .74)))[q]; u = (X*14) % 1; v = (Y*24+np.abs(u-.5)*1.1) % 1; h = np.clip(1-(np.minimum(np.abs(u-.27), np.abs(u-.73))/.24)**2, 0, 1)*(.55+.45*np.sin(v*math.pi)); sa = np.clip(bruit(0, 4, 4, g)-.4, 0, 1)*.22; sortir('h79pul', C*(.70+.32*h)[..., None]*(1-sa[..., None]*np.array((.6, .9, 1.2))), h, 1.6)
+tricot_raye()
+def peluche_sale():   # la peluche orange : le poil couché en mèches, la crasse, l'usure jusqu'à la trame
+    g = np.random.default_rng(17); L = lambda t: (lambda q: q*q*(3-2*q))(np.clip(t, 0, 1)); w = bruit(0, 6, 6, g)*.010; u = ((Y+w)*N).astype(int) % N; v = ((X+bruit(0, 5, 5, g)*.012)*N).astype(int) % N; p = bruit(0, 150, 26, g)[u, v]; q = bruit(0, 44, 12, g)[u, v]; f = .5+.20*p+.20*q
+    c = np.array((.86, .40, .13))*(.62+.42*np.clip(f, 0, 1.3))[..., None]; cr = L((bruit(0, 5, 5, g)-.35)/1.6); c = c*(1-.60*cr[..., None]*np.array((.86, .92, .80)))+np.array((.045, .038, .026))*cr[..., None]; s2 = L((bruit(0, 13, 13, g)-1.25)/.6); c = c*(1-.34*s2[..., None]); us = L((bruit(0, 7, 7, g)-1.45)/.5)*(1-cr)*.8; tr = .5+.5*np.sin(T*X*110)*np.sin(T*Y*110); c = c*(1-us[..., None])+(np.array((.58, .43, .26))*(.7+.4*tr)[..., None])*us[..., None]
+    sortir('h79plu', c, f*.9*(1-.8*us)-.3*s2, 1.5)
+peluche_sale()
+def mousse_():   # la vieille mousse des sièges : jaunie, pleine de petits trous, qui s'effrite
+    g = np.random.default_rng(23); L = lambda t: (lambda q: q*q*(3-2*q))(np.clip(t, 0, 1)); a = bruit(0, 90, 90, g); b = bruit(0, 34, 34, g); d = bruit(0, 6, 6, g); tr = L((a-.9)/.7)*.6+L((b-1.2)/.5)*.8; h = .5+.18*b+.10*a-.5*np.clip(tr, 0, 1); sortir('h79mou', g3(.84+.05*a-.42*np.clip(tr, 0, 1)-.10*np.clip(d, 0, 2), (1, .97, .90)), h, 2.2)
+mousse_()

@@ -24,7 +24,9 @@ class _G:
         T = np.concatenate(T)
         if dehors: q = np.cross(V[T[:, 1]]-V[T[:, 0]], V[T[:, 2]]-V[T[:, 0]]); T = np.where((((V[T].mean(1)-V.mean(0))*q).sum(1) < 0)[:, None], T[:, ::-1], T)
         U = None if uv is None else np.asarray(uv, float).reshape(-1, 2)
-        for R_, t in reversed(s.st): V = V@R_.T+t
+        mi = 1
+        for R_, t in reversed(s.st): V = V@R_.T+t; mi *= np.linalg.det(R_)
+        if mi < 0: T = T[:, ::-1]   # (un repère en miroir : on retourne les faces)
         A, B, C = V[T[:, 0]], V[T[:, 1]], V[T[:, 2]]; ar = np.linalg.norm(np.cross(B-A, C-A), axis=1); T = T[ar > 1e-10]
         L = (max(L or 0, .26) if m in ('platre', 'boiserie', 'or') else L or .16)/FIN
         for _ in range(12):   # on coupe les arêtes trop longues (la même coupe des deux côtés : pas de trou)
