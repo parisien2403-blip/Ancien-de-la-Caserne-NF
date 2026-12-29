@@ -127,5 +127,29 @@ def fond():   # 48 secondes en boucle : le vent dans la cage d'escalier, un bour
     h = lire('1-62849-A'); c = coups(h, .4, .4); q = []; [q.append((nor(pb(co(h, c[i % 2]/SR, c[i % 2]/SR+.09, .001, .05), 1500)), .4+i, .055)) for i in range(int(d+z)-1)]
     for tt, nm, a, bb, r, vv in ((6.3, '3-103401-D', 0, 1.2, .5, .17), (15.1, '1-51805-C', .1, 1.6, .55, .12), (22.7, '3-180147-A', 1.0, 1.5, .5, .20), (30.4, '3-103401-A', 1.85, 2.8, .5, .15), (37.2, '4-205526-A', .9, 1.9, .55, .10), (42.6, '3-103401-D', 3.2, 4.1, .45, .16)): q.append((echo(nor(vit(co(lire(nm), a, bb, .02, .3), r)), LOIN, .75), tt, vv))
     o += mix(d+z, *q)[:n]; m = int(z*SR); w = np.linspace(0, 1, m); y = o[:int(d*SR)].copy(); y[:m] = y[:m]*np.sin(w*np.pi/2)+o[-m:]*np.cos(w*np.pi/2); ecr('fond', np.concatenate([y, y[:SR]]), .8, 72)
-for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond):
+# ————————————————————————————————————————— le lavabo : le siphon qui remonte, le sang qui déborde (fins de chasse d'eau, eau versée, gorgées, une paille au fond d'un verre), ralentis pour l'épaisseur
+BAIN = salle(.85, haut=6000, seed=9)
+def _tuyau(x):   # la bonde et son siphon : deux résonances graves, l'aigu mangé
+    return .80*nor(pb(x, 4200))+.45*nor(bp(x, 150, 330))+.35*nor(bp(x, 420, 760))
+def _glous():
+    q = [('5-202020-A', 2.84, 3.36, .60), ('5-202020-A', 3.30, 3.78, .52), ('5-197913-A', 3.64, 4.10, .60), ('5-197913-A', 4.02, 4.46, .50), ('4-172377-A', 2.14, 2.48, .46), ('4-168868-A', 1.86, 2.60, .52), ('4-168868-A', 2.60, 3.30, .46), ('4-168868-A', 3.05, 3.80, .55), ('4-188191-A', .34, .86, .50), ('1-87565-A', 1.36, 1.66, .50), ('1-87565-A', 2.77, 3.04, .46), ('1-87565-A', 4.13, 4.44, .52), ('2-122763-A', 3.96, 4.24, .50), ('4-210593-A', 2.52, 2.86, .50), ('1-28005-A', 2.14, 2.90, .55), ('1-28005-A', 3.0, 3.9, .50)]
+    return [nor(_tuyau(ph(vit(co(lire(n), a, b, .008, .10), min(.82, r*1.32)), 60)), .8) for n, a, b, r in q]
+def _nappe(src, d, r, grain=1.3):   # une matière continue faite de morceaux fondus
+    o = np.zeros(int((d+3)*SR)); t = 0; k = 0
+    while t < d: n, a, b = src[k % len(src)]; u = R.uniform(a, max(a+.01, b-grain*r)); y = vit(co(lire(n), u, min(4.99, u+grain*r), .001, .001), r); w = np.sin(np.linspace(0, np.pi, len(y)))**.7; i = int(t*SR); o[i:i+len(y)] += nor(y, 1)*w; t += grain*.42; k += 1
+    return nor(o[:int(d*SR)], 1)
+def lavabo():
+    G = _glous(); d = 23.; t = T(d); q = []
+    q += [(G[9], .15, .75), (G[4], .95, .60), (G[12], 2.0, .70), (G[0], 2.75, .72), (G[10], 3.75, .75), (G[8], 4.35, .62), (G[2], 5.1, .80), (G[5], 5.8, .72), (G[13], 6.6, .75), (G[1], 7.05, .82), (G[14], 7.7, .75), (G[3], 8.35, .85), (G[11], 8.85, .8), (G[7], 9.2, .85), (G[6], 9.75, .9), (G[0], 10.15, .9), (G[15], 10.7, .7)]
+    q += [(G[12], 12.4, .5), (G[9], 13.9, .45), (G[2], 15.6, .42), (G[10], 17.8, .38), (G[4], 19.4, .3)]
+    lit = pb(_nappe([('1-28005-A', .4, 1.85), ('5-202020-A', 2.8, 3.8), ('4-126046-A', 3., 4.9)], d, .46), 620); mont = np.clip(t/10.4, 0, 1)**1.6*np.clip((14-t)/3.5, 0, 1)
+    eau = pb(_nappe([('1-51436-A', 1., 5.), ('4-182839-A', .8, 5.), ('4-168868-A', 0, 2.)], d, .58), 2600); cou = np.clip((t-10.3)/.5, 0, 1)*np.exp(-np.clip(t-11.6, 0, None)/4.2)*np.clip((22.6-t)/2, 0, 1)
+    S = lire('4-174797-A'); P = lire('5-207781-A'); q += [(nor(pb(vit(co(S, .98, 1.9, .004, .5), .55), 2600)), 10.35, .85), (nor(pb(vit(co(P, .08, 1.9, .03, .8), .62), 2400)), 10.55, .60), (nor(pb(vit(co(S, 3.66, 4.5, .004, .5), .62), 2200)), 11.75, .38)]
+    y = mix(d, *q)+lit*mont*.22+eau*cou*.40; ecr('lavabo', fin(echo(dur(nor(ph(y, 45)), 1.35), BAIN, .13))[:int(23.2*SR)], .94, 96)
+def glou():
+    G = _glous(); [ecr(f'glou{i+1}', fin(echo(dur(mix(2.2, *((G[k], .02+t, v) for k, t, v in L)), 1.2), BAIN, .14)), .9) for i, L in enumerate((((12, 0, .9), (4, .42, .6)), ((9, 0, .9), (2, .5, .6)), ((10, 0, .9),), ((13, 0, .8), (8, .5, .7))))]
+def vidange():   # on tire la bonde : ça descend en tournant, puis le dernier hoquet
+    G = _glous(); d = 3.4; t = T(d); e = pb(_nappe([('1-28005-A', .4, 1.85), ('5-202020-A', 2.8, 3.8), ('5-197913-A', .85, 1.8)], d, .62, .9), 2200)*np.clip(t/.25, 0, 1)*np.clip((2.3-t)/1.1, 0, 1)
+    ecr('vidange', fin(echo(dur(mix(d, (e, 0, .42), (G[2], .5, .5), (G[0], 1.15, .7), (G[3], 1.7, .9), (G[1], 2.2, .75)), 1.3), BAIN, .14)), .92)
+for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond, lavabo, glou, vidange):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3:]: f()
