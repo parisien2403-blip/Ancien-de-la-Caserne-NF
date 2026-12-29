@@ -11,7 +11,7 @@ def _corps(v):   # la corpulence, la stature, les épaules : une personne = un c
     r = np.random.default_rng(zlib.crc32(('corps'+NOM).encode())); c = v.get('corps', {}); enfant = bool(v['rond'])
     CORPS.update(gros=c.get('gros', 1. if enfant else float(np.clip(1+.07*r.normal()+.55*(v['joue']-1), .86, 1.24))), taille=c.get('taille', 1. if enfant else float(np.clip(1+.032*r.normal(), .93, 1.07))), epaule=c.get('epaule', float(np.clip(1+.03*r.normal(), .94, 1.06))))
 _vis = visage
-PETITS_ = NOM in ('gamin9', 'gamine9', 'gaminh9', 'judoka9')   # les enfants des rues : un vrai visage et des proportions d'enfant
+PETITS_ = NOM in ('gamin9', 'gamine9', 'gaminh9', 'judoka9') or NOM[:2] == 'gk'   # les enfants des rues : un vrai visage et des proportions d'enfant
 def visage(o):
     if PETITS_: o = {**o, 'sc': 1.53, 'zc': 1.631, 'm': 1.03, 'menton': 1.24, 'oeil': 1.05, 'ouv': .58, 'nez': .62, 'rond': 1.}
     if NOM in ('fillette', 'fillette12', 'garcon', 'marin'): o = {**o, 'rond': .9, 'ouv': min(o.get('ouv', .6), .62)}

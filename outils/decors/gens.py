@@ -1088,5 +1088,5 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gosse.py')).
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'famille.py')).read())   # les laissez-passer 1 à 4, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_gens.py')).read())   # les artistes de la revue du Moulin Rouge
 if NOM not in GARDES: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'habits.py')).read())   # les habits plissés, les mains, les cheveux en vraies mèches
-if __import__('re').match(r'gp\d\d$', NOM): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'divers.py')).read())   # le peuple de Paris
+if __import__('re').match(r'g[pk]\d\d$', NOM): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'divers.py')).read())   # le peuple de Paris
 if __name__ == '__main__': fabriquer(globals()[NOM])
