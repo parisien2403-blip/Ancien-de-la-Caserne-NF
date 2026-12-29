@@ -409,7 +409,7 @@ KITS.update(KITS_F)
 exec(open(ICI+'/hante_plan.py').read())   # la salle à manger de l'escalier Z, le renfoncement, le placard du fond
 KITS.update(KITS_P)
 exec(open(ICI+'/hante_photos.py').read())   # ce que montrent les photos de la famille : le meuble du poste, le sapin, la chaîne hi-fi, la vitrine
-KITS.update(KITS_H); exec(open(ICI+'/hante_1042.py').read()); KITS.update(KITS_42); exec(open(ICI+'/hante_landau.py').read()); exec(open(ICI+'/hante_dino.py').read()); KITS.update(KITS_L)
+KITS.update(KITS_H); exec(open(ICI+'/hante_1042.py').read()); KITS.update(KITS_42); exec(open(ICI+'/hante_1043.py').read()); KITS.update(KITS_43); exec(open(ICI+'/hante_landau.py').read()); exec(open(ICI+'/hante_dino.py').read()); KITS.update(KITS_L)
 exec(open(ICI+'/hante_jesus.py').read())   # la statue de plâtre de la chambre du frère, et ses éclats
 KITS.update(jesus=jesus, jecl=jecl)
 BIG = {'h79sal': .52, 'h79arb': .48, 'h79par': .68, 'h79enf': .58, 'h79fre': .60, 'h79bla': .80, 'h79drp': .22, 'h79aff': .20, 'h79jrn': .55, 'h79lin': .86, 'h79mir': .90, 'h79tab': .45, 'h79cui': .66, 'h79cou': .46, 'h79fon': .42, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79cuir': .90, 'h79cup': .08, 'h79pul': .60, 'h79plu': .30, 'h79mou': .74, 'h79ctc': .50, 'h79lno': .05, 'h79pai': .80, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
