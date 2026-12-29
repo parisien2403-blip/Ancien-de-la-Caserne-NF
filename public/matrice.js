@@ -19053,14 +19053,16 @@ export function avatarChange() { /* le serveur prévient tout le monde lui-même
 for (const ev of ["online", "visibilitychange"]) (ev === "online" ? window : document).addEventListener(ev, () => { if (!M || !M.ouvert || document.hidden || !M.ws || M.ws.readyState <= 1) return; clearTimeout(M.reco); connecter(); });
 function connecter() {
   const ctx = M.ctx, url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/matrice?t=" + encodeURIComponent(ctx.token);
-  const ws = new WebSocket(url); M.ws = ws; let ouverte = false;
-  clearInterval(M.pingT); M.pingT = setInterval(() => { if (M && M.ws === ws && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 25000);   // (la connexion reste éveillée)
+  const ws = new WebSocket(url); M.ws = ws; let ouverte = false, muet = 0;
+  /* (10.653) petite 4G : une liaison morte peut rester « ouverte » pendant des minutes. Trois appels sans aucune réponse, ou plus de 25 s sans réussir à s'ouvrir : on la lâche et on en refait une */
+  const refaire = () => { if (!M || M.ws !== ws) return; ws.onclose = null; try { ws.close(); } catch (e) {} coupee({ code: 0 }); }; setTimeout(() => { if (ws.readyState === 0) refaire(); }, 25000);
+  clearInterval(M.pingT); M.pingT = setInterval(() => { if (!M || M.ws !== ws || ws.readyState !== 1) return; if (++muet > 3) { refaire(); return; } ws.send('{"t":"ping"}'); }, 20000);   // (la connexion reste éveillée)
   ws.onopen = () => { ouverte = true; M.echecs = 0; if (M.recoInfo) { M.recoInfo = false; ctx.surInfo && ctx.surInfo("✅ Reconnecté !"); } const moiR = M.lieu && M.moiNum && M.gens.get(M.moiNum), ici = moiR && M.L && M.L.limites && M.L.limites(moiR.g.position.x, moiR.g.position.z) ? [moiR.g.position.x, moiR.g.position.z] : M.posEntree;
     M.dbgReco = (M.dbgReco || 0) + 1;
     if (moiR && M.scene && M.L && M.lieu) { envoyerWS({ t: "entrer", lieu: M.lieu, x: moiR.g.position.x, z: moiR.g.position.z }); return; }   /* (la connexion revient après une coupure — fréquent en 4G/5G : on rejoint le lieu sans le reconstruire. Avant, tout le lieu était refait, et l'image se figeait plusieurs secondes — à Montmartre surtout, le plus long à construire) */   /* (Resident Evil, ou une cinématique : on rejoint le lieu sans le reconstruire — rien ne saute, la scène continue) */
     changerLieu(M.lieu || ctx.lieuDepart || "grande", M.lieu ? ici : null, M.lieu && moiR ? M.yaw : undefined); };   // (après une coupure : on reprend là où l'on était, pas à l'entrée du lieu)
   ws.onmessage = ev => {
-    if (!M || (M.ws && M.ws !== ws)) return; let m;   /* (une ancienne connexion, remplacée mais pas encore fermée : on ne l'écoute plus) */ try { m = JSON.parse(ev.data); } catch (e) { return; }
+    muet = 0; if (!M || (M.ws && M.ws !== ws)) return; let m;   /* (une ancienne connexion, remplacée mais pas encore fermée : on ne l'écoute plus) */ try { m = JSON.parse(ev.data); } catch (e) { return; }
     if (m.t === "voix_liste") { if (VX.on) for (const n of m.nums || []) voixPair(n, true); return; }   // (on vient d'allumer : on appelle ceux qui l'avaient déjà)
     if (m.t === "voix") { if (!m.on) voixFermer(m.numero); return; }   // (un nouveau : c'est lui qui nous appelle)
     if (m.t === "rtc") { voixRtc(m.de, m.d || {}); return; }
@@ -19170,10 +19172,10 @@ function connecter() {
     else if (m.t === "flipper") { M.classementFlipper = m.top || []; M.L && M.L.majClassement && M.L.majClassement(M.classementFlipper); }
     else if (m.t === "info") ctx.surInfo && ctx.surInfo(m.texte);
   };
-  ws.onclose = ev => {
+  const coupee = ws.onclose = ev => {
     if (!M || ws !== M.ws) return;
     if (ev.code === 4003 || ev.code === 4000) { ctx.surErreur && ctx.surErreur(ev.reason || "Déconnecté de la Matrice"); return; }
-    if (!ouverte && (M.echecs = (M.echecs || 0) + 1) >= 8) { ctx.surErreur && ctx.surErreur("Impossible d'entrer dans la Matrice pour l'instant (connexion, ou exclusion par l'administrateur)."); return; }
+    if (!ouverte && (M.echecs = (M.echecs || 0) + 1) >= 8) { if (!M.lieu && ctx.surErreur) ctx.surErreur("Le réseau est faible : on continue d'essayer, laisse l'appli ouverte. (Si ça dure même en wifi : tu es peut-être exclu par l'administrateur.)"); }   /* (10.653 : on n'abandonne plus jamais) */
     // coupure (réseau mobile, passage wifi / 4G…) : on se reconnecte tout seul, de plus en plus patiemment, et tout de suite quand le réseau revient
     if (M.ouvert) { if (!M.recoInfo) { M.recoInfo = true; ctx.surInfo && ctx.surInfo("Connexion perdue… on se reconnecte."); }
       clearTimeout(M.reco); M.reco = setTimeout(() => M && M.ws === ws && connecter(), Math.min(15000, 1500 * Math.max(1, M.echecs || 1))); }

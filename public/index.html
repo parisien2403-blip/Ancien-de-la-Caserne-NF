@@ -1642,6 +1642,7 @@
     <button class="reglage" id="rPartage"><span>📲 Partager l'appli (lien et QR code)</span>›</button>
     <button class="reglage" id="rProbleme"><span>🛠️ Un problème ? Écrire à l'administrateur</span>›</button>
     <button class="reglage" id="rMaj"><span>🔄 Mise à jour de l'appli</span><span class="maj-pastille" id="rMajPastille" hidden>Nouvelle version !</span>›</button>
+    <button class="reglage" id="rPeuReseau"><span>📥 Jouer avec un petit réseau</span><span id="rPeuEtat" class="pin-etat"></span>›</button>
     <button class="reglage danger" id="rLogout"><span>🚪 Se déconnecter</span></button>
     <button class="version" id="rVersion"></button>
   </div>
@@ -3429,6 +3430,7 @@
 
   /* ===== Version de l'appli et nouveautés (la plus récente en premier) ===== */
   const VERSIONS = [
+  ["10.653", "29 décembre 2026", ["Petite connexion : l'appli ne retélécharge plus tout à chaque mise à jour, ne se recharge plus en pleine partie et se reconnecte toute seule. Nouveau dans les Réglages : « Jouer avec un petit réseau »"]],
   ["10.652", "29 décembre 2026", ["Appartement hanté : devant le placard, la femme repart en marchant à reculons, sans effet de cassette"]],
   ["10.651", "29 décembre 2026", ["Appartement hanté : plus d'image figée en sortant du salon, la télé reste éteinte, le lavabo se remplit de sang à chaque partie"]],
   ["10.650", "29 décembre 2026", ["Appartement hanté : les mains qui glissent sur la vitre s'entendent bien plus fort"]],
@@ -4906,9 +4908,9 @@
   async function mettreAJour() {
     try {
       const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-      if (reg) await reg.update();
-      if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
-    } catch (e) {}
+      /* (10.653) on ne vide plus rien : tout ce qui est déjà sur l'appareil et n'a pas changé y reste (sw.js trie tout seul). On attend que la nouvelle version soit bien arrivée avant de recharger ; si le réseau est trop faible, on garde l'actuelle et on réessaiera */
+      if (reg) { await reg.update(); const w = reg.installing || reg.waiting; if (w && w.state !== "activated") { const e = await new Promise(ok => { const t = setTimeout(() => ok("lent"), 60000); w.addEventListener("statechange", () => { if (w.state === "activated" || w.state === "redundant") { clearTimeout(t); ok(w.state); } }); }); if (e !== "activated") throw new Error(e); } }
+    } catch (e) { majReportT = Date.now() + 10 * 60e3; clearInterval(majMinuteur); const b = document.getElementById("majAuto"); b && b.remove(); return false; }
     location.reload();
   }
   $("rMaj").onclick = async () => {
@@ -4920,9 +4922,20 @@
       garde(`Tu as la toute dernière version de l'appli (v${VERSION}). Rien à faire, tout est en ordre !`, { titre: "✅ Ton appli est à jour", ok: "Parfait" });
     } else if (await garde(`Une nouvelle version est arrivée à la caserne : la v${v} (tu as la v${VERSION}).\nL'appli va se recharger, ça ne prend que quelques secondes.`,
         { titre: "🔄 Nouvelle version !", annuler: "Plus tard", ok: "Mettre à jour" })) {
-      mettreAJour();
+      if (await mettreAJour() === false) garde("Le réseau est trop faible pour l'instant : tu gardes ta version, et l'appli réessaiera toute seule.", { titre: "Pas cette fois" });
     }
   };
+  /* (10.653) jouer avec un petit réseau : on télécharge tout le jeu une bonne fois (en wifi), il reste sur l'appareil. On peut arrêter et reprendre : ce qui est déjà là n'est jamais redemandé */
+  let peuEnCours = false;
+  const peuListe = async () => { const [P, E] = await Promise.all(["/prevoir.json", "/empreintes.json"].map(u => fetch(u).then(r => r.json()))), c = await caches.open("caserne-garde"), U = new Set(); for (const L of Object.values(P.leger)) for (const i of L) U.add(P.fichiers[i]); const la = new Set((await c.keys()).map(q => { const u = new URL(q.url); return decodeURI(u.pathname) + u.search; })), F = [...U].filter(f => E[f]); return { tout: F.length, reste: F.filter(f => !la.has(f + "?e=" + E[f])) }; };
+  $("rPeuReseau").onclick = async () => { const et = $("rPeuEtat"); if (peuEnCours) { peuEnCours = false; et.textContent = "arrêté"; return; }
+    if (!(navigator.serviceWorker && navigator.serviceWorker.controller) || !window.caches) { garde("Ferme complètement l'appli, rouvre-la, puis reviens ici.", { titre: "Presque prêt" }); return; }
+    if (!await garde("La caserne, le quartier, Montmartre, Notre-Dame et l'appartement hanté vont se télécharger sur ton téléphone : environ 180 Mo. Fais-le en wifi, et laisse l'appli ouverte jusqu'à 100 %.\nEnsuite, un petit réseau suffira : pour entrer, voir les autres, leur parler et écouter la musique.", { titre: "📥 Jouer avec un petit réseau", annuler: "Plus tard", ok: "Télécharger" })) return;
+    peuEnCours = true; et.textContent = "…"; let veille = null; try { veille = await navigator.wakeLock.request("screen"); } catch (e) {} try { await navigator.storage.persist(); } catch (e) {}
+    try { const { tout, reste } = await peuListe(); let fait = tout - reste.length, rate = 0; const dire = () => { if (peuEnCours) et.textContent = Math.floor(fait / tout * 100) + " %"; }; dire();
+      await Promise.all([0, 1, 2].map(async () => { while (peuEnCours && reste.length) { const f = reste.shift(); try { const r = await fetch(encodeURI(f)); if (!r.ok) throw 0; await r.arrayBuffer(); fait++; } catch (e) { if (++rate > 12) peuEnCours = false; } dire(); } }));
+      if (fait >= tout) { et.textContent = "✅ prêt"; garde("C'est sur ton téléphone. Tu peux jouer avec un petit réseau.", { titre: "✅ C'est prêt" }); } else if (rate) { et.textContent = Math.floor(fait / tout * 100) + " %"; garde("Le réseau a coupé. Rien n'est perdu : appuie encore sur ce bouton, ça reprendra où ça s'est arrêté.", { titre: "Pas encore fini" }); }
+    } catch (e) { et.textContent = ""; garde("Le réseau est trop faible pour l'instant. Réessaie en wifi.", { titre: "Pas de réseau" }); } peuEnCours = false; try { veille && veille.release(); } catch (e) {} };
   // la mise à jour automatique : on regarde toutes les minutes (et en revenant sur l'appli) s'il y a une nouvelle version ;
   // si l'appli est en arrière-plan, elle se met à jour sans rien dire ; sinon, un bandeau prévient et elle se recharge au bout de 15 s
   // (on attend si quelqu'un est en train d'écrire : jamais de texte perdu)
@@ -4936,10 +4949,10 @@
     document.body.appendChild(b); const [maint, tard] = b.querySelectorAll("button");
     maint.onclick = () => mettreAJour();
     tard.onclick = () => { clearInterval(majMinuteur); b.remove(); majReportT = Date.now() + 10 * 60e3; };   // (on redemandera dans 10 minutes)
-    majMinuteur = setInterval(() => { if (enTrainDEcrire() || /^(matrice|fetes)$/.test(document.querySelector(".tab:not([hidden])")?.dataset.tab || "")) { const c = b.querySelector("span"); if (c) c.innerHTML = "🔄 Nouvelle version prête"; return; }   /* (pas de rechargement en pleine Matrice ni en pleine musique : le bandeau attend qu'on en sorte, ou « Maintenant ») */ n--; const c = b.querySelector("b"); if (c) c.textContent = n; if (n <= 0) { clearInterval(majMinuteur); mettreAJour(); } }, 1000);
+    majMinuteur = setInterval(() => { if (peuEnCours || enTrainDEcrire() || /^(matrice|fetes)$/.test(document.querySelector(".tab:not([hidden])")?.dataset.tab || "")) { const c = b.querySelector("span"); if (c) c.innerHTML = "🔄 Nouvelle version prête"; return; }   /* (pas de rechargement en pleine Matrice ni en pleine musique : le bandeau attend qu'on en sorte, ou « Maintenant ») */ n--; const c = b.querySelector("b"); if (c) c.textContent = n; if (n <= 0) { clearInterval(majMinuteur); mettreAJour(); } }, 1000);
   }
   async function verifierMajAuto() {
-    if (!navigator.onLine) return;
+    if (!navigator.onLine || peuEnCours) return;
     let v; try { v = await versionEnLigne(); } catch (e) { return; }
     if (!v || v === VERSION) return;
     majVue = v; $("rMajPastille").hidden = false;
@@ -4947,7 +4960,7 @@
     if (Date.now() < majReportT) return;
     bandeauMaj(v);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (majVue && !enTrainDEcrire() && Date.now() >= majReportT) mettreAJour(); else verifierMajAuto(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (majVue && !peuEnCours && !enTrainDEcrire() && Date.now() >= majReportT && !/^(matrice|fetes)$/.test(document.querySelector(".tab:not([hidden])")?.dataset.tab || "")) mettreAJour(); else verifierMajAuto(); });   /* (10.653 : en pleine partie, revenir sur l'appli ne la recharge plus) */
   if (enLigne) { verifierMajAuto(); setInterval(() => { if (!document.hidden) verifierMajAuto(); else if (!majVue) verifierMajAuto(); }, 60e3); }
 
   /* ===== L'œil : voir ou cacher ce qu'on tape dans les mots de passe et les codes ===== */
