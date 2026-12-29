@@ -17,7 +17,7 @@ def _garde(V, F): u = np.unique(F); r = np.full(len(V), -1); r[u] = np.arange(le
 def _lum(m): c = MAT[m]['c'] if 'c' in MAT[m] else (1, 1, 1); return c
 def _sphere(P): A = np.c_[2*P, np.ones(len(P))]; x = np.linalg.lstsq(A, (P**2).sum(1), rcond=None)[0]; return x[:3], float(np.sqrt(x[3]+x[:3]@x[:3]))
 def forme_tete(v, noirceur):   # les réglages -> les points de la tête (repère : les yeux à leur place, l'échelle des sculptures)
-    A = _ad(); h = v['homme']; sx = 'male' if h else 'female'; ag = min(1., v['age']); r = np.random.default_rng(zlib.crc32((NOM+str(v.get('graine', ''))).encode())); u = lambda s: float(np.clip(r.normal()*s*DIV, -1.7*s*DIV, 1.7*s*DIV)); V = A['V'].copy(); X = {}
+    A = _ad(); h = v['homme']; sx = 'male' if h else 'female'; ag = min(1., v['age']); r = np.random.default_rng(zlib.crc32((NOM+str(v.get('graine', ''))).encode())); dv = DIV if not v['rond'] else .75; u = lambda s: float(np.clip(r.normal()*s*dv, -1.7*s*dv, 1.7*s*dv)); V = A['V'].copy(); X = {}
     def x(n, k):   # deux sens : « nom-moins|nom-plus »
         if '|' in n: a, b = n.split('|'); n, k = (b, k) if k > 0 else (a, -k)
         X[n] = X.get(n, 0)+k
@@ -32,8 +32,8 @@ def forme_tete(v, noirceur):   # les réglages -> les points de la tête (repèr
     x('chin-height-decr|chin-height-incr', d('menton')*.55+u(.14)); x('chin-width-decr|chin-width-incr', d('menton')*(.6 if h else .2)+u(.16)); x('chin-prominent-decr|chin-prominent-incr', u(.22)+(.12 if h else 0)); x('chin-bones-decr|chin-bones-incr', (d('menton')*.9 if h else -.15)+u(.16))
     if h and r.random() < .25: x('chin-cleft-incr', .5)
     f = ['head-oval', 'head-round', 'head-square', 'head-rectangular', 'head-diamond', 'head-invertedtriangular', 'head-triangular']; pf = A_([.25, .12, .22, .20, .10, .08, .03] if h else [.36, .20, .02, .06, .16, .18, .02]); x(f[int(r.choice(7, p=pf/pf.sum()))], .30+.30*r.random())
-    x('mouth-scale-horiz-decr|mouth-scale-horiz-incr', d('bouche')*1.6+u(.12)); x('mouth-upperlip-volume-decr|mouth-upperlip-volume-incr', d('levre')*1.3+u(.16)); x('mouth-lowerlip-volume-decr|mouth-lowerlip-volume-incr', d('levre')*1.3+u(.16)); x('mouth-cupidsbow-incr', .25*r.random()+(.2 if not h else 0)); x('mouth-corner-puller', float(np.clip((v['sourire']-.70)*.62, 0, .66))); x('mouth-trans-down|mouth-trans-up', u(.12)); s_ = float(np.clip((v['sourire']-1)*.45, 0, .3)); x('eye-left-slit', s_); x('eye-right-slit', s_)
-    x('*-eye-scale-decr|*-eye-scale-incr', d('oeil')*1.3+u(.14)+(.10 if not h else 0)); x('*-eye-corner1-down|*-eye-corner1-up', u(.22)); x('*-eye-corner2-down|*-eye-corner2-up', u(.22)+(.12 if not h else -.10)-.35*ag); x('*-eye-height2-decr|*-eye-height2-incr', (v['ouv']-.60)*2.2+u(.12)+.22); x('*-eye-eyefold-angle-down', max(0, u(.12))+.3*ag); x('*-eye-trans-in|*-eye-trans-out', u(.14)); x('*-eye-bag-incr', .75*ag+max(0, u(.12)))
+    x('mouth-scale-horiz-decr|mouth-scale-horiz-incr', d('bouche')*1.6+u(.12)); x('mouth-upperlip-volume-decr|mouth-upperlip-volume-incr', d('levre')*1.3+u(.16)); x('mouth-lowerlip-volume-decr|mouth-lowerlip-volume-incr', d('levre')*1.3+u(.16)); x('mouth-cupidsbow-incr', .25*r.random()+(.2 if not h else 0)); x('mouth-corner-puller', float(np.clip((v['sourire']-.55)*.72, 0, .80))); x('mouth-trans-down|mouth-trans-up', u(.12)); s_ = float(np.clip((v['sourire']-1)*.45, 0, .3)); x('eye-left-slit', s_); x('eye-right-slit', s_)
+    x('*-eye-scale-decr|*-eye-scale-incr', d('oeil')*1.3+u(.14)+(.10 if not h else 0)); x('*-eye-corner1-down|*-eye-corner1-up', u(.22)); x('*-eye-corner2-down|*-eye-corner2-up', u(.22)+(.12 if not h else -.10)-.35*ag); x('*-eye-height2-decr|*-eye-height2-incr', (v['ouv']-.60)*2.2+u(.12)+(.34 if not v['rond'] else .20)); x('*-eye-eyefold-angle-down', max(0, u(.12))+.3*ag); x('*-eye-trans-in|*-eye-trans-out', u(.14)); x('*-eye-bag-incr', .75*ag+max(0, u(.12)))
     x('eyebrows-trans-down|eyebrows-trans-up', (v['arc']-1)*.55+u(.22)-(.15 if h else 0)); x('eyebrows-angle-down|eyebrows-angle-up', u(.35)); x('forehead-nubian-incr', max(0, u(.12))); x('forehead-temple-decr|forehead-temple-incr', u(.2)); x('forehead-scale-vert-decr|forehead-scale-vert-incr', u(.16)); x('*-ear-scale-decr|*-ear-scale-incr', u(.18)+.30*ag); x('*-ear-wing-decr|*-ear-wing-incr', u(.22))
     if v['rond']: x('head-age-decr', .95*v['rond']); x('head-round', .55); x('nose-scale-vert-decr', .5); x('nose-scale-depth-decr', .55); x('chin-height-decr', .35); x('*-cheek-volume-incr', .45); x('*-eye-scale-incr', .35)
     elif not ag: x('head-age-decr', .12 if h else .22)
@@ -76,15 +76,15 @@ def brins(L, m, plat=.0009, bout=.25):   # des poils : L = [(points, largeur, no
     if V: G.add(np.concatenate(V), np.concatenate(F), m, L=9, ang=180)
 def _poils_sourcils(v, g, q):
     r = np.random.default_rng(31+int(q)); ec, ze = v['ecart'], v['ze']; K = v['sourcil']; hb = v['z_sourcil']; L = []; ag = v['age']
-    f = lambda t, o: surf(g, q*(ec-.0165+.0375*t), hb-.0030*(1-t)**2+.0042*v['arc']*sin(pi*min(1, t*.80))-.0036*t*t+o, .0004)
-    for _ in range(N_(300, 90) if not FOU else 26):
+    f = lambda t, o: surf(g, q*(ec-.0165+.0375*t), hb-.0030*(1-t)**2+.0042*v['arc']*sin(pi*min(1, t*.80))-.0036*t*t+o, .0004 if not LEG else .0013)
+    for _ in range(N_(300, 170) if not FOU else 26):
         t = r.random()**.8; w = (.0022+.0022*sin(pi*min(1, t*.80+.16)))*(1-.62*t**1.6)*(.66+.24*K)*(.35+.65*min(1, t/.16)); o = r.uniform(-1, 1)*w; lo = r.uniform(.055, .115); mo = .0022*(1-t)**3*(1+o/w)*.5-o*.60*min(1, t/.25); a, c = f(t, o), f(min(1.1, t+lo), o+mo); mi = (a+c)/2+A_((0, -.0007, 0)); L.append(([a, mi, c], (.00024 if not FOU else .0011)*(1 if not LEG or FOU else 1.7), A_((0, 1., 0))))
     with os_('tete'): brins(L, 'sourcil')
 def _teinte_sourcil():   # les sourcils ont la couleur des cheveux, un peu plus sombres (jamais noirs sur un blond)
     if 'cheveu' in MAT and 'sourcil' in MAT: c = A_(MAT['cheveu']['c'][:3]); MAT['sourcil'] = dict(MAT['sourcil'], c=tuple(float(max(.012, x*.62)) for x in c), gr=2)
 YEUX = (('#5a3418', 34), ('#3a2012', 22), ('#7a5a2a', 14), ('#5c6e3c', 10), ('#5f86a6', 13), ('#7d8a92', 7))   # marron, brun, noisette, vert, bleu, gris
 def _regard(v, noir_):   # la couleur des yeux et le teint, chacun les siens
-    r = np.random.default_rng(zlib.crc32(('yeux'+NOM).encode())); p = A_([q[1]*(1 if noir_ > .33 or i < 2 else .04) for i, q in enumerate(YEUX)], float); MAT['iris1'] = dict(MAT['iris1'], c=lin(v.get('yeux') or YEUX[int(r.choice(len(YEUX), p=p/p.sum()))][0]))
+    r = np.random.default_rng(zlib.crc32(('yeux'+NOM).encode())); p = A_([q[1]*(1 if noir_ > .33 or i < 2 else .02)*(1 if i < 2 or max(v.get('org', (0, 0))) < .3 else .01) for i, q in enumerate(YEUX)], float); MAT['iris1'] = dict(MAT['iris1'], c=lin(v.get('yeux') or YEUX[int(r.choice(len(YEUX), p=p/p.sum()))][0]))
     if v.get('teint_libre', True) and noir_ > .33: k = r.normal()*.06; MAT['peau'] = dict(MAT['peau'], c=tuple(float(np.clip(x*(1+k*q), 0, 1)) for x, q in zip(MAT['peau']['c'][:3], (.6, 1.1, 1.5))))
     if 'taches' not in v and noir_ > .45 and r.random() < .16: v['taches'] = True
 def visage(o):   # -> le repère de la tête et la peau (g), comme l'ancienne ; tout le reste (chapeaux, lunettes, cheveux) se pose dessus
@@ -107,6 +107,7 @@ def visage(o):   # -> le repère de la tête et la peau (g), comme l'ancienne ; 
         for i in (0, 1): s = w[:, 1+i]*.62 > k; o2 = np.where(s, IO['paup%d' % i], o2); k = np.where(s, np.clip(w[:, 1+i]*.62, 0, 1), k)
         nk = sm((n1[2]-.030-p[:, 2])/.050)*sm((p[:, 1]+.055)/.03); s = nk > k; return np.where(s, IO['buste'], o2), np.where(s, nk, k)
     cl = A_((.62, .22, .19)) if not h else ch_*A_([.86, .62, .60]); cl = A_(MAT['levre']['c'][:3], float) if ('levre' in MAT and not h and 'c' in MAT['levre']) else cl
+    if v['rond']: cl = ch_*A_([.92, .60, .58])
     if noir_ < .22: cl = ch_*A_([1.02, .72, .74])
     def ts(P):
         p = tl(P); w = W[ix(P)]; Q = np.ones((len(p), 3)); gs = lambda c, r: np.exp(-(((p-A_(c))/A_(r))**2).sum(1))[:, None]; f = (.62 if h else .85)*(1 if noir_ > .25 else .45)

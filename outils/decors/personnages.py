@@ -233,7 +233,7 @@ def fabriquer(faire):
     for n in noms:
         D = dict(zip('VNUMT', _maillage(n))); L = G.objs[n]; k = 0; U = np.zeros((len(D['V']), 2)); L_ = np.ones((len(D['V']), 3))
         for i in range(len(L)):
-            G.objs['_t'] = [L[i]]; c = len(_maillage('_t')[0]); b, f, te = TAG[(n, i)]; v = D['V'][k:k+c]; o2, w = f(v) if f else (IO[b], np.zeros(c)); U[k:k+c, 0] = IO[b]+32*o2; U[k:k+c, 1] = np.clip(w, 0, 1); L_[k:k+c] = te(v) if te else 1; k += c
+            G.objs['_t'] = [L[i]]; c = len(_maillage('_t')[0]); b, f, te = TAG[(n, i)]; v = D['V'][k:k+c]; r_ = f(v) if f else (IO[b], np.zeros(c)); o1, o2, w = r_ if len(r_) == 3 else (IO[b], *r_); U[k:k+c, 0] = o1+32*o2; U[k:k+c, 1] = np.clip(w, 0, 1); L_[k:k+c] = te(v) if te else 1; k += c
         G.objs.pop('_t'); D['U'] = U; D['L'] = L_; D0[n] = D
     print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()

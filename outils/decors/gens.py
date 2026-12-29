@@ -447,7 +447,7 @@ def barbe_(v):   # une barbe pleine, mèche après mèche
     def poil_(V, F): p = loc(V[F].mean(1), v['TM'], v['TT']); a = np.arctan2(p[:, 0], -p[:, 1]); return (np.abs(np.abs(p[:, 0])-.017-.10*np.maximum(0, -.09-p[:, 2])) < .0030).__and__(p[:, 2] < -.088).astype(int)
     with dans_tete(v):   # la barbe : pleine, taillée court sur les joues, en pointe carrée sous le menton, mèche après mèche
         c = Glaise((-.108, -.150, -.185), (.108, .060, .030), P_(.0021, .0032)); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); sh = c.D.shape; PP = np.stack(np.meshgrid(*c.ax, indexing='ij'), -1).reshape(-1, 3); Df = tri_(g, PP).reshape(sh); ax_ = np.abs(X)
-        jl = -.0420+.0470*sm((ax_-.030)/.044); th = .0038+.0050*sm((-.050-Z)/.030)+.0016*sm((ax_-.05)/.02); lev = (np.sqrt((X/.0225)**2+((Z+.0665)/.0078)**2)-1)*.008; c.D = np.maximum(np.maximum(Df-th, Z-jl), np.maximum(-lev, Y-.012)).astype('f4'); c.ell((0, -.0640, -.1180), (.0400, .0290, .0330), .018); c.D = np.maximum(c.D, -lev).astype('f4')
+        jl = -.0420+.0470*sm((ax_-.030)/.044); th = .0038+.0050*sm((-.050-Z)/.030)+.0016*sm((ax_-.05)/.02); zm_ = v.get('zm', -.0665); lev = (np.sqrt((X/(v['bo']*1.02 if 'bo' in v else .0225))**2+((Z-zm_)/(.0078 if 'zm' not in v else .0066))**2)-1)*.008; c.D = np.maximum(np.maximum(Df-th, Z-jl), np.maximum(-lev, Y-.012)).astype('f4'); c.ell((0, -.0640, -.1180), (.0400, .0290, .0330), .018); c.D = np.maximum(c.D, -lev).astype('f4')
         Rb = np.random.default_rng(5)
         for k in range(N_(150, 60)):
             x = (k/(N_(150, 60)-1)*2-1); a = x*1.62; r = 1-abs(x)**2.2*.30; z0 = -.076+.066*abs(x)**1.6+Rb.uniform(-.012, .004); p = A_(surf(g, .0700*sin(a) if abs(x) < .62 else np.sign(x)*(.052+.026*(abs(x)-.62)/.38), z0, .003)) if abs(x) < .80 else A_((np.sign(x)*(.0725+.006*(1-abs(x))), -.030+.045*(abs(x)-.8)/.2, z0)); L9 = (.030+.034*(1-abs(x))**.7)*Rb.uniform(.8, 1.05); d = A_((-x*.32, -.10*(1-abs(x)), -1.)); c.meche([p, p+d*L9*.4+A_((0, -.0035, 0)), p+d*L9*.8+A_((.002*sin(k*2.3), -.002, 0)), p+d*L9*1.08+A_((.003*sin(k*1.7), .002, 0))], [.0030, .0052, .0046, .0010], .0026, 5)
@@ -458,7 +458,7 @@ def barbe_(v):   # une barbe pleine, mèche après mèche
             gr_ = lambda p: (lambda n: n/np.linalg.norm(n))(A_([float(tri_(c, (p+e)[None])[0]-tri_(c, (p-e)[None])[0]) for e in np.eye(3)*.003]))
             for i in Rb.permutation(len(V))[:N_(2600, 700)]:
                 p = A_(V[i]); x = abs(p[0]); 
-                if p[1] > .006 or p[2] < -.142 or (x < .027 and p[2] > -.0775): continue
+                if p[1] > .006 or p[2] < -.142 or (x < .027 and p[2] > (-.0775 if 'zm' not in v else zm_-.0085)): continue
                 n = gr_(p)
                 if n[2] > .75 or n[2] < -.8 or n[1] > .3: continue
                 l = Rb.uniform(.006, .013); d = A_((-p[0]*1.2+Rb.normal()*.10, -.10 if x > .05 else 0, -1.)); d = d-n*(d @ n); d /= np.linalg.norm(d); lisr([p, p+d*l*.5+n*.0013, p+d*l+n*.0004], [.0005, .0008, .0002], 'argent' if Rb.random() < .12+.30*(abs(x-.02) < .008) else 'cheveu', 3, 1)
@@ -1088,4 +1088,5 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gosse.py')).
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'famille.py')).read())   # les laissez-passer 1 à 4, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_gens.py')).read())   # les artistes de la revue du Moulin Rouge
 if NOM not in GARDES: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'habits.py')).read())   # les habits plissés, les mains, les cheveux en vraies mèches
+if __import__('re').match(r'gp\d\d$', NOM): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'divers.py')).read())   # le peuple de Paris
 if __name__ == '__main__': fabriquer(globals()[NOM])

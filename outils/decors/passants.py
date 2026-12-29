@@ -104,7 +104,7 @@ def longs9(v, l=.17, frange=True, ond=.010, ou=.12, n0=88):   # les cheveux long
         with os_('tete', lambda V: (IO['buste'], .75*sm((1.50-V[:, 2])/.16)), th): peau(c, 'cheveu', N_(20000, 4200), 1)
 def tires9(v, queues=((0, 1, .14),), chouchou='rougev', frange=True):   # tirés en arrière : la queue de cheval, les couettes
     with dans_tete(v):
-        c = Glaise((-.20, -.15, -.24), (.20, .26, .20), P_(.0032, .0046)); c.ell((0, .018, .030), (.0850, .1015, .1010), .01); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = np.maximum(c.D, (.074-(Y+.075)*.70-Z)*.8).astype('f4')
+        c = Glaise((-.20, -.15, -.24), (.20, .26, .20), P_(.0032, .0046)); c.ell((0, .018, .031), (.0880, .1050, .1045), .01); X, Y, Z = np.meshgrid(*c.ax, indexing='ij', sparse=True); c.D = np.maximum(c.D, ((.074 if frange else .055)-(Y+.075)*.70-Z)*.8).astype('f4')
         for k in range(60):
             a = -pi+2*pi*k/60; x, y = .0815*cos(a), .012+.0940*sin(a); z = .064-(y+.075)*.60; s = 1 if x > 0 else -1; T = A_((0, .105, .080)) if len(queues) == 1 else A_((s*.094, .030, .070)); p = A_((x*.99, y, z)); m_ = (p+T)/2; r_ = m_-A_((0, .018, .030)); m_ = A_((0, .018, .030))+r_/np.linalg.norm(r_/A_((.0875, .1045, .1040))); c.meche([p, m_, T], [.006, .0095, .007], .0030, 6)
         for (qx, d, l) in queues:
@@ -321,7 +321,7 @@ def sportif9():   # le survêtement de nylon : les bandes, la fermeture à demi 
     for q in S2:
         b_ = 0 if q < 0 else 1; [None for _ in ()]
         with os_('cuisse%d' % b_, lambda V, b_=b_: (IO['tibia%d' % b_], sm((.480-V[:, 2])/.085))): [lisr([(q*(.083+r), y, z) for z, r in ((.62, .0625), (.55, .0605), (.45, .0580), (.28, .0550), (.10, .0520))], .0040, 'blancv', 4, 4) for y in (-.010, .014)]
-    pied9(.083); G.objet('buste'); cheveux(v, 'court'); _teteobj(v, lambda: lisr([(.0905*cos(a), .010+.1050*sin(a), .062-.010*sin(a)) for a in np.linspace(0, 2*pi, F_(41, 21))], .0095, 'rougev', 6, 1)); return os_de(v, ep)
+    pied9(.083); G.objet('buste'); court9(v); _teteobj(v, lambda: lisr([(.0905*cos(a), .010+.1050*sin(a), .062-.010*sin(a)) for a in np.linspace(0, 2*pi, F_(41, 21))], .0095, 'rougev', 6, 1)); return os_de(v, ep)
 def gaminh9():   # l'enfant en hiver : l'anorak bicolore, le bonnet à pompon, l'écharpe, les moufles, les après-ski
     _mats9('#c8303a', '#2c3a5c', '#7a4a26', soulier=('#3a4a7a', .6, 0, 0, 0)); v = visage(dict(ENF9, cils=False, sourcil=1.1)); ep = .170; cou(v); boud = lambda V: (1+.10*np.cos((V[:, 2]-.93)*2*pi/.078))[:, None]*np.ones(3); b = tronc9('ton', False, ep, 1.16, zbas=.88, hanche=1.10, te=False); X, Y, Z = np.meshgrid(*b.ax, indexing='ij', sparse=True); b.D = np.maximum(b.D-.0065*np.abs(np.sin((Z-.93)*pi/.078))**.6*(Z < 1.40), .88-Z).astype('f4'); G.objet('buste')
     with os_('buste', wT, boud): peau(b, 'ton', N_(12000, 2300), 1)
