@@ -88,9 +88,29 @@ def sursaut():   # tout d'un coup : l'impact, les cordes frottées qui dérapent
 def tonnerre():
     for i, (n, a, r) in enumerate((('3-144891-B', 1.12, .78), ('4-156993-A', .75, .74), ('4-161519-A', 1.3, .8))): x = co(lire(n), a, 5, .003, 1.4); ecr(f'tonnerre{i+1}', fin(echo(dur(nor(pb(vit(x, r), 2600)), 1.6), LOIN, .22)), q=72)
 def modes(d, fs, am, de): t = T(d); return sum(a*np.exp(-t*k)*np.sin(PI2*f*t+R.uniform(0, 6)) for f, a, k in zip(fs, am, de))
-def cle():
-    q = [(modes(.6, [f*R.uniform(.98, 1.02) for f in (2310, 3890, 5270, 7140, 9080)], (1, .8, .7, .4, .25), (11, 15, 20, 28, 40))+.5*ph(bruit(.6), 3000)*np.exp(-T(.6)*260), t, v) for t, v in ((.0, .8), (.07, .5), (.16, 1), (.21, .45), (.34, .7), (.47, .3))]; ecr('cle', fin(echo(mix(1.1, *[(nor(x), t, v) for x, t, v in q]), PIECE, .22)))
-    b = lambda f, v: nor(nor(bp(bruit(.05), f, f*3)*np.exp(-T(.05)*130))+.7*modes(.05, (f*1.3, f*2.7), (1, .5), (70, 90)))*v; ecr('serrure', fin(echo(mix(1., (b(1500, .5), .02, 1), (b(1900, .4), .11, 1), (b(900, 1), .42, 1), (sub(.10, 190, 90), .42, .6), (b(700, 1), .50, .9)), COULOIR, .28)))
+def lib(n):   # l'autre banque : github.com/Robj1925/free-sfx-library (CC0 aussi) ; son dossier sounds/lavender-cc0-sounds dans la variable SFX
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', os.environ['SFX']+'/'+n if n[0] != '/' else n, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, np.float32).astype(float); return nor(x, 1)
+BM, SF, S2, RP, CR = '100-CC0-wood-metal-SFX/', '100-CC0-SFX/', '100-cc0-sfx-2/sfx100v2_', '80-CC0-RPG-SFX/', '80-CC0-creature-SFX/'
+def cle():   # un vrai trousseau : on le ramasse, il tinte, il se tait dans la main
+    k = lambda i: lib(f'{BM}keys_0{i}.ogg')
+    for n, q in enumerate((((k(3), 0, .8), (k(7), .30, .9), (k(1), .86, .5)), ((k(2), 0, .75), (k(6), .34, .9), (k(4), .80, .4)), ((k(5), 0, .85), (k(2), .42, .6)))): ecr(f'cle{n+1}', fin(echo(dur(mix(1.7, *q), 1.2), PIECE, .14)), .92, 112)
+def serrure():   # la clé cherche le trou, entre cran par cran, deux tours, le pêne recule dans sa gâche
+    ko, lo, l2, a, b = lib(SF+'key_open_01.ogg'), lib(BM+'lock_open_01.ogg'), lib(S2+'lock_open_01.ogg'), lib(RP+'lock_01.ogg'), lib(RP+'lock_03.ogg')
+    ecr('serrure', fin(echo(dur(mix(2.6, (lib(BM+'keys_05.ogg'), 0, .30), (vit(ko, .9), .22, .45), (vit(l2, .80), .55, .75), (vit(lo, .78), 1.15, .95), (vit(a, .72), 1.72, .8), (sub(.16, 150, 70), 1.93, .55), (vit(b, .7), 1.90, .7)), 1.25), COULOIR, .16)), .94, 112)
+def verrou():   # la porte fermée quand on insiste : la poignée qu'on abaisse, le pêne qui bute, le battant qui cogne dans son cadre
+    p = [lib(RP+'lock_01.ogg'), lib(RP+'lock_02.ogg'), lib(RP+'lock_03.ogg'), lib(S2+'door_02.ogg'), lib(S2+'door_05.ogg')]; bois = [lib(S2+'door_01.ogg'), lib(S2+'door_04.ogg'), lib(SF+'door_close_02.ogg')]; D = lire('4-261068-A'); c = coups(D, .3, .10)
+    for n, ts in enumerate(((0, .34, .58, .80), (0, .27, .46, .66, .85, 1.03), (0, .42, .95))):
+        q = []
+        for j, t in enumerate(ts):
+            r = R.uniform(.74, .86); v = R.uniform(.75, 1); q += [(vit(p[(j+n) % 5], r), t, .75*v), (vit(bois[(j+n) % 3], r*.92), t+.055, .60*v), (nor(pb(vit(co(D, c[(j+n) % len(c)]/SR, c[(j+n) % len(c)]/SR+.16, .0005, .10), r), 900)), t+.06, .70*v), (sub(.12, 120, 62), t+.06, .35*v)]
+        ecr(f'verrou{n+1}', fin(echo(dur(mix(ts[-1]+.9, *q), 1.35), COULOIR, .18)), .94, 112)
+def fer():   # une bricole en métal qu'on déplace : couvercle, boîte, anneaux, chaîne
+    for n, (x, y) in enumerate(((RP+'metal_01.ogg', BM+'metal_open_01.ogg'), (RP+'metal_02.ogg', BM+'metal_close_01.ogg'), (RP+'metal_03.ogg', RP+'metal_01.ogg'))): ecr(f'fer{n+1}', fin(echo(mix(1.4, (lib(x), 0, .8), (lib(y), .26, .45)), PIECE, .2)), .9, 96)
+def hurle():   # elle court : un vrai cri de femme (scream-1 du paquet npm game-sound-effects, OpenGameArt, CC0), doublé plus bas et râpeux, dans le couloir
+    x = nor(lib(os.environ['CRI']), 1); g = nor(lib(CR+'scream_01.ogg'), 1); n = int(2.05*SR/.93); bas = vit(x, .70); y = mix(3.1, (vit(x, .93), 0, .85), (ph(bas, 300), .03, .42), (bp(vit(g, .62), 250, 3800), .02, .42), (vit(x, 1.012)*.9, .05, .22))
+    ecr('hurle', fin(echo(dur(nor(y), 1.7), COULOIR, .26)), .97, 128)
+def braise():   # la cigarette qui s'écrase dans le papier : le grésillement serré, puis quelques craquements
+    x = ph(lire('4-181563-A'), 1500); d = 4.2; t = T(d); y = co(x, .2, .2+d, .02, .8)[:len(t)]; e = np.clip(t/.25, 0, 1)*np.clip((d-t)/2.2, 0, 1); f = ph(bruit(d), 3800)*(.35+.65*np.abs(pb(R.normal(size=len(t)), 14))*18); ecr('braise', fin(mix(d, (nor(y)*e, 0, .9), (nor(f)*e**2, 0, .16))), .8)
 def fouille():
     L = lire('3-94342-A'); K = lire('3-103401-A')
     for i, (a, b, z) in enumerate(((.05, 1.1, .3), (2.7, 3.7, 1.9))): ecr(f'fouille{i+1}', fin(echo(mix(1.5, (nor(bp(co(L, a, b, .04, .3), 500, 6500)), 0, .8), (nor(vit(co(K, z, z+.55, .02, .2), .9)), .35, .35), (sub(.09, 160, 80), .85, .4)), PIECE, .24)), q=72)
@@ -151,5 +171,5 @@ def glou():
 def vidange():   # on tire la bonde : ça descend en tournant, puis le dernier hoquet
     G = _glous(); d = 3.4; t = T(d); e = pb(_nappe([('1-28005-A', .4, 1.85), ('5-202020-A', 2.8, 3.8), ('5-197913-A', .85, 1.8)], d, .62, .9), 2200)*np.clip(t/.25, 0, 1)*np.clip((2.3-t)/1.1, 0, 1)
     ecr('vidange', fin(echo(dur(mix(d, (e, 0, .42), (G[2], .5, .5), (G[0], 1.15, .7), (G[3], 1.7, .9), (G[1], 2.2, .75)), 1.3), BAIN, .14)), .92)
-for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond, lavabo, glou, vidange):
+for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, serrure, verrou, fer, hurle, braise, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond, lavabo, glou, vidange):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3:]: f()

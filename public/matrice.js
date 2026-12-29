@@ -12784,7 +12784,7 @@ function placerCamera(net) { if (M && M.rendu && M.rendu.xr.isPresenting) return
   // à la première personne : la caméra à la place des yeux, notre bonhomme caché (on ne voit pas sa propre tête)
   if (M.premiere && moi) { coupeCage().constant = 1e6; moi.g.visible = false; const sv = moi.siegeV, p = sv ? new THREE.Vector3(moi.g.position.x - Math.sin(sv[2]) * .3, moi.g.position.y - (moi.leve || 0), moi.g.position.z - Math.cos(sv[2]) * .3) : moi.g.position, tbA = Number.isInteger(moi.info.assis) && M.L.tabourets && M.L.tabourets[moi.info.assis], yeux = M.L.hauteurYeux != null ? p.y + M.L.hauteurYeux : sv ? p.y + 1.45 : tbA && tbA[3] != null ? p.y + Math.min(tbA[3], .8) + .72 : p.y + tailleBonhomme() * hauteurDe(moi) * .9,   /* (10.296 : assis, les yeux à hauteur d'un homme assis, pas debout) */   /* (10.180 : M.L.hauteurYeux — dans la peau d'un rat, les yeux au ras du sol) */ cy = Math.cos(M.fpPitch || 0);   /* (sur la Vespa : les yeux d'un homme assis sur la selle, derrière le guidon) */
     M.camera.position.set(p.x, yeux, p.z); M.camera.fov = portrait ? 84 : 72; M.camera.updateProjectionMatrix();
-    M.camera.lookAt(p.x - Math.sin(M.fpYaw || 0) * cy, yeux + Math.sin(M.fpPitch || 0), p.z - Math.cos(M.fpYaw || 0) * cy); M.camVise = null; laserFP(); return; }
+    M.camera.lookAt(p.x - Math.sin(M.fpYaw || 0) * cy, yeux + Math.sin(M.fpPitch || 0), p.z - Math.cos(M.fpYaw || 0) * cy); if (M.L.camPremiere) M.L.camPremiere(M.camera);   /* (10.634 : le lieu penche la tête — vers un tiroir, un judas) */ M.camVise = null; laserFP(); return; }
   laserFP(true);
   // la caméra suit doucement son bonhomme
   const sx = moi ? moi.g.position.x * .55 : 0, sz = moi ? Math.min(0, moi.g.position.z - (M.L.depart[1])) * .55 : 0;

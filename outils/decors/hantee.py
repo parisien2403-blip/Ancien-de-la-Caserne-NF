@@ -29,5 +29,5 @@ def hantee():
     G.objet('jambes'); pose('jambes'+l_, 'peau', teint)
     for b in '01': G.objet('main'+b); pose('main'+b+l_, 'peau', teint)
     G.objet('robe'); pose('robe'+l_, 'ton', lambda p: 1-.55*sm((.46-p[:, 2])/.30)[:, None]*A_([.72, .88, 1.]))
-    G.objet('cheveux'); pose('calotte'+l_, 'cheveu2'); pose('meches'+l_, 'cheveu')
+    G.objet('cheveux'); pose('calotte'+l_, 'cheveu2')
     return dict(os={k: L[k] for k in OS}, taille=1.76)

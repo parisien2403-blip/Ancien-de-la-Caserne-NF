@@ -18,7 +18,7 @@ for s,q in (('',70000),('_l',9000)):
     P,F=reduire(rV,T2,q*2); kd=KDTree(len(rV)); [kd.insert(p,i) for i,p in enumerate(rV)]; kd.balance(); ix=np.array([kd.find(p)[1] for p in P]); met('robe'+s,P,F,rW[ix]); O['robe'+s+'_K']=np.c_[co[ix],br[ix]].astype('f4')
 for s in ('','-l'):
     H=np.load(f'cheveux{s}.npz'); l=s.replace('-','_'); u=np.unique(H['cT']); r=np.full(len(H['cV']),-1); r[u]=np.arange(len(u)); hw=lambda P:np.c_[np.full(len(P),IO['tete']+32*IO['plume']),(lambda q:q*q*(3-2*q))(np.clip((1.655-P[:,2])/.17,0,1))]
-    met('meches'+l,H['V'],H['F'],hw(H['V'])); O['meches'+l+'_K']=H['K'].astype('f4'); met('calotte'+l,H['cV'][u],r[H['cT']],hw(H['cV'][u])*[1,0])
+    met('calotte'+l,H['cV'][u],r[H['cT']],hw(H['cV'][u])*[1,0])
 # les sourcils : des poils couchés sur la peau
 bv=BVHTree.FromPolygons(V.tolist(),T.tolist()); rg=np.random.default_rng(3); P=[];F=[]
 def face(x,z,e=.0004): h,n,i,d=bv.ray_cast(Vector((x,-.4,z)),Vector((0,1,0))); return np.array(h)+np.array(n)*e
