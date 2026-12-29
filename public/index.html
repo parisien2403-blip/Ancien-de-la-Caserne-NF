@@ -1642,6 +1642,7 @@
     <button class="reglage" id="rPartage"><span>📲 Partager l'appli (lien et QR code)</span>›</button>
     <button class="reglage" id="rProbleme"><span>🛠️ Un problème ? Écrire à l'administrateur</span>›</button>
     <button class="reglage" id="rMaj"><span>🔄 Mise à jour de l'appli</span><span class="maj-pastille" id="rMajPastille" hidden>Nouvelle version !</span>›</button>
+    <button class="reglage" id="rInstaller" hidden><span>📲 Installer l'appli sur mon téléphone</span>›</button>
     <button class="reglage" id="rPeuReseau"><span>📥 Jouer avec un petit réseau</span><span id="rPeuEtat" class="pin-etat"></span>›</button>
     <button class="reglage danger" id="rLogout"><span>🚪 Se déconnecter</span></button>
     <button class="version" id="rVersion"></button>
@@ -3430,6 +3431,7 @@
 
   /* ===== Version de l'appli et nouveautés (la plus récente en premier) ===== */
   const VERSIONS = [
+  ["10.654", "29 décembre 2026", ["Android : un bouton « Installer l'appli » dans les Réglages, qui explique quoi faire selon le navigateur"]],
   ["10.653", "29 décembre 2026", ["Petite connexion : l'appli ne retélécharge plus tout à chaque mise à jour, ne se recharge plus en pleine partie et se reconnecte toute seule. Nouveau dans les Réglages : « Jouer avec un petit réseau »"]],
   ["10.652", "29 décembre 2026", ["Appartement hanté : devant le placard, la femme repart en marchant à reculons, sans effet de cassette"]],
   ["10.651", "29 décembre 2026", ["Appartement hanté : plus d'image figée en sortant du salon, la télé reste éteinte, le lavabo se remplit de sang à chaque partie"]],
@@ -6322,6 +6324,14 @@
     $("install").innerHTML = `<button class="btn alt small" id="installBtn">📲 Installer l'appli</button>`;
     $("installBtn").onclick = async () => { invite.prompt(); await invite.userChoice; invite = null; $("install").hidden = true; };
   });
+  /* (10.654) Android : quand le navigateur ne propose rien, on explique selon le navigateur. Un lien ouvert dans WhatsApp, Messenger, Facebook… s'ouvre dans une fenêtre qui ne sait pas installer : on passe dans Chrome */
+  if (!installee && enLigne && /android/i.test(navigator.userAgent)) { const ua = navigator.userAgent, dedans = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp|Snapchat|Line\//i.test(ua), sams = /SamsungBrowser/i.test(ua), chrome = /Chrome\//.test(ua) && !dedans && !sams && !/EdgA|OPR\/|Firefox/i.test(ua);
+    const versChrome = () => { location.href = `intent://${location.host}/#Intent;scheme=https;package=com.android.chrome;end`; };
+    const aider = async () => { if (invite) { const i = invite; invite = null; i.prompt(); await i.userChoice; $("install").hidden = true; return; }
+      if (chrome) { garde("Touche les 3 points ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).\nTu ne le vois pas ? Si tu es venu par un lien (WhatsApp, SMS, mail), touche ⋮ puis « Ouvrir dans Chrome », et recommence. En navigation privée, ça ne marche pas non plus.", { titre: "📲 Installer l'appli" }); return; }
+      if (await garde(sams ? "Le plus simple est de passer par Chrome.\nSi tu préfères rester ici : touche les 3 traits ☰ en bas à droite, puis « Ajouter la page à », puis « Écran d'accueil »." : "Cette fenêtre ne sait pas installer d'appli. Il faut ouvrir la caserne dans Chrome.", { titre: "📲 Installer l'appli", annuler: "Fermer", ok: "Ouvrir dans Chrome" })) versChrome(); };
+    $("rInstaller").hidden = false; $("rInstaller").onclick = () => { fermerConnexion(); aider(); };
+    setTimeout(() => { if (invite || !$("install").hidden) return; $("install").hidden = false; $("install").innerHTML = `<button class="btn alt small" id="installAide">📲 Installer l'appli</button>`; $("installAide").onclick = aider; }, 5000); }
   if (!installee && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
     $("install").hidden = false;
     $("install").innerHTML = `Pour installer l'appli sur iPhone : touchez <b>Partager</b> ⬆︎ puis <b>« Sur l'écran d'accueil »</b>.`;
