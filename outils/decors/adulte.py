@@ -49,7 +49,7 @@ def _couleurpeau(): c = MAT['peau'].get('c'); return A_(c[:3], float) if c is no
 class Champ:   # la peau vue comme une glaise : de quoi poser des choses dessus (surf), et lire où elle est
     def __init__(s, V, T, pas=.0022):
         from mathutils.bvhtree import BVHTree
-        s.pas = pas; s.mn = A_([-.112, -.150, -.170]); s.n = np.ceil((A_([.112, .135, .145])-s.mn)/pas).astype(int)+1; s.ax = [s.mn[i]+np.arange(s.n[i])*pas for i in range(3)]; s.bvh = BVHTree.FromPolygons(V.tolist(), T.tolist()); s.D = np.full(s.n, 9., 'f4')
+        s.V, s.T = V, T; s.pas = pas; s.mn = A_([-.112, -.150, -.170]); s.n = np.ceil((A_([.112, .135, .145])-s.mn)/pas).astype(int)+1; s.ax = [s.mn[i]+np.arange(s.n[i])*pas for i in range(3)]; s.bvh = BVHTree.FromPolygons(V.tolist(), T.tolist()); s.D = np.full(s.n, 9., 'f4')
         for i, x in enumerate(s.ax[0]):
             for j, z in enumerate(s.ax[2]):
                 a = s.bvh.ray_cast((x, -.3, z), (0, 1, 0))[0]
@@ -65,8 +65,8 @@ def _oeil(q, c, r, froid=0.):   # le globe humide : la pupille, l'iris rayonné 
     def tb(V): p = pt_i(V)-c; a = np.arccos(np.clip(-p[:, 1]/r, -1, 1)); k = sm((a-.62)/.6)[:, None]; hz = sm((p[:, 2]/r-.12)/.35)[:, None]; return (1-k*A_([.06, .24, .24]))*(1-.42*hz)
     S = lambda a, t, e=0.: (c[0]+(r+e)*sin(a)*cos(t), c[1]-(r+e)*cos(a), c[2]+(r+e)*sin(a)*sin(t)); As = np.linspace(0, 2*pi, n+1)
     with os_('oeil%d' % b, None, ti): nappe([[S(a, t) for t in As] for a in np.linspace(.185, .50, F_(6, 3))], 'iris1', vers='dehors')
-    with os_('oeil%d' % b): nappe([[S(a, t) for t in As] for a in (0, .10, .19)], 'pup', vers='dehors')
-    with os_('oeil%d' % b, None, tb): nappe([[S(a, t) for t in As] for a in np.r_[np.linspace(.50, 1.2, F_(6, 4)), 1.9]], 'blanc', vers='dehors')
+    with os_('oeil%d' % b): nappe([[S(a, t) for t in As] for a in (0, .10, .19)], 'pupO' if 'pupO' in MAT else 'pup', vers='dehors')
+    with os_('oeil%d' % b, None, tb): nappe([[S(a, t) for t in As] for a in np.r_[np.linspace(.50, 1.2, F_(6, 4)), 1.9]], 'blancO' if 'blancO' in MAT else 'blanc', vers='dehors')
     with os_('tete'):
         boule(c[0]-.0027*r/.0125, c[1]-r*.985, c[2]+.0036*r/.0125, .0013, 'clair', (1, .4, 1), 8, 5); FOU or boule(c[0]+.0024*r/.0125, c[1]-r*.995, c[2]-.0024*r/.0125, .0006, 'clair', (1, .4, 1), 6, 4)
 def brins(L, m, plat=.0009, bout=.25):   # des poils : L = [(points, largeur, normale)] -> des rubans fins, en une seule nappe
@@ -144,7 +144,7 @@ def visage(o):   # -> le repère de la tête et la peau (g), comme l'ancienne ; 
                         if len(cand) < 4: continue
                         x_ = q*ec+a*(np.ptp(cand[:, 0])/2)*.96; d = np.abs(cand[:, 0]-x_); s = cand[d < .0042]
                         if len(s) < 2: continue
-                        o_ = np.argsort(s[:, 1]); n2 = max(1, len(s)//3); p1 = s[o_[:n2]].mean(0); p0 = s[o_[-n2:]].mean(0); p0[0] = p1[0] = x_; e_ = p1-p0; lo = ((.62 if h else 1.05)*(1+.25*a*q) if hb else .38)*v.get('cil', 1.); co.append(([p0, p0+e_*.55*lo+A_([a*.0007, 0, (-.0004 if hb else .0002)]), p0+e_*lo+A_([a*.0016, 0, .0012*hb])], .00022*(1.6 if LEG else 1), A_((0, .4, 1.))))
+                        o_ = np.argsort(s[:, 1]); n2 = max(1, len(s)//3); p1 = s[o_[:n2]].mean(0); p0 = s[o_[-n2:]].mean(0); p0[0] = p1[0] = x_; e_ = p1-p0; lo = ((.62 if h else 1.05)*(1+.25*a*q) if hb else .38)*v.get('cil', 1.)*(.50 if v['rond'] else .82)*r.uniform(.72, 1.15); co.append(([p0, p0+e_*.55*lo+A_([a*.0007, 0, (-.0004 if hb else .0002)]), p0+e_*lo+A_([a*.0024+r.normal()*.0004, 0, .0016*hb])], .00020*(1.35 if LEG else 1), A_((0, .4, 1.))))
             with os_('tete', wc_): brins(co, 'pup', bout=.2)
         for q in S2: _poils_sourcils(v, g, q)
         if v['barbe']:

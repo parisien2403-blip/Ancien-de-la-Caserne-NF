@@ -124,6 +124,7 @@ def _peau(g, m, nf, lis=2, trie=None):   # comme peau, mais les cheveux ne laiss
         if up.max() < 1e-5: break
         V += d*up[:, None]
     G.add(V, F, m, L=9, ang=80)
+tot_court = lambda ch: max(np.linalg.norm(P[-1]-P[0]) for P, r in ch) < .05   # une moustache, un bouc : la courbe reste ronde
 _peau0 = peau; CHEV = ('cheveu', 'argent', 'crepu', 'cheveu2', 'perruque')
 def _nuance(m, n, k):
     if m+n not in MAT: MAT[m+n] = dict(MAT[m], c=tuple(float(min(1, x*k+(.004 if k > 1 else 0))) for x in MAT[m]['c'][:3]))
@@ -135,7 +136,7 @@ def peau(g, m, nf, lis=2, trie=None):
     if FOU: return
     W = []; 
     for P, r in ch: L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); W.append(L*(max(r)**.5))
-    W = A_(W); tot = N_(6400, 1700); sub = 4 if not LEG else 2; np_ = A_([max(2, (len(P)-1)*sub+1) for P, r in ch]); tot = min(tot, N_(34000, 6500)/max(1e-6, (W/W.sum()*np_).sum())); nb = R.poisson(W/W.sum()*tot); gr = {'': [], 'c': [], 'f': []}; ce = A_([0, .015, .02]); sub = 4 if not LEG else 2
+    W = A_(W); tot = N_(6400, 1700); sub = 4 if not LEG else 2; np_ = A_([max(2, (len(P)-1)*sub+1) for P, r in ch]); tot = min(tot, N_(34000, 6500)/max(1e-6, (W/W.sum()*np_).sum())); nb = R.poisson(W/W.sum()*tot); gr = {'': [], 'c': [], 'f': []}; ce = A_([0, .015, .02]); sub = 4 if not LEG or tot_court(ch) else 2
     def val(p): i = np.clip((p-g.mn)/g.pas, 0, A_(D0.shape)-1.001); return map_coordinates(D0, i.T, order=1)
     for (P, r), n_ in zip(ch, nb):
         if not n_: continue

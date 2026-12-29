@@ -234,7 +234,7 @@ def fabriquer(faire):
         D = dict(zip('VNUMT', _maillage(n))); L = G.objs[n]; k = 0; U = np.zeros((len(D['V']), 2)); L_ = np.ones((len(D['V']), 3))
         for i in range(len(L)):
             G.objs['_t'] = [L[i]]; c = len(_maillage('_t')[0]); b, f, te = TAG[(n, i)]; v = D['V'][k:k+c]; r_ = f(v) if f else (IO[b], np.zeros(c)); o1, o2, w = r_ if len(r_) == 3 else (IO[b], *r_); U[k:k+c, 0] = o1+32*o2; U[k:k+c, 1] = np.clip(w, 0, 1); L_[k:k+c] = te(v) if te else 1; k += c
-        G.objs.pop('_t'); D['U'] = U; D['L'] = L_; D0[n] = D
+        G.objs.pop('_t'); h = np.asarray(D['U'], float); q = np.maximum(h[:, 0]-1, 0); D['H'] = np.where(h[:, :1] >= 1, np.stack([255*(np.round(q) % 4), 255*np.clip(h[:, 1], 0, 1), np.round(q)//4], 1), 0).round().astype('u1'); D['U'] = U; D['L'] = L_; D0[n] = D
     print({n: len(d['T']) for n, d in D0.items()}, sum(len(d['T']) for d in D0.values()), round(time.time()-t0), 's', flush=True)
     if 'compte' in sys.argv: sys.exit()
     TMP = os.environ.get('TMPDIR', '/tmp')+f'/perso-{NOM}.pkl'
@@ -253,6 +253,6 @@ def fabriquer(faire):
     def fondre(L):
         o = 0; T = []
         for n in L: T.append(D0[n]['T']+o); o += len(D0[n]['V'])
-        return {**{k: np.concatenate([D0[n][k] for n in L]) for k in 'VNUMLJ'}, 'T': np.concatenate(T)}
+        return {**{k: np.concatenate([D0[n][k] for n in L]) for k in ('VNUMLJH' if info.get('fin') else 'VNUMLJ')}, 'T': np.concatenate(T)}
     os.makedirs(OUT, exist_ok=True); f = f"{OUT}/{NOM}{'-f' if FOU else '-l' if LEG else ''}.bin"; ecrire(f, {'corps': fondre([n for n in noms if not n.startswith('main')]), 'mains': fondre([n for n in noms if n.startswith('main')])}, dict(perso=dict(info, noms=OS, matiere=[[m['rough'], m['metal'], m.get('et', 0), m.get('gr', 0)] for m in MAT.values()]))); print(f, os.path.getsize(f)//1024, 'Ko', round(time.time()-t0), 's')
 if __name__ == '__main__': fabriquer(globals()[NOM])

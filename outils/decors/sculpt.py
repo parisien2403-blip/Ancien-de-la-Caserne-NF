@@ -211,5 +211,5 @@ def ecrire(chemin, objs, extra):
         T = np.concatenate(O); mn, mx = V.min(0), V.max(0); e = np.maximum(mx-mn, 1e-6); u0 = np.floor(D['U'].min(0)); ue = np.maximum(D['U'].max(0)-u0, 1e-3)
         H['objets'][nom] = dict(n=len(V), i=T.size, groupes=G_, p0=mn.tolist(), pe=e.tolist(), u0=u0.tolist(), ue=ue.tolist(),
             pos=met((np.c_[(V-mn)/e, np.zeros(len(V))]*65535+.5).astype('<u2')), nor=met(np.round(np.c_[N, np.zeros(len(V))]*127).astype('i1')), uv=met(((D['U']-u0)/ue*65535+.5).astype('<u2')),
-            lampe=met(np.c_[enc(D['L']), D['M'].astype('u1')]), jour=met(np.c_[enc(D['J']), np.zeros(len(V), 'u1')]), idx=met(T.astype('<u4').ravel()))
+            lampe=met(np.c_[enc(D['L']), D['M'].astype('u1')]), jour=met(np.c_[enc(D['J'])[:, :1], D['H']] if 'H' in D else np.c_[enc(D['J']), np.zeros(len(V), 'u1')]), idx=met(T.astype('<u4').ravel()))
     j = json.dumps(H, separators=(',', ':')).encode(); j += b' '*(-len(j) % 4); import gzip; open(chemin, 'wb').write(gzip.compress(struct.pack('<I', len(j))+j+B, 9, mtime=0))
