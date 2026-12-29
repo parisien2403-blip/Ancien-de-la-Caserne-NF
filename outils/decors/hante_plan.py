@@ -37,7 +37,8 @@ def renfoncement():
         lathe(-.24, -.16, .846, [(.040, 0), (.052, .010), (.060, .09), (.034, .17), (.030, .20), (.044, .225), (.040, .225), (.026, .20)], 'ora2', 30, ferme=False); [lisr([(-.24, -.16, 1.03), (-.24+.05*cos(a), -.16+.05*sin(a), 1.20), (-.24+.13*cos(a), -.16+.10*sin(a), 1.34+.05*sin(a*3))], [.0028, .0022, .0014], 'kra', 5, 5) for a in np.arange(7)*.9]; [boule(-.24+.13*cos(a), -.16+.10*sin(a), 1.35+.05*sin(a*3), .017, 'brun', (1, 1, 1.5), 9, 6) for a in np.arange(7)*.9]   # des fleurs sèches
         lathe(.20, -.17, .846, [(.070, 0), (.105, .012), (.115, .030), (.110, .030), (.095, .014), (0, .008)], 'ver2', 30); [lisr([(.17+.02*i, -.18+.02*(i % 2), .864), (.20+.02*i, -.14, .866)], .003, 'lai', 6, 2) for i in range(3)]   # le vide-poche
     with G.at(5.80, 6.2, 1.62): cadre(.40, .52, 'noy2', 'pap', .042, portrait)
-    with G.at(7.3, 5.55, 1.60, rz=-pi/2): cadre(.50, .38, 'teck2', 'ble2', .040, paysage)
+    with G.at(8.0, 5.55, 1.60, rz=-pi/2): cadre(.50, .38, 'teck2', 'ble2', .040, paysage)
+    with G.at(8.85, 4.9, 1.62): cadre(.34, .44, 'noy2', 'pap', .040, portrait)   # (10.645) le bloc plein entre le renfoncement et le salon télé
 # ————————————————————————————————————————————————————————— les toilettes : la cloison carrelée qui cache la douche
 def cloison():
     for x, s, a in ((4.0, -1, 'pbla'), (4.1, 1, 'pbla')): nappe([[(x, y, z) for y in np.linspace(6.72, 7.6, 6)] for z in np.linspace(0, H, 12)], a, vers=(s, 0, 0), L=.16)

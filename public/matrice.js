@@ -9606,7 +9606,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
   }
 
   if (id === "grande" && !copie) ruesDehors(A, L, scene);
-  if (id === "grande" && !copie && !L.apo && !L.sh && !L.gb && !L.bttf) L.portails.push({ dans: (px, pz) => Math.abs(px + 4.27) < .55 && pz < -133.12 && pz > -134.4, seuil: [-4.27, -133.6], y: -1.3, vers: "hante", arrivee: [.62, -4.3], yaw: Math.PI / 2, pasApo: true, droit: true });   /* (10.630 : la porte de l'escalier C) */
+  if (id === "grande" && !copie && !L.apo && !L.sh && !L.gb && !L.bttf) L.portails.push({ large: true, dans: (px, pz) => Math.abs(px + 4.27) < 1.3 && pz < -132.2 && pz > -134.4, seuil: [-4.27, -133.02], y: -1.3, vers: "hante", arrivee: [.62, -4.3], yaw: Math.PI / 2, pasApo: true, droit: true });   /* (10.630 : la porte de l'escalier C) */
   if (id === "grande" && !copie && !L.apo && !L.sh && !L.gb && !L.bttf) for (const [x, z, k] of [[-25.9, -108.4, 0], [-25.9, -94.7, 1], [-23.6, -84.95, 2]]) { L.portails.push({ dans: (px, pz) => Math.hypot(px - x, pz - z) < (k < 2 ? .45 : .6), seuil: [x, z], vers: "caves", arrivee: CAVES_ENTREE[k], yaw: [-Math.PI / 2, Math.PI / 2, Math.PI][k], pasApo: true, droit: true }); }   /* (10.625 : les portes des escaliers F, G et H s'ouvrent sur leurs caves) */
   if (id === "grande" && !copie) enfantsRollers(L, scene);
   if (id === "grande" && !copie) { deliDelo(L, scene); sonRecre(L); }
