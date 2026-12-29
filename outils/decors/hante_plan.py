@@ -14,9 +14,6 @@ def manger():
     for x, y, a in CHZ:
         with G.at(x, y, .012, rz=a): z_(Z_PAILLEE)
     with G.at(3.42, 7.72, .235, rz=.55, rx=-pi/2): z_(Z_PAILLEE)
-    # le tapis, ses bandes, ses franges
-    for a, b, m, z in ((1.42, .98, 'tap2', .004), (1.34, .90, 'tap', .006), (1.18, .74, 'tap3', .0072), (1.15, .71, 'tap', .0084), (.62, .34, 'tap2', .0096), (.58, .30, 'tap3', .0106)): nappe([[(2.42+u*a, 6.87+v*b, z+.0015*sin(u*9+v*5)) for u in np.linspace(-1, 1, fi(24, 10))] for v in np.linspace(-1, 1, fi(16, 7))], m, vers=(0, 0, 1), L=.16)
-    [lisr([(2.42+s*1.42, y, .005), (2.42+s*1.485, y+.008*sin(y*90), .004)], [.0026, .001], 'tap3', 4, 1) for s in S2 for y in np.linspace(5.91, 7.83, fi(70, 24))]
     # la suspension de cuivre et d'opaline, à contrepoids, au-dessus de la table
     x, y = 2.45, 6.85; lathe(x, y, H-.05, [(.055, .05), (.050, .02), (.012, 0)], 'lai', 22, ferme=False); lisr([(x, y, H-.05), (x+.004, y, 2.15), (x, y, 1.96)], .0035, 'brun', 6, 6); boule(x, y, 2.06, .040, 'lai', (1, 1, 1.25), 20, 13); lathe(x, y, 1.70, [(.255, 0), (.258, .010), (.235, .060), (.170, .135), (.090, .195), (.045, .225), (.040, .262)], 'bla', fi(48, 26), ferme=False); lathe(x, y, 1.70, [(.250, .004), (.228, .058), (.163, .130), (.085, .190)], 'amp', fi(48, 26), ferme=False); anneau(x, y, 1.702, .258, .006, 'lai', 'z', 48, 7); lathe(x, y, 1.93, [(.052, 0), (.056, .012), (.040, .034), (.016, .05)], 'lai', 24); boule(x, y, 1.74, .036, 'amp', (1, 1, 1.15), 14, 10)
     [lisr([(x+.245*cos(a), y+.245*sin(a), 1.72), (x+.15*cos(a), y+.15*sin(a), 1.93), (x+.03*cos(a), y+.03*sin(a), 2.03)], .0032, 'lai', 6, 5) for a in np.arange(3)*2*pi/3+.5]
