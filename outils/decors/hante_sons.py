@@ -111,6 +111,9 @@ def hurle():   # elle court : un vrai cri de femme (scream-1 du paquet npm game-
     ecr('hurle', fin(echo(dur(nor(y), 1.7), COULOIR, .26)), .97, 128)
 def braise():   # la cigarette qui s'écrase dans le papier : le grésillement serré, puis quelques craquements
     x = ph(lire('4-181563-A'), 1500); d = 4.2; t = T(d); y = co(x, .2, .2+d, .02, .8)[:len(t)]; e = np.clip(t/.25, 0, 1)*np.clip((d-t)/2.2, 0, 1); f = ph(bruit(d), 3800)*(.35+.65*np.abs(pb(R.normal(size=len(t)), 14))*18); ecr('braise', fin(mix(d, (nor(y)*e, 0, .9), (nor(f)*e**2, 0, .16))), .8)
+def platre():   # la statue de plâtre qui se brise sur le parquet : le choc sourd, la terre cuite qui éclate, les morceaux qui roulent
+    A, B, C, H = lire('5-233605-A'), lire('5-233607-A'), lire('4-204777-A'), lire('4-261068-A'); o = lambda x: (coups(x, .22, .10) or [0])[0]/SR; m = lambda x, r, l, hc: pb(vit(co(x, o(x), min(5, o(x)+l), .001, .3), r), hc)
+    c = coups(H)[0]/SR; b = nor(vit(co(H, c, min(5, c+.42), .001, .2), .70)); ecr('platre', fin(echo(dur(mix(2.6, (b, 0, .85), (sub(.4, 130, 48), 0, .55), (nor(m(A, .52, .9, 3200)), .004, .60), (nor(m(B, .46, 1.1, 2600)), .010, .45), (nor(m(C, .60, 1.2, 3000)), .19, .26), (nor(pb(b, 900)), .21, .30)), 1.5), PIECE, .22)), .93)
 def fouille():
     L = lire('3-94342-A'); K = lire('3-103401-A')
     for i, (a, b, z) in enumerate(((.05, 1.1, .3), (2.7, 3.7, 1.9))): ecr(f'fouille{i+1}', fin(echo(mix(1.5, (nor(bp(co(L, a, b, .04, .3), 500, 6500)), 0, .8), (nor(vit(co(K, z, z+.55, .02, .2), .9)), .35, .35), (sub(.09, 160, 80), .85, .4)), PIECE, .24)), q=72)
@@ -171,5 +174,5 @@ def glou():
 def vidange():   # on tire la bonde : ça descend en tournant, puis le dernier hoquet
     G = _glous(); d = 3.4; t = T(d); e = pb(_nappe([('1-28005-A', .4, 1.85), ('5-202020-A', 2.8, 3.8), ('5-197913-A', .85, 1.8)], d, .62, .9), 2200)*np.clip(t/.25, 0, 1)*np.clip((2.3-t)/1.1, 0, 1)
     ecr('vidange', fin(echo(dur(mix(d, (e, 0, .42), (G[2], .5, .5), (G[0], 1.15, .7), (G[3], 1.7, .9), (G[1], 2.2, .75)), 1.3), BAIN, .14)), .92)
-for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, serrure, verrou, fer, hurle, braise, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond, lavabo, glou, vidange):
+for f in (grince, claque, coup, frappe, pas, gratte, craque, ha, rale, sursaut, tonnerre, cle, serrure, verrou, fer, hurle, braise, platre, fouille, telephone, tele, lampe, camion, goutte, rire, boite, coeur, montee, fond, lavabo, glou, vidange):
     if len(sys.argv) < 4 or f.__name__ in sys.argv[3:]: f()

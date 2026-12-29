@@ -8848,7 +8848,7 @@ function construireLieu(id, scene, copie = false) {   // copie : la cour vue dep
         for (const [x, z, c] of [[8.55, -13.2, .1], [8.55, -12.3, .06]]) { const g = MD.autos.creer(scene, "avel", null, { garee: true }); g.position.set(x, haut(x, z), z); g.rotation.y = Math.PI + c; scene.add(g); L.voituresG.push(g); VO.push([x - .85, x + .85, z - .3, z + .3]); } }   /* (10.602 : deux vélos) */   /* (10.537 : les motos de la gendarmerie, en rang) */
       // côté salle des fêtes, pareil (pas devant sa porte)
       for (const x of [12.2, 9.9, 7.6, 5.3, -12.2, -9.9, -7.6, -5.3]) garer(x, C3.z0 - 1.4 - .6 - 1.9, -Math.PI / 2);   // face aux portes M et N (3e cour), côte à côte
-      for (const x of (RU.portesFond || []).slice(1, 4)) garer(x, RU.zA + 1.4 + .6 + 1.9, Math.PI / 2);   // face aux portes B, C, D
+      for (const x of (RU.portesFond || []).slice(1, 4)) { if (id === "grande" && !voituresRE && Math.abs(x + 4.27) < .5) { n++; continue; } garer(x, RU.zA + 1.4 + .6 + 1.9, Math.PI / 2); }   // face aux portes B et D (10.635 : plus de voiture devant l'escalier C)
       { const P = RU.portesFond || []; if (P.length > 2) for (const x of [P[1] - 2.3, P[2] + 2.3, P[2] - 2.3, P[1] + 2.25, P[1] + 4.5, P[1] + 6.75]) garer(x, RU.zA + 1.4 + .6 + 1.9, Math.PI / 2); }   // (et devant A)   // et trois de plus, à côté, devant B et C
       for (const z of [-108.4, -94.7]) garer(-24.4 + .35 + .6 + 1.9, z, Math.PI);   // devant F et G, face à la rampe
       const lim1 = L.limites; L.limites = (x, z) => lim1(x, z) && !VO.some(([a, b, c, d]) => x > a - .25 && x < b + .25 && z > c - .25 && z < d + .25); }

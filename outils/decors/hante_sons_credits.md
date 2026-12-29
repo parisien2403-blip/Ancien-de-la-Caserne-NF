@@ -58,3 +58,4 @@ Extraits du jeu de données ESC-50 (K. J. Piczak), uniquement des clips marqués
 - (10.634) 4-181563-A (ESC-50) | clés, serrure, porte verrouillée | Freesound 181563 | kingsrow | CC0
 - (10.634) free-sfx-library (GitHub, Robj1925), sons « lavender » | CC0
 - (10.634) game-sound-effects (npm), scream-1 : le cri de la Dame | licence MIT
+- (10.635) 5-233605-A, 5-233607-A (Breaking Glass, Agaxly) et 4-204777-A (Breaking Glass, ngruber), par ESC-50 | la statue qui se brise | CC0

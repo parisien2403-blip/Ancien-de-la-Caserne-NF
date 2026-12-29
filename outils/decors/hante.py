@@ -398,6 +398,8 @@ exec(open(ICI+'/hante_meubles.py').read())   # les meubles galbés : ils remplac
 KITS = dict(porte=lambda: porte(.80), porte_e=porte_e, porte_s=lambda: porte(.80, m='sale', m2='sale2'), crucifix=crucifix, main=main_, ours=ours, ours_t=ours_t, lapin=lapin, lapin_t=lapin_t, poupee=poupee, poupee_t=poupee_t, camion=camion, roue=roue, ballon=ballon, cle=cle_, bascule=bascule, chaise=chaise, combine=combine, placard=placard, frigo_p=frigo_p, armoire_g=lambda: armoire_p(1), armoire_d=lambda: armoire_p(-1), lit_f=lit_f, rid_f=rid_f, rid_o=rid_o, chaine=chaine)
 exec(open(ICI+'/hante_fouille.py').read())   # ce qui s'ouvre, et ce qu'on y trouve
 KITS.update(KITS_F)
+exec(open(ICI+'/hante_jesus.py').read())   # la statue de plâtre de la chambre du frère, et ses éclats
+KITS.update(jesus=jesus, jecl=jecl)
 BIG = {'h79sal': .62, 'h79par': .68, 'h79enf': .58, 'h79fre': .60, 'h79bla': .80, 'h79drp': .22, 'h79aff': .20, 'h79jrn': .55, 'h79lin': .86, 'h79mir': .90, 'h79tab': .45, 'h79cui': .66, 'h79cou': .62, 'h79fon': .42, 'h79car': .25, 'h79gra': .30, 'h79moq': .15, 'h79vel': .62, 'h79tis': .70, 'h79sat': .84, 'h79tek': .78, 'h79pin': .78, 'h79noy': .74, 'h79ema': .93, 'h79laq': .92, 'h79chr': .60}
 LUMS = [[('surf', x) for x in range(len(FEN))], [((2.15, 1.75, 1.68), 26, .10), ((4.05, .42, .72), 7, .06)], [((2.4, 4.3, 2.32), 15, .08), ((7.2, 4.3, 2.32), 15, .08)], [((1.95, 6.35, 1.52), 20, .10), ((12.6, 4.3, 1.95), 15, .05), ((-1.35, 4.0, 2.2), 17, .09), ((9.1, 1.75, 1.72), 17, .10), ((10.30, .27, 1.36), 6, .05), ((9.42, 3.35, .99), 3, .05), ((5.33, 6.10, 1.98), 9, .05), ((3.55, 5.55, 2.22), 6, .05)], [((7.33, .27, .80), 8, .07), ((7.33, 2.47, .80), 8, .07), ((6.0, 1.75, 1.72), 12, .10)], [((6.9, 5.95, 1.90), 18, .15)]]
 if __name__ == '__main__':
