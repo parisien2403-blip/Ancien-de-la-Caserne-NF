@@ -1076,6 +1076,9 @@ def chasseur1():   # Egon : grand, maigre, les lunettes rondes, la houppe
 def chasseur2(): return _chasseur(dict(m=1.18, menton=1.45, joue=1.24, nez=.96, nezl=1.12, sourire=1.45), 'RAY', 'court', '#2a1c14', 1.14, _lunettes_nuit)
 def chasseur3(): return _chasseur(dict(m=1.10, menton=1.50, joue=1.02, nez=1.10, nezl=1.10, sourire=1.25), 'VENKMAN', 'folle', '#6b4526', 1.06)
 def chasseur4(): return _chasseur(dict(m=1.14, menton=1.50, joue=1.06, nez=.98, nezl=1.36, sourire=1.10), 'WINSTON', 'ras', '#1d1613', 1.10, moustache_, '#7d5239')
+visage0, cou0, main0_, manche0_ = visage, cou, main_, manche   # l'ancienne pâte : gardée pour ceux qu'on ne refait pas
+GARDES = ('chefposte', 'chefvac', 'barman1', 'barman2', 'barman3', 'barmanss', 'mamancaserne', 'chasseur1', 'chasseur2', 'chasseur3', 'chasseur4', 'joueur', 'joueurh', 'joueurc')
+if NOM not in GARDES: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'adulte.py')).read())   # les vraies têtes et les vraies mains
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'passants.py')).read())   # les Parisiens de 1990
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laissez.py')).read())   # les laissez-passer 4 et 1, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caserne_gens.py')).read())   # les gens de la caserne : gendarmes, barmen, musiciens, danseurs
@@ -1084,4 +1087,5 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hantee.py'))
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gosse.py')).read())   # le petit garçon de l'appartement hanté
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'famille.py')).read())   # les laissez-passer 1 à 4, enfants
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'revue_gens.py')).read())   # les artistes de la revue du Moulin Rouge
+if NOM not in GARDES: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'habits.py')).read())   # les habits plissés, les mains, les cheveux en vraies mèches
 if __name__ == '__main__': fabriquer(globals()[NOM])
