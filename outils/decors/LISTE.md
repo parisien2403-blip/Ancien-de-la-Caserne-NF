@@ -260,3 +260,4 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - (10.633) Sons du lavabo : `sons/hante/lavabo|glou1-4|vidange`, de vrais enregistrements CC0 montés par `hante_sons.py`.
 - (10.634) La Dame : visage et sourire (`hantee.bin`), vrais cheveux en mèches (`perso/hantee-cheveux(-l).bin`, par `dame/cheveux.py`). Sons `sons/hante/cle1-3|serrure|verrou1-3|fer1-3|hurle|braise` par `hante_sons.py`.
 - `hante_jesus.py` : statue de plâtre du Sacré-Cœur (chambre du frère) et ses éclats, kits `jesus` et `jecl` dans `rue/hante` ; son `sons/hante/platre.mp3` (CC0, 10.635).
+- (10.636) Réveil sur le canapé : `sons/hante/tele.mp4|tele.mp3` (24 s, extrait abîmé de la vidéo fournie), `elle-arrive.mp3` (voix fournie) ; le petit garçon : `perso/enfcb` assis en tailleur (`gosse`, `tailleur` dans hante.js).
