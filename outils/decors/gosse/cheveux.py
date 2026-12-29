@@ -1,0 +1,48 @@
+# les cheveux courts (coupe au bol un peu ébouriffée) : -> calotte.npz et public/decors/perso/gosse-cheveux(-l).bin (même format que hantee-cheveux : le jeu dessine les fils)
+import bpy,numpy as np,sys,os; from mathutils.bvhtree import BVHTree; from mathutils import Vector
+LEG='leger' in sys.argv; Z=np.load('parts.npz'); D=np.load('debout.npz'); J=dict(zip([str(x) for x in D['Jn']],D['J'])); C_=np.load('corps.npz',allow_pickle=True); e0=(J['eye.L']+J['eye.R'])/2
+Wg=np.load('wg.npy'); b=np.unique(C_['F'][C_['G']=='body']); h=b[Wg[b,2]>.99]; A,B=D['V'][h]-e0,C_['V'][h]; a,c=A.mean(0),B.mean(0); U,s,Vt_=np.linalg.svd((A-a).T@(B-c)); RH=(U@Vt_).T; tH=c-RH@a; np.savez('repere.npz',R=RH,t=tH)
+sm=lambda u:(lambda q:q*q*(3-2*q))(np.clip(u,0,1)); rg=np.random.default_rng(11)
+P=(Z['corps_V']-tH)@RH; T=Z['corps_T']; k=(np.linalg.norm(P[T].mean(1)-[0,.06,0],axis=1)<.21)&(P[T].mean(1)[:,2]>-.13); T=T[k]; u=np.unique(T); r=np.full(len(P),-1); r[u]=np.arange(len(u)); P=P[u]; T=r[T]
+N=np.zeros_like(P); n=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); [np.add.at(N,T[:,i],n) for i in range(3)]; N/=np.linalg.norm(N,axis=1)[:,None]+1e-12
+bv=BVHTree.FromPolygons(P.tolist(),T.tolist()); CT=np.array([0,.062,.02])
+ang=lambda p:np.arctan2(p[...,0],-(p[...,1]-CT[1]))   # 0 : le front ; pi : la nuque
+pts=lambda a,X,Y:np.interp(np.abs(a),X,Y)
+racine=lambda a:pts(a,[0,.5,.9,1.15,1.35,1.6,1.9,2.4,np.pi],[.060,.058,.046,.020,.000,.004,-.020,-.055,-.064])   # l'implantation
+coupe=lambda a:pts(a,[0,.45,.8,1.1,1.35,1.75,2.1,np.pi],[.0325,.030,.020,-.002,-.016,-.022,-.046,-.076])        # où s'arrêtent les pointes
+AA=ang(P); ext=np.linalg.norm(P-CT,axis=1); ok=(P[:,2]>racine(AA)+.0012*np.sin(AA*37))&(ext>.07)&((N*(P-CT)).sum(1)>.03)
+cap=ok[T].all(1); np.savez('calotte'+('-l' if LEG else '')+'.npz',V=(P+N*.0010)@RH.T+tH,T=T[cap])
+E1,E2=P[T[cap][:,1]]-P[T[cap][:,0]],P[T[cap][:,2]]-P[T[cap][:,0]]; ar=np.linalg.norm(np.cross(E1,E2),axis=1); nL=1150 if LEG else 3600; fi=rg.choice(len(ar),nL*3,p=ar/ar.sum()); ba=rg.dirichlet([1,1,1],nL*3); R0=(P[T[cap][fi]]*ba[:,:,None]).sum(1)
+# racines bien réparties : on écarte les trop proches
+o=[]; G={}; d0=(.0058 if LEG else .0033)
+for i,p in enumerate(R0):
+    k=tuple((p/d0).astype(int)); 
+    if k in G and rg.random()<.85: continue
+    G[k]=1; o.append(i)
+    if len(o)>=nL: break
+R0=R0[o]; print('racines',len(R0))
+EP=np.array([.012,.118,.078]); phi=rg.uniform(0,6.28,(12,)); fr=rg.normal(size=(12,3)); fr*=(rg.uniform(28,75,12)/np.linalg.norm(fr,axis=1))[:,None]; di=rg.normal(size=(12,3))
+bruit=lambda p:(np.sin(fr@p+phi)[:,None]*di).sum(0)*.12   # les mèches : une direction commune par touffe
+pas=.0075; Vp=[];Vn=[];Vt=[];Vu=[]
+def lame(Q,Nq,w,r_,b_):
+    n=len(Q); w=np.interp(np.linspace(0,1,n),np.linspace(0,1,len(w)),w); Tg=np.gradient(Q,axis=0); Tg/=np.linalg.norm(Tg,axis=1)[:,None]+1e-9; B=np.cross(Tg,Nq); B/=np.linalg.norm(B,axis=1)[:,None]+1e-9; No=np.cross(B,Tg)
+    for i in range(n):
+        for x in (-1,1): Vp.append(Q[i]+B[i]*x*w[i]-No[i]*w[i]*.18); q=No[i]+B[i]*x*.6; Vn.append(q/np.linalg.norm(q)); Vt.append(Tg[i]); Vu.append((x*127,round(255*i/(n-1)),r_,b_))
+for j,p0 in enumerate(R0):
+    c=rg.random()**1.4; c=c if rg.random()>.05 else 1.25; e=.0016+.0095*c; h_,n_,i_,_=bv.find_nearest(Vector(p0)); n=np.array(n_); d=p0-EP; d=d-n*(d@n); d/=np.linalg.norm(d)+1e-6; am=bruit(p0); am=am-n*(am@n); fou=rg.normal(size=3)*(.10 if c<1 else .35)
+    L=rg.uniform(.060,.105)*(1 if c<=1 else .8); p=p0+n*.0006; Q=[p]; Nq=[n]; l=0; ec=rg.normal()*.0045
+    while l<L:
+        a=float(ang(p)); g=np.array([0,0,-1.]); g=g-n*(g@n); bl=np.array([.55*np.exp(-(a/.7)**2),0,0]); bl=bl-n*(bl@n)   # la frange part un peu de côté
+        d=d*.70+.20*g+.30*am*.55+fou*.12+bl*.18; d-=n*(d@n)*.9; d/=np.linalg.norm(d); p=p+d*pas; l+=pas
+        h_,n_,i_,_=bv.find_nearest(Vector(p)); hh=np.array(h_); n2=np.array(n_); n=n*.45+.55*n2; n/=np.linalg.norm(n); s=(p-hh)@n2; ee=e*sm(l/.028)+.0006+.0045*sm((l-.02)/.05)*c; p=p+n2*(ee-s)*(.8 if s<ee else .35)
+        if p[2]<coupe(ang(p))+ec: break
+        Q.append(p); Nq.append(n)
+    if len(Q)<4: 
+        if len(Q)<3: continue
+    Q=np.array(Q); Nq=np.array(Nq)
+    for _ in range(2): Q[1:-1]=Q[1:-1]*.5+.25*(Q[:-2]+Q[2:])
+    if LEG and len(Q)>6: k=np.unique(np.linspace(0,len(Q)-1,6).round().astype(int)); Q=Q[k]; Nq=Nq[k]
+    lame(Q,Nq,rg.uniform(.0021,.0040)*(1.75 if LEG else 1)*np.array([.7,1,1,.8,.42]),rg.integers(1,250),int(20+205*min(1,c)))
+Vp=np.array(Vp)@RH.T+tH; Vn=np.array(Vn)@RH.T; Vt=np.array(Vt)@RH.T; g3=lambda v:np.stack([v[:,0],v[:,2],-v[:,1]],1); q=lambda v:np.clip(np.round(g3(v)*127),-127,127).astype('i1')
+f='/home/user/ancien-de-la-caserne-nf/public/decors/perso/gosse-cheveux'+('-l' if LEG else '')+'.bin'; open(f,'wb').write(np.uint32([len(Vp)]).tobytes()+np.round(g3(Vp)*16000).astype('<i2').tobytes()+q(Vn).tobytes()+q(Vt).tobytes()+np.array(Vu).astype('i2').astype('u1').tobytes()); print(len(Vp),os.path.getsize(f)//1000,'Ko')
+if not LEG: np.savez('meches.npz',V=Vp,S=np.array(Vu))
