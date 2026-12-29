@@ -187,13 +187,15 @@ def commode():   # la face vers -y, le mur en y=0 ; le ventre, les poignées tom
     z = .806; nappe([[(x, -.235+y+.006*sin(x*50), z+.003+.001*sin(x*40)) for x in np.linspace(-.24, .24, fi(28, 10))] for y in (-.15, 0, .15)], 'dra', vers=(0, 0, 1)); lathe(-.14, -.24, z+.003, [(.030, 0), (.048, .025), (.046, .055), (.014, .090), (.012, .105), (.020, .118), (.012, .140), (0, .150)], 'ble2', 26); lathe(-.02, -.27, z+.003, [(.020, 0), (.026, .012), (.024, .048), (.008, .060), (.012, .066), (.014, .085), (0, .090)], 'jau', 20); lathe(.36, -.25, z, [(.056, 0), (.058, .005), (.030, .016), (.012, .030), (.018, .055), (.010, .085), (.012, .130), (.026, .145), (.024, .150)], 'lai', 24); lathe(.36, -.25, z+.145, [(.011, 0), (.012, .045), (.007, .070), (0, .072)], 'cre2', 12)
     rond(.10, .25, -.33, -.21, z+.003, z+.062, 'teck', .02, .008); bouton(.175, -.331, z+.034, .006)
 def parents():
-    piece('par', 'ppar', 'slin'); fenetre(5.2, 0, pi, 1.1, 'ris', 'ris2')
+    piece('par', 'ppar', 'slin'); fenetre(5.9, -1.7, pi, 1.1, 'ris', 'ris2')
+    with G.at(3.95, GRY, 0, rz=pi/2): garde_robe()
+    with G.at(7.12, -.74, 0): lit_parapluie()
     with G.at(7.5, 1.35, 0, rz=-pi/2): lit_bateau()
     for y, ch in ((.25, 0), (2.45, 1)):
         with G.at(7.30, y, 0): chevet(ch)
     with G.at(6.64, 3.6, 0): armoire_c()
-    with G.at(4.5, 2.18, 0, rz=pi/2): commode()
-    with G.at(4.5, 1.05, 1.55, rz=pi/2): cadre(.30, .38, 'lai', 'pap', .036, portrait)
+    with G.at(3.95, 2.18, 0, rz=pi/2): commode()
+    with G.at(3.95, 1.05, 1.55, rz=pi/2): cadre(.30, .38, 'lai', 'pap', .036, portrait)
     lustre(6.0, 1.75, 'cre', .50)
 # ————————————————————————————————————————————————————————— la cuisine
 def chaise(m='ora2', d='gris'):   # le tube chromé d'un seul trait, l'assise et le dossier de skaï rembourrés ; assise vers -y
@@ -244,11 +246,12 @@ def cuisine():
     with G.at(1.95, 6.35, 0):   # la table, blanche, le couvert mis pour quatre
         for sx in S2:
             for sy in S2: lisr([(sx*.30, sy*.38, .715), (sx*.335, sy*.42, .60), (sx*.345, sy*.435, .30), (sx*.365, sy*.455, .006)], [.017, .017, .014, .011], 'chr', 12, 6); lathe(sx*.365, sy*.455, 0, [(.015, 0), (.016, .015), (.012, .02)], 'noir', 12)
-        rond(-.43, .43, -.53, .53, .712, .744, 'bla', .05, .006); P_ = tour_(.4315, .5315, .05, 8); lisr([(*q, .728) for q in P_]+[(*P_[0], .728)], .0075, 'chr', 6, 1); rond(-.37, .37, -.47, .47, .665, .712, 'bla', .03, .004)   # le plateau de formica blanc, son jonc de chrome
+        rond(-.43, .43, -.53, .53, .712, .744, 'fobl', .05, .006); P_ = tour_(.4315, .5315, .05, 8); lisr([(*q, .728) for q in P_]+[(*P_[0], .728)], .0075, 'chr', 6, 1); rond(-.37, .37, -.47, .47, .665, .712, 'bla', .03, .004)   # le plateau de formica blanc, son jonc de chrome
         for x, y in ((-.22, -.25), (.22, -.25), (-.22, .25), (.22, .25)): lathe(x, y, .745, [(.055, 0), (.062, .003), (.110, .013), (.117, .018), (.113, .019), (.072, .009), (0, .007)], 'cre', 40); anneau(x, y, .7630, .110, .0016, 'brun', 'z', 36, 5); X = x+(.135 if x < 0 else -.135); lathe(X, y+.11, .744, [(.024, 0), (.026, .003), (.031, .080), (.033, .088), (.031, .088), (.024, .012), (0, .010)], 'verb', 26); fourchette(x, y+.140, .7455); couteau(x, y-.140, .7455)
         lathe(0, 0, .744, [(.050, 0), (.070, .004), (.106, .045), (.118, .074), (.112, .076), (.098, .045), (.06, .014), (0, .010)], 'ora', 40)
     lustre(1.95, 6.35, 'ver', .75)
-    with G.at(3.0, 6.45, 1.55, rz=-pi/2):
+    with G.at(3.0, 5.72, 0, rz=-pi/2): buffet_formica()
+    with G.at(.55, 5.0, 1.55, rz=pi):
         bx(-.13, .13, -.008, 0, -.17, .17, 'pap', .001); bx(-.115, .115, -.010, -.007, .02, .155, 'ver2', .001); bx(-.115, .115, -.0105, -.007, .02, .07, 'brun', .001); [bx(-.112+.039*c, -.082+.039*c, -.0095, -.007, -.150+.028*r, -.132+.028*r, 'gris' if c else 'rou', .0005) for c in range(6) for r in range(6)]
     with G.at(1.5+.95, 8.2, 1.80): tournage((0, 0, 0), (0, -.050, 0), [(.140, 0), (.156, .15), (.160, .5), (.152, .85), (.138, 1), (.132, .88)], 'ora', 48); tournage((0, -.043, 0), (0, -.046, 0), [(.134, 0), (0, 1)], 'cre', 40); [boule(.113*cos(k*pi/6), -.046, .113*sin(k*pi/6), .0062 if k % 3 else .009, 'noir', (1, .4, 1), 8, 5) for k in range(12)]; lisr([(0, -.052, -.012), (.012, -.052, .085)], [.0040, .0016], 'noir', 6, 2); lisr([(-.008, -.053, .005), (.052, -.053, -.031)], [.0045, .0025], 'noir', 6, 2); boule(0, -.054, 0, .008, 'lai', nu=9, nv=6)
     interrupteur((2.10, 5.0, 1.15), (0, 1))
@@ -268,7 +271,7 @@ def telephone():   # le poste à cadran, d'une seule coulée ; le combiné est �
 def combine(): lisr([(-.098, 0, .012), (-.085, 0, .026), (-.045, 0, .036), (.045, 0, .036), (.085, 0, .026), (.098, 0, .012)], [.015, .0135, .0110, .0110, .0135, .015], 'gris', 12, 7); [(lathe(s*.098, 0, -.016, [(.018, 0), (.025, .004), (.027, .014), (.024, .026), (.015, .036), (.004, .040)], 'gris', 24)) for s in S2]
 LAMPES_C = (2.4, 5.8, 9.2, 12.6)
 def couloir():
-    piece('cou', 'pcou', 'sctc', 'teck2'); piece('alc', 'pcou', 'sctc', 'teck2', 'cou'); renfoncement()
+    piece('cou', 'pcou', 'sctc', 'teck2'); piece('alc', 'pcou', 'sctc', 'teck2', 'cou'); piece('pas', 'pcou', 'sctc', 'teck2', 'cou'); renfoncement(); lathe(6.8, 7.2, H-.13, [(0, 0), (.05, .006), (.09, .03), (.10, .06), (.08, .10)], 'amp', 30); lathe(6.8, 7.2, H-.035, [(.07, 0), (.075, .015), (.075, .035)], 'lai', 26)
     for ax, c, u, v, h in EMB: cadre_porte(ax, c, u, v, h)
     cadre_porte('x', -.1, 3.87, 4.73, HP, faces=(0, 1))
     with G.at(3.78, 3.7, 0, rz=pi):
@@ -291,7 +294,7 @@ def couloir():
 for n, c, t, e in (('pal1', '#ffffff', 'h79gra', .80), ('pal2', '#d3c8a6', 'platre', 1.3), ('pal3', '#6f6b62', 'platre', .8), ('carf', '#ffffff', 'gres', 1.6), ('nezm', '#3b3833', None, 1)): M(n, c, t, e)
 def palier():
     x0, y0, x1, y1 = -2.7, 3.0, -.1, 6.3; ys = 5.1; G.objet('b_pal'); ht = 1.24
-    for q, d, l, tr in (((x1, y0), (0, 1), y1-y0, (.87, 1.73)), ((x0, y1), (0, -1), y1-y0, None), ((x0, y0), (1, 0), x1-x0, None), ((x1, y1), (-1, 0), x1-x0, None)):   # en haut la peinture ; en bas les cailloux noirs et gris pris dans le ciment
+    for q, d, l, tr in (((x1, y0), (0, 1), y1-y0, (.87, 1.73)), ((x0, y1), (0, -1), y1-y0, (1.60, 2.42)), ((x0, y0), (1, 0), x1-x0, None), ((x1, y1), (-1, 0), x1-x0, None)):   # en haut la peinture ; en bas les cailloux noirs et gris pris dans le ciment
         pan(q, d, l, 'pal1', [(*tr, 0, ht)] if tr else (), h=ht); pan(q, d, l, 'pal2', [(0, l, 0, ht)]+([(*tr, ht, HP)] if tr else [])); W_.clear()
         n = V3((-d[1], d[0], 0)); p, dd = V3((*q, 0)), V3((*d, 0))
         for a, b in (((0, tr[0]-.075), (tr[1]+.075, l)) if tr else ((0, l),)): barre(p, dd, n, a, b, ht-.006, ht+.014, .010, 'pal3', .004)

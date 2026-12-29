@@ -65,9 +65,9 @@ def pail():   # le paillasson de coco : ses brins serrés, le mot tissé
 def edred():
     X0 = -2.02
     n, k = fi(70, 30), fi(80, 34); T = lambda y: lisser((abs(y)-.60)/.15); h = lambda x, y: .436+.010*sin(x*9+y*5)+.008*sin(y*13-x*7)+.005*sin(x*23+y*17)-.060*T(y)   # le drap, froissé
-    f = lambda x, y: h(x, y)+.046+.020*sin(x*6+2*sin(y*3))*sin(y*5+x)+.030*math.exp(-((x+1.05+.25*sin(y*4))/.10)**2)+.012*sin(x*19+y*11); L_ = lambda y: -.98+.16*sin(y*4+.6)   # l'édredon rose, repoussé
-    nappe([[(X0-.015+(L_(y)-X0)*t, y*1.045, f(X0+(L_(y)-X0)*t, y)-.045*T(y)*1.0) for y in np.linspace(-.76, .76, k)] for t in np.linspace(0, 1, n)], 'edr', vers=(0, 0, 1), L=9); [nappe([[(X0-.015+(L_(s*.76)-X0)*t, s*(.794+.02*sin(t*23)*q), f(X0+(L_(s*.76)-X0)*t, s*.76)-.045-(.17+.03*sin(t*7+s))*q) for t in np.linspace(0, 1, n)] for q in np.linspace(0, 1, 6)], 'edr', double=True, L=9) for s in S2]; nappe([[(X0-.015-.02*q, y*1.045, f(X0, y)-.045*T(y)-.16*q) for y in np.linspace(-.76, .76, k)] for q in np.linspace(0, 1, 5)], 'edr', double=True, L=9)
-    [lisr([(X0+(L_(y)-X0)*t, y, f(X0+(L_(y)-X0)*t, y)+.002) for t in np.linspace(.03, .97, 14)], .0035, 'edr2', 5, 2) for y in np.linspace(-.55, .55, 6)]
+    f = lambda x, y: h(x, y)+.046+.020*sin(x*6+2*sin(y*3))*sin(y*5+x)+.030*math.exp(-((x+1.05+.25*sin(y*4))/.10)**2)+.012*sin(x*19+y*11); L_ = lambda y: -.98+.16*sin(y*4+.6)   # la couverture marron, repoussé
+    nappe([[(X0-.015+(L_(y)-X0)*t, y*1.045, f(X0+(L_(y)-X0)*t, y)-.045*T(y)*1.0) for y in np.linspace(-.76, .76, k)] for t in np.linspace(0, 1, n)], 'cvm', vers=(0, 0, 1), L=9); [nappe([[(X0-.015+(L_(s*.76)-X0)*t, s*(.794+.02*sin(t*23)*q), f(X0+(L_(s*.76)-X0)*t, s*.76)-.045-(.17+.03*sin(t*7+s))*q) for t in np.linspace(0, 1, n)] for q in np.linspace(0, 1, 6)], 'cvm', double=True, L=9) for s in S2]; nappe([[(X0-.015-.02*q, y*1.045, f(X0, y)-.045*T(y)-.16*q) for y in np.linspace(-.76, .76, k)] for q in np.linspace(0, 1, 5)], 'cvm', double=True, L=9)
+    [lisr([(X0+(L_(y)-X0)*t, y, f(X0+(L_(y)-X0)*t, y)+.002) for t in np.linspace(.03, .97, 14)], .0035, 'cvm2', 5, 2) for y in np.linspace(-.55, .55, 6)]
 
 # ————— les bricoles
 def i_billes(): [boule(x, y, r, r, c, nu=16, nv=11) for x, y, r, c in ((-.02, .0, .009, 'ble'), (.012, .014, .008, 'ver'), (.004, -.018, .008, 'rou'), (.034, -.004, .012, 'ble2'), (-.034, .022, .008, 'ora'))]

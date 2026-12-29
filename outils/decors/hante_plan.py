@@ -1,5 +1,5 @@
 # (10.639) Ce que le plan de la famille ajoute à l'appartement hanté : la salle à manger avec les meubles de celle de l'escalier Z, le renfoncement du couloir, la cloison de la douche, le placard du fond et sa cloison qui s'ouvre ; lu par hante.py
-for n, c, t, e in (('pman', '#efd6d2', 'h79sal', .56), ('chene', '#8e5029', 'h79noy', .72), ('cheneF', '#5e3118', 'h79noy', .72), ('noyer', '#7c4a26', 'h79noy', .60), ('noyerF', '#4c2a14', 'h79noy', .60), ('ferN', '#26211d', 'h79chr', .3), ('paille', '#b99450', 'h79tis', .10), ('pailleC', '#937136', 'h79tis', .10), ('cristal', '#c9d6da', 'h79mir', .5), ('porce', '#ece7da', 'h79ema', .5), ('plomb', '#6f716e', 'h79chr', .3), ('faienceB', '#e9e4d6', 'h79ema', .5), ('bleuF', '#2f5490', 'h79laq', .5), ('laiton', '#b98f3a', 'h79chr', .3), ('or', '#b98f3a', 'h79chr', .3), ('chemin', '#b7a684', 'h79lin', .12), ('tigeF', '#4a4526', None, 1), ('feuB', '#5a4a26', None, 1), ('petR', '#4e2420', None, 1), ('petJ', '#7d5a2c', None, 1), ('petB', '#8a7a60', None, 1), ('coeurF', '#2c1c10', None, 1), ('bl', '#33476e', 'h79tis', .1), ('rg', '#6d1d18', 'h79tis', .1), ('tap', '#7a2a20', 'h79tis', .12), ('tap2', '#2c3a4e', 'h79tis', .12), ('tap3', '#c2a878', 'h79tis', .12), ('mant1', '#3b3a3c', 'h79tis', .14), ('mant2', '#5b4128', 'h79tis', .14), ('mant3', '#4a5140', 'h79tis', .14), ('mant4', '#6b2a24', 'h79tis', .14), ('plan', '#6e5638', 'veine', .8), ('plan2', '#5a452c', 'veine', .8)): M(n, c, t, e)
+for n, c, t, e in (('pman', '#f4f1ea', 'h79bla', 1.1), ('chene', '#8e5029', 'h79noy', .72), ('cheneF', '#5e3118', 'h79noy', .72), ('noyer', '#7c4a26', 'h79noy', .60), ('noyerF', '#4c2a14', 'h79noy', .60), ('ferN', '#26211d', 'h79chr', .3), ('paille', '#b99450', 'h79tis', .10), ('pailleC', '#937136', 'h79tis', .10), ('cristal', '#c9d6da', 'h79mir', .5), ('porce', '#ece7da', 'h79ema', .5), ('plomb', '#6f716e', 'h79chr', .3), ('faienceB', '#e9e4d6', 'h79ema', .5), ('bleuF', '#2f5490', 'h79laq', .5), ('laiton', '#b98f3a', 'h79chr', .3), ('or', '#b98f3a', 'h79chr', .3), ('chemin', '#b7a684', 'h79lin', .12), ('tigeF', '#4a4526', None, 1), ('feuB', '#5a4a26', None, 1), ('petR', '#4e2420', None, 1), ('petJ', '#7d5a2c', None, 1), ('petB', '#8a7a60', None, 1), ('coeurF', '#2c1c10', None, 1), ('bl', '#33476e', 'h79tis', .1), ('rg', '#6d1d18', 'h79tis', .1), ('tap', '#7a2a20', 'h79tis', .12), ('tap2', '#2c3a4e', 'h79tis', .12), ('tap3', '#c2a878', 'h79tis', .12), ('mant1', '#3b3a3c', 'h79tis', .14), ('mant2', '#5b4128', 'h79tis', .14), ('mant3', '#4a5140', 'h79tis', .14), ('mant4', '#6b2a24', 'h79tis', .14), ('plan', '#6e5638', 'veine', .8), ('plan2', '#5a452c', 'veine', .8)): M(n, c, t, e)
 # ————————————————————————————————————————————————————————— les meubles de l'escalier Z, repris tels quels
 _z = open(ICI+'/appart_meubles.py').read(); _c = open(ICI+'/appart_commun.py').read()
 ESZ = dict(globals()); ESZ.update(mt=lambda *a, **k: None); exec(_c[_c.index("MOUL = [(0, 0)"):_c.index('def bequille(')], ESZ); exec(_z[_z.index('def arche('):_z.index("mt('couvre'")], ESZ); exec(_z[_z.index('PLAT = lambda'):].split('\n')[0], ESZ); exec(_z[_z.index('def tourne('):_z.index("G.objet('ferme')")], ESZ)
@@ -8,12 +8,12 @@ Z_FERME, Z_PAILLEE, Z_BUFFET = _seg("G.objet('ferme')", "G.objet('paillee')"), _
 def z_(q): d = dict(ESZ); d['NR'] = np.random.default_rng(7); exec(q, d)
 CHZ = [(1.72, 6.40, pi), (2.42, 6.36, pi+.05), (3.10, 6.40, pi-.04), (1.75, 7.34, 0), (2.44, 7.32, -.06)]   # cinq chaises autour de la table ; la sixième est tombée
 def manger():
-    piece('man', 'pman', 'sctc', 'cheneF'); fenetre(2.1, 8.4, 0, 1.2, 'ric', 'ric2')
+    piece('man', 'pman', 'sctc', 'cheneF'); fenetre(1.35, 8.4, 0, 1.2, 'ric', 'ric2')
     with G.at(.505, 6.62, 0, rz=pi/2): z_(Z_BUFFET)
     with G.at(2.42, 6.87, .012, rz=0): z_(Z_FERME)
     for x, y, a in CHZ:
         with G.at(x, y, .012, rz=a): z_(Z_PAILLEE)
-    with G.at(3.42, 7.72, .235, rz=.55, rx=-pi/2): z_(Z_PAILLEE)
+    with G.at(1.02, 7.98, .235, rz=.35, rx=-pi/2): z_(Z_PAILLEE)
     # la suspension de cuivre et d'opaline, à contrepoids, au-dessus de la table
     x, y = 2.45, 6.85; lathe(x, y, H-.05, [(.055, .05), (.050, .02), (.012, 0)], 'lai', 22, ferme=False); lisr([(x, y, H-.05), (x+.004, y, 2.15), (x, y, 1.96)], .0035, 'brun', 6, 6); boule(x, y, 2.06, .040, 'lai', (1, 1, 1.25), 20, 13); lathe(x, y, 1.70, [(.255, 0), (.258, .010), (.235, .060), (.170, .135), (.090, .195), (.045, .225), (.040, .262)], 'bla', fi(48, 26), ferme=False); lathe(x, y, 1.70, [(.250, .004), (.228, .058), (.163, .130), (.085, .190)], 'amp', fi(48, 26), ferme=False); anneau(x, y, 1.702, .258, .006, 'lai', 'z', 48, 7); lathe(x, y, 1.93, [(.052, 0), (.056, .012), (.040, .034), (.016, .05)], 'lai', 24); boule(x, y, 1.74, .036, 'amp', (1, 1, 1.15), 14, 10)
     [lisr([(x+.245*cos(a), y+.245*sin(a), 1.72), (x+.15*cos(a), y+.15*sin(a), 1.93), (x+.03*cos(a), y+.03*sin(a), 2.03)], .0032, 'lai', 6, 5) for a in np.arange(3)*2*pi/3+.5]
@@ -31,12 +31,12 @@ def soup():   # la soupière, vide ; pivot : la table
     lathe(0, 0, 0, [(.062, 0), (.070, .006), (.050, .022), (.062, .034), (.105, .060), (.128, .100), (.126, .128), (.130, .134), (.122, .134), (.118, .110), (.095, .066), (.050, .046), (0, .044)], 'faienceB', fi(52, 28)); [anneau(0, 0, z, r, .0022, 'bleuF', 'z', 52, 5) for z, r in ((.127, .1275), (.036, .064))]; [boule(.1245*cos(a), .1245*sin(a), .092, .011, 'bleuF', (.5, .5, 1), 10, 6) for a in np.arange(10)*pi/5]; [lisr([(s*.122, 0, .118), (s*.165, 0, .124), (s*.172, 0, .096), (s*.124, 0, .078)], .0085, 'faienceB', 10, 7) for s in S2]
 # ————————————————————————————————————————————————————————— le renfoncement : un petit meuble à chaussures, un cadre, un fil de lumière qui n'arrive pas
 def renfoncement():
-    with G.at(5.28, 6.2, 0):   # la face vers -y
+    with G.at(5.80, 6.2, 0):   # la face vers -y
         rond(-.46, .46, -.30, -.006, .10, .82, 'teck2', .04, .012); rond(-.49, .49, -.325, -.004, .82, .846, 'teck', .05, .010, bas=True); [pied_o(x, y, .11, sx*.03, 0, 'teck2', .022) for x, sx in ((-.38, -1), (.38, 1)) for y in (-.26, -.06)]
         for i in range(2): bouge(-.43, .43, .135+.340*i, .455+.340*i, -.30, 'teck', .026, .016, .010, .004); bouton(0, -.322, .395+.340*i, .013)
         lathe(-.24, -.16, .846, [(.040, 0), (.052, .010), (.060, .09), (.034, .17), (.030, .20), (.044, .225), (.040, .225), (.026, .20)], 'ora2', 30, ferme=False); [lisr([(-.24, -.16, 1.03), (-.24+.05*cos(a), -.16+.05*sin(a), 1.20), (-.24+.13*cos(a), -.16+.10*sin(a), 1.34+.05*sin(a*3))], [.0028, .0022, .0014], 'kra', 5, 5) for a in np.arange(7)*.9]; [boule(-.24+.13*cos(a), -.16+.10*sin(a), 1.35+.05*sin(a*3), .017, 'brun', (1, 1, 1.5), 9, 6) for a in np.arange(7)*.9]   # des fleurs sèches
         lathe(.20, -.17, .846, [(.070, 0), (.105, .012), (.115, .030), (.110, .030), (.095, .014), (0, .008)], 'ver2', 30); [lisr([(.17+.02*i, -.18+.02*(i % 2), .864), (.20+.02*i, -.14, .866)], .003, 'lai', 6, 2) for i in range(3)]   # le vide-poche
-    with G.at(5.28, 6.2, 1.62): cadre(.40, .52, 'noy2', 'pap', .042, portrait)
+    with G.at(5.80, 6.2, 1.62): cadre(.40, .52, 'noy2', 'pap', .042, portrait)
     with G.at(7.3, 5.55, 1.60, rz=-pi/2): cadre(.50, .38, 'teck2', 'ble2', .040, paysage)
 # ————————————————————————————————————————————————————————— les toilettes : la cloison carrelée qui cache la douche
 def cloison():
@@ -60,4 +60,4 @@ def porte_f():   # le fond du placard : des planches brutes, sans poignée ; le 
     for z in (.35, 1.70): bx(.03, .79, .014, .034, z, z+.09, 'plan2', .004, L=.25); [boule((i+.5)*w, s*.016, z+.045, .005, 'fer', (1, .5, 1), 7, 4) for i in range(n) for s in S2]
 def chez(k, f):
     with ici(k): f()
-KITS_P = dict(porte_p=lambda: porte(.495, HP), porte_f=porte_f, soup=soup, couvs=couvs)
+KITS_P = dict(porte_p=lambda: porte(.985, HP), porte_f=porte_f, soup=soup, couvs=couvs)
