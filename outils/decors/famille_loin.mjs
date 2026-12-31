@@ -1,0 +1,11 @@
+// (10.663) Les copains et les tenues de bande, vus de quelques mètres et de loin : les mêmes points, moins de triangles (la matière peinte au pixel reste donc la même).
+//   npm i meshoptimizer dans un dossier à part, puis : NODE_PATH n'est pas lu par les modules → node famille_loin.mjs <chemin de meshoptimizer/index.js>   → public/decors/perso/<nom>-loin.bin
+//   Fichier (gzip) : Uint32 [points, corps près, corps loin, mains près, mains loin] puis les index. Lu par SC_famille (public/sculpte.js), sur téléphone et carte modeste (sculptures « -l »).
+import fs from "fs"; import zlib from "zlib"; import path from "path"; import { pathToFileURL } from "url";
+const { MeshoptSimplifier: S } = await import(pathToFileURL(path.resolve(process.argv[2]))); await S.ready; const D = path.resolve(path.dirname(process.argv[1]), "../../public/decors/perso");
+for (const n of ["copain1b", "copain2", "copain3b", "copain4b", "garcon1b", "garcon2b"]) {
+  const z = zlib.gunzipSync(fs.readFileSync(`${D}/${n}-l.bin`)), b = z.buffer.slice(z.byteOffset, z.byteOffset + z.length), h = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h))), A = (T, d, k) => new T(b.slice(4 + h + d, 4 + h + d + k * T.BYTES_PER_ELEMENT));
+  const out = [], tete = [0]; for (const [q, but] of [["corps", [24000, 8000]], ["mains", [1500, 400]]]) { const o = H.objets[q], P = A(Uint16Array, o.pos, o.n * 4), N = A(Int8Array, o.nor, o.n * 4), I = A(Uint32Array, o.idx, o.i), L = A(Uint8Array, o.lampe, o.n * 4), p = new Float32Array(o.n * 3), a = new Float32Array(o.n * 4);
+    for (let i = 0; i < o.n; i++) { for (let k = 0; k < 3; k++) { p[i * 3 + k] = P[i * 4 + k] / 65535 * o.pe[k] + o.p0[k]; a[i * 4 + k] = N[i * 4 + k] / 127; } a[i * 4 + 3] = L[i * 4 + 3]; }
+    for (const [j, t] of but.entries()) { const [R, e] = S.simplifyWithAttributes(I, p, 3, a, 4, [.35, .35, .35, .6], null, t * 3, j ? .05 : .012, []); console.log(n, q, o.i / 3, "->", R.length / 3, "écart", (e * S.getScale(p, 3) * 1000).toFixed(1) + " mm"); tete.push(R.length); out.push(R); } if (q === "corps") tete[0] = o.n; }
+  fs.writeFileSync(`${D}/${n}-loin.bin`, zlib.gzipSync(Buffer.concat([Buffer.from(new Uint32Array(tete).buffer), ...out.map(r => Buffer.from(new Uint32Array(r).buffer))]), { level: 9 })); console.log("  ", fs.statSync(`${D}/${n}-loin.bin`).size); }
