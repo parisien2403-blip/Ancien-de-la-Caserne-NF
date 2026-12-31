@@ -1,6 +1,6 @@
 # Tout refaire : la liste (rien ne doit être oublié)
 
-**Règle (29 décembre, remplace celle du 26) : tous les personnages du jeu sont modélisés en vraie 3D, le plus variés possible, SAUF le chef de poste, le barman et Maman dans l'appartement, qui gardent leur ancien personnage à tête en photo.** Les personnages des jeux du vidéo-club et les gendarmes de Saint-Tropez au « poste » ne changent pas non plus.
+**Règle (26 décembre) : on ne touche pas aux personnages à tête en photo (chef de poste, Maman, Mr Miner, Manu, Mr Hernandez, prof de judo, éboueurs, Loomis, artistes, groupe du Corbier…) : ils restent exactement comme ils sont.** Ceci annule la demande précédente de les refaire.
 
 **Règle (26 décembre) : ne jamais toucher aux posters de films posés par le propriétaire du jeu** (`images/bttf|gb|santacarla/affiche.webp`, `images/apo/affiche-re-1996.webp`, jaquettes `images/videofutur/*`).
 Époque : **Paris, 1990**. Modèle : le vrai lieu. Aucune photo collée. `[x]` = sculpté, éclairé, testé et en ligne.
@@ -280,4 +280,7 @@ Mise en scène, cadrages, lumières, étincelles, particules, matières ; on gar
 - **sons/hante/paume1-2.mp3, crisse.mp3** (10.649) : les paumes qui claquent sur la vitre, puis la peau qui crisse en glissant ; par `hante_vitre.py` (chair et verre : 100-CC0-SFX-2, CC0). Les empreintes de sang sont dessinées par `buee` dans hante.js.
 - **images/hante/lambeau.webp** (10.649) : le papier peint arraché des boutons de l'appartement hanté, par `hante_lambeau.py` ; police `fonts/SpecialElite.woff2` (Special Elite, licence Apache 2.0) ; styles à la fin de js21.css (`.mx-ht`).
 - **prevoir.json** (10.653) : la liste « hante » (images, matières h79 et hante.js) est ajoutée à la main après `outils/prevoir.js` ; le bouton « Jouer avec un petit réseau » des Réglages télécharge toutes les listes « leger ».
-- **perso/gp01 à gp28** (10.655) : vingt-huit nouveaux passants (âges, tailles, carrures, origines, coiffures, habits tous différents), par `divers.py` ; toutes les autres sculptures de gens sont refaites (`adulte.py` : visages ; `habits.py` : habits, cheveux mèche à mèche). `gens.py` garde l'ancien code pour les noms de `GARDES` : ne pas les recuire. Le choix des passants est dans `passants.js` (`PA_choix` : on prend toujours celui qu'on a le moins vu).
+- **rue/dessous.bin, dessous-l.bin** (10.655) : la cave de l'escalier O (en carré), la porte de fer, la rambarde, les galeries jusqu'à la gare du Nord, par `dessous.py` ; l'aventure est dans `public/copains.js`.
+- **rue/repaire.bin, repaire-l.bin** (10.655) : la grande grotte (hôtel effondré, autel aux bougies, fontaine, rideaux, lustre tombé, bidons en feu, chaîne hi-fi du judo), trois lumières cuites (bougies, lune, feu), par `repaire.py` ; les poses (flammes, obstacles) sont recopiées entre `/*DONNEES*/` et `/*FIN*/` de copains.js.
+- **rue/grotte-affiche.webp** (10.655) : l'affiche du chanteur aux cheveux longs, visage inventé, par `affiche_grotte.py`.
+- **perso/copain1b, copain2, copain3b, copain4b, garcon1b, garcon2b** (10.655) : les quatre copains et les tenues de bande (bomber noir ouvert, T-shirt blanc, jean bleu ciel), par `famille/` ; le dessin du T-shirt de Daniel vient de `famille/dessin_tee.html`.

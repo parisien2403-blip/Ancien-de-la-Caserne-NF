@@ -15,7 +15,7 @@ def T(n,k):
         a=l.split(); V[int(a[0])]+=k*np.array([float(x) for x in a[1:4]])
 def T2(n,k): T(n.replace('*','l'),k); T(n.replace('*','r'),k)
 for a,k in (('child',P['enf']),('baby',1-P['enf'])):
-    X=P['sexe']; T(f'macrodetails/caucasian-{X}-{a}',k); T(f'macrodetails/universal-{X}-{a}-averagemuscle-averageweight',k*P['poids']); T(f'macrodetails/universal-{X}-{a}-averagemuscle-minweight',k*(1-P['poids']))
+    X=P['sexe']; af=P.get('afr',0); T(f'macrodetails/caucasian-{X}-{a}',k*(1-af)); af and T(f'macrodetails/african-{X}-{a}',k*af); po=P['poids']; T(f'macrodetails/universal-{X}-{a}-averagemuscle-averageweight',k*(po if po<=1 else 2-po)); T(f'macrodetails/universal-{X}-{a}-averagemuscle-'+('minweight' if po<=1 else 'maxweight'),k*abs(1-po))
 VIS=P['vis']
 for n,k in VIS.items(): T2(n,k) if '*' in n else T(n,k)
 sk=json.load(open(D+'rigs/default.mhskel')); W=json.load(open(D+'rigs/default_weights.mhw'))['weights']

@@ -3,10 +3,10 @@ import gzip,json,struct,numpy as np,sys,os; from scipy.spatial import cKDTree
 N=os.environ['Q']; D=sys.argv[1]; TE=sys.argv[2] if len(sys.argv)>2 else ''; H=np.load('fini.npz'); R=np.load('tissu.npz'); from qui import HAB; zb=float(R['hz'])-HAB['bas']; yc=float(np.median(R['v_Q'][np.abs(R['v_Q'][:,0])<.05][:,1])); print('zb',zb,'haut',float(R['nz'])-zb)
 for s,l in (('','' ),('-l','_l')):
     P=[];U=[]
-    for k in dict(h=('doudoune'+l,'pantalon'+l,'echarpe','pan','bonnet','revers','pompon','tige0','tige1'),c=('combi'+l,'pantalon'+l,'colc','ceinture','tige0','tige1')).get(TE,('veste'+l,'pantalon'+l,'col','chemise','bord','roule','tourcap','sac','tige0','tige1')):
+    for k in dict(h=('doudoune'+l,'pantalon'+l,'echarpe','pan','bonnet','revers','pompon','tige0','tige1'),b=('bomber'+l,'teeb','pantalon'+l,'colb','tige0','tige1'),c=('combi'+l,'pantalon'+l,'colc','ceinture','tige0','tige1')).get(TE,('veste'+l,'pantalon'+l,'col','chemise','bord','roule','tourcap','sac','tige0','tige1')):
         if k+'_P' not in H: continue
         u=H[k+'_P'].astype(float).copy(); 
-        if k[:4] in('vest','chem','doud','comb'): u[:,2]-=zb; u[:,1]-=yc
+        if k[:4] in('vest','chem','doud','comb','bomb','teeb'): u[:,2]-=zb; u[:,1]-=yc
         P.append(H[k+'_V']); U.append(u)
     P=np.concatenate(P); U=np.concatenate(U); K=cKDTree(P)
     b=gzip.open(D+'/'+N+TE+s+'.bin').read(); n=struct.unpack('<I',b[:4])[0]; J=json.loads(b[4:4+n]); o=J['objets']['corps']; k=o['n']; p=np.frombuffer(b,'<u2',k*4,4+n+o['pos']).reshape(-1,4)[:,:3]/65535*o['pe']+o['p0']; lp=np.frombuffer(b,'u1',k*4,4+n+o['lampe']).reshape(-1,4)[:,3]; g=np.array([m[3] for m in J['perso']['matiere']])[lp]

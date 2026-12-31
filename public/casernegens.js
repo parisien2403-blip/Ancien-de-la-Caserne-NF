@@ -74,7 +74,7 @@ const CG_STATION = { "-60": "batteuse", "-61": "bassiste", "-62": "guitariste" }
 const qui = info => { if (!info || !info.pnj || !M || !M.L || M.L.apo || M.L.lb || M.L.sh || M.L.poste || M.L.gb || estBttf(M.lieu) || /^gb-/.test(M.lieu || "") || info.vrai || info.heros) return null; return (M.lieu === "corbier" && CG_STATION[info.numero]) || CG_NUM[info.numero] || null; };
 /* --- on l'habille : la sculpture à la place du panneau --- */
 async function dresser(p, nom) { const S = MD.sculpte || await chargerMonde("sculpte"), f = "perso/" + nom; await S.charger(f); if (!M || M.gens.get(p.info.numero) !== p) return; libererPoses(p);
-  if (p.s3) p.g.remove(p.s3.P); const P = S.personnage(f), u = P.userData, k = TAILLE_3D * hauteurDe(p) * u.stature / 1.72, O = u.os; P.scale.setScalar(k);
+  if (p.s3) p.g.remove(p.s3.P); const P = S.personnage(f), u = P.userData, k = TAILLE_3D * hauteurDe(p) / 1.72, O = u.os; P.scale.setScalar(k);
   const s3 = p.s3 = { P, u, k, nom, maj: animer, cap: null, v: 0, ph: Math.random() * 6, q: {}, B0: CG_V().copy(O.bassin.position), U0: CG_V().copy(O.bassin.position).add(O.buste.position), ep: Math.abs(O.bras1.position.x) };
   s3.scene = p.info.dj ? Math.PI : M.lieu === "fetes" ? 0 : M.lieu === "corbier" ? Math.PI : null;
   P.traverse(o => { if (o.isSkinnedMesh && CG_lg) o.castShadow = false; }); p.g.add(P);

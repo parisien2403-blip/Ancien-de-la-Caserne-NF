@@ -11,7 +11,7 @@ NV=nor(V,T)
 def region(n,k,nf,nl):
     for s,q in (('',nf),('_l',nl)): t=T[k]; u=np.unique(t); r=np.full(len(V),-1); r[u]=np.arange(len(u)); P,F=reduire(V[u],r[t],q*2); kn=.006; met(n+s,P,F,W[u][cKDTree(np.c_[V[u],NV[u]*kn]).query(np.c_[P,nor(P,np.asarray(F))*kn])[1]])   # (la normale compte : les deux lèvres se touchent)
 region('tete',wm('tete','machoire','paup0','paup1','cou','plume','cape')>.06,60000,9000)
-for b in '01': region('main'+b,(wm('main'+b,'doigts'+b,'phal'+b,'pouce'+b)>.02)|((wm('avant'+b)>.5)&(np.linalg.norm(c-J['main'+b],axis=1)<.052)),13000,2400)
+for b in '01': region('main'+b,(wm('main'+b,'doigts'+b,'phal'+b,'pouce'+b)>.02)|((wm('avant'+b)>.5)&(np.linalg.norm(c-J['main'+b],axis=1)<.052))|((wm('avant'+b,'bras'+b)>.5)&((c-J['bras'+b])@(J['avant'+b]-J['bras'+b])>(HB['court']-.30)*((J['avant'+b]-J['bras'+b])**2).sum()) if HB.get('court') else False),13000,3000 if HB.get('court') else 2400)
 for n in ('yeux','dents_h','dents_b','langue'): met(n,Z[n+'_V'],Z[n+'_T'],Z[n+'_W'])
 # le fond de la gorge : un disque sombre, pour ne rien voir à travers la bouche
 A=np.linspace(0,2*np.pi,16,endpoint=False); fd=np.concatenate([[[0,.004,-.056]],np.c_[.021*np.cos(A),0*A+.002,-.056+.019*np.sin(A)]])@RB.T+tH; k=len(O['langue_V']); O['langue_V']=np.concatenate([O['langue_V'],fd]).astype('f4'); O['langue_T']=np.concatenate([O['langue_T'],[(k,k+1+i,k+1+(i+1)%16) for i in range(16)]]).astype('i4'); O['langue_U']=np.concatenate([O['langue_U'],seul(17,'tete')]).astype('f4')
@@ -93,6 +93,10 @@ if sty=='roule':   # le col roulé : il monte sous le menton et se rabat
     Pt=cKDTree(V); an_=np.linspace(0,2*np.pi,len(b_),endpoint=False)
     for j in range(2,len(pr)): G_[:,j]+=rad*(.0012*np.sin(an_*5+j*.3)+.0008*np.sin(an_*11+1))[:,None]+ax*(.0016*np.sin(an_*3+1))[:,None]
     coque('roule',G_,.0022,.7,True,tour=np.repeat(rad,len(pr),0))
+if sty=='tee' and HB.get('court'):   # le vrai col de tee-shirt : une côte plate, collée au tissu
+    G_,rad,b_=lisere('bord',[(.0048,-.0135),(.0056,-.0100),(.0052,-.0040),(.0030,.0002),(-.0010,.0008),(-.0035,-.0010)],.7); coque('bord',G_,.0012,.7,True,tour=np.repeat(rad,6,0))
+elif sty=='tee':   # l'encolure ronde d'un tee-shirt
+    G_,rad,b_=lisere('bord',[(.0035,-.012),(.0062,-.0085),(.0068,-.002),(.0050,.0045),(.0010,.0068),(-.0030,.0050),(-.0045,-.001)],.7); coque('bord',G_,.0016,.7,True,tour=np.repeat(rad,7,0))
 if sty=='capuche':   # la capuche : le bord croisé devant, le sac rabattu dans le dos
     a=np.linspace(-np.pi,np.pi,181); s_=np.sign(a); k=np.abs(a)/np.pi; B=lb(f(a),14,True); pr=[(.004,-.012),(.0065,-.002),(.0060,.010),(.0025,.0185),(-.003,.0190),(-.005,.012),(-.005,.002)]; dos=np.exp(-((np.abs(a)-np.pi)/1.15)**2); dev=np.exp(-np.abs(a/.60)**1.7)
     def dp(i,j): return np.array([0,.012*dos[i],0])*(j>0)+ax*(.006*dos[i]*(j in(2,3,4)) -.052*dev[i])+np.array([0,-.004,0])*dev[i]
@@ -156,7 +160,7 @@ def poil(Q,ws):
     for p,w in zip(Q,ws): P.extend([p+np.array([0,0,w]),p-np.array([0,0,w]),p+np.array([0,-w,0])])
     for i in range(len(Q)-1):
         for m in range(3): y=(m+1)%3; F.extend([(b+3*i+m,b+3*i+y,b+3*i+3+y),(b+3*i+m,b+3*i+3+y,b+3*i+3+m)])
-SO_=dict(garcon1=(.0160,.0180,.0135,.0021,140,.00014),garcon2=(.0112,.0152,.0140,.0025,300,.00018),garcon3=(.0118,.0156,.0138,.0022,210,.00016),fille4=(.0165,.0195,.0150,.0020,170,.00015))[NOMB]   # hauteur au nez, au milieu, à la tempe ; épaisseur ; nombre de poils
+SO_=dict(copain1=(.0150,.0180,.0140,.0021,190,.00015),copain2=(.0145,.0175,.0140,.0026,250,.00017),copain3=(.0130,.0170,.0140,.0025,320,.00018),copain4=(.0155,.0185,.0135,.0020,160,.00015),garcon1=(.0160,.0180,.0135,.0021,140,.00014),garcon2=(.0112,.0152,.0140,.0025,300,.00018),garcon3=(.0118,.0156,.0138,.0022,210,.00016),fille4=(.0165,.0195,.0150,.0020,170,.00015))[NOMB]   # hauteur au nez, au milieu, à la tempe ; épaisseur ; nombre de poils
 for q in (1,-1):
     for k in range(SO_[4]):
         t=rg.random()**.9; x=.0105+.0325*t; zc=np.interp(t,[0,.60,1],SO_[:3]); z=zc+rg.uniform(-1,1)*SO_[3]*(1.05-.75*t); l=rg.uniform(.0042,.0070); a=(.60 if NOMB in('garcon2','garcon3') else 1.05)*(1-t)**2-.30*t+.10; poil([face(q*(x+l*s*np.cos(a)),z+l*s*np.sin(a)) for s in (0,.5,1)],(SO_[5],SO_[5]*.85,.00003))
@@ -180,7 +184,7 @@ AN=np.arctan(ECART); lb_=I['os']
 Uv=O['veste_P'].astype(float); E=np.concatenate([vT[:,[0,1]],vT[:,[1,2]],vT[:,[2,0]]]); c1=np.maximum(1,np.bincount(E.ravel(),minlength=len(vV)))[:,None]; V1=vV.copy()
 for _ in range(30): V1+=.5*(np.stack([np.bincount(E[:,0],V1[E[:,1],a],minlength=len(V1))+np.bincount(E[:,1],V1[E[:,0],a],minlength=len(V1)) for a in range(3)],1)/c1-V1)
 sL=lambda u:(lambda q:q*q*(3-2*q))(np.clip(u,0,1)); mc=sL(Uv[:,7]/.010+.5); on=lambda x,p:np.abs(np.sin(np.pi*x/p))**.62; pf=(1-mc)*on(Uv[:,2]-Uv[:,2].min(),.050)+mc*on(Uv[:,6],.044); pf*=.25+.75*sL(np.abs(Uv[:,7])/.016); bo_=sL((Uv[:,3]-.004)/.014); bh=np.unique(R['v_B']); hb=vQ[:,2]>nz-.03
-N1=nor(V1,vT); V1=V1+N1*(.0035+.0125*pf*np.where(hb,.3,bo_))[:,None]; met('doudoune',V1,vT,O['veste_U']); O['doudoune_P']=O['veste_P']; P2,F2=reduire(V1,vT,22000); ii=cKDTree(V1).query(P2)[1]; met('doudoune_l',P2,F2,O['veste_U'][ii]); O['doudoune_l_P']=O['veste_P'][ii]
+Vb=V1.copy(); N1=nor(V1,vT); V1=V1+N1*(.0035+.0125*pf*np.where(hb,.3,bo_))[:,None]; met('doudoune',V1,vT,O['veste_U']); O['doudoune_P']=O['veste_P']; P2,F2=reduire(V1,vT,22000); ii=cKDTree(V1).query(P2)[1]; met('doudoune_l',P2,F2,O['veste_U'][ii]); O['doudoune_l_P']=O['veste_P'][ii]
 bv=BVHTree.FromPolygons(V1.tolist(),vT.tolist())
 pr=[(.004,-.030),(.018,-.032),(.029,-.020),(.031,-.002),(.026,.014),(.014,.022),(.002,.016),(-.002,.004)]; G_,rad,b_=lisere('echarpe',pr,.7); a_=np.linspace(0,2*np.pi,len(b_),endpoint=False)
 for j in range(len(pr)): G_[:,j]+=rad*(.0032*np.sin(a_*3+j*.9)+.0016*np.sin(a_*8+j))[:,None]+ax*(.0040*np.sin(a_*2+1+j*.2)-.010*np.cos(a_))[:,None]
@@ -205,6 +209,44 @@ G_=X_((CT+DI*(np.maximum(RM,RR)+ep)[:,:,None]).reshape(-1,3)).reshape(nA,nE,3); 
 k_=[0,2,4,6,7,8]; r0=np.maximum(RM,RR); G_=np.stack([CT+DI[:,k]*(r0[:,k]+.0115+e)[:,None]+[0,0,dz] for k,e,dz in ((0,.000,-.004),(0,.0050,-.006),(1,.0085,0),(3,.0095,0),(5,.0090,0),(7,.0070,0),(8,.0010,0))],1); G_=X_(G_.reshape(-1,3)).reshape(nA,7,3); coque('revers',G_,.0016,.7,True,tour=DI[:,:7].reshape(-1,3)); tete_('revers')
 ico=bpy.data.meshes.new('i'); import bmesh; b_m=bmesh.new(); bmesh.ops.create_icosphere(b_m,subdivisions=4,radius=1.); b_m.to_mesh(ico); q_=np.array([v.co[:] for v in ico.vertices]); t_=np.array([list(p.vertices) for p in ico.polygons]); r1=np.random.default_rng(5); so=CT+[0,.004,RM[0,-1]+.036]
 rq=1+.16*r1.random(len(q_))*(r1.random(len(q_))>.4)-.05; X1=X_(so+q_*.0265*rq[:,None]); met('pompon',X1,t_,seul(len(X1),'tete')); U=np.zeros((len(X1),8)); U[:,:3]=q_*.05; U[:,3]=.5; U[:,7]=.82; O['pompon_P']=U.astype('f4')
+# le blouson (bomber) : le nylon qui blouse au-dessus des bords-côtes, les plis mous, le petit col en tricot
+r2_=np.random.default_rng(8); pl_=np.zeros(len(Vb))
+for _ in range(34): d_=r2_.normal(size=3)*[1,1,.55]; d_/=np.linalg.norm(d_); fq=r2_.uniform(35,150); pl_+=np.sin(Vb@d_*fq+r2_.uniform(0,6))*.0009*np.sqrt(60/fq)
+do=Uv[:,3]; bl=sL((do-.027)/.024); so_=np.exp(-((do-.050)/.022)**2); ga_=np.where(hb,.35,1.); Nb=nor(Vb,vT); Vb=Vb+Nb*(.0022+(.0075*bl+.0095*so_*(do<.3)+pl_*bl*(.6+.9*so_))*ga_)[:,None]; Vb[:,2]-=.0050*so_*(Uv[:,7]<0)
+def bord_net(W,k,band,H=2,fo=.055):   # l'ourlet et les poignets : un bord régulier, sans dents
+    c=W[k].mean(0); n=np.linalg.svd(W[k]-c)[2]; pr=lambda P:((P-c)@n[0],(P-c)@n[1],(P-c)@n[2]); u,v,h=pr(W[k]); a=np.arctan2(v,u); F=lambda a:np.stack([np.ones_like(a)]+[f(j*a) for j in range(1,H+1) for f in (np.cos,np.sin)],1)
+    ch=np.linalg.lstsq(F(a),h,rcond=None)[0]; cr=np.linalg.lstsq(F(a),np.hypot(u,v),rcond=None)[0]; o=np.argsort(a); aa=np.r_[a[o]-2*np.pi,a[o],a[o]+2*np.pi]; eh=np.tile((F(a)@ch-h)[o],3); er=np.tile((F(a)@cr-np.hypot(u,v))[o],3); from scipy.ndimage import uniform_filter1d as uf
+    u,v,h=pr(W[band]); a=np.arctan2(v,u); q=1-sL(do[band]/fo); l=np.hypot(u,v)+1e-9; W=W.copy(); dr=np.interp(a,aa,uf(er,3))*q; dh=np.interp(a,aa,uf(eh,3))*q; W[band]+=(u/l*dr)[:,None]*n[0]+(v/l*dr)[:,None]*n[1]+dh[:,None]*n[2]; return W
+for _t in (Uv[:,7]<0,(Uv[:,7]>=0)&(vQ[:,0]>0),(Uv[:,7]>=0)&(vQ[:,0]<=0)):
+    _k=np.array([i for i in bh if _t[i] and vQ[i,2]<nz-.06]); _b=np.nonzero(_t&(do<.055))[0]; Vb=bord_net(Vb,_k,_b) if len(_k)>8 else Vb; print('bord',len(_k),len(_b))
+def ecarter(W,ep=.0065):   # l'ourlet passe toujours par-dessus le jean
+    bp_=BVHTree.FromPolygons(O['pantalon_V'].tolist(),O['pantalon_T'].tolist()); W=W.copy(); k=np.nonzero((Uv[:,7]<0)&(W[:,2]<Vb[:,2].min()*0+W[Uv[:,7]<0][:,2].min()+.085))[0]; d=np.zeros(len(W))
+    ct=W[k][:,:2].mean(0)
+    for i in k:
+        u=np.array([*(W[i,:2]-ct),0]); l=np.linalg.norm(u)+1e-9; u/=l; h=bp_.ray_cast(Vector([ct[0]+u[0]*.4,ct[1]+u[1]*.4,W[i,2]]),Vector(-u))
+        if h[0] is not None: m=np.linalg.norm(np.array(h[0])[:2]-ct); d[i]=max(0,m+ep-l)
+    E_=np.concatenate([vT[:,[0,1]],vT[:,[1,2]],vT[:,[2,0]]]); 
+    for _ in range(16): M=np.zeros(len(W)); c_n=np.zeros(len(W)); np.add.at(M,E_[:,0],d[E_[:,1]]); np.add.at(c_n,E_[:,0],1); d=np.maximum(d,1.06*M/np.maximum(c_n,1)*(Uv[:,7]<0)*np.clip((W[Uv[:,7]<0][:,2].min()+.13-W[:,2])/.05,0,1)) if _<8 else np.where(Uv[:,7]<0,np.maximum(d*.35+.65*M/np.maximum(c_n,1),d*.9),d)
+    q=np.c_[W[:,:2]-ct,0*W[:,0]]; return W+q/(np.linalg.norm(q,axis=1)[:,None]+1e-9)*d[:,None]
+if NOMB[:4]=='copa':
+    V_=ecarter(O['veste_V'],.005).astype('f4'); dv_=V_-O['veste_V']; ii=cKDTree(O['veste_V']).query(O['veste_l_V'])[1]; O['veste_l_V']=(O['veste_l_V']+dv_[ii]).astype('f4'); O['veste_V']=V_
+Vb=ecarter(Vb); vT0=vT
+# il se porte ouvert, sur un tee-shirt blanc : les deux pans s'écartent, et l'on voit le tee-shirt et la doublure orange
+HP_=dict(garcon1=.43,garcon2=.43,garcon3=.43,fille4=.44).get(NOMB,.487); xq=Uv[:,0]; zq=Uv[:,2]-(hz-HB_['bas']); yq=Uv[:,1]-float(np.median(R['v_Q'][np.abs(R['v_Q'][:,0])<.05][:,1]))
+# près du cou, le buste penche : « devant » se compte à partir du milieu de chaque tranche, sinon l'encolure du dos passait pour le devant et se trouait
+tz=(Uv[:,7]<0)&(np.abs(xq)<.05); z_c=np.linspace(HP_-.20,HP_+.02,23); m_c=np.array([(lambda a:(a.min()+a.max())/2 if len(a)>4 else np.nan)(yq[tz&(np.abs(zq-z)<.014)]) for z in z_c]); g_c=~np.isnan(m_c); cor_=np.interp(zq,z_c[g_c],m_c[g_c])*sL((zq-(HP_-.17))/.07); print('milieu du col',np.round(m_c,3)); yq=yq-cor_; Pb_=O['veste_P'].copy(); Pb_[:,1]-=cor_.astype(Pb_.dtype); dv=(Uv[:,7]<0)&(yq<-.012)
+wo=.026+.022*sL((HP_-.05-zq)/.13)   # la même largeur est écrite dans sculpte.js (OUVR)
+N0=nor(V1*0+vV,vT); Vt=ecarter(Vb*0+(vV+c1*0)-N0*.001,.004); kt=np.zeros(len(vV),bool); kt[(Uv[:,7]<0)&(yq<-.006-.030*sL((zq-(HP_-.13))/.06))&(np.abs(xq)<.105-.040*sL((zq-(HP_-.13))/.06))]=1
+tt=vT[kt[vT].all(1)]; u_=np.unique(tt); rr_=np.full(len(vV),-1); rr_[u_]=np.arange(len(u_)); Xt=Vt[u_]-N0[u_]*.004; met('teeb',Xt,rr_[tt],O['veste_U'][u_]); Pt=Pb_[u_].copy(); Pt[:,3]=.5; Pt[:,7]=.40; O['teeb_P']=Pt
+tb=np.where(dv,1-sL((np.abs(xq)-wo)/.060),0); hd_=.45+.55*sL((zq-.02)/.08); Vb=Vb+np.c_[np.sign(xq)*.010*tb*hd_,-.014*tb*hd_,0*tb]
+# le bord de chaque pan tombe droit : les plis de la toile s'effacent le long de la fermeture
+for q_ in (-1,1):
+    be=np.where(dv&(xq*q_>0)&(np.abs(np.abs(xq)-wo)<.016))[0]; R_=np.c_[Vb[be,0]-xq[be],Vb[be,1]]; ou_=np.where(dv&(xq*q_>0)&(np.abs(xq)<wo+.045))[0]; zz=np.linspace(zq[be].min(),zq[be].max(),70)
+    lis=np.stack([(R_*w_[:,None]).sum(0)/w_.sum() for w_ in (np.exp(-((zq[be]-z_)/.030)**2) for z_ in zz)]); k_=1-sL((np.abs(xq[ou_])-wo[ou_]-.006)/.038)
+    Vb[ou_,0]+=(xq[ou_]+np.interp(zq[ou_],zz,lis[:,0])-Vb[ou_,0])*k_; Vb[ou_,1]+=(np.interp(zq[ou_],zz,lis[:,1])+(np.abs(xq[ou_])-wo[ou_])*.18-Vb[ou_,1])*k_*.8
+vT=vT[~((dv[vT].all(1))&(np.abs(xq[vT])<(wo-.0035)[vT]).all(1)&(np.sign(xq[vT]).sum(1)**2<10))]
+met('bomber',Vb,vT,O['veste_U']); O['bomber_P']=Pb_; P2,F2=reduire(Vb,vT,22000); ii=cKDTree(Vb).query(P2)[1]; met('bomber_l',P2,F2,O['veste_U'][ii]); O['bomber_l_P']=Pb_[ii]
+pr=[(.0062,-.027),(.0104,-.009),(.0098,.005),(.0082,.017),(.0045,.0240),(-.0005,.0225),(-.003,.012),(-.004,-.002)]; bv=BVHTree.FromPolygons(Vb.tolist(),vT.tolist()); G_,rad,b_=lisere('colb',pr,.7); vT=vT0; coque('colb',G_,.0020,.65,True,tour=np.repeat(rad,len(pr),0)); c_=O['colb_V'][O['colb_T']].mean(1); O['colb_T']=O['colb_T'][~((np.abs(c_[:,0])<.030)&(c_[:,1]<O['colb_V'][:,1].mean()))]
 pr=[(.004,-.012),(.0075,-.002),(.0060,.010),(.0045,.024),(.0005,.030),(-.003,.026),(-.004,.012)]; bv=BVHTree.FromPolygons(vV.tolist(),vT.tolist()); G_,rad,b_=lisere('colc',pr,.7); coque('colc',G_,.0020,.65,True,tour=np.repeat(rad,len(pr),0))
 bz=np.median(vV[bh][vQ[bh][:,2]<zu][:,2]); k=(np.abs(vV[:,2]-bz-.022)<.030)&(Uv[:,7]<0); c_=vV[k][:,:2].mean(0); an2=np.arctan2(vV[k][:,0]-c_[0],-(vV[k][:,1]-c_[1])); r2=np.linalg.norm(vV[k][:,:2]-c_,axis=1); a_=np.linspace(-np.pi,np.pi,100,endpoint=False); rr=np.array([r2[np.abs((an2-a+np.pi)%(2*np.pi)-np.pi)<.10].max() for a in a_])
 for _ in range(6): rr=(np.roll(rr,1)+np.roll(rr,-1)+2*rr)/4
