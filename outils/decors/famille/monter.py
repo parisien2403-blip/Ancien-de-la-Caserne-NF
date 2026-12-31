@@ -8,6 +8,14 @@ seul=lambda n,k:np.tile([IO[k],0],(n,1))
 V,T,W=Z['corps_V'],Z['corps_T'],Z['corps_W']; c=V[T].mean(1); wm=lambda *n:W[:,[IO[x] for x in n]].sum(1)[T].mean(1); J={k:np.array(v) for k,v in I['os'].items()}
 def nor(V,t): N=np.zeros_like(V); n=np.cross(V[t[:,1]]-V[t[:,0]],V[t[:,2]]-V[t[:,0]]); [np.add.at(N,t[:,i],n) for i in range(3)]; return N/(np.linalg.norm(N,axis=1)[:,None]+1e-12)
 NV=nor(V,T)
+def dense(U): W=np.zeros((len(U),32)); i=np.arange(len(U)); o=U[:,0].astype(int); np.add.at(W,(i,o%32),1-U[:,1]); np.add.at(W,(i,o//32),U[:,1]); return W
+def suivre(V,T,W,P,F,kn=.030,lam=.030):   # (10.658) à quel point d'origine tient chaque point de la version légère : le plus proche, du même côté de l'étoffe, et d'accord avec ses voisins (la manche posée contre l'ourlet ne s'y accroche plus)
+    F=np.asarray(F); d,c=cKDTree(np.c_[V,nor(V,T)*kn]).query(np.c_[P,nor(P,F)*kn],k=40); E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); E=np.concatenate([E,E[:,::-1]]); n=np.maximum(1,np.bincount(E[:,0],minlength=len(P)))[:,None]; X=W[c[:,0]]; j=c[:,0]; C_=W[c]
+    for _ in range(40):
+        M=np.stack([np.bincount(E[:,0],X[E[:,1],a],minlength=len(P)) for a in range(W.shape[1])],1)/n; b=(d+lam*np.abs(C_-M[:,None]).sum(2)).argmin(1); j2=c[np.arange(len(P)),b]
+        if (j2==j).all(): break
+        j=j2; X=W[j]
+    return j
 def region(n,k,nf,nl):
     for s,q in (('',nf),('_l',nl)): t=T[k]; u=np.unique(t); r=np.full(len(V),-1); r[u]=np.arange(len(u)); P,F=reduire(V[u],r[t],q*2); kn=.006; met(n+s,P,F,W[u][cKDTree(np.c_[V[u],NV[u]*kn]).query(np.c_[P,nor(P,np.asarray(F))*kn])[1]])   # (la normale compte : les deux lèvres se touchent)
 region('tete',wm('tete','machoire','paup0','paup1','cou','plume','cape')>.06,60000,9000)
@@ -44,7 +52,7 @@ for n,k in (('veste','v'),('pantalon','p')):
         w=poids(Q,q,10); 
         for s in '01': w[:,IO['tibia'+s]]+=w[:,IO['pied'+s]]; w[:,IO['pied'+s]]=0
         x=w[:,IO['buste']]; w[:,IO['bassin']]+=x; w[:,IO['buste']]=0; zo=np.median(vV[np.unique(R['v_B'])][vQ[np.unique(R['v_B'])][:,2]<zu][:,2]); t=t[P[t][:,:,2].min(1)<zo+(.045 if hz-HB_["bas"]<hz else .018)]   # le haut du pantalon, sous le pull : inutile
-    U=patron(Q,R[k+'_B'],w,k=='v'); O[n+'_P']=U.astype('f4'); met(n,P,t,w); PV.append(P); PU.append(U); a_=np.linalg.norm(np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]),axis=1).sum()/2; P2,F2=reduire(P,t,(11000 if k=='v' else 8000)*2); met(n+'_l',P2,F2,w[cKDTree(P).query(P2)[1]]); O[n+'_l_P']=U[cKDTree(P).query(P2)[1]].astype('f4')
+    U=patron(Q,R[k+'_B'],w,k=='v'); O[n+'_P']=U.astype('f4'); met(n,P,t,w); PV.append(P); PU.append(U); a_=np.linalg.norm(np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]),axis=1).sum()/2; P2,F2=reduire(P,t,(11000 if k=='v' else 8000)*2); ii=suivre(P,t,w,P2,F2); met(n+'_l',P2,F2,w[ii]); O[n+'_l_P']=U[ii].astype('f4')
 # le col : une bande rabattue autour du cou, ouverte devant, deux pointes
 N=nor(vV,vT); be=R['v_B']; b=np.unique(be); b=b[vQ[b][:,2]>nz-.06]; b=b[np.abs(vQ[b][:,0])<.10]; L=vV[b]; cc=L.mean(0); ax=J['tete']-J['cou']; ax/=np.linalg.norm(ax); ax=ax*.8+np.array([0,0,.2]); ax/=np.linalg.norm(ax); fx=np.array([1.,0,0]); fy=np.cross(ax,fx); an=np.arctan2((L-cc)@fx,-((L-cc)@fy)); o=np.argsort(an); an=an[o]; L=L[o]; print('encolure',len(L),cc.round(3))
 bv=BVHTree.FromPolygons(vV.tolist(),vT.tolist()); OUV=dict(chemise=.03,v=.42).get(HB['col'],0); th=np.r_[np.linspace(OUV,.75,22),np.linspace(.75,2*np.pi-.75,110)[1:-1],np.linspace(2*np.pi-.75,2*np.pi-OUV,22)]; ag=(th+np.pi)%(2*np.pi)-np.pi
@@ -184,7 +192,7 @@ AN=np.arctan(ECART); lb_=I['os']
 Uv=O['veste_P'].astype(float); E=np.concatenate([vT[:,[0,1]],vT[:,[1,2]],vT[:,[2,0]]]); c1=np.maximum(1,np.bincount(E.ravel(),minlength=len(vV)))[:,None]; V1=vV.copy()
 for _ in range(30): V1+=.5*(np.stack([np.bincount(E[:,0],V1[E[:,1],a],minlength=len(V1))+np.bincount(E[:,1],V1[E[:,0],a],minlength=len(V1)) for a in range(3)],1)/c1-V1)
 sL=lambda u:(lambda q:q*q*(3-2*q))(np.clip(u,0,1)); mc=sL(Uv[:,7]/.010+.5); on=lambda x,p:np.abs(np.sin(np.pi*x/p))**.62; pf=(1-mc)*on(Uv[:,2]-Uv[:,2].min(),.050)+mc*on(Uv[:,6],.044); pf*=.25+.75*sL(np.abs(Uv[:,7])/.016); bo_=sL((Uv[:,3]-.004)/.014); bh=np.unique(R['v_B']); hb=vQ[:,2]>nz-.03
-Vb=V1.copy(); N1=nor(V1,vT); V1=V1+N1*(.0035+.0125*pf*np.where(hb,.3,bo_))[:,None]; met('doudoune',V1,vT,O['veste_U']); O['doudoune_P']=O['veste_P']; P2,F2=reduire(V1,vT,22000); ii=cKDTree(V1).query(P2)[1]; met('doudoune_l',P2,F2,O['veste_U'][ii]); O['doudoune_l_P']=O['veste_P'][ii]
+Vb=V1.copy(); N1=nor(V1,vT); V1=V1+N1*(.0035+.0125*pf*np.where(hb,.3,bo_))[:,None]; met('doudoune',V1,vT,O['veste_U']); O['doudoune_P']=O['veste_P']; P2,F2=reduire(V1,vT,22000); ii=suivre(V1,vT,dense(O['veste_U']),P2,F2); met('doudoune_l',P2,F2,O['veste_U'][ii]); O['doudoune_l_P']=O['veste_P'][ii]
 bv=BVHTree.FromPolygons(V1.tolist(),vT.tolist())
 pr=[(.004,-.030),(.018,-.032),(.029,-.020),(.031,-.002),(.026,.014),(.014,.022),(.002,.016),(-.002,.004)]; G_,rad,b_=lisere('echarpe',pr,.7); a_=np.linspace(0,2*np.pi,len(b_),endpoint=False)
 for j in range(len(pr)): G_[:,j]+=rad*(.0032*np.sin(a_*3+j*.9)+.0016*np.sin(a_*8+j))[:,None]+ax*(.0040*np.sin(a_*2+1+j*.2)-.010*np.cos(a_))[:,None]
@@ -245,7 +253,7 @@ for q_ in (-1,1):
     lis=np.stack([(R_*w_[:,None]).sum(0)/w_.sum() for w_ in (np.exp(-((zq[be]-z_)/.030)**2) for z_ in zz)]); k_=1-sL((np.abs(xq[ou_])-wo[ou_]-.006)/.038)
     Vb[ou_,0]+=(xq[ou_]+np.interp(zq[ou_],zz,lis[:,0])-Vb[ou_,0])*k_; Vb[ou_,1]+=(np.interp(zq[ou_],zz,lis[:,1])+(np.abs(xq[ou_])-wo[ou_])*.18-Vb[ou_,1])*k_*.8
 vT=vT[~((dv[vT].all(1))&(np.abs(xq[vT])<(wo-.0035)[vT]).all(1)&(np.sign(xq[vT]).sum(1)**2<10))]
-met('bomber',Vb,vT,O['veste_U']); O['bomber_P']=Pb_; P2,F2=reduire(Vb,vT,22000); ii=cKDTree(Vb).query(P2)[1]; met('bomber_l',P2,F2,O['veste_U'][ii]); O['bomber_l_P']=Pb_[ii]
+met('bomber',Vb,vT,O['veste_U']); O['bomber_P']=Pb_; P2,F2=reduire(Vb,vT,22000); ii=suivre(Vb,vT,dense(O['veste_U']),P2,F2); met('bomber_l',P2,F2,O['veste_U'][ii]); O['bomber_l_P']=Pb_[ii]
 pr=[(.0062,-.027),(.0104,-.009),(.0098,.005),(.0082,.017),(.0045,.0240),(-.0005,.0225),(-.003,.012),(-.004,-.002)]; bv=BVHTree.FromPolygons(Vb.tolist(),vT.tolist()); G_,rad,b_=lisere('colb',pr,.7); vT=vT0; coque('colb',G_,.0020,.65,True,tour=np.repeat(rad,len(pr),0)); c_=O['colb_V'][O['colb_T']].mean(1); O['colb_T']=O['colb_T'][~((np.abs(c_[:,0])<.030)&(c_[:,1]<O['colb_V'][:,1].mean()))]
 pr=[(.004,-.012),(.0075,-.002),(.0060,.010),(.0045,.024),(.0005,.030),(-.003,.026),(-.004,.012)]; bv=BVHTree.FromPolygons(vV.tolist(),vT.tolist()); G_,rad,b_=lisere('colc',pr,.7); coque('colc',G_,.0020,.65,True,tour=np.repeat(rad,len(pr),0))
 bz=np.median(vV[bh][vQ[bh][:,2]<zu][:,2]); k=(np.abs(vV[:,2]-bz-.022)<.030)&(Uv[:,7]<0); c_=vV[k][:,:2].mean(0); an2=np.arctan2(vV[k][:,0]-c_[0],-(vV[k][:,1]-c_[1])); r2=np.linalg.norm(vV[k][:,:2]-c_,axis=1); a_=np.linspace(-np.pi,np.pi,100,endpoint=False); rr=np.array([r2[np.abs((an2-a+np.pi)%(2*np.pi)-np.pi)<.10].max() for a in a_])
@@ -253,7 +261,7 @@ for _ in range(6): rr=(np.roll(rr,1)+np.roll(rr,-1)+2*rr)/4
 Pp_=O['pantalon_V'].astype(float); kp=np.abs(Pp_[:,2]-bz-.020)<.024; ap=np.arctan2(Pp_[kp][:,0]-c_[0],-(Pp_[kp][:,1]-c_[1])); rp_=np.linalg.norm(Pp_[kp][:,:2]-c_,axis=1); rp=np.array([rp_[np.abs((ap-a+np.pi)%(2*np.pi)-np.pi)<.14].max() for a in a_])
 for _ in range(6): rp=(np.roll(rp,1)+np.roll(rp,-1)+2*rp)/4
 rr=np.minimum(rr,rp+.0075); Vc=vV.copy(); av_=np.arctan2(Vc[:,0]-c_[0],-(Vc[:,1]-c_[1])); rv=np.linalg.norm(Vc[:,:2]-c_,axis=1); li_=np.interp(av_,np.r_[a_,np.pi],np.r_[rr,rr[0]])+1.1*np.maximum(0,Vc[:,2]-bz-.042); kk=(Uv[:,7]<0)&(rv>li_)&(Vc[:,2]<bz+.12); Vc[kk,:2]=c_+(Vc[kk,:2]-c_)*(li_/rv)[kk][:,None]
-met('combi',Vc,vT,O['veste_U']); O['combi_P']=O['veste_P']; P2,F2=reduire(Vc,vT,22000); ii=cKDTree(Vc).query(P2)[1]; met('combi_l',P2,F2,O['veste_U'][ii]); O['combi_l_P']=O['veste_P'][ii]
+met('combi',Vc,vT,O['veste_U']); O['combi_P']=O['veste_P']; P2,F2=reduire(Vc,vT,22000); ii=suivre(Vc,vT,dense(O['veste_U']),P2,F2); met('combi_l',P2,F2,O['veste_U'][ii]); O['combi_l_P']=O['veste_P'][ii]
 G_=np.stack([np.stack([c_[0]+(rr+e)*np.sin(a_),c_[1]-(rr+e)*np.cos(a_),np.full(100,bz+z)],1) for e,z in ((-.004,.043),(.0040,.042),(.0052,.036),(.0052,.006),(.0040,.000),(-.004,-.001))],1); coque('ceinture',G_,.0015,.7,True,tour=np.repeat(np.stack([np.sin(a_),-np.cos(a_),0*a_],1),6,0)); O['ceinture_U']=seul(len(O['ceinture_V']),'bassin').astype('f4')
 def rabat(P,w):
     P=P.astype(float).copy()

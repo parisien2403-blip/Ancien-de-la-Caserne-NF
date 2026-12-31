@@ -76,6 +76,8 @@ function construireResto(A, L, scene, R) {
   if (!SANS_PNJ) { const T = R.assis.slice(0, peu ? 3 : R.assis.length); T.forEach(([k, mo], i) => { const p = PL[k], m = qui(i, mo); pl(m, p[0], (p[7] || 0) + p[3] - m.userData.hipY + .02, -p[1], p[2], "assis"); AS.push({ m, i }); prises.add(k); const t = ftPlateau(R); t.position.set(p[4], (p[7] || 0) + p[6], p[5]); t.rotation.y = p[2]; for (const a of R.repas(i)) ftPoser(t, a); scene.add(t); t.userData.dyn = true; });
     if (!peu) for (const [x, y, mo, i] of R.file) FI.push(pl(qui(i, mo), x, 0, y, PI, "debout")); }
   for (const k of prises) L.tabourets[k] = [999, 999, 0, .47];
+  /* (10.658) la bande mange avec nous : ce dont copains.js a besoin, et jamais à la table d'un client */
+  L.resto = { R, PL, prises, scene, niv, ftPlateau, ftPoser, ftPlat, ftM }; L.siegeOccupe = k => !!(M && M.copains && L.resto.table && L.resto.table(k).some(q => prises.has(q)));
   L.limites = (x, z) => lim(x, z, niv()) && !FI.some(m => hypot(m.position.x - x, m.position.z - z) < .42);
   L.nivPlace = R.niv ? (k, p) => !!(PL[k] && PL[k][7]) === !!niv(p) : null; if (R.hauteur) L.hauteur = R.hauteur;
   L.contraindreCam = R.cam || (pos => { pos.x = max(-7.6, min(7.6, pos.x)); pos.y = max(.6, min(pos.y, 4.1)); pos.z = max(-YM + .5, min(-.35, pos.z)); return true; });
