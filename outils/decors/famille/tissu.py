@@ -68,10 +68,13 @@ sub=1 if 'vite' in sys.argv else 2; nf=46 if sub==1 else 60; O={}; I_=np.nonzero
 kp=(c[:,2]<hz+max(.055,.080-HB['bas']))&(ft[T].mean(1)<.30)&(br[T].mean(1)<.2); P,Q,q,X,be,bo=piece('pantalon',kp,lambda Q,X:HB['pg']+.004*np.clip((hz-.05-Q[:,2])/.25,0,1),4*sub*sub,sub)
 fx=np.maximum(np.clip((Q[:,2]-hz-.015)/.02,0,1),ourlet(Q,be,lambda p:p[:,2]<hz-.2,.008)); g=Q[:,0]<0; h=Q[:,2]>hz-.10; lj=lambda E:np.where(Q[E].mean(1)[:,2]<hz-.08,1.035,1.01)
 R=np.load('brut_p.npy') if 'suite' in sys.argv else calcul('pantalon',P,Q,q,fx,[(I_((X['ja']<.8)&g)[0],UJ[0],.005,.03),(I_((X['ja']<.8)&~g)[0],UJ[1],.005,.03),(I_((X['ja']>=.8)&g)[0],JB[0],.005,.05),(I_((X['ja']>=.8)&~g)[0],JB[1],.005,.05)],nf,lj,FL,[(I_(g&~h)[0],JB[1],.004,.012),(I_(~g&~h)[0],JB[0],.004,.012)]); np.save('brut_p.npy',R); O.update(p_V=R,p_Q=Q,p_F=q,p_B=be); PA=arbre_(R,q); print('pantalon',len(R),R.min(0).round(3),R.max(0).round(3))
-zb=hz-HB['bas']; kv=(c[:,2]>zb)&(c[:,2]<nz+.004)&~((ja[T].mean(1)>.80)&(c[:,2]<hz-.05)); P,Q,q,X,be,bo=piece('veste',kv,lambda Q,X:.007+HB['g']*(1-X['br'])*np.clip((nz-.03-Q[:,2])/.12,.15,1)-X['br']*.0035*np.clip((np.abs(Q[:,0])-np.abs(Q[:,0]).max()+.035)/.02,0,1)+HB['m']*X['br']*np.clip((np.abs(Q[:,0]).max()-.028-np.abs(Q[:,0]))/.05,0,1),5*sub*sub,sub)
-fx=np.clip((Q[:,2]-(nz-.030))/.02,0,1)*(np.abs(Q[:,0])<.075); fx=np.maximum(fx,ourlet(Q,be,lambda p:np.abs(p[:,0])>.20,.008)); m=X['br']>.35; g=Q[:,0]<0; to=X['br']<.75; zq=Q[:,2]; dc=np.abs(Q[:,0]); bx=dc[X['br']>.5].max()
+zb=hz-HB['bas']; kv=(c[:,2]>zb)&(c[:,2]<nz+.004)&~((ja[T].mean(1)>.80)&(c[:,2]<hz-.05)); CO=HB.get('court')
+if CO:   # les manches courtes : on s'arrête à mi-bras
+    A_,B_=JD['upperarm01.L'],JD['lowerarm01.L']; u_=(B_-A_)/np.linalg.norm(B_-A_)**2; cc_=c*[1,1,1]; cc_[:,0]=np.abs(cc_[:,0]); kv&=~((br[T].mean(1)>.25)&((cc_-A_)@u_>CO))
+P,Q,q,X,be,bo=piece('veste',kv,lambda Q,X:.007+HB['g']*(1-X['br'])*np.clip((nz-.03-Q[:,2])/.12,.15,1)-(0 if CO else 1)*X['br']*.0035*np.clip((np.abs(Q[:,0])-np.abs(Q[:,0]).max()+.035)/.02,0,1)+HB['m']*X['br']*(1 if CO else np.clip((np.abs(Q[:,0]).max()-.028-np.abs(Q[:,0]))/.05,0,1)),5*sub*sub,sub)
+fx=np.clip((Q[:,2]-(nz-.030))/.02,0,1)*(np.abs(Q[:,0])<.075); fx=np.maximum(fx,ourlet(Q,be,lambda p:np.abs(p[:,0])>(.12 if CO else .20),.008)*(.55 if CO else 1)); m=X['br']>.35; g=Q[:,0]<0; to=X['br']<.75; zq=Q[:,2]; dc=np.abs(Q[:,0]); bx=dc[X['br']>.5].max()
 def lj(E):   # le bord-côte serre, le reste a de l'ampleur et blouse au-dessus
-    z=zq[E].mean(1); r=X['br'][E].mean(1); x=dc[E].mean(1); s=np.clip((z-(zb+.030))/.012,0,1); u=(.86+(HB['am']-.86)*s)*(1-r)+r*np.where(x>bx-.026,.88,HB['am2']); return u
+    z=zq[E].mean(1); r=X['br'][E].mean(1); x=dc[E].mean(1); s=np.clip((z-(zb+.030))/.012,0,1); u=(.86+(HB['am']-.86)*s)*(1-r)+r*np.where((x>bx-.026)&(not CO),.88,HB['am2']); return u
 R=np.load('brut.npy') if 'suite' in sys.argv else calcul('veste',P,Q,q,fx,[(I_(X['br']<.04)[0],TR,.006,.04),(I_((X['br']>=.04)&(X['br']<.8)&g)[0],UN[0],.006,.03),(I_((X['br']>=.04)&(X['br']<.8)&~g)[0],UN[1],.006,.03),(I_((X['br']>=.8)&g)[0],AR[0],.005,.04),(I_((X['br']>=.8)&~g)[0],AR[1],.005,.04)],nf,lj,FL,[(I_(~m&(Q[:,2]<hz+.08))[0],PA,.004,.05)]); 
 np.save('brut.npy',R)
 def tombe(R,sg):   # un tissu épais ne moule pas : devant et derrière, il va droit d'une épaule à l'autre et tombe à plomb
