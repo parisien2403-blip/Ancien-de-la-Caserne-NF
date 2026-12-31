@@ -1,0 +1,8 @@
+#!/bin/bash
+# (10.664) On frappe à la porte, un coup à la fois (le jeu les cale sur le geste). bash bande_toc.sh <dossier 100-CC0-wood-metal-SFX>  → public/sons/hante/toc1-3 (le doigt, tout près), toque1-3 (la réponse, de l'autre côté)
+# Sources : 100 CC0 wood and metal SFX (rubberduck, OpenGameArt), CC0 : wood_hit_05, wood_hit_07, wood_hammer_01, wood_close_01
+set -e; D="$(cd "$(dirname "$0")/../../public/sons/hante" && pwd)"; cd "$1"; F="aresample=44100,aformat=channel_layouts=mono"; S="-ac 1 -ar 44100 -b:a 80k"; I="ffmpeg -nostdin -v error -y"
+i=0; for q in "05 1.0 07 0.9" "05 1.07 07 0.95" "05 0.94 07 1.0"; do set -- $q; i=$((i+1))   # l'os sur le bois : l'attaque claire, le panneau creux derrière
+ $I -i wood_hit_$1.ogg -i wood_hit_$3.ogg -filter_complex "[0]$F,rubberband=pitch=$2,volume=1.0,apad=pad_dur=0.4[a];[1]$F,rubberband=pitch=$4,volume=0.55,apad=pad_dur=0.4[b];[a][b]amix=inputs=2:duration=longest:normalize=0,highpass=f=160,equalizer=f=1100:t=q:w=1.2:g=5,aecho=0.9:0.5:23|41:0.18|0.10,alimiter=limit=0.9,volume=0.95,atrim=0:0.5,afade=t=out:st=0.3:d=0.2" $S "$D/toc$i.mp3"; done
+i=0; for q in "wood_hammer_01 0.80 wood_close_01 0.8" "wood_hammer_01 0.76 wood_close_02 0.78" "wood_hit_05 0.62 wood_close_01 0.72"; do set -- $q; i=$((i+1))   # plus lourd, lent, dans une pièce vide
+ $I -i $1.ogg -i $3.ogg -filter_complex "[0]$F,rubberband=pitch=$2,apad=pad_dur=1[a];[1]$F,rubberband=pitch=$4,volume=0.7,apad=pad_dur=1[b];[a][b]amix=inputs=2:duration=longest:normalize=0,highpass=f=90,lowpass=f=1500,equalizer=f=480:t=q:w=1:g=5,aecho=0.85:0.75:60|110|190:0.35|0.25|0.16,alimiter=limit=0.9,volume=0.98,atrim=0:1.1,afade=t=out:st=0.7:d=0.4" $S "$D/toque$i.mp3"; done
