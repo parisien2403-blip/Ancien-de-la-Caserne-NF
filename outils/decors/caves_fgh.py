@@ -7,7 +7,8 @@ C, TM, HC = .70, .10, 2.18; RG = np.random.default_rng(11)
 for n, c, t in (('kb1', '#74402f', 'taille'), ('kb2', '#84503b', 'taille'), ('kb3', '#5e3428', 'taille'), ('kb4', '#94614a', 'taille'), ('kb5', '#4a2d25', 'taille'), ('kjt', '#6e6455', 'taille'), ('ktr', '#2b211b', None), ('kp1', '#978b74', 'taille'), ('kp2', '#978b74', 'taille'), ('kp3', '#978b74', 'taille'), ('kp4', '#978b74', 'taille'), ('kpb', '#5c5648', None),
     ('kt1', '#574433', 'taille'), ('kt2', '#574433', 'taille'), ('kt3', '#574433', 'taille'), ('kt4', '#574433', 'taille'), ('kca', '#75695a', None), ('kc2', '#8c8170', None), ('kpl', '#7d7463', 'taille'), ('kp0', '#978b74', 'taille'), ('kbo', '#5a4430', 'bois'), ('kb6', '#4a3727', 'bois'), ('kb7', '#6c5239', 'bois'), ('kb8', '#3a2b20', 'bois'), ('kbg', '#544b40', 'bois'),
     ('kro', '#a3170f', None), ('kr2', '#7d130d', None), ('kfe', '#3b3431', None), ('kru', '#6d3a20', None), ('kr3', '#8a4c28', None), ('kfo', '#4d4b49', None), ('kcu', '#7a4a30', None), ('kci', '#151413', None), ('kdo', '#c9b98e', None), ('kla', '#8f7437', None),
-    ('kc1', '#a67c4d', 'taille'), ('kk2', '#8d683f', 'taille'), ('kk3', '#6f5232', 'taille'), ('kad', '#c0a878', None), ('kma', '#a99c86', 'taille'), ('kms', '#7f6a4e', 'taille'), ('kmr', '#5b6c86', None), ('kar', '#59351f', 'bois'), ('ka2', '#452818', 'bois'), ('kmi', '#707a7c', None), ('kve', '#40543c', None), ('kv2', '#5d6a60', None), ('kpp', '#b9ab88', None), ('ktx', '#6b2a2a', 'taille'), ('kch', '#141210', None), ('kbl', '#33506b', None), ('kem', '#bdb6a2', None), ('klu', '#ffe2a8', None)): mat(n, c, refl=.1, rough=.95, tex=t, ech=1.3)
+    ('kc1', '#a67c4d', 'taille'), ('kk2', '#8d683f', 'taille'), ('kk3', '#6f5232', 'taille'), ('kad', '#c0a878', None), ('kma', '#a99c86', 'taille'), ('kms', '#7f6a4e', 'taille'), ('kmr', '#5b6c86', None), ('kar', '#59351f', 'bois'), ('ka2', '#452818', 'bois'), ('kmi', '#707a7c', None), ('kve', '#40543c', None), ('kv2', '#5d6a60', None), ('kpp', '#b9ab88', None), ('ktx', '#6b2a2a', 'taille'), ('kch', '#141210', None), ('kbl', '#33506b', None), ('kem', '#bdb6a2', None), ('klu', '#ffe2a8', None),
+    ('nro', '#c0281e', None), ('nja', '#e6b832', None), ('nbl', '#2f559f', None), ('nvt', '#2f8048', None), ('nog', '#e58427', None), ('nrs', '#eaa3b0', None), ('nbc', '#f0e9d6', None), ('nma', '#7c4c26', None), ('ngr', '#8e1326', None), ('nlm', '#a9c7ae', None), ('nal', '#a3a7aa', None), ('nac', '#b98d34', None), ('nfe', '#5a5654', None), ('npe', '#c58f6b', None), ('nbo', '#26272c', None)): mat(n, c, refl=.1, rough=.95, tex=t, ech=1.3)
 # ------------------------------------------------------------------ le plan (en carreaux de 70 cm)
 COUL = [(0, -7, 2, 13), (0, 11, 6, 13), (4, 11, 6, 26), (4, 24, 22, 26), (20, 20, 22, 26), (20, 20, 42, 22), (6, 16, 10, 18), (12, 26, 14, 30)]
 ESC = [('F', (2, -2, 7, 0), (1, 0)), ('G', (-1, 24, 4, 26), (-1, 0)), ('H', (35, 15, 37, 20), (0, -1))]   # six marches de béton à chaque fois ; F et H arrivent par le côté : le couloir continue après, avec encore des portes
@@ -17,7 +18,7 @@ PIECES = [((-4, 1, 0, 4), ('x', 0, 2.5), 'g', ('matelas', 'carton', 0)), ((-4, 5
     ((2, 1, 5, 4), ('x', 2, 2.5), 'c', ()), ((2, 5, 5, 8), ('x', 2, 6.5), 'g', ('carton', 'tonneau', 3)), ((1, 14, 4, 17), ('x', 4, 15.5), 'g', ('tonneau', 'malle', 0)),
     ((1, 18, 4, 21), ('x', 4, 19.5), 'a', ('rideau', 'armoire', 1)), ((6, 12, 9, 15), ('x', 6, 13.5), 'c', ()), ((6, 19, 9, 22), ('x', 6, 20.5), 'g', ('armoire', 'bache', 2)),
     ((10, 15, 13, 18), ('x', 10, 17), 'g', ('malle', 'matelas', 3)), ((10, 21, 13, 24), ('y', 24, 11.5), 'g', ('matelas', 'bache', 0)), ((14, 21, 17, 24), ('y', 24, 15.5), 'g', ('bache', 'matelas', 1)),
-    ((5, 26, 8, 29), ('y', 26, 6.5), 'g', ('planche', 'carton', 2)), ((9, 26, 12, 29), ('y', 26, 10.5), 'c', ()), ((15, 26, 18, 29), ('y', 26, 16.5), 'g', ('carton', 'planche', 3)),
+    ((5, 26, 8, 29), ('y', 26, 6.5), 'g', ('planche', 'carton', 2)), ((9, 26, 12, 29), ('y', 26, 10.5), 'n', ()), ((15, 26, 18, 29), ('y', 26, 16.5), 'g', ('carton', 'planche', 3)),
     ((19, 26, 22, 29), ('y', 26, 20.5), 'c', ()), ((12, 30, 15, 33), ('y', 30, 13), 'a', ('tonneau', 'rideau', 0)), ((22, 23, 25, 26), ('x', 22, 24.5), 'g', ('rideau', 'tonneau', 1)),
     ((23, 17, 26, 20), ('y', 20, 24.5), 'c', ()), ((27, 17, 30, 20), ('y', 20, 28.5), 'g', ('armoire', 'malle', 2)), ((31, 17, 34, 20), ('y', 20, 32.5), 'g', ('malle', 'armoire', 3)),
     ((27, 22, 30, 25), ('y', 22, 28.5), 'g', ('matelas', 'malle', 0)), ((31, 22, 34, 25), ('y', 22, 32.5), 'g', ('bache', 'armoire', 1)), ((-4, -6, 0, -3), ('x', 0, -4.5), 'g', ('planche', 'bache', 2)),
@@ -160,6 +161,7 @@ def porte(ax, c, v, etat, num, vers):   # vers : +1/-1, le côté du couloir ; l
         w = LP/2
         for s in S2: bx(*sorted((s*w, s*(w-.055))), -.115, -.02, 0, HP, 'kb8', .006, 9)   # le dormant
         bx(-w, w, -.115, -.02, HP-.07, HP, 'kb8', .006, 9)
+        if etat == 'n': return   # (la cave NAVARRE : son battant s'ouvre vraiment, c'est une pièce à part, voir h_pnav)
         if etat == 'a': planches(num, w, .42, abime=1, couche=1); return
         a = dict(c=0, o=RG.uniform(.35, .6), g=RG.uniform(1.35, 1.75))[etat]; pi_ = -w+.06
         with G.at(pi_, -.045, 0, rz=a): planches(num, w, 0, etat != 'c', cad=etat == 'c')
@@ -260,7 +262,65 @@ def h_rideau():   # l'étagère : en haut les bocaux, en bas un vieux rideau
         bocal(x, y, z, .040, .15, ('kv2', 'kve', 'kem')[i % 3]) if q < 3 else lathe(x, y, z, [(.036, 0), (.036, .17), (.014, .22), (.014, .29)], 'kve', 10, L=9)
     carton(-.10, .02, 1.682, .40, .28, .22, .1, 0, 'kk2'); lisr([(-.42, -.235, .89), (.42, -.235, .89)], .007, 'kru', 6, 1)
 def h_tissu(): nappe([[(x, .022*math.sin(x*44)*(.5+.5*(1-z/.9))+.006*math.sin(x*97), z) for x in np.linspace(0, .84, F3(60, 34, 16))] for z in np.linspace(.03, .885, F3(8, 5, 3))], 'ktx', vers=(0, -1, 0), L=9, double=True)
-CACHE = ['matelas', 'carton', 'armoire', 'vantail', 'bache', 'tonneau', 'couvercle', 'malle', 'couvmalle', 'planche', 'rideau', 'tissu']
+# ------------------------------------------------------------------ (10.656) la cave NAVARRE : le battant, le gros cadenas, la clé cachée sous la porte, la main qui la cherche, et le garde-manger
+def lathe_t(p, d, prof, m, _=0): d = np.array(d, float); d /= np.linalg.norm(d); a = np.cross(d, (1, 0, 0) if abs(d[0]) < .9 else (0, 1, 0)); a /= np.linalg.norm(a); b = np.cross(d, a); k = F3(20, 12, 8); nappe([[tuple(np.array(p)+d*h+r*(math.cos(t)*a+math.sin(t)*b)) for t in np.linspace(0, 2*pi, k+1)] for r, h in prof], m, L=9)
+def h_pnav(): planches('30', LP/2, 0, 0)   # l'axe : les gonds
+def h_gcad():   # le gros cadenas de laiton, l'anse à part ; le trou de la serrure vers -y
+    lz_ = lambda a, b, c, d, e, f, m, k=.006: bx(a, b, c, d, e, f, m, k, 9)
+    lz_(-.047, .047, -.020, .020, -.100, 0, 'nac', .010); [lz_(-.050, .050, -.0225, .0225, z, z+.008, 'kla', .003) for z in (-.095, -.013)]; [boule(s*.036, -.021, z, .0045, 'kla', (1, .6, 1), 8, 5) for s in S2 for z in (-.078, -.026)]
+    lathe_t((0, -.020, -.052), (0, -1, 0), [(.018, 0), (.018, .003), (.014, .005), (0, .005)], 'kla', F3(20, 14, 9)); boule(0, -.0245, -.048, .0052, 'kci', (1, .4, 1), 9, 6); bx(-.0022, .0022, -.0262, -.0235, -.064, -.050, 'kci', .0005, 9)
+def h_ganse(): tube([(-.028, 0, -.03), (-.028, 0, .034)]+[(-.028*math.cos(t), 0, .034+.030*math.sin(t)) for t in np.linspace(.25, pi-.25, 9)]+[(.028, 0, .034), (.028, 0, .002)], .0078, 'nal', F3(12, 8, 6), L=9)
+def h_gcle():   # la clé de fer : la pointe à l'origine, l'anneau vers -y
+    lathe_t((0, 0, 0), (0, -1, 0), [(0, 0), (.0040, .001), (.0046, .006), (.0040, .010), (.0040, .062), (.0066, .065), (.0066, .070), (.0045, .073), (.0040, .080)], 'nfe', F3(12, 8, 6)); tube([(.017*math.sin(t), -.097+.017*math.cos(t), 0) for t in np.linspace(0, 2*pi, F3(25, 17, 11))], .0036, 'nfe', F3(9, 7, 5), L=9)
+    [bx(-.0016, .0016, -b, -a, -.019, -.003, 'nfe', .0006, 9) for a, b in ((.004, .009), (.013, .018))]; bx(-.0016, .0016, -.018, -.004, -.010, -.003, 'nfe', .0005, 9); lisr([(.015, -.106, 0), (.030, -.120, -.002), (.034, -.150, -.003), (.020, -.170, -.003)], .0016, 'nro', 5, 3); lisr([(.015, -.106, 0), (.022, -.128, -.002), (.014, -.158, -.003)], .0016, 'nro', 5, 3)
+def h_gmain():   # la main à plat, paume vers le sol, les doigts vers +y ; la manche du bomber
+    X = np.linspace(-pi, pi, F3(21, 15, 11)); nappe([[(u*w*math.sin(t)+dx, y, h*(1+math.cos(t))*.5+z0) for t in X] for y, w, h, dx, z0, u in ((-.010, .024, .040, 0, .012, 1), (.010, .028, .036, 0, .008, 1), (.035, .036, .032, 0, .004, 1), (.060, .041, .029, 0, .002, 1), (.080, .040, .026, 0, .002, 1), (.094, .036, .020, 0, .003, 1), (.098, .020, .010, 0, .006, 1))], 'npe', L=9)
+    for x, l, a in ((-.029, .052, -.10), (-.010, .064, -.03), (.010, .060, .03), (.029, .046, .12)): P = [(x, .078, .014), (x+a*l*.45, .078+l*.5, .020), (x+a*l, .078+l, .012)]; lisr(P, .0092, 'npe', F3(10, 8, 6), 4); boule(*P[-1], .0090, 'npe', (1, 1, .9), 10, 7); boule(P[-1][0], P[-1][1]+.002, .0195, .0058, 'nrs', (1, 1.2, .35), 8, 5)
+    lisr([(.032, .020, .016), (.052, .045, .018), (.056, .072, .012)], .0105, 'npe', F3(10, 8, 6), 4); boule(.056, .073, .012, .0102, 'npe', (1, 1.1, .9), 10, 7)
+    n = F3(26, 16, 10); nappe([[((r+.004*math.sin(y*90+t*2))*math.sin(t), y, .034+(y < -.05)*.012+(r*.80+.004*math.sin(y*70+t*3))*math.cos(t)) for t in np.linspace(pi, -pi, n)] for y, r in ((-.012, .034), (-.014, .038), (-.050, .038), (-.056, .050), (-.10, .060), (-.18, .060), (-.28, .064), (-.42, .068), (-.62, .072))], 'nbo', L=9)
+def bout(x, y, z, m, e, c='nro', k=1.):   # une bouteille : le verre et ce qu'il y a dedans, l'étiquette, la capsule
+    lathe(x, y, z, [(.030*k, 0), (.036*k, .006), (.037*k, .16*k), (.034*k, .185*k), (.016*k, .225*k), (.0135*k, .275*k), (.0155*k, .278*k), (.0155*k, .288*k), (0, .288*k)], m, F3(18, 10, 6), L=9); lathe(x, y, z+.055*k, [(.0372*k, 0), (.0378*k, .001), (.0378*k, .080*k), (.0372*k, .081*k)], e, F3(18, 10, 6), L=9); lathe(x, y, z+.284*k, [(.016*k, 0), (.017*k, .004), (.015*k, .014), (0, .015)], c, F3(14, 9, 6), L=9)
+def boite(x, y, z, r, h, e): lathe(x, y, z, [(r*.97, 0), (r, .004), (r, h-.004), (r*.97, h), (r*.90, h-.003), (0, h-.003)], 'nal', F3(18, 11, 7), L=9); lathe(x, y, z+.010, [(r*1.004, 0), (r*1.012, .001), (r*1.012, h-.021), (r*1.004, h-.02)], e, F3(18, 11, 7), L=9)
+def paquet(x, y, z, w, d, h, m, b='nbc', a=0):   # un paquet de gâteaux : le papier plié aux deux bouts, la bande
+    with G.at(x, y, z, rz=a): bx(-w/2, w/2, -d/2, d/2, 0, h, m, .008, 9); bx(-w/2-.001, w/2+.001, -d/2-.0015, d/2+.0015, h*.30, h*.72, b, .004, 9); LOIN or [G.add([(s*w/2, -d*.42, h*.12), (s*w/2, d*.42, h*.12), (s*(w/2+.014), d*.36, h*.5), (s*(w/2+.014), -d*.36, h*.5)], [np.array([[0, 1, 2, 3], [3, 2, 1, 0]])], m, L=9) for s in S2]
+def h_limo(): bout(0, 0, 0, 'nlm', 'nbc', 'nbl')
+def h_oran(): bout(0, 0, 0, 'nog', 'nja', 'nog')
+def h_gren(): bout(0, 0, 0, 'ngr', 'nbc', 'nro')
+def h_beur(): paquet(0, 0, 0, .20, .062, .070, 'nja', 'nbc')
+def h_gauf(): paquet(0, 0, 0, .19, .070, .095, 'nrs', 'nbc')
+def h_made(): nappe([[(r*1.25*math.cos(t)*(1+.05*math.sin(t*5+z*60)), r*.62*math.sin(t), z) for t in np.linspace(0, 2*pi, F3(25, 15, 9))] for r, z in ((.050, 0), (.066, .012), (.070, .06), (.064, .115), (.040, .140), (.016, .150), (.030, .172), (.040, .182))], 'nma', L=9, double=True); bx(-.050, .050, -.0465, -.040, .034, .094, 'nbc', .004, 9); lisr([(.020*math.cos(t), .014*math.sin(t), .150) for t in np.linspace(0, 2*pi, 10)], .004, 'nro', 5, 1)
+def h_garde():   # dans le repère de la pièce : la grande étagère du fond, celle de droite, et tout ce que maman a rangé
+    e = lambda a: RG.uniform(-a, a); Z = (.10, .48, .86, 1.24, 1.60); A, B = .60, .93
+    [bx(x-.022, x+.022, y-.022, y+.022, 0, 1.86, 'kbo', .004, 9) for x in (-.90, 0, .90) for y in (A+.03, B-.02)]; [bx(-.93, .93, A, B, z-.024, z, 'kb7', .004, 9) for z in Z]; [bx(-.93, .93, A-.008, A, z-.030, z+.004, 'kbo', .002, 9) for z in Z]
+    [bx(x-.020, x+.020, y-.020, y+.020, 0, 1.86, 'kbo', .004, 9) for x in (.69, .90) for y in (-.60, .50)]; [bx(.66, .93, -.64, .58, z-.024, z, 'kb7', .004, 9) for z in Z]
+    CO = ('nro', 'nja', 'nvt', 'nbl', 'nog')
+    for q, (m, l) in enumerate((('nlm', 'nbl'), ('nog', 'nja'), ('ncl' if 0 else 'nma', 'nro'))):   # en bas : trois casiers de bois et leurs douze bouteilles
+        x = -.60+q*.60; [bx(x-.25, x+.25, *y, z, z+.045, 'kb7', .003, 9) for y in ((A+.02, A+.034), (B-.03, B-.016)) for z in (.10, .165, .23)]; [bx(*sorted((x+s*.25, x+s*.236)), A+.02, B-.016, .10, .29, 'kb7', .003, 9) for s in S2]; [bout(x-.18+i*.12, A+.085+j*.085, .104, m, 'nbc', l, .92) for i in range(4) for j in range(3 if not LOIN else 1)]
+    for i in range(F3(14, 14, 9)):   # les conserves et les confitures
+        x = -.84+i*.125*(14/F3(14, 14, 9)); 
+        if abs(x) < .05: continue
+        if i % 7 < 4: [boite(x, A+.11+j*.11, .48+k*.115, .046, .11, CO[(i+j) % 5]) for j in (0, 1) for k in (0, 1)]
+        else: [(lathe(x, A+.10+j*.11, .48, [(.036, 0), (.042, .006), (.042, .085), (.036, .095)], ('ngr', 'nog')[(i+j) % 2], F3(16, 10, 7), L=9), lathe(x, A+.10+j*.11, .573, [(.040, 0), (.041, .003), (.041, .016), (0, .018)], ('nro', 'nbc')[i % 2], F3(16, 10, 7), L=9)) for j in (0, 1)]
+    for i in range(14):   # les boissons, au fond ; le devant est à portée de main
+        x = -.84+i*.13; abs(x) < .05 or bout(x+e(.008), B-.085, .86, *(('nlm', 'nbc', 'nbl'), ('nog', 'nja', 'nog'), ('ngr', 'nbc', 'nro'), ('nma', 'nro', 'nro'))[(i//2) % 4], k=1.05)
+    x = -.80   # les gâteaux
+    for i in range(8):
+        w = .19; m = ('nja', 'nrs', 'nbl', 'nvt', 'nro', 'nja', 'nrs', 'nog')[i]
+        for k in range(3): paquet(x+e(.006), B-.075, 1.24+k*.078, w, .07, .074, m, 'nbc', e(.05))
+        x += .222
+    for q, (x, r, h, m) in enumerate(((-.74, .085, .16, 'nbl'), (-.52, .075, .12, 'nro'), (-.30, .09, .19, 'nja'))): boite(x, .77, 1.60, r, h, m)   # les boîtes en fer, un carton, le sucre
+    carton(.30, .77, 1.60, .36, .26, .20, .08); [bx(.62+i*.075, .688+i*.075, .70, .82, 1.60, 1.76, 'nbc', .006, 9) for i in range(4)]
+    for z, t in ((.10, 0), (.48, 1), (.86, 2), (1.24, 3), (1.60, 1)):   # à droite
+        for i in range(8):
+            y = -.55+i*.145
+            if t == 0: bout(.80, y, z, 'nma', 'nro', 'nro', 1.12); bout(.88, y+.05, z, 'nma', 'nro', 'nro', 1.12)
+            if t == 1: [boite(.80, y, z+k*.10, .052, .095, CO[(i+k+int(z*3)) % 5]) for k in ((0, 1) if z < 1.5 else (0,))]
+            if t == 2: bout(.79+.05*(i % 2), y, z, *(('nog', 'nja', 'nog'), ('nlm', 'nbc', 'nbl'))[i % 2])
+            if t == 3 and i % 2 == 0: [paquet(.80, y+.05, z+k*.072, .20, .16, .068, ('nro', 'nbl', 'nvt', 'nja')[(i//2+k) % 4], 'nbc', pi/2+e(.06)) for k in range(4)]
+    nappe([[((.20+.03*math.sin(t*3))*k*math.cos(t)-.70, (.17+.02*math.sin(t*4+1))*k*math.sin(t)+.34, z) for t in np.linspace(0, 2*pi, F3(29, 18, 11))] for k, z in ((.80, 0), (1, .05), (1.02, .22), (.86, .36), (.60, .43), (.72, .47))], 'kc1', L=9, double=True); [boule(-.70+e(.09), .34+e(.08), .40+e(.02), .036, 'npe', (1.2, 1, .9), 9, 6) for _ in range(9)]   # le sac de pommes de terre
+    tube([(-.60, .42, 2.08), (.40, .42, 2.08)], .008, 'kru', 7, L=9)
+    for i, x in enumerate((-.46, -.32, -.18)): lisr([(x, .42, 2.08), (x, .42, 1.96)], .003, 'kad', 5, 1); lathe(x, .42, 1.70+.02*i, [(0, 0), (.018, .004), (.027, .03), (.029, .12), (.027, .21), (.016, .245), (0, .25)], 'ngr' if i == 1 else 'nma', F3(14, 9, 6), L=9); [lathe(x, .42, 1.75+.02*i+k*.055, [(.0285, 0), (.0305, .003), (.0285, .006)], 'nbc', F3(14, 9, 6), L=9) for k in range(3)]   # les saucissons
+CACHE = ['matelas', 'carton', 'armoire', 'vantail', 'bache', 'tonneau', 'couvercle', 'malle', 'couvmalle', 'planche', 'rideau', 'tissu', 'pnav', 'gcad', 'ganse', 'gcle', 'gmain', 'garde', 'limo', 'oran', 'gren', 'beur', 'gauf', 'made']
 def dedans():
     for i, (r, (ax, c, v), etat, k) in enumerate(PIECES):
         cx, cy = (r[0]+r[2])/2*C, (r[1]+r[3])/2*C; vers = 1 if (ax == 'x' and c == r[2]) or (ax == 'y' and c == r[3]) else -1; rz = {('x', 1): pi/2, ('x', -1): -pi/2, ('y', -1): 0, ('y', 1): pi}[ax, vers]
@@ -308,7 +368,7 @@ if __name__ == '__main__':
     else:
         scene(); fond((1, 1, 1), 0); o, D = poser('b_ca'); fil(D); [lampe((x*C, y*C, 1.80), 80*k, (1, 1, 1), .05) for x, y, k in LUM]
         for r, (ax, c, v), e, k in PIECES:   # derrière les portes, il ne reste que ce qui passe du couloir, et un peu de jour gris d'un soupirail
-            e != 'c' and lampe(((r[0]+r[2])/2*C, (r[1]+r[3])/2*C, 1.35), 30, (1, 1, 1), .22)
+            e == 'n' and lampe(((r[0]+r[2])/2*C, (r[1]+r[3])/2*C-.1, 1.80), 75, (1, 1, 1), .05); e in 'oga' and lampe(((r[0]+r[2])/2*C, (r[1]+r[3])/2*C, 1.35), 30, (1, 1, 1), .22)
         for nom, r, d in ESC: lampe(((r[0]+r[2])/2*C+d[0]*.9, (r[1]+r[3])/2*C+d[1]*.9, 2.75), 60, (1, 1, 1), .25)
         c_ = bpy.context.scene.cycles; c_.max_bounces = 5; c_.diffuse_bounces = 4; c = cuire(o, SPP); print('cuit', round(time.time()-t1), 's', flush=True); c = remplir(D, c); J = lisse(D, c, r=.05).mean(1, keepdims=True); print(np.percentile(J, [2, 25, 50, 75, 98]).round(4)); J = 2.5*(1-np.exp(-J*.55))+.012; D['J'] = np.repeat(J, 3, 1); bord(D); D0['b_ca'] = D
         scene(); fond((1, 1, 1), .9); o, D = poser('b_h'); fil(D); bpy.ops.mesh.primitive_plane_add(size=80, location=(15, 0, -.002)); c = cuire(o, SPP); c = remplir(D, c); J = lisse(D, c, r=.03).mean(1, keepdims=True); print('cachettes', np.percentile(J, [2, 25, 50, 75, 98]).round(3)); J = J/np.percentile(J, 90); D['J'] = np.repeat(np.clip(J, .03, 1.2), 3, 1); D['L'] = np.zeros((len(D['V']), 3)); D0['b_h'] = D

@@ -38,8 +38,8 @@ CAPS = [((8.4, 18), (8.2, 22), .95), ((8.2, 22), (8.7, 27.2), .95), ((8.7, 27.2)
 PIL = [(x, y) for x in (4.6, 8.75, 12.9) for y in (42.6, 46.)]; RP = .43
 LG = [(6.95, 18.7, 1.2), (9.3, 21.3, .8), (7.55, 24.2, .8), (9.5, 26.2, .8), (8.75, 29.4, 1.), (5.95, 28.9, .7), (4.05, 32.8, .8), (5.4, 35.6, .8), (3.95, 38.2, .8), (12.3, 29.6, .7), (12.35, 33.2, .8), (13.9, 36.6, .8), (12.3, 39., .7), (16.5, 35.3, .8),
     (2.0, 40.1, 1.1), (15.5, 40.1, 1.), (2.0, 48.4, 1.), (15.5, 48.4, 1.1), (8.75, 42.0, 1.1), (8.75, 46.7, 1.1), (4.6, 44.9, .8), (12.9, 43.7, .8), (7.98, 50.8, .8), (8.05, 52.9, 1.1), (9.45, 52.9, 1.1),
-    (7.75, 55.6, 1.), (9.75, 58.2, 1.), (7.75, 60.8, 1.), (9.6, 63.2, 1.), (9.6, 67.0, 1.), (13.9, 67.6, 1.1), (10.1, 70.4, 1.1), (13., 72.9, 1.), (11., 75.6, 1.), (12.75, 77.6, .9), (11.25, 80.6, .8), (12.75, 107.6, 1.), (11.25, 106., .8)]   # les petites lampes, posées par terre
-LH = [(12., 113.7, 2.75, 1.2), (8.4, 15.0, 2.1, .5)]   # la sortie, le palier
+    (7.75, 55.6, 1.), (9.75, 58.2, 1.), (7.75, 60.8, 1.), (9.6, 63.2, 1.), (9.6, 67.0, 1.), (13.9, 67.6, 1.1), (10.1, 70.4, 1.1), (13., 72.9, 1.), (11., 75.6, 1.), (12.75, 77.6, .9), (11.25, 80.6, .8), (12.75, 107.6, 1.), (11.4, 105.5, 1.1)]   # les petites lampes, posées par terre
+LH = [(12., 113.7, 2.75, .42), (8.4, 15.0, 2.1, .5)]   # la sortie, le palier
 def sdf(x, y):
     d = np.full(np.shape(x), -9.)
     for a, b, c, e in RECTS: d = np.maximum(d, np.minimum(np.minimum(x-a, c-x), np.minimum(y-b, e-y)))
@@ -113,7 +113,13 @@ def meubles():
     # l'escalier de sortie, la porte de service
     for k in range(15): bloc(11.10, 12.90, 108.6+k*.29-.02, 114.5 if k == 14 else 108.6+(k+1)*.29+.12, Z0+k*.18-(.05 if k else .1), Z0+(k+1)*.18, ('gst', 'gs2')[k % 2], .014)
     for s in S2: tube([(12+s*.78, 108.4, Z0+.95), (12+s*.78, 113.0, Z0+3.75), (12+s*.78, 114.2, Z0+3.75)], .018, 'gf2', F3(9, 6, 5), L=9)
-    zz = Z0+2.7; bx(11.42, 12.58, 114.28, 114.36, zz, zz+2.05, 'gfe', .008, 9); bx(11.5, 12.5, 114.24, 114.29, zz+.01, zz+1.98, 'gvb', .006, 9); [bx(11.6, 12.4, 114.225, 114.245, zz+a, zz+b, 'gfe', .004, 9) for a, b in ((.15, .85), (1.05, 1.85))]; bx(11.55, 12.45, 114.13, 114.17, zz+.96, zz+1.0, 'gal', .006, 9); [bx(x-.02, x+.02, 114.13, 114.24, zz+.94, zz+1.02, 'gal', .004, 9) for x in (11.6, 12.4)]
+    # (10.656) en bas, la porte de la grotte : ses montants de pierre et son linteau ; en haut, sous le trottoir, l'échelle de fer et le cadre de la trappe
+    for a, b in ((10.95, 11.42), (12.58, 13.05)): bloc(a, b, 105.95, 106.38, Z0-.02, Z0+1.02, 'gst', .014); bloc(a+.02, b-.02, 105.97, 106.36, Z0+1.02, Z0+2.02, 'gs2', .014)
+    bloc(10.95, 13.05, 105.93, 106.40, Z0+2.02, Z0+2.62, 'gst', .016)
+    zz = Z0+2.7
+    for s in S2: tube([(12+s*.24, 114.20, zz-.01), (12+s*.24, 114.20, zz+2.2)], .021, 'gf2', F3(10, 7, 5), L=9); [tube([(12+s*.24, 114.20, z), (12+s*.24, 114.42, z)], .012, 'gfe', 6, L=9) for z in (zz+.35, zz+1.8)]
+    for k in range(7): tube([(11.76, 114.20, zz+.27+k*.29), (12.24, 114.20, zz+.27+k*.29)], .014, 'gal', F3(9, 6, 5), L=9)
+    for a, b, c, d in ((11.38, 11.45, 112.98, 114.16), (12.55, 12.62, 112.98, 114.16), (11.38, 12.62, 112.98, 113.05), (11.38, 12.62, 114.09, 114.16)): bx(a, b, c, d, zz+2.10, zz+2.32, 'gfe', .006, 9)
     # le coin des squatteurs : un matelas, une caisse, des bougies
     with G.at(16.0, 35.15, Z0+.01, rz=.32): bx(-.95, .5, -.33, .33, .0, .13, 'kma', .04, 9); bx(-.92, -.55, -.24, .24, .13, .20, 'kms', .035, 9); nappe([[(x, .30-.62*v+.03*math.sin(x*9), .137+.02*math.sin(x*14+v*7)) for v in np.linspace(0, 1, F3(9, 6, 3))] for x in np.linspace(-.35, .52, F3(14, 8, 4))], 'kbl', vers=(0, 0, 1), L=9, double=True)
     carton(15.05, 34.35, Z0, .40, .30, .28, .3); [lathe(15.0+i*.09, 34.32+.05*(i % 2), Z0+.28, [(.018, 0), (.017, .05+.02*i), (.004, .056+.02*i), (.002, .07+.02*i)], 'gci', 8, L=9) for i in range(3)]
@@ -153,6 +159,16 @@ def porte_fer():   # le battant : il pivote en x = 0, vers +x ; rivets, barres, 
     for x in (.05, .80): bx(x-.035, x+.035, -.030, .030, .05, 1.87, 'gfe', .004, 9)
     for s in S2: tube([(.72+.055*math.cos(t), s*.085, 1.12+.055*math.sin(t)) for t in np.linspace(0, 2*pi, 15)], .010, 'gal', 7, L=9); tube([(.72, s*.02, 1.12), (.72, s*.085, 1.12)], .012, 'gfe', 7, L=9); [tube([(.72, s*.085, 1.12), (.72+.055*math.cos(t), s*.085, 1.12+.055*math.sin(t))], .006, 'gal', 5, L=9) for t in (.5, 2.6, 4.7)]
     for z in (.3, 1.6): tube([(0, -.03, z-.06), (0, -.03, z+.06)], .016, 'gfe', 8, L=9)
+def porte_grotte():   # (10.656) le battant de la grotte : de vieilles planches, trois pentures, un anneau ; il pivote en x = 0, vers +x
+    for i in range(7): bx(i*.163+.004, i*.163+.159, -.026+RG.uniform(-.004, .004), .026, .02+RG.uniform(0, .015), 1.99-RG.uniform(0, .012), ('kb6', 'kbo', 'kbg')[i % 3], .006, 9)
+    for z in (.28, 1.02, 1.74):
+        bx(.0, 1.02, -.036, .036, z-.032, z+.032, 'gf2', .004, 9); [boule(x, s*.037, z, .013, 'gfe', (1, .6, 1), F3(8, 6, 5), F3(5, 4, 3)) for x in np.linspace(.07, .95, 6) for s in S2]
+        tube([(0, 0, z-.07), (0, 0, z+.07)], .022, 'gfe', 9, L=9)
+    for s in S2: tube([(1.03+.055*math.sin(t), s*.055, 1.16+.055*math.cos(t)) for t in np.linspace(0, 2*pi, 17)], .009, 'gal', 7, L=9); bx(.98, 1.08, s*.030-.006, s*.030+.006, 1.17, 1.29, 'gf2', .003, 9)
+def trappe():   # (10.656) un vantail de la trappe, vu d'en dessous : la tôle, les cornières, l'écharpe ; il pivote en x = 0
+    bx(.0, .545, .0, 1.03, .0, .012, 'gf2', .002, 9)
+    for a, b, c, d in ((.0, .035, 0, 1.03), (.51, .545, 0, 1.03), (.0, .545, 0, .035), (.0, .545, .995, 1.03), (.0, .545, .50, .53)): bx(a, b, c, d, -.045, .0, 'gfe', .003, 9)
+    tube([(.03, .05, -.02), (.52, .49, -.02)], .012, 'gfe', 7, L=9); tube([(.46, .50, -.03), (.46, .50, -.12), (.46, .60, -.12), (.46, .60, -.03)], .010, 'gal', 7, L=9)
 def corde():   # le nœud autour de la lisse, la corde qui pend, le tas au pied ; origine : en haut, sur la rambarde
     r = .0125
     for i in range(4): tube([(-.03+i*.021, .034*math.cos(t), .034*math.sin(t)) for t in np.linspace(0, 2*pi, F3(13, 9, 6))], r, 'gco', F3(7, 5, 4), L=9)
@@ -166,7 +182,7 @@ def rat():
     boule(0, -.118, .029, .0045, 'grq', (1, 1, 1), 6, 4)
 def ratq(): lisr([(0, 0, .0), (.006, .05, -.012), (-.006, .11, -.022), (.004, .17, -.026), (0, .215, -.024)], [.0072, .0058, .0044, .003, .0015], 'grq', F3(7, 5, 4), F3(4, 3, 2))
 def ratp(): lisr([(0, .002, .0), (0, -.003, -.012), (0, .002, -.022)], [.0065, .0045, .003], 'gra', 6, 2); lisr([(0, .004, -.0225), (0, -.013, -.0235)], [.0036, .0022], 'grq', 5, 1)
-APART = dict(h_os=panneau_os, h_crane=lambda: crane(), h_fer=porte_fer, h_corde=corde, h_rat=rat, h_ratq=ratq, h_ratp=ratp)
+APART = dict(h_os=panneau_os, h_crane=lambda: crane(), h_fer=porte_fer, h_corde=corde, h_porteg=porte_grotte, h_trappe=trappe, h_rat=rat, h_ratq=ratq, h_ratp=ratp)
 if __name__ == '__main__':
     t1 = time.time(); sculpt.FIN = 1.; LOIN = False; RG = np.random.default_rng(23); G.objet('b_c'); cave(); RG = np.random.default_rng(31); G.objet('b_g'); galeries(); meubles(); vider(); G.objet('lum_c'); [verre_a(x*C, y*C) for x, y, _ in LUM]; [boule(x, y, Z0+.075, .021, 'glm', (1, 1, 1.15), F3(9, 6, 5), F3(7, 5, 4)) for x, y, _ in LG]
     for n, f in APART.items(): G.objet(n); f()
