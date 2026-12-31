@@ -32,7 +32,7 @@ def cave():
     for x, y in ((3.4, .35), (12.2, 15.6), (.4, 9.0), (15.6, 6.4)): dechets(x*C, y*C, 0, 4)
 # ------------------------------------------------------------------ les galeries : l'union de pièces et de couloirs, en plan
 Z0 = -1.80; YL = 15.55
-RECTS = [(7.97, 13.80, 8.83, 15.2), (6.6, 14.12, 10.2, 19.0), (1.5, 39.5, 16., 49.), (8.20, 53.0, 9.30, 54.6), (11.15, 108., 12.85, 114.4)]
+RECTS = [(7.93, 13.93, 8.87, 15.2), (6.6, 14.12, 10.2, 19.0), (1.5, 39.5, 16., 49.), (8.20, 53.0, 9.30, 54.6), (11.15, 108., 12.85, 114.4)]
 CAPS = [((8.4, 18), (8.2, 22), .95), ((8.2, 22), (8.7, 27.2), .95), ((8.7, 27.2), (6.2, 30.2), .92), ((6.2, 30.2), (4.6, 34), .90), ((4.6, 34), (4.7, 40.2), .95), ((8.7, 27.2), (11.3, 30.2), .92), ((11.3, 30.2), (13.2, 34), .90), ((13.2, 34), (13., 40.2), .95), ((13.2, 34.), (16.2, 35.0), .85),
     ((8.75, 48.4), (8.75, 53.2), .92), ((8.75, 54.4), (8.75, 63.5), 1.20), ((8.75, 63.5), (12., 69.), 1.20), ((12., 69.), (12., 69.01), 2.5), ((12., 69.), (12., 78.), 1.20), ((12., 78.), (12., 82.8), .90), ((12., 104.6), (12., 108.6), .90)]   # entre les deux : la grande grotte (repaire.py)
 PIL = [(x, y) for x in (4.6, 8.75, 12.9) for y in (42.6, 46.)]; RP = .43
@@ -65,7 +65,7 @@ def galeries():
         for r in range(nr+1):
             z = (Z0-.08)+(t-Z0+.08)*r/nr; w = .014*nz(q[:, 0], q[:, 1], z, 2.2)*np.sin(pi*r/nr)
             for i in range(len(q)): V.append((*(q[i]+no_[i]*w[i]), z[i])); WS[0].append(V[-1]); WS[1].append((s[i], z[i]-Z0))
-        m = len(q); f += [(k0+r*m+i, k0+(r+1)*m+i, k0+(r+1)*m+i+1, k0+r*m+i+1) for r in range(nr) for i in range(m-1) if not (YG[0]-.2 < (q[i, 1]+q[i+1, 1])/2 < YG[1]+.2 and abs(q[i, 0]+q[i+1, 0]-24) < 1.76)]
+        m = len(q); f += [(k0+r*m+i, k0+(r+1)*m+i, k0+(r+1)*m+i+1, k0+r*m+i+1) for r in range(nr) for i in range(m-1) if not (YG[0]-.2 < (q[i, 1]+q[i+1, 1])/2 < YG[1]+.2 and abs(q[i, 0]+q[i+1, 0]-24) < 1.76) and not (q[i, 1]+q[i+1, 1] < 28.7 and max(abs(q[i, 0]-8.4), abs(q[i+1, 0]-8.4)) < .80)]   # (10.658 : derrière la porte de fer, pas de mur)
     G.add(np.array(V), [np.array(f)], 'gwa', L=9, ang=60)
 def bloc(x0, x1, y0, y1, z0, z1, m='gst', b=.012): bx(x0, x1, y0, y1, z0, z1, m, b, 9)
 def canette(x, y, z, m, a=0, plat=0):
@@ -94,6 +94,10 @@ def meubles():
     # la porte de fer : son bâti
     for s in S2: bx(*sorted((8.4+s*.43, 8.4+s*.505)), 13.84, 14.16, 0, 1.99, 'gfe', .006, 9)
     bx(7.9, 8.9, 13.84, 14.16, 1.92, 2.02, 'gfe', .006, 9)
+    for s in S2: bx(*sorted((8.4+s*.47, 8.4+s*.95)), 14.02, 14.10, -.05, 2.25, 'gst', .004, 9)   # (10.658 : plus de jour de chaque côté du cadre)
+    bx(7.5, 9.3, 14.02, 14.10, 1.97, 2.25, 'gst', .004, 9)
+    for s in S2: bx(*sorted((8.4+s*.50, 8.4+s*.64)), 13.80, 13.875, 0, 2.26, 'gfe', .005, 9)   # la cornière, contre la brique
+    bx(7.76, 9.04, 13.80, 13.875, 2.02, 2.26, 'gfe', .005, 9)
     # la salle basse : ses piliers en gros blocs, le tombeau-banc
     for i, (x, y) in enumerate(PIL):
         z = Z0-.04; j = 0
